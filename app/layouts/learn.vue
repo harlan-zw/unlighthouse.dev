@@ -18,7 +18,7 @@ interface NavSection {
 }
 
 // Three main contextual sections
-const sectionConfig: Record<string, { label: string, description: string, icon: string, paths: string[] }> = {
+const sectionConfig = {
   'core-web-vitals': {
     label: 'Core Web Vitals',
     description: 'Fix performance issues',
@@ -37,7 +37,7 @@ const sectionConfig: Record<string, { label: string, description: string, icon: 
     icon: 'i-heroicons-cog-6-tooth',
     paths: ['lighthouse-cli', 'lighthouse-ci', 'playwright', 'pagespeed-insights-api', 'pagespeed-insights-vs-lighthouse', 'bulk-lighthouse-testing'],
   },
-}
+} satisfies Record<string, { label: string, description: string, icon: string, paths: string[] }>
 
 // Item config for icons and titles
 const itemConfig: Record<string, { icon: string, title: string }> = {
