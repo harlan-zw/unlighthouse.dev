@@ -1,7 +1,7 @@
-import { useStorage } from 'nitropack/runtime'
+import { useKV } from 'nitro/kv'
 
 export function appStorage() {
   if (import.meta.prerender)
-    return useStorage('fs')
-  return useStorage('kv')
+    return useKV('fs')
+  return useKV('kv')
 }
