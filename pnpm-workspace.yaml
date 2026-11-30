@@ -23,7 +23,7 @@ minimumReleaseAgeExclude:
   - '@harlan-zw/nuxt-cloudflare@0.6.1'
   - '@harlan-zw/nuxt-dx@0.1.3 || 0.3.0'
   - '@harlan-zw/nuxt-github-sponsors@0.1.4 || 0.2.0 || 0.2.1'
-  - '@harlan-zw/nuxt-sentry@0.1.4 || 0.1.7 || 0.3.0'
+  - '@harlan-zw/nuxt-sentry@0.1.4 || 0.1.7 || 0.3.0 || 0.3.2'
   - '@comark/nuxt'
   - '@comark/vue'
   - comark
@@ -41,7 +41,7 @@ minimumReleaseAgeExclude:
   - nuxt-seo-utils@9.0.0 || 9.1.1
   - nuxt-site-config@5.0.3 || 5.0.4 || 5.1.1
   - nuxt-site-config-kit@5.0.3 || 5.0.4 || 5.1.1
-  - nuxt-skew-protection@2.0.2 || 2.0.6
+  - nuxt-skew-protection@2.0.2 || 2.0.6 || 2.0.7
   - nuxtseo-devtools-host@1.0.2
   - nuxtseo-layer-devtools@6.0.2
   - nuxtseo-shared@6.0.2 || 6.0.5
@@ -125,7 +125,7 @@ overrides:
   nuxt-schema-org: 7.1.2
   nuxt-seo-utils: 9.1.1
   nuxt-site-config: 5.1.1
-  nuxt-skew-protection: 2.0.6
+  nuxt-skew-protection: 2.0.7
   qs: ^6.16.0
   site-config-stack: 5.1.1
   unhead@^3.0.0: 3.5.0
@@ -169,7 +169,7 @@ catalog:
   '@harlan-zw/nuxt-cloudflare': 0.6.1
   '@harlan-zw/nuxt-dx': 0.3.0
   '@harlan-zw/nuxt-github-sponsors': 0.2.1
-  '@harlan-zw/nuxt-sentry': 0.3.0
+  '@harlan-zw/nuxt-sentry': 0.3.2
   '@iconify-json/carbon': ^1.2.26
   '@iconify-json/catppuccin': ^1.2.17
   '@iconify-json/heroicons': ^1.2.3
