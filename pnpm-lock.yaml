@@ -31,8 +31,8 @@ catalogs:
       specifier: 0.2.1
       version: 0.2.1
     '@harlan-zw/nuxt-sentry':
-      specifier: 0.3.0
-      version: 0.3.0
+      specifier: 0.3.2
+      version: 0.3.2
     '@iconify-json/carbon':
       specifier: ^1.2.30
       version: 1.2.30
@@ -272,7 +272,7 @@ overrides:
   nuxt-schema-org: 7.1.2
   nuxt-seo-utils: 9.1.1
   nuxt-site-config: 5.1.1
-  nuxt-skew-protection: 2.0.6
+  nuxt-skew-protection: 2.0.7
   qs: ^6.16.0
   site-config-stack: 5.1.1
   unhead@^3.0.0: 3.5.0
@@ -371,7 +371,7 @@ importers:
         version: 0.2.1(@nuxt/schema@4.7.0)(acorn@8.18.0)(confbox@0.3.2)(dotenv@17.4.2)(drizzle-orm@1.0.0-rc.4(@cloudflare/workers-types@5.20261127.1)(@opentelemetry/api@1.9.1)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nitro@3.0.261103-rc)(nuxt@4.7.0(8afabfd78521127b6bfae3ecfd64a32a))(oxc-parser@0.157.0)(rolldown@1.2.19)(srvx@1.0.8)(supports-color@10.2.2)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1)))(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1))
       '@harlan-zw/nuxt-sentry':
         specifier: 'catalog:'
-        version: 0.3.0(23bb7061e8a74901ae77421c4e587bab)
+        version: 0.3.2(40625f8a2aee527d48f61e8d958357e8)
       '@iconify-json/carbon':
         specifier: 'catalog:'
         version: 1.2.30
@@ -1417,13 +1417,13 @@ packages:
       nitro:
         optional: true
 
-  '@harlan-zw/nuxt-sentry@0.3.0':
-    resolution: {integrity: sha512-WDq9aJeFE6PvZUjUVkUb5myL5JyMt3OqmiU/tv9jxvqJ5nqFQ3jziJNRzfHAFkzciNVXgaoBaAthmJXPmIOcRw==}
+  '@harlan-zw/nuxt-sentry@0.3.2':
+    resolution: {integrity: sha512-e2Uu2yz7oN0D2TaE+Hxm6FYGHb0jJihxneZsme/kJR8hgBr4tu3uXYbkIbnr1zOt4d6rs2x8gQ0w8t9daqPjHA==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       '@harlan-zw/nuxt-checkin': ^0.4.0
-      '@sentry/cloudflare': ^10.70.0 || ^11.0.0
-      '@sentry/nuxt': ^10.70.0 || ^11.0.0
+      '@sentry/cloudflare': ^10.70.0 || ^11.20.0
+      '@sentry/nuxt': ^10.70.0 || ^11.20.0
       nitro: ^3.0.0-0
       nuxt: ^4.6.0 || ^5.0.0
     peerDependenciesMeta:
@@ -7850,8 +7850,8 @@ packages:
       nuxt: ^4.6.0 || ^5.0.0
       vue: 3.5.46
 
-  nuxt-skew-protection@2.0.6:
-    resolution: {integrity: sha512-rYxmJcgfZ3hNS3SGpEElFADHD9SIRSxow2UmwZ9W6P2t+9QYbcRvUWKI5e2TkBWa1Uw/qbzKPJ4gyYP49XPq4g==}
+  nuxt-skew-protection@2.0.7:
+    resolution: {integrity: sha512-XGyt9RL+0/jNs+s2Mg/XFRvi+MU7J4KXCbm3SAV7m3d6cKLZshexiPtCIBDBDmtXp07RWI81dq2c+4l0LJPY7Q==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
@@ -10677,9 +10677,9 @@ snapshots:
       - webpack
       - xml2js
 
-  '@harlan-zw/nuxt-sentry@0.3.0(23bb7061e8a74901ae77421c4e587bab)':
+  '@harlan-zw/nuxt-sentry@0.3.2(40625f8a2aee527d48f61e8d958357e8)':
     dependencies:
-      '@nuxt/kit': 4.6.1(@nuxt/schema@4.7.0)(confbox@0.3.1)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1)))
+      '@nuxt/kit': 4.7.0(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1)))
       '@sentry/nuxt': 10.73.0(@cloudflare/workers-types@5.20261127.1)(@opentelemetry/api@1.9.1)(@opentelemetry/core@2.10.0(@opentelemetry/api@1.9.1))(@opentelemetry/instrumentation@0.220.0(@opentelemetry/api@1.9.1)(supports-color@10.2.2))(@opentelemetry/sdk-trace-base@2.10.0(@opentelemetry/api@1.9.1))(magicast@0.5.5)(nitro@3.0.261103-rc)(nuxt@4.7.0(8afabfd78521127b6bfae3ecfd64a32a))(rollup@4.68.8)(supports-color@10.2.2)(vue@3.5.46(typescript@6.0.3))(wrangler@4.168.0(@cloudflare/workers-types@5.20261127.1)(@types/node@26.5.0))
       nuxt: 4.7.0(8afabfd78521127b6bfae3ecfd64a32a)
     optionalDependencies:
@@ -12581,7 +12581,7 @@ snapshots:
       nuxt-schema-org: 7.1.2(@nuxt/schema@4.7.0)(@unhead/vue@3.5.0(@oxc-project/types@0.157.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.157.0)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3)))(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.0(8afabfd78521127b6bfae3ecfd64a32a))(oxc-parser@0.157.0)(rolldown@1.2.19)(unhead@3.5.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1)))(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1)))(valibot@1.5.0(typescript@6.0.3))(vue@3.5.46(typescript@6.0.3))(zod@4.6.7)
       nuxt-seo-utils: 9.1.1(@nuxt/schema@4.7.0)(@unhead/vue@3.5.0(@oxc-project/types@0.157.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.157.0)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3)))(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.0(8afabfd78521127b6bfae3ecfd64a32a))(oxc-parser@0.157.0)(rolldown@1.2.19)(sharp@0.35.5(@types/node@26.5.0))(unhead@3.5.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1)))(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1)))(vue@3.5.46(typescript@6.0.3))(zod@4.6.7)
       nuxt-site-config: 5.1.1(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.0(8afabfd78521127b6bfae3ecfd64a32a))(oxc-parser@0.157.0)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1)))(vue@3.5.46(typescript@6.0.3))(zod@4.6.7)
-      nuxt-skew-protection: 2.0.6(cc9aeb6a7937ff84bbf7b07d9db4f868)
+      nuxt-skew-protection: 2.0.7(cc9aeb6a7937ff84bbf7b07d9db4f868)
       nuxtseo-shared: 6.0.5(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(nuxt@4.7.0(8afabfd78521127b6bfae3ecfd64a32a))(oxc-parser@0.157.0)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1)))(vue@3.5.46(typescript@6.0.3))(zod@4.6.7))(nuxt@4.7.0(8afabfd78521127b6bfae3ecfd64a32a))(oxc-parser@0.157.0)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1)))(vue@3.5.46(typescript@6.0.3))(zod@4.6.7)
       semver: 7.8.6
     optionalDependencies:
@@ -18468,7 +18468,7 @@ snapshots:
       - unplugin
       - zod
 
-  nuxt-skew-protection@2.0.6(cc9aeb6a7937ff84bbf7b07d9db4f868):
+  nuxt-skew-protection@2.0.7(cc9aeb6a7937ff84bbf7b07d9db4f868):
     dependencies:
       '@nuxt/kit': 4.7.0(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.157.0)(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.8)(vite@8.2.1(@types/node@26.5.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.50.0)(yaml@2.9.1)))
       '@vueuse/core': 15.0.0(vue@3.5.46(typescript@6.0.3))
