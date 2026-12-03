@@ -45,6 +45,8 @@ for (const tool of tools) {
 }
 const { default: lastCommit } = await import('../server/api/github/last-file-commit.get.ts')
 const { default: releases } = await import('../server/api/github/releases.get.ts')
+const { buildStatsPayload } = await import('../server/api/stats.json.ts')
+const { buildStatsSummaryPayload } = await import('../server/api/stats/summary.json.ts')
 
 function event(path: string, ip = '203.0.113.1', db?: object) {
   const req = new Request(`https://local.test${path}`, { headers: { 'cf-connecting-ip': ip } })
@@ -158,3 +160,41 @@ for (const tool of tools.filter(tool => tool !== 'page-weight')) {
     state.delay = 0
   })
 }
+
+function statsRequest(path: string) {
+  return { req: new Request(`https://local.test${path}`), context: {} }
+}
+
+// The CI build failed with NUXT_B1024 after the Actions GitHub token went stale:
+// every GitHub-backed route answered 500 and the two stats routes made the whole
+// build fail, even though their consumers treat the stats as optional. During
+// prerender the payload degrades instead, so an unavailable upstream never fails
+// the build. Live requests keep failing fast, so the SWR cache never pins a
+// degraded snapshot past its revalidate.
+test('stats degrade when upstream route data fails during prerender', async () => {
+  const payload = await buildStatsPayload({ prerendering: true, request: statsRequest('/api/stats.json') })
+  assert.equal(payload.stars, undefined)
+  assert.equal(payload.commitCount, undefined)
+  assert.equal(payload.issuesClosed, undefined)
+  assert.equal(payload.releases, undefined)
+  assert.equal(payload.contributors, undefined)
+  assert.deepEqual(payload.versions, [])
+  assert.equal(payload.downloads.totalDownloads30, 1)
+})
+
+test('stats summary degrades when the github route fails during prerender', async () => {
+  const payload = await buildStatsSummaryPayload({ prerendering: true, request: statsRequest('/api/stats/summary.json') })
+  assert.equal(payload.stars, undefined)
+  assert.equal(payload.downloads.totalDownloads30, 1)
+})
+
+test('stats keep failing outside prerender when upstream route data fails', async () => {
+  await assert.rejects(
+    buildStatsPayload({ prerendering: false, request: statsRequest('/api/stats.json') }),
+    (error: { status?: number }) => error.status === 500,
+  )
+  await assert.rejects(
+    buildStatsSummaryPayload({ prerendering: false, request: statsRequest('/api/stats/summary.json') }),
+    (error: { status?: number }) => error.status === 500,
+  )
+})
