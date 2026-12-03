@@ -14,6 +14,7 @@ import {
   STACKLESS_NETWORK_ERROR_MESSAGE_RE,
   STACKLESS_NON_ERROR_REJECTION_DROP_RULE,
   SUFFIXED_FETCH_FAILURE_MESSAGE_RE,
+  VENDOR_FRAME_FETCH_FAILURE_DENY_RE,
 } from '../shared/sentry.ts'
 
 const upstreamErrors = [
@@ -82,6 +83,10 @@ const clientPolicy: ReportPolicy = {
     _tag: 'pattern',
     source: CARBONADS_VENDOR_ORIGIN_RE.source,
     flags: CARBONADS_VENDOR_ORIGIN_RE.flags,
+  }, {
+    _tag: 'pattern',
+    source: VENDOR_FRAME_FETCH_FAILURE_DENY_RE.source,
+    flags: VENDOR_FRAME_FETCH_FAILURE_DENY_RE.flags,
   }],
   secretKeys: [],
 }
@@ -130,6 +135,32 @@ test('drops the app manifest fetch failure that carries no stack', () => {
 
 test('keeps the same failure when a stack names site code', () => {
   const report = errorReport('TypeError', 'Failed to fetch', [{ filename: 'https://unlighthouse.dev/_nuxt/entry.js' }])
+
+  assert.deepEqual(decideReport(report, undefined, clientPolicy), { _tag: 'send' })
+})
+
+// UNLIGHTHOUSE-R is the same manifest poll fetch failure, sighted with frames present. After
+// symbolication every frame is vendored module code: Sentry's own wrappers, Nuxt's
+// check-outdated-build plugin, and its manifest composables. No frame names site code, so
+// the report cannot be acted on, and the stackless gate never fires because frames exist.
+const manifestPollVendorFrames = [
+  '../../../node_modules/.pnpm/@sentry+browser@10.73.0/node_modules/@sentry/browser/build/npm/esm/prod/helpers.js',
+  '../../../node_modules/.pnpm/nuxt@4.7.0_44a703530e2d50518712f09f06b351f9/node_modules/nuxt/dist/app/plugins/check-outdated-build.client.js',
+  '../../../node_modules/.pnpm/nuxt@4.7.0_44a703530e2d50518712f09f06b351f9/node_modules/nuxt/dist/app/composables/manifest.js',
+  '../../../node_modules/.pnpm/@sentry+core@10.73.0/node_modules/@sentry/core/build/esm/instrument/fetch.js',
+]
+
+test('drops the manifest poll fetch failure whose every frame is vendored module code', () => {
+  const report = errorReport('TypeError', 'Failed to fetch', manifestPollVendorFrames.map(filename => ({ filename })))
+
+  assert.deepEqual(decideReport(report, undefined, clientPolicy), { _tag: 'drop', rule: 'deny-url' })
+})
+
+test('keeps a vendored fetch failure that names one site chunk frame', () => {
+  const report = errorReport('TypeError', 'Failed to fetch', [
+    ...manifestPollVendorFrames.map(filename => ({ filename })),
+    { filename: 'https://unlighthouse.dev/_nuxt/entry.js' },
+  ])
 
   assert.deepEqual(decideReport(report, undefined, clientPolicy), { _tag: 'send' })
 })
