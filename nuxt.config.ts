@@ -355,10 +355,9 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
         triggers: {
           crons: ['*/5 * * * *'],
         },
-        // workerd only exposes `node:console` (which Nitro emits as an external
-        // import) from a much later date than this was pinned at. Matches the
-        // value nuxtseo.com deploys on.
-        compatibility_date: '2026-08-11',
+        // Keep the date within the 90-day policy.
+        // Review the new module registry before advancing past 2026-11-16.
+        compatibility_date: '2026-11-16',
         compatibility_flags: ['global_fetch_strictly_public'],
         limits: {
           cpu_ms: 120_000, // 2 min for slow PSI calls
