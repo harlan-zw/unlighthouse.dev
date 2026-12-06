@@ -14,6 +14,22 @@ export async function publicFetch() {
 export async function trackToolRequest(_event: unknown, _metadata: unknown, work: () => Promise<unknown>) {
   return work()
 }
+export function createError(options: { status?: number, statusMessage?: string }) {
+  const error = new Error(options.statusMessage ?? 'fixture error') as Error & { status?: number }
+  error.status = options.status
+  return error
+}
+
+const fixtureDownloads = { totalDownloads30: 1, totalDownloads90: 2, averageDownloads30: 3, averageDownloads90: 4, percentageChange: 5 }
+
+// Every GitHub-backed route rejects, mirroring the CI build where the Actions
+// token was invalid. The npm route keeps answering so a payload can mix both.
+export async function serverFetch(_request: unknown, path: string) {
+  if (path !== '/api/npm/downloads')
+    return new Response(JSON.stringify({ message: 'Bad credentials' }), { status: 500, headers: { 'content-type': 'application/json' } })
+  return new Response(JSON.stringify(fixtureDownloads), { headers: { 'content-type': 'application/json' } })
+}
+
 export function initOctokitRequestHandler() {
   return {
     owner: 'fixture',

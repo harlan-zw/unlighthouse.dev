@@ -1,28 +1,22 @@
+import type { RouteRequest } from '../utils/route-json'
 import { defineCachedHandler } from 'nitro/cache'
 import { serverFetch } from 'nuxt/server'
-import { readRouteJson } from '../utils/route-json'
+import { readOptionalRouteJson } from '../utils/route-json'
 
-function customSortSemver(a: string, b: string) {
-  const aParts = String(a).split('.')
-  const bParts = String(b).split('.')
-  for (let i = 0; i < aParts.length; i++) {
-    if (aParts[i] === bParts[i]) {
-      continue
-    }
-    return Number.parseInt(bParts[i]!) - Number.parseInt(aParts[i]!)
-  }
-  return 0
+interface StatsPayloadOptions {
+  request: RouteRequest
+  prerendering: boolean
 }
 
-export default defineCachedHandler(async (event) => {
-  const request = { req: new Request(event.req.url, { headers: event.req.headers }), context: event.context }
+export async function buildStatsPayload(options: StatsPayloadOptions) {
+  const { request, prerendering } = options
   const [stars, commitCount, issuesClosed, releases, downloads, contributors] = await Promise.all([
-    readRouteJson(serverFetch(request, '/api/github/stars')),
-    readRouteJson(serverFetch(request, '/api/github/commit-count')),
-    readRouteJson(serverFetch(request, '/api/github/issues-closed')),
-    readRouteJson(serverFetch(request, '/api/github/releases?body=false&limit=100')),
-    readRouteJson(serverFetch(request, '/api/npm/downloads')),
-    readRouteJson(serverFetch(request, '/api/github/contributors')),
+    readOptionalRouteJson(serverFetch(request, '/api/github/stars'), { label: '/api/github/stars', prerendering }),
+    readOptionalRouteJson(serverFetch(request, '/api/github/commit-count'), { label: '/api/github/commit-count', prerendering }),
+    readOptionalRouteJson(serverFetch(request, '/api/github/issues-closed'), { label: '/api/github/issues-closed', prerendering }),
+    readOptionalRouteJson(serverFetch(request, '/api/github/releases?body=false&limit=100'), { label: '/api/github/releases', prerendering }),
+    readOptionalRouteJson(serverFetch(request, '/api/npm/downloads'), { label: '/api/npm/downloads', prerendering }),
+    readOptionalRouteJson(serverFetch(request, '/api/github/contributors'), { label: '/api/github/contributors', prerendering }),
   ])
   // get all major versions from releases, need to map into major version groups then get first child
   const versionGroups = (releases?.releases || []).map(r => r.name).reduce((group: Record<string, string[]>, v) => {
@@ -43,8 +37,25 @@ export default defineCachedHandler(async (event) => {
     releases,
     contributors,
   }
+}
+
+export default defineCachedHandler(async (event) => {
+  const request = { req: new Request(event.req.url, { headers: event.req.headers }), context: event.context }
+  return buildStatsPayload({ request, prerendering: !!import.meta.prerender })
 }, {
   // last for 1 day
   maxAge: 60 * 60 * 24,
   swr: true,
 })
+
+function customSortSemver(a: string, b: string) {
+  const aParts = String(a).split('.')
+  const bParts = String(b).split('.')
+  for (let i = 0; i < aParts.length; i++) {
+    if (aParts[i] === bParts[i]) {
+      continue
+    }
+    return Number.parseInt(bParts[i]!) - Number.parseInt(aParts[i]!)
+  }
+  return 0
+}

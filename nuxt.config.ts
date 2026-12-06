@@ -13,6 +13,7 @@ import {
   STACKLESS_NETWORK_ERROR_MESSAGE_RE,
   STACKLESS_NON_ERROR_REJECTION_DROP_RULE,
   SUFFIXED_FETCH_FAILURE_MESSAGE_RE,
+  VENDOR_FRAME_FETCH_FAILURE_DENY_RE,
 } from './shared/sentry.ts'
 
 // workerd installs its Node-compatible `console` as soon as anything in the
@@ -81,7 +82,7 @@ export default defineNuxtConfig({
       // The vendor origin that serves the Carbon Ads script. Message wording differs per
       // engine and V8 omits the evaluated expression, so the origin is the stable marker.
       // A report drops only when every frame matches, so site defects still report.
-      denyUrls: [CARBONADS_VENDOR_ORIGIN_RE],
+      denyUrls: [CARBONADS_VENDOR_ORIGIN_RE, VENDOR_FRAME_FETCH_FAILURE_DENY_RE],
     },
   },
 
