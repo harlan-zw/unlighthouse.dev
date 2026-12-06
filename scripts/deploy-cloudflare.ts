@@ -25,6 +25,18 @@ async function main(): Promise<void> {
   if (resolvedSecrets._tag === 'missing')
     throw new Error(`Missing Worker secrets: ${resolvedSecrets.names.join(', ')}`)
 
+  // Validate the runtime credential independently from the build credential.
+  const github = await fetch('https://api.github.com/user', {
+    headers: {
+      'Authorization': `Bearer ${resolvedSecrets.secrets.NUXT_GITHUB_ACCESS_TOKEN}`,
+      'Accept': 'application/vnd.github+json',
+      'User-Agent': 'unlighthouse-deploy',
+    },
+    signal: AbortSignal.timeout(10_000),
+  })
+  if (!github.ok)
+    throw new Error(`GitHub rejected the runtime access token (HTTP ${github.status}). Deployment stopped.`)
+
   await withWorkerSecretsFile({
     secrets: resolvedSecrets.secrets,
     use: secretsPath => runCommand(
