@@ -90,6 +90,10 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
               <UIcon name="i-noto-sparkles" class="w-4 h-4" />
               /llms.txt
             </ULink>
+            <ULink target="_blank" rel="noopener" external href="https://skilld.dev/gh/harlan-zw/unlighthouse" class="flex items-center gap-1 hover:underline transition">
+              <UIcon name="i-carbon-bot" class="w-4 h-4" />
+              Agent Skill
+            </ULink>
           </div>
         </div>
         <div class="md:pb-10 grid xl:grid-cols-4 lg:gap-16 gap-10">
@@ -173,7 +177,7 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
       <UContainer>
         <div class="py-10">
           <!-- eslint-disable-next-line harlanzw/link-lowercase -->
-          Copyright © 2023-{{ copyrightYear }} Harlan Wilton · <a href="https://github.com/harlan-zw/unlighthouse/blob/main/LICENSE.md">MIT License</a> · <a href="https://gscdump.com" target="_blank" rel="noopener">gscdump</a>
+          Copyright © 2023-{{ copyrightYear }} Harlan Wilton · <a href="https://github.com/harlan-zw/unlighthouse/blob/main/LICENSE.md">MIT License</a> · <a href="https://gscdump.com" target="_blank" rel="noopener">gscdump</a> · <a href="https://skilld.dev" target="_blank" rel="noopener">skilld</a>
         </div>
       </UContainer>
     </div>
