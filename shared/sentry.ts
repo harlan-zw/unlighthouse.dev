@@ -138,3 +138,19 @@ export const CARBONADS_SCRIPT_ELEMENT_RE = /_carbonads_js/
  * reports.
  */
 export const CARBONADS_VENDOR_ORIGIN_RE = /cdn\.carbonads\.com/
+
+/**
+ * The vendored module path a browser stack frame carries for dependency code.
+ *
+ * UNLIGHTHOUSE-R is the manifest poll fetch failure the stackless rule was written for,
+ * sighted a second time with frames present: Sentry's own global-handler wrappers, Nuxt's
+ * `check-outdated-build` plugin, and its manifest composables. The vendor bundle this site
+ * ships resolves every one of those frames to a `node_modules` source path, so no frame
+ * names site code and the report cannot be acted on. The stackless gate needs an empty
+ * frame list, so it never fires.
+ *
+ * `nuxtSentry.policy.denyUrls` uses this pattern. A report drops only when every frame
+ * filename matches, so a failure with one frame in a site chunk still reports: a defect
+ * this site can act on never lives entirely inside dependencies.
+ */
+export const VENDOR_FRAME_FETCH_FAILURE_DENY_RE = /node_modules\//

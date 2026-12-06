@@ -13,6 +13,7 @@ import {
   STACKLESS_NETWORK_ERROR_MESSAGE_RE,
   STACKLESS_NON_ERROR_REJECTION_DROP_RULE,
   SUFFIXED_FETCH_FAILURE_MESSAGE_RE,
+  VENDOR_FRAME_FETCH_FAILURE_DENY_RE,
 } from './shared/sentry.ts'
 
 // workerd installs its Node-compatible `console` as soon as anything in the
@@ -81,7 +82,7 @@ export default defineNuxtConfig({
       // The vendor origin that serves the Carbon Ads script. Message wording differs per
       // engine and V8 omits the evaluated expression, so the origin is the stable marker.
       // A report drops only when every frame matches, so site defects still report.
-      denyUrls: [CARBONADS_VENDOR_ORIGIN_RE],
+      denyUrls: [CARBONADS_VENDOR_ORIGIN_RE, VENDOR_FRAME_FETCH_FAILURE_DENY_RE],
     },
   },
 
@@ -313,9 +314,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     defaults: {
       styles: ['normal'],
     },
-    experimental: {
-      processCSSVariables: true,
-    },
+    processCSSVariables: true,
     families: [
       { name: 'Hubot Sans', stretch: '75% 125%', global: true },
       { name: 'Nunito Sans' },
@@ -355,10 +354,9 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
         triggers: {
           crons: ['*/5 * * * *'],
         },
-        // workerd only exposes `node:console` (which Nitro emits as an external
-        // import) from a much later date than this was pinned at. Matches the
-        // value nuxtseo.com deploys on.
-        compatibility_date: '2026-08-11',
+        // Keep the date within the 90-day policy.
+        // Review the new module registry before advancing past 2026-11-16.
+        compatibility_date: '2026-11-16',
         compatibility_flags: ['global_fetch_strictly_public'],
         limits: {
           cpu_ms: 120_000, // 2 min for slow PSI calls
@@ -427,15 +425,11 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       asyncContext: true,
       tasks: true,
     },
-    storage: {
+    kv: {
       kv: {
         driver: 'cloudflare-kv-binding',
         binding: 'KV',
       },
-      // devStorage: {
-      //   cache: { driver: 'memory' },
-      //   kv: { driver: 'memory' },
-      // },
     },
   },
 
@@ -467,8 +461,11 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     'nitro:init': (nitro) => {
       nitro.hooks.hook('prerender:config', (config) => {
         // The Node prerender process has no Cloudflare CACHE binding.
-        config.kv = { ...config.kv, cache: { driver: 'memory' } }
-        config.storage = { ...config.storage, fs: { driver: 'fs', base: '.data/kv' } }
+        config.kv = {
+          ...config.kv,
+          cache: { driver: 'memory' },
+          fs: { driver: 'fs', base: '.data/kv' },
+        }
       })
     },
     'components:extend': function (components) {
@@ -505,32 +502,31 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
   },
 
   routeRules: {
-    '/guide/config.html': { redirect: { to: '/guide/guides/config', statusCode: 301 } },
-    '/api/config': { redirect: { to: '/api-doc/config', statusCode: 301 } },
-    '/api/glossary': { redirect: { to: '/api-doc/glossary', statusCode: 301 } },
-    '/guide/getting-started/unlighthouse-cli': { redirect: { to: '/guide/getting-started/installation', statusCode: 301 } },
-    '/api': { redirect: { to: '/api-doc', statusCode: 301 } },
-    '/cloud': { redirect: { to: '/', statusCode: 301 } },
-    '/guide': { redirect: { to: '/guide/getting-started/installation', statusCode: 301 } },
-    '/guide/': { redirect: { to: '/guide/getting-started/installation', statusCode: 301 } },
-    '/guide/getting-started': { redirect: { to: '/guide/getting-started/installation', statusCode: 301 } },
-    '/learn-lighthouse/tbt': { redirect: { to: '/glossary/tbt', statusCode: 301 } },
-    '/glossary/index': { redirect: { to: '/glossary', statusCode: 301 } },
-    '/api-doc/.md': { redirect: { to: '/api-doc', statusCode: 301 } },
-    '/api-doc/index.md': { redirect: { to: '/api-doc', statusCode: 301 } },
-    '/learn-lighthouse/accessibility/fix': { redirect: { to: '/learn-lighthouse/accessibility#common-accessibility-issues', statusCode: 301 } },
-    '/learn-lighthouse/best-practices/fix': { redirect: { to: '/learn-lighthouse/best-practices#all-best-practices-issues', statusCode: 301 } },
-    '/learn-lighthouse/lcp/fix': { redirect: { to: '/learn-lighthouse/lcp#common-lcp-issues', statusCode: 301 } },
-    '/learn-lighthouse/cls/fix': { redirect: { to: '/learn-lighthouse/cls#common-cls-issues', statusCode: 301 } },
-    '/learn-lighthouse/inp/fix': { redirect: { to: '/learn-lighthouse/inp#common-inp-issues', statusCode: 301 } },
-    '/learn-lighthouse/seo/fix': { redirect: { to: '/learn-lighthouse/seo#all-seo-audits', statusCode: 301 } },
+    '/guide/config.html': { redirect: { to: '/guide/guides/config', status: 301 } },
+    '/api/config': { redirect: { to: '/api-doc/config', status: 301 } },
+    '/api/glossary': { redirect: { to: '/api-doc/glossary', status: 301 } },
+    '/guide/getting-started/unlighthouse-cli': { redirect: { to: '/guide/getting-started/installation', status: 301 } },
+    '/api': { redirect: { to: '/api-doc', status: 301 } },
+    '/cloud': { redirect: { to: '/', status: 301 } },
+    '/guide': { redirect: { to: '/guide/getting-started/installation', status: 301 } },
+    '/guide/getting-started': { redirect: { to: '/guide/getting-started/installation', status: 301 } },
+    '/learn-lighthouse/tbt': { redirect: { to: '/glossary/tbt', status: 301 } },
+    '/glossary/index': { redirect: { to: '/glossary', status: 301 } },
+    '/api-doc/.md': { redirect: { to: '/api-doc', status: 301 } },
+    '/api-doc/index.md': { redirect: { to: '/api-doc', status: 301 } },
+    '/learn-lighthouse/accessibility/fix': { redirect: { to: '/learn-lighthouse/accessibility#common-accessibility-issues', status: 301 } },
+    '/learn-lighthouse/best-practices/fix': { redirect: { to: '/learn-lighthouse/best-practices#all-best-practices-issues', status: 301 } },
+    '/learn-lighthouse/lcp/fix': { redirect: { to: '/learn-lighthouse/lcp#common-lcp-issues', status: 301 } },
+    '/learn-lighthouse/cls/fix': { redirect: { to: '/learn-lighthouse/cls#common-cls-issues', status: 301 } },
+    '/learn-lighthouse/inp/fix': { redirect: { to: '/learn-lighthouse/inp#common-inp-issues', status: 301 } },
+    '/learn-lighthouse/seo/fix': { redirect: { to: '/learn-lighthouse/seo#all-seo-audits', status: 301 } },
 
     '/': { prerender: true },
     '/guide/**': { prerender: true },
     '/v1/**': { prerender: true },
-    '/v1': { redirect: { to: '/v1/guide/getting-started/installation', statusCode: 302 } },
-    '/v1/guide/getting-started/unlighthouse-cli': { redirect: { to: '/v1/guide/getting-started/installation', statusCode: 301 } },
-    '/v1/guide': { redirect: { to: '/v1/guide/getting-started/installation', statusCode: 302 } },
+    '/v1': { redirect: { to: '/v1/guide/getting-started/installation', status: 302 } },
+    '/v1/guide/getting-started/unlighthouse-cli': { redirect: { to: '/v1/guide/getting-started/installation', status: 301 } },
+    '/v1/guide': { redirect: { to: '/v1/guide/getting-started/installation', status: 302 } },
     '/integrations/**': { prerender: true },
     '/api-doc': { prerender: true },
     '/api-doc/**': { prerender: true },

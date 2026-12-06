@@ -1,4 +1,4 @@
-import { defineNitroPlugin } from 'nitropack/runtime'
+import { definePlugin } from 'nitro'
 
 const NUXT_PAYLOAD_MARKER = 'data-nuxt-data="nuxt-app"'
 const SCRIPT_CLOSE = '</script>'
@@ -15,7 +15,7 @@ function findJsonValueEnd(source: string, start: number) {
   let hasStarted = false
 
   for (let i = start; i < source.length; i++) {
-    const char = source[i]
+    const char = source.charAt(i)
 
     if (inString) {
       if (isEscaped) {
@@ -62,7 +62,7 @@ function findJsonValueEnd(source: string, start: number) {
 
 function findNextNonWhitespace(source: string, start: number) {
   for (let i = start; i < source.length; i++) {
-    if (!/\s/.test(source[i])) {
+    if (!/\s/.test(source.charAt(i))) {
       return i
     }
   }
@@ -101,7 +101,7 @@ function escapeInlineNuxtPayload(chunk: string) {
   }
 }
 
-export default defineNitroPlugin((nitroApp) => {
+export default definePlugin((nitroApp) => {
   nitroApp.hooks.hook('render:response', (response) => {
     if (typeof response.body === 'string' && response.body.includes(NUXT_PAYLOAD_MARKER)) {
       response.body = escapeInlineNuxtPayload(response.body)
