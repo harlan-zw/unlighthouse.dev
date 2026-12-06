@@ -94,7 +94,9 @@ jobs:
       - run: pnpm build
         env:
           NODE_OPTIONS: --max-old-space-size=14000
-          NUXT_GITHUB_ACCESS_TOKEN: ${{ secrets.NUXT_GITHUB_ACCESS_TOKEN || github.token }}
+          # Prerender routes only read public harlan-zw/unlighthouse GitHub endpoints.
+          # Use github.token so an expired PAT secret cannot break CI builds.
+          NUXT_GITHUB_ACCESS_TOKEN: ${{ github.token }}
           NUXT_GITHUB_AUTH_TOKEN: ${{ secrets.NUXT_GITHUB_AUTH_TOKEN || github.token }}
           # Fork pull requests cannot read secrets. The PR build artifact is never
           # deployed, so a placeholder password is enough to prerender clean.

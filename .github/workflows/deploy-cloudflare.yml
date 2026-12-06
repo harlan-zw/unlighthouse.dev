@@ -61,7 +61,9 @@ jobs:
           NUXT_CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           NUXT_CLOUDFLARE_ANALYTICS_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           NUXT_GITHUB_AUTH_TOKEN: ${{ secrets.NUXT_GITHUB_AUTH_TOKEN }}
-          NUXT_GITHUB_ACCESS_TOKEN: ${{ secrets.NUXT_GITHUB_ACCESS_TOKEN }}
+          # Prerender routes only read public harlan-zw/unlighthouse GitHub endpoints.
+          # Use github.token so an expired PAT secret cannot break deploy builds.
+          NUXT_GITHUB_ACCESS_TOKEN: ${{ github.token }}
           # Lets the sponsors module prerender its route. The config keeps the
           # runtimeConfig token empty, so the build does not bake it in.
           NUXT_GITHUB_SPONSORS_TOKEN: ${{ secrets.NUXT_GITHUB_AUTH_TOKEN }}
