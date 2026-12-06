@@ -243,7 +243,7 @@ catalog:
   ufo: ^1.6.4
   unhead: 3.5.0
   vue-tsc: 3.3.14
-  wrangler: ^4.130.0
+  wrangler: ^4.171.0
   zod: ^4.6.6
 
 catalogs:
