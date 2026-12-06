@@ -1,4 +1,4 @@
-# Octorun pull request review configuration for harlan-zw/unlighthouse.dev.
+# Pulld pull request review configuration for harlan-zw/unlighthouse.dev.
 # Enables Stage 0 PR Gate, shadow Stage 1 Direction scoring, and live Stage 2
 # visual UI and server query-cost checks.
 version: 1
