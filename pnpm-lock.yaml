@@ -250,7 +250,7 @@ catalogs:
       specifier: 3.3.14
       version: 3.3.14
     wrangler:
-      specifier: ^4.167.0
+      specifier: ^4.171.0
       version: 4.171.0
     zod:
       specifier: ^4.6.7
