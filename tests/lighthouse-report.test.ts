@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getAuditSavings, parseLighthouseReport } from '../layers/tools/app/utils/lighthouse.ts'
@@ -21,7 +20,12 @@ function lighthouseReport(overrides: Record<string, unknown> = {}) {
           { id: 'uses-long-cache-ttl', weight: 0 },
         ],
       },
-      'best-practices': { id: 'best-practices', title: 'Best Practices', score: 1, auditRefs: [] },
+      'best-practices': {
+        id: 'best-practices',
+        title: 'Best Practices',
+        score: 1,
+        auditRefs: [],
+      },
     },
     audits: {
       'largest-contentful-paint': {
@@ -38,7 +42,12 @@ function lighthouseReport(overrides: Record<string, unknown> = {}) {
         title: 'Eliminate render-blocking resources',
         score: 0.3,
         scoreDisplayMode: 'numeric',
-        details: { type: 'opportunity', headings: [], items: [], overallSavingsMs: 800 },
+        details: {
+          type: 'opportunity',
+          headings: [],
+          items: [],
+          overallSavingsMs: 800,
+        },
       },
       'uses-long-cache-ttl': {
         id: 'uses-long-cache-ttl',
@@ -59,7 +68,9 @@ test('rejects text that is not JSON without throwing', () => {
 })
 
 test('rejects JSON that is not a Lighthouse report', () => {
-  const result = parseLighthouseReport(JSON.stringify({ log: { entries: [] } }))
+  const result = parseLighthouseReport(JSON.stringify({
+    log: { entries: [] },
+  }))
 
   assert.equal(result._tag, 'Err')
   assert.equal(result._tag === 'Err' && result.reason, 'invalid-report')
@@ -73,7 +84,9 @@ test('rejects a report with a version but no categories', () => {
 })
 
 test('rejects a JSON array', () => {
-  const result = parseLighthouseReport(JSON.stringify([{ lighthouseVersion: '12.2.1', categories: {} }]))
+  const result = parseLighthouseReport(JSON.stringify([
+    { lighthouseVersion: '12.2.1', categories: {} },
+  ]))
 
   assert.equal(result._tag, 'Err')
   assert.equal(result._tag === 'Err' && result.reason, 'invalid-report')
@@ -99,7 +112,14 @@ test('parses a report into scores a reader can act on', () => {
 test('reads a report that carries no audits or configSettings', () => {
   const result = parseLighthouseReport(JSON.stringify({
     lighthouseVersion: '12.2.1',
-    categories: { seo: { id: 'seo', title: 'SEO', score: 0.9, auditRefs: [] } },
+    categories: {
+      seo: {
+        id: 'seo',
+        title: 'SEO',
+        score: 0.9,
+        auditRefs: [],
+      },
+    },
   }))
 
   assert.equal(result._tag, 'Ok')
@@ -115,7 +135,14 @@ test('reads a report that carries no audits or configSettings', () => {
 test('keeps fetchTime null when the report has no timestamp', () => {
   const result = parseLighthouseReport(JSON.stringify({
     lighthouseVersion: '12',
-    categories: { seo: { id: 'seo', title: 'SEO', score: 0.9, auditRefs: [] } },
+    categories: {
+      seo: {
+        id: 'seo',
+        title: 'SEO',
+        score: 0.9,
+        auditRefs: [],
+      },
+    },
   }))
 
   assert.equal(result._tag, 'Ok')
@@ -124,7 +151,9 @@ test('keeps fetchTime null when the report has no timestamp', () => {
 
 test('reads a report whose category auditRefs are missing', () => {
   const result = parseLighthouseReport(lighthouseReport({
-    categories: { performance: { id: 'performance', title: 'Performance', score: 0.5 } },
+    categories: {
+      performance: { id: 'performance', title: 'Performance', score: 0.5 },
+    },
   }))
 
   assert.equal(result._tag, 'Ok')
@@ -133,22 +162,49 @@ test('reads a report whose category auditRefs are missing', () => {
 
 test('keeps native audit states out of passed checks and separates modern insights', () => {
   const modes = [
-    ['passed', 'numeric', 0.95, 'diagnostics'],
-    ['insight', 'metricSavings', 0, 'insights'],
-    ['irrelevant', 'notApplicable', null, 'diagnostics'],
+    [
+      'passed',
+      'numeric',
+      0.95,
+      'diagnostics',
+    ],
+    [
+      'insight',
+      'metricSavings',
+      0,
+      'insights',
+    ],
+    [
+      'irrelevant',
+      'notApplicable',
+      null,
+      'diagnostics',
+    ],
     ['human', 'manual', null, 'diagnostics'],
-    ['information', 'informative', null, 'diagnostics'],
+    [
+      'information',
+      'informative',
+      null,
+      'diagnostics',
+    ],
     ['broken', 'error', null, 'insights'],
   ] as const
   const result = parseLighthouseReport(lighthouseReport({
     lighthouseVersion: '13.5.0',
-    categories: { performance: { auditRefs: modes.map(([id, , , group]) => ({ id, group })) } },
-    audits: Object.fromEntries(modes.map(([id, scoreDisplayMode, score]) => [id, {
+    categories: {
+      performance: {
+        auditRefs: modes.map(([id, , , group]) => ({ id, group })),
+      },
+    },
+    audits: Object.fromEntries(modes.map(([id, scoreDisplayMode, score]) => [
       id,
-      title: id,
-      scoreDisplayMode,
-      score,
-    }])),
+      {
+        id,
+        title: id,
+        scoreDisplayMode,
+        score,
+      },
+    ])),
   }))
   assert.equal(result._tag, 'Ok')
   if (result._tag !== 'Ok')
@@ -162,9 +218,16 @@ test('keeps native audit states out of passed checks and separates modern insigh
 })
 
 test('does not mark Total Blocking Time as a Core Web Vital', () => {
-  const result = parseLighthouseReport(lighthouseReport({ audits: {
-    'total-blocking-time': { id: 'total-blocking-time', title: 'Total Blocking Time', numericValue: 100, score: 0.95 },
-  } }))
+  const result = parseLighthouseReport(lighthouseReport({
+    audits: {
+      'total-blocking-time': {
+        id: 'total-blocking-time',
+        title: 'Total Blocking Time',
+        numericValue: 100,
+        score: 0.95,
+      },
+    },
+  }))
   assert.equal(result._tag, 'Ok')
   if (result._tag !== 'Ok')
     return
@@ -173,8 +236,21 @@ test('does not mark Total Blocking Time as a Core Web Vital', () => {
 
 test('includes non-performance category checks when a report has no Performance category', () => {
   const result = parseLighthouseReport(lighthouseReport({
-    categories: { accessibility: { auditRefs: [{ id: 'contrast' }] } },
-    audits: { contrast: { id: 'contrast', title: 'Color contrast', score: 0, scoreDisplayMode: 'binary' } },
+    categories: {
+      accessibility: {
+        auditRefs: [
+          { id: 'contrast' },
+        ],
+      },
+    },
+    audits: {
+      contrast: {
+        id: 'contrast',
+        title: 'Color contrast',
+        score: 0,
+        scoreDisplayMode: 'binary',
+      },
+    },
   }))
   assert.equal(result._tag, 'Ok')
   if (result._tag !== 'Ok')
@@ -200,8 +276,18 @@ test('retains Agentic Browsing and its native fraction excluding manual, irrelev
     ['passed', 'binary', 1, undefined],
     ['failed', 'binary', 0, undefined],
     ['human', 'manual', null, undefined],
-    ['irrelevant', 'notApplicable', null, undefined],
-    ['information', 'informative', null, undefined],
+    [
+      'irrelevant',
+      'notApplicable',
+      null,
+      undefined,
+    ],
+    [
+      'information',
+      'informative',
+      null,
+      undefined,
+    ],
     ['hidden', 'binary', 1, 'hidden'],
   ] as const
   const result = parseLighthouseReport(lighthouseReport({
@@ -214,21 +300,52 @@ test('retains Agentic Browsing and its native fraction excluding manual, irrelev
         auditRefs: modes.map(([id, , , group]) => ({ id, group, weight: 1 })),
       },
     },
-    audits: Object.fromEntries(modes.map(([id, scoreDisplayMode, score]) => [id, { id, title: id, scoreDisplayMode, score }])),
+    audits: Object.fromEntries(modes.map(([id, scoreDisplayMode, score]) => [
+      id,
+      {
+        id,
+        title: id,
+        scoreDisplayMode,
+        score,
+      },
+    ])),
   }))
   assert.equal(result._tag, 'Ok')
   if (result._tag !== 'Ok')
     return
   assert.equal(result.report.categories.agenticBrowsing?.title, 'Agentic Browsing')
-  assert.deepEqual(result.report.categoryScores['agentic-browsing'], { _tag: 'Fraction', numPassed: 1, numPassableAudits: 2, score: 0.5 })
+  assert.deepEqual(result.report.categoryScores['agentic-browsing'], {
+    _tag: 'Fraction',
+    numPassed: 1,
+    numPassableAudits: 2,
+    score: 0.5,
+  })
 })
 
 test('does not call a future explicit mode or a missing-mode error passed', () => {
   const result = parseLighthouseReport(lighthouseReport({
-    categories: { performance: { auditRefs: [{ id: 'future' }, { id: 'error' }, { id: 'historical' }] } },
+    categories: {
+      performance: {
+        auditRefs: [
+          { id: 'future' },
+          { id: 'error' },
+          { id: 'historical' },
+        ],
+      },
+    },
     audits: {
-      future: { id: 'future', title: 'Future result', score: 1, scoreDisplayMode: 'future' },
-      error: { id: 'error', title: 'Audit error', score: 1, errorMessage: 'Audit could not run' },
+      future: {
+        id: 'future',
+        title: 'Future result',
+        score: 1,
+        scoreDisplayMode: 'future',
+      },
+      error: {
+        id: 'error',
+        title: 'Audit error',
+        score: 1,
+        errorMessage: 'Audit could not run',
+      },
       historical: { id: 'historical', title: 'Historical scored check', score: 1 },
     },
   }))

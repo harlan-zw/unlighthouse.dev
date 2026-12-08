@@ -143,10 +143,14 @@ function shortenUrl(url: string) {
   try {
     const u = new URL(url)
     const path = u.pathname.split('/').pop() || u.pathname
-    return path.length > 40 ? `${path.slice(0, 37)}...` : path
+    return path.length > 40
+      ? `${path.slice(0, 37)}...`
+      : path
   }
   catch {
-    return url.length > 40 ? `${url.slice(0, 37)}...` : url
+    return url.length > 40
+      ? `${url.slice(0, 37)}...`
+      : url
   }
 }
 
@@ -221,7 +225,9 @@ const insights = computed<ToolInsight[]>(() => {
       items.push({
         type: 'warning',
         icon: 'i-heroicons-clock',
-        title: `${taskMetrics.numTasksOver500ms} extremely long task${taskMetrics.numTasksOver500ms > 1 ? 's' : ''} (>500ms)`,
+        title: `${taskMetrics.numTasksOver500ms} extremely long task${taskMetrics.numTasksOver500ms > 1
+          ? 's'
+          : ''} (>500ms)`,
         description: 'Tasks over 500ms cause significant input delay. Break these into smaller chunks using requestIdleCallback or setTimeout.',
       })
     }

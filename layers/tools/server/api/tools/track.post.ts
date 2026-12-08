@@ -4,7 +4,13 @@ import { toolCatalog } from '~~/shared/tool-catalog'
 import { trackToolUsage } from '#server/utils/analytics'
 
 const validTools = new Set<string>(toolCatalog.map(tool => tool.id))
-const validActions = new Set(['view', 'use', 'share', 'export', 'copy'] as const)
+const validActions = new Set([
+  'view',
+  'use',
+  'share',
+  'export',
+  'copy',
+] as const)
 type ToolAction = 'view' | 'use' | 'share' | 'export' | 'copy'
 
 function parseToolId(value: unknown): ToolId {

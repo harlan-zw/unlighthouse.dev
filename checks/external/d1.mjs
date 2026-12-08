@@ -46,7 +46,9 @@ export default defineExternalCheck({
       // is the cheapest read on what people came here to do.
       topQueries24h: (await d1Query(context, `SELECT tool, query, COUNT(*) n, COUNT(DISTINCT session_id) sessions FROM tool_lookups WHERE created_at >= ${day} AND query != '' GROUP BY tool, query ORDER BY n DESC LIMIT 10`)),
       sessions24h: (await d1Query(context, `SELECT COUNT(DISTINCT session_id) sessions FROM tool_lookups WHERE created_at >= ${day} AND session_id IS NOT NULL`))[0],
-      users: has('users') ? (await d1Query(context, `SELECT COUNT(*) total, COALESCE(SUM(created_at >= ${day}), 0) new_24h FROM users`))[0] : null,
+      users: has('users')
+        ? (await d1Query(context, `SELECT COUNT(*) total, COALESCE(SUM(created_at >= ${day}), 0) new_24h FROM users`))[0]
+        : null,
     }
     return evidence.feedbackOpenComments.length || Number(evidence.feedbackTotals?.down_24h) > 0
       ? warn('Feedback needs attention.', evidence)

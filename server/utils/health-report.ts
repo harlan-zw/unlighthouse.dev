@@ -67,7 +67,9 @@ async function readMetrics(db: D1Database, nowSeconds: number): Promise<Probe<He
       FROM tool_lookups WHERE created_at >= ? GROUP BY tool ORDER BY errors DESC, lookups DESC LIMIT ?`).bind(dayAgo, TOP_TOOLS),
   ]).then(results => ({ _tag: 'ok' as const, results })).catch((error: unknown) => ({
     _tag: 'error' as const,
-    message: error instanceof Error ? error.message : String(error),
+    message: error instanceof Error
+      ? error.message
+      : String(error),
   }))
 
   if (batch._tag === 'error')
@@ -92,7 +94,9 @@ async function readMetrics(db: D1Database, nowSeconds: number): Promise<Probe<He
 /** The release identity `@harlan-zw/nuxt-sentry` resolved for this build. */
 function sentryRelease(): string | null {
   const { target } = useRuntimeConfig().public.nuxtSentry as SentryRuntimeConfig
-  return target._tag === 'enabled' ? target.release : null
+  return target._tag === 'enabled'
+    ? target.release
+    : null
 }
 
 export default async function readHealthReport(event: H3Event, now: Date): Promise<HealthResponse> {
@@ -112,6 +116,8 @@ export default async function readHealthReport(event: H3Event, now: Date): Promi
       from: new Date((nowSeconds - DAY_SECONDS) * 1000).toISOString(),
       to: now.toISOString(),
     },
-    metrics: database._tag === 'ok' ? database.value : null,
+    metrics: database._tag === 'ok'
+      ? database.value
+      : null,
   }
 }

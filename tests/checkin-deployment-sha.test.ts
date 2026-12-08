@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -14,7 +13,12 @@ function git(root: string, ...args: string[]) {
 
 function commit(root: string, message: string, date: string) {
   git(root, 'add', '-A')
-  execFileSync('git', ['commit', '--allow-empty', '-m', message], {
+  execFileSync('git', [
+    'commit',
+    '--allow-empty',
+    '-m',
+    message,
+  ], {
     cwd: root,
     env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
   })
@@ -51,7 +55,9 @@ it('derives approxDeployedSha from origin/main, not the checked-out branch', asy
   fakeWrangler(root)
 
   try {
-    const { report } = await runExternalChecks([deployment], { required: ['site.deployment'] }, {
+    const { report } = await runExternalChecks([deployment], {
+      required: ['site.deployment'],
+    }, {
       rootDir: root,
       env: { ...process.env },
     })
@@ -82,7 +88,9 @@ it('fetches origin/main so a lagging local ref reports the deployed sha', async 
   fakeWrangler(root, '2026-09-25T00:00:00Z')
 
   try {
-    const { report } = await runExternalChecks([deployment], { required: ['site.deployment'] }, {
+    const { report } = await runExternalChecks([deployment], {
+      required: ['site.deployment'],
+    }, {
       rootDir: root,
       env: { ...process.env },
     })
@@ -106,7 +114,9 @@ it('reports a null approxDeployedSha when origin/main is missing', async () => {
   fakeWrangler(root)
 
   try {
-    const { report } = await runExternalChecks([deployment], { required: ['site.deployment'] }, {
+    const { report } = await runExternalChecks([deployment], {
+      required: ['site.deployment'],
+    }, {
       rootDir: root,
       env: { ...process.env },
     })
@@ -130,7 +140,9 @@ it('reports a null approxDeployedSha when created_on is missing', async () => {
   fakeWrangler(root, null)
 
   try {
-    const { report } = await runExternalChecks([deployment], { required: ['site.deployment'] }, {
+    const { report } = await runExternalChecks([deployment], {
+      required: ['site.deployment'],
+    }, {
       rootDir: root,
       env: { ...process.env },
     })

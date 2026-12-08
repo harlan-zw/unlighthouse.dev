@@ -20,6 +20,11 @@ export default defineExternalCheck({
       maxAgeMs: 60_000,
       now: context.clock(),
     })
-    return 'evidence' in result ? { ...result, evidence: { ...result.evidence, report } } : result
+    return 'evidence' in result
+      ? {
+          ...result,
+          evidence: { ...result.evidence, report },
+        }
+      : result
   },
 })

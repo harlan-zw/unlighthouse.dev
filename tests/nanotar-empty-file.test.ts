@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import { realpathSync } from 'node:fs'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -12,7 +11,12 @@ const nuxtBuildCacheEntry = realpathSync(createRequire(import.meta.url).resolve(
 const { createTar, parseTar } = createRequire(nuxtBuildCacheEntry)('nanotar')
 
 test('build-cache restore round-trips a zero-size file entry without crashing writeFile', async () => {
-  const tar = createTar([{ name: 'empty.js', data: new Uint8Array(0) }])
+  const tar = createTar([
+    {
+      name: 'empty.js',
+      data: new Uint8Array(0),
+    },
+  ])
   const [item] = parseTar(tar)
 
   assert.ok(item.data instanceof Uint8Array)

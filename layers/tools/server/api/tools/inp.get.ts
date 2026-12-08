@@ -9,7 +9,9 @@ import { parsePsiFieldData } from '../../utils/web-vitals'
 const cachedHandler = defineCachedHandler(async (event) => {
   const query = getQuery(event)
   const url = await validateUrl(query.url as string)
-  const strategy = (query.strategy === 'desktop' ? 'desktop' : 'mobile') as 'mobile' | 'desktop'
+  const strategy = (query.strategy === 'desktop'
+    ? 'desktop'
+    : 'mobile') as 'mobile' | 'desktop'
 
   const results = await trackToolRequest(event, { tool: 'inp', url, strategy }, async () => {
     const result = await fetchPSI(event, url, strategy)
@@ -101,7 +103,9 @@ const cachedHandler = defineCachedHandler(async (event) => {
         displayValue: audit.displayValue || '',
         score: audit.score,
         savings: audit.details?.overallSavingsMs
-          ? { ms: Math.round(audit.details.overallSavingsMs) }
+          ? {
+              ms: Math.round(audit.details.overallSavingsMs),
+            }
           : null,
       }
     })

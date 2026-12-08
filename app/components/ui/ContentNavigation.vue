@@ -87,7 +87,10 @@ const props = withDefaults(defineProps<ContentNavigationProps<T>>(), {
 const emits = defineEmits<ContentNavigationEmits>()
 const slots = defineSlots<ContentNavigationSlots<T>>()
 const _config = _appConfig as AppConfig & { ui: { contentNavigation: Partial<typeof theme> } }
-const contentNavigation = tv({ extend: tv(theme), ...(_config.ui?.contentNavigation || {}) })
+const contentNavigation = tv({
+  extend: tv(theme),
+  ...(_config.ui?.contentNavigation || {}),
+})
 
 const rootProps = useForwardPropsEmits(reactivePick(props, 'collapsible', 'disabled', 'type'), emits)
 

@@ -31,19 +31,32 @@ function escapeHtml(value: string): string {
 function tokenStyle(token: ShjToken): string {
   const light = contentRangiTheme.light.tokens[token]
   const dark = contentRangiTheme.dark.tokens[token]
-  const color = light && dark && light !== dark ? `light-dark(${light},${dark})` : light ?? dark
-  return [color ? `color:${color}` : '', token === 'cmnt' ? 'font-style:italic' : ''].filter(Boolean).join(';')
+  const color = light && dark && light !== dark
+    ? `light-dark(${light},${dark})`
+    : light ?? dark
+  return [
+    color
+      ? `color:${color}`
+      : '',
+    token === 'cmnt'
+      ? 'font-style:italic'
+      : '',
+  ].filter(Boolean).join(';')
 }
 
 export function highlightCode(code: string, lang: string): HighlightedCode {
   const requestedLanguage = lang.toLowerCase().replace(/[^a-z0-9-]/g, '') || 'plain'
-  const language = requestedLanguage === 'dotenv' || requestedLanguage === 'env' ? 'ini' : requestedLanguage
+  const language = requestedLanguage === 'dotenv' || requestedLanguage === 'env'
+    ? 'ini'
+    : requestedLanguage
   const html = tokenize(code, { lang: language }).map((token) => {
     const value = escapeHtml(token.text)
     if (!token.type)
       return value
     const style = tokenStyle(token.type)
-    return style ? `<span style="${style}">${value}</span>` : value
+    return style
+      ? `<span style="${style}">${value}</span>`
+      : value
   }).join('')
 
   return {

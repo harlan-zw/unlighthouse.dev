@@ -25,7 +25,9 @@ globals.validateUrl = async (value: string) => value
 globals.trackToolRequest = async (_event: unknown, _metadata: unknown, run: () => Promise<unknown>) => run()
 
 const goodLab = {
-  categories: { performance: { score: 1 } },
+  categories: {
+    performance: { score: 1 },
+  },
   audits: {
     'largest-contentful-paint': { numericValue: 1000, score: 1 },
     'cumulative-layout-shift': { numericValue: 0.02, score: 1 },
@@ -66,7 +68,10 @@ test('the checker retains origin fallback and refuses an assessment with an unkn
     originLoadingExperience: {
       ...goodField,
       id: 'https://example.com',
-      metrics: { ...goodField.metrics, CUMULATIVE_LAYOUT_SHIFT_SCORE: { percentile: 5, category: 'UNKNOWN' } },
+      metrics: {
+        ...goodField.metrics,
+        CUMULATIVE_LAYOUT_SHIFT_SCORE: { percentile: 5, category: 'UNKNOWN' },
+      },
     },
   })
   const { default: handler } = await import('../layers/tools/server/api/tools/cwv-check.get.ts')

@@ -47,7 +47,9 @@ export default defineEventHandler(async (event) => {
     sessionMap.get(fb.sessionId)!.feedback.push(fb)
   }
 
-  const journeys = [...sessionMap.entries()]
+  const journeys = [
+    ...sessionMap.entries(),
+  ]
     .slice(0, 50)
     .map(([sessionId, data]) => ({
       sessionId,

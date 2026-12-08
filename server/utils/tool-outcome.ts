@@ -14,7 +14,9 @@ function getErrorCode(error: unknown): string | null {
 
   const candidate = error as { statusCode?: unknown, status?: unknown, code?: unknown }
   const code = candidate.statusCode ?? candidate.status ?? candidate.code
-  return typeof code === 'string' || typeof code === 'number' ? String(code) : null
+  return typeof code === 'string' || typeof code === 'number'
+    ? String(code)
+    : null
 }
 
 export async function runWithToolOutcome<T>(
@@ -28,9 +30,13 @@ export async function runWithToolOutcome<T>(
     .catch(error => ({ _tag: 'Err' as const, error }))
 
   await record({
-    status: result._tag === 'Ok' ? 'success' : 'error',
+    status: result._tag === 'Ok'
+      ? 'success'
+      : 'error',
     durationMs: Math.max(0, now() - startedAt),
-    errorCode: result._tag === 'Err' ? getErrorCode(result.error) : null,
+    errorCode: result._tag === 'Err'
+      ? getErrorCode(result.error)
+      : null,
   })
 
   if (result._tag === 'Err')

@@ -87,7 +87,9 @@ async function processSingleUrl(
   return {
     url,
     status: 'success',
-    performance: performanceScore !== undefined ? Math.round(performanceScore * 100) : null,
+    performance: performanceScore !== undefined
+      ? Math.round(performanceScore * 100)
+      : null,
     lcp: extractMetric(audits, 'largest-contentful-paint'),
     cls: extractMetric(audits, 'cumulative-layout-shift'),
     fcp: extractMetric(audits, 'first-contentful-paint'),
@@ -109,19 +111,25 @@ export default defineHandler(async (event) => {
   }
 
   // Normalize and dedupe URLs
-  const urls = [...new Set(
-    body.urls
-      .map(u => typeof u === 'string' ? u.trim() : '')
-      .filter(u => u.length > 0)
-      .slice(0, MAX_URLS)
-      .map(normalizeUrl),
-  )]
+  const urls = [
+    ...new Set(
+      body.urls
+        .map(u => typeof u === 'string'
+          ? u.trim()
+          : '')
+        .filter(u => u.length > 0)
+        .slice(0, MAX_URLS)
+        .map(normalizeUrl),
+    ),
+  ]
 
   if (urls.length === 0) {
     throw createError({ statusCode: 400, message: 'At least one valid URL is required' })
   }
 
-  const strategy = body.device === 'desktop' ? 'desktop' : 'mobile'
+  const strategy = body.device === 'desktop'
+    ? 'desktop'
+    : 'mobile'
 
   await trackToolUsage(event, 'bulk-pagespeed', 'use')
 
@@ -154,7 +162,12 @@ export default defineHandler(async (event) => {
     // Update status to processing
     const idx = urls.indexOf(url)
     results[idx]!.status = 'processing'
-    await sendEvent({ type: 'status', url, status: 'processing', index: idx })
+    await sendEvent({
+      type: 'status',
+      url,
+      status: 'processing',
+      index: idx,
+    })
 
     // Process the URL
     const result = await processSingleUrl(event, url, strategy).catch(err => ({
@@ -195,7 +208,13 @@ export default defineHandler(async (event) => {
       needsWorkCount: successfulResults.filter(r => (r.performance || 0) >= 50 && (r.performance || 0) < 90).length,
       poorCount: successfulResults.filter(r => (r.performance || 0) < 50).length,
     }
-    await sendEvent({ type: 'complete', results, summary, device: strategy, timestamp: Date.now() })
+    await sendEvent({
+      type: 'complete',
+      results,
+      summary,
+      device: strategy,
+      timestamp: Date.now(),
+    })
   }
 
   event.waitUntil(sendResults().catch((error: unknown) => {

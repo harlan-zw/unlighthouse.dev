@@ -32,15 +32,30 @@ export type PsiFieldData = FieldData & { source: FieldSource }
 
 /** PSI includes a URL record and a separate origin record. Never mix their measurements. */
 export function parsePsiFieldData(result: { loadingExperience?: Record<string, unknown>, originLoadingExperience?: Record<string, unknown> }, url: string, device: 'mobile' | 'desktop'): PsiFieldData | null {
-  for (const [scope, experience] of [['url', result.loadingExperience], ['origin', result.originLoadingExperience]] as const) {
+  for (const [scope, experience] of [
+    ['url', result.loadingExperience],
+    ['origin', result.originLoadingExperience],
+  ] as const) {
     const field = parseFieldData(experience)
     if (!field)
       continue
-    const resolvedScope = experience?.origin_fallback === true ? 'origin' : scope
-    const sourceUrl = typeof experience?.id === 'string' ? experience.id : resolvedScope === 'origin' ? new URL(url).origin : url
+    const resolvedScope = experience?.origin_fallback === true
+      ? 'origin'
+      : scope
+    const sourceUrl = typeof experience?.id === 'string'
+      ? experience.id
+      : resolvedScope === 'origin'
+        ? new URL(url).origin
+        : url
     return {
       ...field,
-      source: { provider: 'CrUX', scope: resolvedScope, url: sourceUrl, device, collectionPeriod: { _tag: 'Rolling', days: 28 } },
+      source: {
+        provider: 'CrUX',
+        scope: resolvedScope,
+        url: sourceUrl,
+        device,
+        collectionPeriod: { _tag: 'Rolling', days: 28 },
+      },
     }
   }
   return null
@@ -147,5 +162,7 @@ export function parseFieldData(loadingExperience: Record<string, unknown> | unde
 
   // A metrics object with nothing recognisable in it is the same as no field
   // data, and saying so keeps "we have data" from meaning "we have a shape".
-  return Object.values(field).some(Boolean) ? field : null
+  return Object.values(field).some(Boolean)
+    ? field
+    : null
 }

@@ -16,7 +16,9 @@ export function handleStaticProbe404(event: H3Event): string | undefined {
 
   setResponseStatus(event, 404, 'Not Found')
   setResponseHeaders(event, STATIC_PROBE_404_HEADERS)
-  return event.req.method === 'HEAD' ? '' : 'Not Found'
+  return event.req.method === 'HEAD'
+    ? ''
+    : 'Not Found'
 }
 
 export default defineEventHandler((event) => {

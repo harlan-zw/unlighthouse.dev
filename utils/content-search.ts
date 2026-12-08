@@ -20,13 +20,17 @@ function scoreEntry(entry: ContentSearchEntry, query: string, terms: string[]): 
   if (!terms.every(term => haystack.includes(term)))
     return
 
-  return (title === query ? 1000 : 0)
-    + (title.includes(query) ? 500 : 0)
-    + terms.filter(term => title.includes(term)).length * 50
-    + terms.filter(term => ancestors.includes(term)).length * 15
-    + terms.filter(term => path.includes(term)).length * 5
-    + terms.filter(term => content.includes(term)).length
-    - entry.level
+  return (title === query
+    ? 1000
+    : 0)
+  + (title.includes(query)
+    ? 500
+    : 0)
+  + terms.filter(term => title.includes(term)).length * 50
+  + terms.filter(term => ancestors.includes(term)).length * 15
+  + terms.filter(term => path.includes(term)).length * 5
+  + terms.filter(term => content.includes(term)).length
+  - entry.level
 }
 
 export function searchContentEntries(
@@ -43,7 +47,11 @@ export function searchContentEntries(
   return entries
     .flatMap((entry) => {
       const score = scoreEntry(entry, query, terms)
-      return score === undefined ? [] : [{ entry, score }]
+      return score === undefined
+        ? []
+        : [
+            { entry, score },
+          ]
     })
     .sort((a, b) => b.score - a.score || a.entry.level - b.entry.level || a.entry.title.localeCompare(b.entry.title))
     .slice(0, limit)

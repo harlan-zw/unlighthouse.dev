@@ -101,7 +101,7 @@ Tested URL for both lab runs: `https://unlighthouse.dev/`.
 PSI mobile captured 15 September 2026 at 19:26 GMT+10: origin field assessment passed, LCP 1.8s, CLS 0.03, INP N/A; latest 28-day period.
 PSI lab: score 48, LCP 5.9s, TBT 700ms, CLS 0, Lighthouse 13.4.1, Moto G Power emulation, Slow 4G, HeadlessChromium 151.0.7922.173.
 Local run: 2026-09-15T09:28:02.976Z; score 66, LCP 4.5s, TBT 140ms, CLS 0.001.
-Local runtime: Node.js 24.18.0, Lighthouse 13.4.1, HeadlessChrome 153.0.0.0; default mobile simulation, CPU 4×, RTT 150ms, throughput 1638.4 Kbps.
+Local runtime: [Node.js](https://nodejs.org) 24.18.0, Lighthouse 13.4.1, HeadlessChrome 153.0.0.0; default mobile simulation, CPU 4×, RTT 150ms, throughput 1638.4 Kbps.
 Raw report JSON/HTML, `local-observation.json`, PSI observation and annotated capture manifest are private under `~/scratch/unlighthouse-content-refresh/`.
 These reports are illustrative observations, not repeated benchmarks, causal evidence, or proof of accuracy differences.
 
@@ -147,7 +147,7 @@ Its default zoom added a modal trigger; Nuxt Image generated unnecessary doubled
 The pilot opts out per image with provider="none" and :zoom="false". Installed none provider returns the original URL unchanged.
 Root authorized optional image.providers.none registration in nuxt.config.ts after the unregistered provider returned HTTP500. The installed module resolves the built-in none provider. The default provider remains unchanged; only pilot images select none. No shared component changed. Native figures/captions and direct full-size links remain.
 Fresh humanized HTTP: 200, current prose, three figures/captions and explicit caption line breaks. Image src/srcset resolve to original PNG paths without IPX; modal trigger attributes are absent. Root verified browser currentSrc, both themes and navigation against the production Worker.
-Article markdownlint (file-local native-tag allowlist), case-police, route/config ESLint and full typecheck passed. Existing test suite: 203 passed. Full production build passed with the authorized private process-only GitHub token. See build evidence below.
+Article markdownlint (file-local native-tag allowlist), case-police, route/config [ESLint](https://eslint.org) and full typecheck passed. Existing test suite: 203 passed. Full production build passed with the authorized private process-only [GitHub](https://github.com) token. See build evidence below.
 Preview uses the coordinator's private dev-layer for local native-binding resolution; this is not a production configuration change.
 
 Comark retained old content during this preview session after Markdown edits. Restarting the task server regenerated current content. Inspect a changed sentence before accepting rendered evidence.

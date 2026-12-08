@@ -102,8 +102,16 @@ const chartData = computed(() => {
   const points = history.map((h, i) => {
     const val = h.ttfb75 || 0
     const x = (i / (history.length - 1)) * 100
-    const y = val > 0 ? 100 - ((val - minValue) / (maxValue - minValue)) * 100 : null
-    return { x, y, value: val, date: h.date, collectionEnd: h.collectionEnd }
+    const y = val > 0
+      ? 100 - ((val - minValue) / (maxValue - minValue)) * 100
+      : null
+    return {
+      x,
+      y,
+      value: val,
+      date: h.date,
+      collectionEnd: h.collectionEnd,
+    }
   })
 
   const goodY = 100 - ((def.good - minValue) / (maxValue - minValue)) * 100
@@ -125,7 +133,9 @@ const chartPath = computed(() => {
   const validPoints = chartData.value.points.filter(p => p.y !== null)
   if (validPoints.length < 2)
     return ''
-  return validPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ')
+  return validPoints.map((p, i) => `${i === 0
+    ? 'M'
+    : 'L'} ${p.x} ${p.y}`).join(' ')
 })
 
 const chartAreaPath = computed(() => {
@@ -134,7 +144,9 @@ const chartAreaPath = computed(() => {
   const validPoints = chartData.value.points.filter(p => p.y !== null)
   if (validPoints.length < 2)
     return ''
-  const linePath = validPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ')
+  const linePath = validPoints.map((p, i) => `${i === 0
+    ? 'M'
+    : 'L'} ${p.x} ${p.y}`).join(' ')
   const lastX = validPoints.at(-1)!.x
   const firstX = validPoints[0]!.x
   return `${linePath} L ${lastX} 100 L ${firstX} 100 Z`
@@ -154,11 +166,26 @@ const ttfbFactors = [
 ]
 
 const ttfbTips = [
-  { icon: 'i-heroicons-cloud', label: 'Use a CDN', desc: 'Serve content closer to users', link: '/learn-lighthouse/lcp/slow-server-response' },
-  { icon: 'i-heroicons-archive-box', label: 'Enable server caching', desc: 'Cache database queries and pages', link: '/learn-lighthouse/lcp/slow-server-response' },
+  {
+    icon: 'i-heroicons-cloud',
+    label: 'Use a CDN',
+    desc: 'Serve content closer to users',
+    link: '/learn-lighthouse/lcp/slow-server-response',
+  },
+  {
+    icon: 'i-heroicons-archive-box',
+    label: 'Enable server caching',
+    desc: 'Cache database queries and pages',
+    link: '/learn-lighthouse/lcp/slow-server-response',
+  },
   { icon: 'i-heroicons-circle-stack', label: 'Optimize database', desc: 'Index queries, use connection pooling' },
   { icon: 'i-heroicons-bolt', label: 'Use HTTP/2 or HTTP/3', desc: 'Modern protocols reduce latency' },
-  { icon: 'i-heroicons-arrow-uturn-left', label: 'Reduce redirects', desc: 'Each redirect adds round-trip time', link: '/learn-lighthouse/lcp/redirects' },
+  {
+    icon: 'i-heroicons-arrow-uturn-left',
+    label: 'Reduce redirects',
+    desc: 'Each redirect adds round-trip time',
+    link: '/learn-lighthouse/lcp/redirects',
+  },
 ]
 </script>
 

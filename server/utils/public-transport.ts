@@ -13,7 +13,10 @@ export interface PublicDestination {
 
 /** Missing records in one family are allowed. Resolver failures never permit a fetch. */
 export async function resolvePublicHostname(hostname: string): Promise<string[]> {
-  const answers = await Promise.allSettled([resolve4(hostname), resolve6(hostname)])
+  const answers = await Promise.allSettled([
+    resolve4(hostname),
+    resolve6(hostname),
+  ])
   const addresses: string[] = []
   for (const answer of answers) {
     if (answer.status === 'fulfilled') {
@@ -49,14 +52,18 @@ export async function fetchPublicDestination(url: URL, init: RequestInit, destin
   headers.delete('transfer-encoding')
 
   return new Promise<Response>((resolve, reject) => {
-    const request = url.protocol === 'https:' ? httpsRequest : httpRequest
+    const request = url.protocol === 'https:'
+      ? httpsRequest
+      : httpRequest
     const requestOptions: RequestOptions & { autoSelectFamily: boolean } = {
       method: init.method ?? 'GET',
       headers: Object.fromEntries(headers),
       signal: init.signal ?? undefined,
       agent: false,
       autoSelectFamily: false,
-      servername: isIP(url.hostname.replace(/^\[|\]$/g, '')) ? '' : url.hostname,
+      servername: isIP(url.hostname.replace(/^\[|\]$/g, ''))
+        ? ''
+        : url.hostname,
       // No second DNS lookup occurs between validation and connection.
       lookup: (_hostname, _options, callback) => callback(null, destination.address, destination.family),
     }
@@ -78,12 +85,20 @@ export async function fetchPublicDestination(url: URL, init: RequestInit, destin
         return
       }
       const encoding = responseHeaders.get('content-encoding')
-      const decoder = encoding === 'gzip' ? createGunzip() : encoding === 'br' ? createBrotliDecompress() : encoding === 'deflate' ? createInflate() : null
+      const decoder = encoding === 'gzip'
+        ? createGunzip()
+        : encoding === 'br'
+          ? createBrotliDecompress()
+          : encoding === 'deflate'
+            ? createInflate()
+            : null
       if (decoder) {
         incoming.on('error', error => decoder.destroy(error))
         decoder.on('close', () => incoming.destroy())
       }
-      const body = Readable.toWeb(decoder ? incoming.pipe(decoder) : incoming) as ReadableStream<Uint8Array>
+      const body = Readable.toWeb(decoder
+        ? incoming.pipe(decoder)
+        : incoming) as ReadableStream<Uint8Array>
       resolve(new Response(body, { status, headers: responseHeaders }))
     })
     outgoing.on('error', reject)

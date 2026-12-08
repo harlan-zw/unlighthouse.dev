@@ -110,12 +110,18 @@ function headersToRecord(headers: unknown): Record<string, string> {
 }
 
 function readTimestamp(value: unknown): number {
-  const parsed = typeof value === 'string' || typeof value === 'number' ? new Date(value).getTime() : Number.NaN
-  return Number.isFinite(parsed) ? parsed : 0
+  const parsed = typeof value === 'string' || typeof value === 'number'
+    ? new Date(value).getTime()
+    : Number.NaN
+  return Number.isFinite(parsed)
+    ? parsed
+    : 0
 }
 
 function readNumber(value: unknown, fallback = 0): number {
-  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+  return typeof value === 'number' && Number.isFinite(value)
+    ? value
+    : fallback
 }
 
 /**
@@ -143,20 +149,34 @@ export function parseHar(input: string | object): ParseHarResult {
 
   const rawEntries = (log.entries as Array<Record<string, any> | null>).filter(entry => !!entry?.request)
 
-  const version = typeof log.version === 'string' ? log.version : '1.2'
-  const pages = (Array.isArray(log.pages) ? log.pages : []).map((page: any) => ({
+  const version = typeof log.version === 'string'
+    ? log.version
+    : '1.2'
+  const pages = (Array.isArray(log.pages)
+    ? log.pages
+    : []).map((page: any) => ({
     id: String(page?.id ?? ''),
     title: page?.title || 'Untitled',
     onLoad: readNumber(page?.pageTimings?.onLoad),
   }))
 
-  const firstStarted = rawEntries.length ? readTimestamp(rawEntries[0]?.startedDateTime) : 0
+  const firstStarted = rawEntries.length
+    ? readTimestamp(rawEntries[0]?.startedDateTime)
+    : 0
 
   const typeMap = new Map<string, { count: number, size: number }>()
   const statusMap = new Map<number, number>()
   const domainMap = new Map<string, { count: number, size: number }>()
   const protocolMap = new Map<string, number>()
-  const phases = { blocked: 0, dns: 0, connect: 0, ssl: 0, send: 0, wait: 0, receive: 0 }
+  const phases = {
+    blocked: 0,
+    dns: 0,
+    connect: 0,
+    ssl: 0,
+    send: 0,
+    wait: 0,
+    receive: 0,
+  }
   let cacheHits = 0
   let cacheMisses = 0
   let totalSize = 0
@@ -187,10 +207,16 @@ export function parseHar(input: string | object): ParseHarResult {
     totalTransferSize += xferSize
 
     // Resource type
-    const mimeType = typeof entry.response?.content?.mimeType === 'string' ? entry.response.content.mimeType : ''
-    const type = getResourceType(mimeType, typeof entry._resourceType === 'string' ? entry._resourceType : undefined)
+    const mimeType = typeof entry.response?.content?.mimeType === 'string'
+      ? entry.response.content.mimeType
+      : ''
+    const type = getResourceType(mimeType, typeof entry._resourceType === 'string'
+      ? entry._resourceType
+      : undefined)
 
-    const url = typeof entry.request?.url === 'string' ? entry.request.url : ''
+    const url = typeof entry.request?.url === 'string'
+      ? entry.request.url
+      : ''
     const domain = readDomain(url)
 
     // Cache
@@ -202,11 +228,17 @@ export function parseHar(input: string | object): ParseHarResult {
       cacheMisses++
 
     // Protocol
-    const httpVersion = typeof entry.request?.httpVersion === 'string' ? entry.request.httpVersion : ''
+    const httpVersion = typeof entry.request?.httpVersion === 'string'
+      ? entry.request.httpVersion
+      : ''
     const protocol = String(
       entry._protocol
       || entry.connection
-      || (httpVersion.includes('2') ? 'h2' : httpVersion.includes('3') ? 'h3' : 'http/1.1'),
+      || (httpVersion.includes('2')
+        ? 'h2'
+        : httpVersion.includes('3')
+          ? 'h3'
+          : 'http/1.1'),
     )
 
     // Aggregate type
@@ -249,7 +281,9 @@ export function parseHar(input: string | object): ParseHarResult {
 
     return {
       url,
-      method: typeof entry.request?.method === 'string' ? entry.request.method : '',
+      method: typeof entry.request?.method === 'string'
+        ? entry.request.method
+        : '',
       status,
       type,
       size: contentSize,
@@ -306,7 +340,9 @@ export function parseHar(input: string | object): ParseHarResult {
       cacheStats: {
         hits: cacheHits,
         misses: cacheMisses,
-        hitRate: totalCounted > 0 ? cacheHits / totalCounted : 0,
+        hitRate: totalCounted > 0
+          ? cacheHits / totalCounted
+          : 0,
       },
       protocolBreakdown,
     },

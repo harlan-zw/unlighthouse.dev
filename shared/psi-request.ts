@@ -34,7 +34,9 @@ function readUpstreamStatus(error: unknown): number | null {
   const candidate = error as { response?: { status?: unknown }, status?: unknown, statusCode?: unknown }
   const status = candidate.response?.status ?? candidate.status ?? candidate.statusCode
 
-  return typeof status === 'number' && status >= 100 && status <= 599 ? status : null
+  return typeof status === 'number' && status >= 100 && status <= 599
+    ? status
+    : null
 }
 
 /**

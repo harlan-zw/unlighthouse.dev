@@ -21,7 +21,15 @@ export function wrangler(context, args) {
 }
 
 export async function d1Query(context, sql) {
-  const output = await wrangler(context, ['d1', 'execute', 'DB', '--remote', '--json', '--command', sql])
+  const output = await wrangler(context, [
+    'd1',
+    'execute',
+    'DB',
+    '--remote',
+    '--json',
+    '--command',
+    sql,
+  ])
   const statement = output[0]
   if (!statement?.success)
     throw new Error('D1 query did not succeed.')
@@ -42,7 +50,12 @@ export async function revListBefore(context, date, ref) {
         // Missing or unreachable remote is ignorable: the stale local ref stays the fallback.
       })
     }
-    return await command(context, 'git', ['rev-list', '-1', `--before=${date}`, ref]) || null
+    return await command(context, 'git', [
+      'rev-list',
+      '-1',
+      `--before=${date}`,
+      ref,
+    ]) || null
   }
   catch {
     return null
@@ -55,12 +68,14 @@ export function deployment(context) {
     const latest = [...deployments].sort((a, b) => String(b.created_on).localeCompare(String(a.created_on)))[0]
     if (!latest)
       throw new Error('Worker deployment is missing.')
-    return { value: {
-      id: latest.id,
-      createdOn: latest.created_on,
-      versionId: latest.versions?.find(version => version.percentage === 100)?.version_id ?? null,
-      message: latest.annotations?.['workers/message'] ?? null,
-      approxDeployedSha: await revListBefore(context, latest.created_on, 'origin/main'),
-    } }
+    return {
+      value: {
+        id: latest.id,
+        createdOn: latest.created_on,
+        versionId: latest.versions?.find(version => version.percentage === 100)?.version_id ?? null,
+        message: latest.annotations?.['workers/message'] ?? null,
+        approxDeployedSha: await revListBefore(context, latest.created_on, 'origin/main'),
+      },
+    }
   })
 }

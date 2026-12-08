@@ -98,7 +98,9 @@ function getEndOfDayTimestamp(): number {
  */
 function requestRateLimitStore(event: H3Event): RateLimitStore | null {
   const env = getWorkerEnv<{ DB: RateLimitDatabase }>(event)
-  return env?.DB ? createRateLimitStore(env.DB) : null
+  return env?.DB
+    ? createRateLimitStore(env.DB)
+    : null
 }
 
 export function getRequestIp(event: H3Event): string {

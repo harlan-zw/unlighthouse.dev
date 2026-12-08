@@ -79,7 +79,10 @@ function pageWhoseBodyAborts(): Response {
       controller.error(Object.assign(new Error('connection reset mid-body'), { name: 'TypeError' }))
     },
   })
-  return new Response(stream, { status: 200, headers: { 'content-type': 'text/html' } })
+  return new Response(stream, {
+    status: 200,
+    headers: { 'content-type': 'text/html' },
+  })
 }
 
 test('answers 502 with an ignored message when the document fetch fails', async () => {
@@ -90,7 +93,9 @@ test('answers 502 with an ignored message when the document fetch fails', async 
 
   try {
     await assert.rejects(
-      handler({ query: { url: 'https://example.com/' } } as unknown as Parameters<typeof handler>[0]),
+      handler({
+        query: { url: 'https://example.com/' },
+      } as unknown as Parameters<typeof handler>[0]),
       isExpectedUpstreamAnswer(502),
     )
   }
@@ -105,7 +110,9 @@ test('answers 502 with an ignored message when the document body aborts mid-stre
 
   try {
     await assert.rejects(
-      handler({ query: { url: 'https://example.com/' } } as unknown as Parameters<typeof handler>[0]),
+      handler({
+        query: { url: 'https://example.com/' },
+      } as unknown as Parameters<typeof handler>[0]),
       isExpectedUpstreamAnswer(502),
     )
   }
@@ -130,7 +137,9 @@ test('answers 502 with an ignored message when the reachability probe finds the 
 
   try {
     await assert.rejects(
-      handler({ query: { url: 'https://example.com/' } } as unknown as Parameters<typeof handler>[0]),
+      handler({
+        query: { url: 'https://example.com/' },
+      } as unknown as Parameters<typeof handler>[0]),
       isExpectedUpstreamAnswer(502),
     )
   }
@@ -143,12 +152,17 @@ test('answers 502 with an ignored message when the reachability probe finds the 
 test('answers 413 with an ignored message when the page is past the byte cap', async () => {
   const realFetch = globalThis.fetch
   globalThis.fetch = (async () => {
-    return new Response(new Uint8Array(MAX_BODY_BYTES + 1), { status: 200, headers: { 'content-type': 'text/html' } })
+    return new Response(new Uint8Array(MAX_BODY_BYTES + 1), {
+      status: 200,
+      headers: { 'content-type': 'text/html' },
+    })
   }) as typeof fetch
 
   try {
     await assert.rejects(
-      handler({ query: { url: 'https://example.com/' } } as unknown as Parameters<typeof handler>[0]),
+      handler({
+        query: { url: 'https://example.com/' },
+      } as unknown as Parameters<typeof handler>[0]),
       isExpectedUpstreamAnswer(413),
     )
   }
@@ -160,13 +174,17 @@ test('answers 413 with an ignored message when the page is past the byte cap', a
 test('refuses document contact when DNS includes a private address', async () => {
   const realFetch = globalThis.fetch
   let contacted = false
-  globals.fixtureDns = { 'dummy.example': ['93.184.216.34', '127.0.0.1'] }
+  globals.fixtureDns = {
+    'dummy.example': ['93.184.216.34', '127.0.0.1'],
+  }
   globalThis.fetch = async () => {
     contacted = true
     return new Response('dummy document')
   }
   try {
-    await assert.rejects(handler({ query: { url: 'https://dummy.example/' } } as unknown as Parameters<typeof handler>[0]), isExpectedUpstreamAnswer(502))
+    await assert.rejects(handler({
+      query: { url: 'https://dummy.example/' },
+    } as unknown as Parameters<typeof handler>[0]), isExpectedUpstreamAnswer(502))
     assert.equal(contacted, false)
   }
   finally {
@@ -178,13 +196,17 @@ test('refuses document contact when DNS includes a private address', async () =>
 test('keeps a private DNS resource unmeasured without contacting it', async () => {
   const realFetch = globalThis.fetch
   const contacted: string[] = []
-  globals.fixtureDns = { 'resource.example': ['10.0.0.1'] }
+  globals.fixtureDns = {
+    'resource.example': ['10.0.0.1'],
+  }
   globalThis.fetch = async (input) => {
     contacted.push(String(input))
     return new Response('<html><script src="https://resource.example/app.js"></script></html>')
   }
   try {
-    const result = await handler({ query: { url: 'https://dummy.example/' } } as unknown as Parameters<typeof handler>[0])
+    const result = await handler({
+      query: { url: 'https://dummy.example/' },
+    } as unknown as Parameters<typeof handler>[0])
     assert.equal(result.complete, false)
     assert.deepEqual(contacted, ['https://dummy.example/'])
   }

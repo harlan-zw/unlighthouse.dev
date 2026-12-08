@@ -20,7 +20,9 @@ const bottom = computed(() => {
     ? groups
     : groups.map((group: any) => ({
         ...group,
-        children: group.title.toLowerCase().includes(term) ? group.children : group.children?.filter((link: any) => link.title.toLowerCase().includes(term)),
+        children: group.title.toLowerCase().includes(term)
+          ? group.children
+          : group.children?.filter((link: any) => link.title.toLowerCase().includes(term)),
       })).filter((group: any) => group.children?.length || group.title.toLowerCase().includes(term))
 })
 </script>

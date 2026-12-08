@@ -66,11 +66,15 @@ export interface HealthSummary {
 }
 
 function count(value: unknown): number {
-  return typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : 0
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.round(value)
+    : 0
 }
 
 function optional(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : null
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.round(value)
+    : null
 }
 
 /**
@@ -139,15 +143,21 @@ export const HEALTH_THRESHOLDS = {
 const SEVERITY: Record<HealthStatus, number> = { GREEN: 0, AMBER: 1, RED: 2 }
 
 function worst(a: HealthStatus, b: HealthStatus): HealthStatus {
-  return SEVERITY[b] > SEVERITY[a] ? b : a
+  return SEVERITY[b] > SEVERITY[a]
+    ? b
+    : a
 }
 
 function percent(part: number, whole: number): string {
-  return whole > 0 ? `${Math.round((part / whole) * 100)}%` : '0%'
+  return whole > 0
+    ? `${Math.round((part / whole) * 100)}%`
+    : '0%'
 }
 
 function plural(count: number, singular: string, pluralForm: string): string {
-  return `${count} ${count === 1 ? singular : pluralForm}`
+  return `${count} ${count === 1
+    ? singular
+    : pluralForm}`
 }
 
 /**
@@ -203,7 +213,9 @@ function toolFindings(tools: HealthMetrics['tools']): { findings: Finding[], war
       continue
     }
     findings.push({
-      status: rate >= HEALTH_THRESHOLDS.redErrorRate ? 'RED' : 'AMBER',
+      status: rate >= HEALTH_THRESHOLDS.redErrorRate
+        ? 'RED'
+        : 'AMBER',
       message: `Tool ${tool.tool} errored on ${share} across ${tool.errorQueries} targets`,
     })
   }
@@ -225,7 +237,9 @@ function toolFindings(tools: HealthMetrics['tools']): { findings: Finding[], war
   // The tools wrap PageSpeed Insights, which is slow by nature, so duration is a
   // warning with the average alongside it rather than a verdict on its own.
   if (last24h.slow > 0) {
-    const average = last24h.avgDurationMs === null ? '' : `, average ${Math.round(last24h.avgDurationMs / 100) / 10}s`
+    const average = last24h.avgDurationMs === null
+      ? ''
+      : `, average ${Math.round(last24h.avgDurationMs / 100) / 10}s`
     warnings.push(`${plural(last24h.slow, 'lookup', 'lookups')} of ${last24h.statused} took over ${HEALTH_THRESHOLDS.slowDurationMs / 1000}s${average}, slowest ${last24h.maxDurationMs}ms`)
   }
 
@@ -244,12 +258,18 @@ export function summarizeHealth(input: HealthInput): HealthSummary {
   const metrics = input.database.value
   const feedback = feedbackFindings(metrics.feedback)
   const tools = toolFindings(metrics.tools)
-  const findings = [...tools.findings, ...feedback.findings]
+  const findings = [
+    ...tools.findings,
+    ...feedback.findings,
+  ]
 
   return {
     // Red first, so the top line of any report is the worst thing that is true.
     status: findings.reduce<HealthStatus>((carry, finding) => worst(carry, finding.status), 'GREEN'),
     reasons: [...findings].sort((a, b) => SEVERITY[b.status] - SEVERITY[a.status]).map(finding => finding.message),
-    warnings: [...tools.warnings, ...feedback.warnings],
+    warnings: [
+      ...tools.warnings,
+      ...feedback.warnings,
+    ],
   }
 }

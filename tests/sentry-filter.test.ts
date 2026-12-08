@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import type { ErrorReport, ReportPolicy } from '@harlan-zw/nuxt-sentry/server'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -18,9 +17,15 @@ import {
 } from '../shared/sentry.ts'
 
 const upstreamErrors = [
-  Object.assign(new Error('rate limited'), { response: { status: 429 } }),
-  Object.assign(new Error('bad request'), { response: { status: 400 } }),
-  Object.assign(new Error('fetch failed'), { response: { status: 500 } }),
+  Object.assign(new Error('rate limited'), {
+    response: { status: 429 },
+  }),
+  Object.assign(new Error('bad request'), {
+    response: { status: 400 },
+  }),
+  Object.assign(new Error('fetch failed'), {
+    response: { status: 500 },
+  }),
   new Error('fetch failed'),
 ]
 
@@ -79,26 +84,31 @@ const clientPolicy: ReportPolicy = {
     },
   ],
   dropBreadcrumbMessages: [],
-  denyUrls: [{
-    _tag: 'pattern',
-    source: CARBONADS_VENDOR_ORIGIN_RE.source,
-    flags: CARBONADS_VENDOR_ORIGIN_RE.flags,
-  }, {
-    _tag: 'pattern',
-    source: VENDOR_FRAME_FETCH_FAILURE_DENY_RE.source,
-    flags: VENDOR_FRAME_FETCH_FAILURE_DENY_RE.flags,
-  }],
+  denyUrls: [
+    {
+      _tag: 'pattern',
+      source: CARBONADS_VENDOR_ORIGIN_RE.source,
+      flags: CARBONADS_VENDOR_ORIGIN_RE.flags,
+    },
+    {
+      _tag: 'pattern',
+      source: VENDOR_FRAME_FETCH_FAILURE_DENY_RE.source,
+      flags: VENDOR_FRAME_FETCH_FAILURE_DENY_RE.flags,
+    },
+  ],
   secretKeys: [],
 }
 
 function errorReport(type: string, value: string, frames: Array<{ filename: string }>): ErrorReport {
   return {
     exception: {
-      values: [{
-        type,
-        value,
-        stacktrace: { frames },
-      }],
+      values: [
+        {
+          type,
+          value,
+          stacktrace: { frames },
+        },
+      ],
     },
   }
 }
@@ -107,11 +117,13 @@ test('drops the controlled npm rate limit and keeps unrelated failures', () => {
   const policy: ReportPolicy = {
     ...clientPolicy,
     scope: 'server',
-    ignoreErrors: [{
-      _tag: 'pattern',
-      source: EXPECTED_UPSTREAM_FAILURE_MESSAGE_RE.source,
-      flags: EXPECTED_UPSTREAM_FAILURE_MESSAGE_RE.flags,
-    }],
+    ignoreErrors: [
+      {
+        _tag: 'pattern',
+        source: EXPECTED_UPSTREAM_FAILURE_MESSAGE_RE.source,
+        flags: EXPECTED_UPSTREAM_FAILURE_MESSAGE_RE.flags,
+      },
+    ],
   }
   const report = errorReport('Error', 'npm downloads are rate limited right now. Try again later.', [])
 
@@ -134,7 +146,9 @@ test('drops the app manifest fetch failure that carries no stack', () => {
 })
 
 test('keeps the same failure when a stack names site code', () => {
-  const report = errorReport('TypeError', 'Failed to fetch', [{ filename: 'https://unlighthouse.dev/_nuxt/entry.js' }])
+  const report = errorReport('TypeError', 'Failed to fetch', [
+    { filename: 'https://unlighthouse.dev/_nuxt/entry.js' },
+  ])
 
   assert.deepEqual(decideReport(report, undefined, clientPolicy), { _tag: 'send' })
 })
@@ -171,11 +185,15 @@ test('keeps a vendored fetch failure that names one site chunk frame', () => {
 test('drops the host suffixed fetch failure whose frames are anonymous', () => {
   const report: ErrorReport = {
     exception: {
-      values: [{
-        type: 'TypeError',
-        value: 'Failed to fetch (selnor.fun)',
-        stacktrace: { frames: [{}] },
-      }],
+      values: [
+        {
+          type: 'TypeError',
+          value: 'Failed to fetch (selnor.fun)',
+          stacktrace: {
+            frames: [{}],
+          },
+        },
+      ],
     },
   }
 
@@ -189,11 +207,15 @@ test('drops the host suffixed fetch failure whose frames are anonymous', () => {
 test('keeps a site origin fetch failure whose frames are anonymous', () => {
   const report: ErrorReport = {
     exception: {
-      values: [{
-        type: 'TypeError',
-        value: 'Failed to fetch (https://unlighthouse.dev/_api/measure)',
-        stacktrace: { frames: [{}] },
-      }],
+      values: [
+        {
+          type: 'TypeError',
+          value: 'Failed to fetch (https://unlighthouse.dev/_api/measure)',
+          stacktrace: {
+            frames: [{}],
+          },
+        },
+      ],
     },
   }
 
@@ -213,11 +235,17 @@ test('drops the og-image fetch failure a visitor probe raises', () => {
   for (const value of probes) {
     const report: ErrorReport = {
       exception: {
-        values: [{
-          type: 'Error',
-          value,
-          stacktrace: { frames: [{ filename: 'https://unlighthouse.dev/_nuxt/server/chunks/resolve.js' }] },
-        }],
+        values: [
+          {
+            type: 'Error',
+            value,
+            stacktrace: {
+              frames: [
+                { filename: 'https://unlighthouse.dev/_nuxt/server/chunks/resolve.js' },
+              ],
+            },
+          },
+        ],
       },
     }
 
@@ -230,11 +258,17 @@ test('drops the og-image fetch failure a visitor probe raises', () => {
 test('keeps the og-image meta miss a real page raises', () => {
   const report: ErrorReport = {
     exception: {
-      values: [{
-        type: 'Error',
-        value: '[Nuxt OG Image] No <meta property="og:image"> found on /guide.',
-        stacktrace: { frames: [{ filename: 'https://unlighthouse.dev/_nuxt/server/chunks/resolve.js' }] },
-      }],
+      values: [
+        {
+          type: 'Error',
+          value: '[Nuxt OG Image] No <meta property="og:image"> found on /guide.',
+          stacktrace: {
+            frames: [
+              { filename: 'https://unlighthouse.dev/_nuxt/server/chunks/resolve.js' },
+            ],
+          },
+        },
+      ],
     },
   }
 
@@ -248,7 +282,9 @@ test('drops the plain-http network error that carries no stack', () => {
 })
 
 test('keeps the same network error when a stack names site code', () => {
-  const report = errorReport('NetworkError', 'A network error occurred.', [{ filename: 'https://unlighthouse.dev/_nuxt/entry.js' }])
+  const report = errorReport('NetworkError', 'A network error occurred.', [
+    { filename: 'https://unlighthouse.dev/_nuxt/entry.js' },
+  ])
 
   assert.deepEqual(decideReport(report, undefined, clientPolicy), { _tag: 'send' })
 })
@@ -262,7 +298,9 @@ test('drops the DOMException network error that carries no stack', () => {
 })
 
 test('keeps the DOMException network error when a stack names site code', () => {
-  const report = errorReport('Error', 'NetworkError: A network error occurred.', [{ filename: 'https://unlighthouse.dev/_nuxt/entry.js' }])
+  const report = errorReport('Error', 'NetworkError: A network error occurred.', [
+    { filename: 'https://unlighthouse.dev/_nuxt/entry.js' },
+  ])
 
   assert.deepEqual(decideReport(report, undefined, clientPolicy), { _tag: 'send' })
 })
@@ -271,7 +309,13 @@ test('keeps the DOMException network error when a stack names site code', () => 
 function nonErrorRejectionReport(type: string, value: string, frames: Array<{ filename: string }> = []): ErrorReport {
   return {
     exception: {
-      values: [{ type, value, stacktrace: { frames } }],
+      values: [
+        {
+          type,
+          value,
+          stacktrace: { frames },
+        },
+      ],
     },
   }
 }
@@ -280,11 +324,13 @@ function nonErrorRejectionReport(type: string, value: string, frames: Array<{ fi
 function carbonAdsFailureReport(): ErrorReport {
   return {
     exception: {
-      values: [{
-        type: 'TypeError',
-        value: 'null is not an object (evaluating \'document.getElementById("_carbonads_js").src\')',
-        stacktrace: { frames: [] },
-      }],
+      values: [
+        {
+          type: 'TypeError',
+          value: 'null is not an object (evaluating \'document.getElementById("_carbonads_js").src\')',
+          stacktrace: { frames: [] },
+        },
+      ],
     },
   }
 }
@@ -307,7 +353,9 @@ test('keeps the same rejection when a stack names site code', () => {
   const report = nonErrorRejectionReport(
     'UnhandledRejection',
     'Object captured as promise rejection with keys: [object has no keys]',
-    [{ filename: 'https://unlighthouse.dev/_nuxt/entry.js' }],
+    [
+      { filename: 'https://unlighthouse.dev/_nuxt/entry.js' },
+    ],
   )
 
   assert.deepEqual(decideReport(report, undefined, clientPolicy), { _tag: 'send' })
@@ -322,11 +370,17 @@ test('drops the carbon ads element failure an ad blocker raises', () => {
 test('keeps a site defect whose null element read never names the carbon ad', () => {
   const report: ErrorReport = {
     exception: {
-      values: [{
-        type: 'TypeError',
-        value: 'Cannot read properties of null (reading \'src\')',
-        stacktrace: { frames: [{ filename: 'https://unlighthouse.dev/_nuxt/entry.js' }] },
-      }],
+      values: [
+        {
+          type: 'TypeError',
+          value: 'Cannot read properties of null (reading \'src\')',
+          stacktrace: {
+            frames: [
+              { filename: 'https://unlighthouse.dev/_nuxt/entry.js' },
+            ],
+          },
+        },
+      ],
     },
   }
 
@@ -341,15 +395,19 @@ test('keeps a site defect whose null element read never names the carbon ad', ()
 function carbonAdsChromeFailureReport(): ErrorReport {
   return {
     exception: {
-      values: [{
-        type: 'TypeError',
-        value: 'Cannot read properties of null (reading \'src\')',
-        stacktrace: {
-          frames: [{
-            filename: 'https://cdn.carbonads.com/carbon.js?serve=CW7DTKJL&placement=unlighthousedev',
-          }],
+      values: [
+        {
+          type: 'TypeError',
+          value: 'Cannot read properties of null (reading \'src\')',
+          stacktrace: {
+            frames: [
+              {
+                filename: 'https://cdn.carbonads.com/carbon.js?serve=CW7DTKJL&placement=unlighthousedev',
+              },
+            ],
+          },
         },
-      }],
+      ],
     },
   }
 }

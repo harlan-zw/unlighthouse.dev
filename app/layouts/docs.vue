@@ -8,8 +8,14 @@ const route = useRoute()
 const navOpen = ref(false)
 const version = computed(() => docsVersion(route.path))
 const { data: versionPaths } = await useAsyncData('docs-version-paths', async () => {
-  const [stable, beta] = await Promise.all([queryCollection('root').select('path').all(), queryCollection('beta').select('path').all()])
-  return [...stable, ...beta].map(page => page.path)
+  const [stable, beta] = await Promise.all([
+    queryCollection('root').select('path').all(),
+    queryCollection('beta').select('path').all(),
+  ])
+  return [
+    ...stable,
+    ...beta,
+  ].map(page => page.path)
 }, {
   default: () => [],
   // Real docs pages are prerendered at build time; skip loading both collection
@@ -22,7 +28,10 @@ function changeVersion(value: unknown) {
   if (value === 'stable' || value === 'beta')
     return navigateTo(switchDocsVersion(route.path, value, versionPaths.value || []))
 }
-const versions = [{ label: '0.x stable', value: 'stable' }, { label: 'v1 beta', value: 'beta' }]
+const versions = [
+  { label: '0.x stable', value: 'stable' },
+  { label: 'v1 beta', value: 'beta' },
+]
 const versionAriaLabel = computed(() => `Documentation version: ${versions.find(v => v.value === version.value)?.label || version.value}`)
 const navigation = inject<Ref<any[]>>('navigation')
 

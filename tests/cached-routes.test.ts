@@ -37,7 +37,15 @@ registerHooks({
 
 const { state } = await import('./fixtures/cache-boundaries.ts')
 const { fetchPSI } = await import('../server/utils/psi.ts')
-const tools = ['cwv-check', 'pagespeed-insights', 'inp', 'page-size', 'cls', 'lcp', 'page-weight'] as const
+const tools = [
+  'cwv-check',
+  'pagespeed-insights',
+  'inp',
+  'page-size',
+  'cls',
+  'lcp',
+  'page-weight',
+] as const
 const handlers = new Map<string, (event: H3Event) => unknown>()
 for (const tool of tools) {
   const { default: handler } = await import(`../layers/tools/server/api/tools/${tool}.get.ts`)
@@ -49,8 +57,18 @@ const { buildStatsPayload } = await import('../server/api/stats.json.ts')
 const { buildStatsSummaryPayload } = await import('../server/api/stats/summary.json.ts')
 
 function event(path: string, ip = '203.0.113.1', db?: object) {
-  const req = new Request(`https://local.test${path}`, { headers: { 'cf-connecting-ip': ip } })
-  Object.assign(req, { runtime: { cloudflare: { env: db ? { DB: db } : {} } } })
+  const req = new Request(`https://local.test${path}`, {
+    headers: { 'cf-connecting-ip': ip },
+  })
+  Object.assign(req, {
+    runtime: {
+      cloudflare: {
+        env: db
+          ? { DB: db }
+          : {},
+      },
+    },
+  })
   return new H3Event(req)
 }
 
@@ -87,7 +105,9 @@ test('versioned last-commit lookups honor file and branch cold and warm', async 
 test('releases honor body=false and limit=1 cold and warm without poisoning defaults', async () => {
   for (let repeat = 0; repeat < 2; repeat++) {
     const result = await json(releases, event('/api/github/releases?body=false&limit=1'))
-    assert.deepEqual(result.releases, [{ name: 'v2', publishedAt: null }])
+    assert.deepEqual(result.releases, [
+      { name: 'v2', publishedAt: null },
+    ])
   }
   const defaults = await json(releases, event('/api/github/releases'))
   assert.deepEqual(defaults.releases, [
@@ -128,7 +148,9 @@ for (const tool of tools) {
 }
 
 test('a 40-second PageSpeed lookup succeeds and is cached', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
+  t.mock.timers.enable({
+    apis: ['setTimeout', 'Date'],
+  })
   state.delay = 40_000
   const before = state.psiCalls
   const request = event('/raw')
@@ -144,7 +166,9 @@ test('a 40-second PageSpeed lookup succeeds and is cached', async (t) => {
 
 for (const tool of tools.filter(tool => tool !== 'page-weight')) {
   test(`${tool} permits a 40-second cold PageSpeed result and caches it`, async (t) => {
-    t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
+    t.mock.timers.enable({
+      apis: ['setTimeout', 'Date'],
+    })
     state.delay = 40_000
     const before = state.psiCalls
     const path = `/api/tools/${tool}?url=https://example.com/slow-${tool}`
@@ -162,7 +186,10 @@ for (const tool of tools.filter(tool => tool !== 'page-weight')) {
 }
 
 function statsRequest(path: string) {
-  return { req: new Request(`https://local.test${path}`), context: {} }
+  return {
+    req: new Request(`https://local.test${path}`),
+    context: {},
+  }
 }
 
 // The CI build failed with NUXT_B1024 after the Actions GitHub token went stale:
@@ -172,7 +199,10 @@ function statsRequest(path: string) {
 // the build. Live requests keep failing fast, so the SWR cache never pins a
 // degraded snapshot past its revalidate.
 test('stats degrade when upstream route data fails during prerender', async () => {
-  const payload = await buildStatsPayload({ prerendering: true, request: statsRequest('/api/stats.json') })
+  const payload = await buildStatsPayload({
+    prerendering: true,
+    request: statsRequest('/api/stats.json'),
+  })
   assert.equal(payload.stars, undefined)
   assert.equal(payload.commitCount, undefined)
   assert.equal(payload.issuesClosed, undefined)
@@ -183,18 +213,27 @@ test('stats degrade when upstream route data fails during prerender', async () =
 })
 
 test('stats summary degrades when the github route fails during prerender', async () => {
-  const payload = await buildStatsSummaryPayload({ prerendering: true, request: statsRequest('/api/stats/summary.json') })
+  const payload = await buildStatsSummaryPayload({
+    prerendering: true,
+    request: statsRequest('/api/stats/summary.json'),
+  })
   assert.equal(payload.stars, undefined)
   assert.equal(payload.downloads.totalDownloads30, 1)
 })
 
 test('stats keep failing outside prerender when upstream route data fails', async () => {
   await assert.rejects(
-    buildStatsPayload({ prerendering: false, request: statsRequest('/api/stats.json') }),
+    buildStatsPayload({
+      prerendering: false,
+      request: statsRequest('/api/stats.json'),
+    }),
     (error: { status?: number }) => error.status === 500,
   )
   await assert.rejects(
-    buildStatsSummaryPayload({ prerendering: false, request: statsRequest('/api/stats/summary.json') }),
+    buildStatsSummaryPayload({
+      prerendering: false,
+      request: statsRequest('/api/stats/summary.json'),
+    }),
     (error: { status?: number }) => error.status === 500,
   )
 })

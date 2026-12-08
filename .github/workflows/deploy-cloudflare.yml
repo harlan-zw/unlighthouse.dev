@@ -84,7 +84,7 @@ jobs:
       # deploy failed with "Release not found" on its first two runs (#76).
       # Creating a release that already exists is a no-op.
       - name: Create Sentry release
-        run: pnpm exec sentry-cli releases new "$SENTRY_RELEASE"
+        run: pnpm exec sentry release create "harlan-zw/$SENTRY_RELEASE" --project unlighthouse
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: harlan-zw
@@ -95,16 +95,18 @@ jobs:
       # `sentry.client.config.*` file exists, and this app configures Sentry
       # through `@harlan-zw/nuxt-sentry` instead. Without this step the hidden
       # client maps are never uploaded, and they ship to Cloudflare where
-      # anyone can download them. The prefix is required: sentry-cli names
+      # anyone can download them. The prefix is required: Sentry names
       # files after their path inside the given directory, and events report
       # chunks at `~/_nuxt/...`. The delete mirrors the module's own
       # `filesToDeleteAfterUpload` setting: maps are for Sentry only.
       - name: Upload client source maps to Sentry
         run: |
-          pnpm exec sentry-cli sourcemaps upload --org harlan-zw --project unlighthouse --release "$SENTRY_RELEASE" --url-prefix '~/_nuxt' .output/public/_nuxt
+          pnpm exec sentry sourcemap upload --release "$SENTRY_RELEASE" --url-prefix '~/_nuxt' .output/public/_nuxt
           find .output/public/_nuxt -name '*.map' -delete
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: harlan-zw
+          SENTRY_PROJECT: unlighthouse
           SENTRY_RELEASE: ${{ github.sha }}
 
       # Schema first, so the Worker version that needs a table never activates
@@ -139,8 +141,8 @@ jobs:
       # deploy-based issue resolution never applied. #74
       - name: Finalize Sentry release and record the deploy
         run: |
-          pnpm exec sentry-cli releases finalize "$SENTRY_RELEASE"
-          pnpm exec sentry-cli releases deploys "$SENTRY_RELEASE" new -e production
+          pnpm exec sentry release finalize "harlan-zw/$SENTRY_RELEASE"
+          pnpm exec sentry release deploy "harlan-zw/$SENTRY_RELEASE" production
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: harlan-zw

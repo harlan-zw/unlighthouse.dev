@@ -36,13 +36,17 @@ const nextLink = surroundLinks.find(link => link.rel === 'next')
 
 if (previousLink) {
   useHead({
-    link: [{ rel: 'prev', href: previousLink.href }],
+    link: [
+      { rel: 'prev', href: previousLink.href },
+    ],
   })
 }
 
 if (nextLink) {
   useHead({
-    link: [{ rel: 'next', href: nextLink.href }],
+    link: [
+      { rel: 'next', href: nextLink.href },
+    ],
   })
 }
 

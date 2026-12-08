@@ -58,7 +58,9 @@ async function mapWithLimit<T, R>(items: readonly T[], limit: number, work: (ite
   const results: R[] = Array.from({ length: items.length })
   let next = 0
 
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+  await Promise.all(Array.from({
+    length: Math.min(limit, items.length),
+  }, async () => {
     while (true) {
       const index = next++
       if (index >= items.length)
@@ -178,7 +180,9 @@ const cachedHandler = defineCachedHandler(async (event) => {
         entry: {
           url: ref.url,
           // The server's own answer beats the guess made from the tag.
-          type: classifyResource(ref.url, result.contentType) === 'other' ? ref.type : classifyResource(ref.url, result.contentType),
+          type: classifyResource(ref.url, result.contentType) === 'other'
+            ? ref.type
+            : classifyResource(ref.url, result.contentType),
           size: result.size,
         },
       }

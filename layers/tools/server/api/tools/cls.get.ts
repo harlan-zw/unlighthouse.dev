@@ -43,7 +43,9 @@ const SRC_RE = /src="([^"]+)"/
 const cachedHandler = defineCachedHandler(async (event) => {
   const query = getQuery(event)
   const url = await validateUrl(query.url as string)
-  const strategy = (query.strategy === 'desktop' ? 'desktop' : 'mobile') as 'mobile' | 'desktop'
+  const strategy = (query.strategy === 'desktop'
+    ? 'desktop'
+    : 'mobile') as 'mobile' | 'desktop'
 
   const results = await trackToolRequest(event, { tool: 'cls', url, strategy }, async () => {
     const result = await fetchPSI(event, url, strategy)
@@ -124,7 +126,9 @@ const cachedHandler = defineCachedHandler(async (event) => {
   if (unsizedImages && unsizedImages.score !== 1 && unsizedImages.details?.items?.length) {
     clsCauses.push({
       id: 'unsized-images',
-      title: `${unsizedImages.details.items.length} image${unsizedImages.details.items.length > 1 ? 's' : ''} without dimensions`,
+      title: `${unsizedImages.details.items.length} image${unsizedImages.details.items.length > 1
+        ? 's'
+        : ''} without dimensions`,
       description: 'Images without width/height attributes cause layout shifts when they load. Add explicit dimensions.',
       severity: 'high',
     })

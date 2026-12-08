@@ -5,6 +5,8 @@ export default defineExternalCheck({
   id: 'site.deployment',
   async run(context) {
     const latest = await deployment(context)
-    return latest.versionId ? pass({ latest }) : unavailable('A single deployed Worker version is unavailable.')
+    return latest.versionId
+      ? pass({ latest })
+      : unavailable('A single deployed Worker version is unavailable.')
   },
 })

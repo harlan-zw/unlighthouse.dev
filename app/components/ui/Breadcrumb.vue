@@ -7,7 +7,10 @@ import _appConfig from '#build/app.config'
 import theme from '#build/ui/breadcrumb'
 
 const _config = _appConfig as AppConfig & { ui: { breadcrumb: Partial<typeof theme> } }
-const breadcrumb = tv({ extend: tv(theme), ...(_config.ui?.breadcrumb || {}) })
+const breadcrumb = tv({
+  extend: tv(theme),
+  ...(_config.ui?.breadcrumb || {}),
+})
 
 export interface BreadcrumbItem extends Omit<LinkProps, 'raw' | 'custom'> {
   label?: string

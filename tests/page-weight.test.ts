@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
@@ -242,7 +241,10 @@ test('stops at a redirect hop that points inside a network instead of fetching i
   let calls = 0
   const outcome = await measureWith(async () => {
     calls++
-    return new Response(null, { status: 302, headers: { location: 'http://127.0.0.1/x' } })
+    return new Response(null, {
+      status: 302,
+      headers: { location: 'http://127.0.0.1/x' },
+    })
   })
 
   assert.equal(calls, 1)
@@ -257,10 +259,16 @@ test('follows a redirect to a public host and measures there', async () => {
     if (init?.method === 'HEAD') {
       headCalls++
       return headCalls === 1
-        ? new Response(null, { status: 302, headers: { location: 'https://example.org/real' } })
+        ? new Response(null, {
+            status: 302,
+            headers: { location: 'https://example.org/real' },
+          })
         : new Response(null, { status: 200 })
     }
-    return new Response(null, { status: 206, headers: { 'content-range': 'bytes 0-0/4321' } })
+    return new Response(null, {
+      status: 206,
+      headers: { 'content-range': 'bytes 0-0/4321' },
+    })
   })
 
   assert.equal(urls[1], 'https://example.org/real')
@@ -291,7 +299,10 @@ test('counts a resource the deadline cut short as unmeasured', async () => {
 test('reads a size from the range probe without downloading the body', async () => {
   const outcome = await measureWith(async (_url, init) => init?.method === 'HEAD'
     ? new Response(null, { status: 200 })
-    : new Response(null, { status: 206, headers: { 'content-range': 'bytes 0-0/12345' } }))
+    : new Response(null, {
+        status: 206,
+        headers: { 'content-range': 'bytes 0-0/12345' },
+      }))
 
   assert.ok(outcome._tag === 'measured')
   assert.equal(outcome.size, 12345)
@@ -315,7 +326,9 @@ test('stops reading once a body passes the byte cap and reports it unmeasured', 
     },
   })
 
-  const outcome = await measureWith(async () => new Response(stream, { headers: { 'content-type': 'application/octet-stream' } }))
+  const outcome = await measureWith(async () => new Response(stream, {
+    headers: { 'content-type': 'application/octet-stream' },
+  }))
 
   assert.equal(outcome._tag, 'unmeasured')
   // Six one-megabyte chunks pass the five-megabyte cap, and the stream holds
@@ -338,7 +351,9 @@ test('measures a body that stays under the byte cap', async () => {
     },
   })
 
-  const outcome = await measureWith(async () => new Response(stream, { headers: { 'content-type': 'text/plain' } }))
+  const outcome = await measureWith(async () => new Response(stream, {
+    headers: { 'content-type': 'text/plain' },
+  }))
 
   assert.ok(outcome._tag === 'measured')
   assert.equal(outcome.size, 3 * 1024 * 1024)
@@ -376,7 +391,9 @@ test('counts a chunked download without holding a copy of the body', async () =>
   globalThis.Uint8Array = CountingUint8Array as unknown as typeof Uint8Array
 
   try {
-    const outcome = await measureWith(async () => new Response(stream, { headers: { 'content-type': 'text/plain' } }))
+    const outcome = await measureWith(async () => new Response(stream, {
+      headers: { 'content-type': 'text/plain' },
+    }))
 
     if (outcome._tag !== 'measured')
       assert.fail('expected the chunked download to be measured')
@@ -550,7 +567,14 @@ test('reads the resources named by embedded content elements', () => {
 
   const urls = extractResourceRefs(html, 'https://example.com/').map(ref => ref.url)
 
-  for (const path of ['/frame.html', '/plugin.swf', '/thing.pdf', '/clip.mp4', '/poster.jpg', '/subs.vtt'])
+  for (const path of [
+    '/frame.html',
+    '/plugin.swf',
+    '/thing.pdf',
+    '/clip.mp4',
+    '/poster.jpg',
+    '/subs.vtt',
+  ])
     assert.ok(urls.includes(`https://example.com${path}`), `missing ${path}`)
 })
 

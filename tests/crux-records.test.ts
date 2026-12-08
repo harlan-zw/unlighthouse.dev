@@ -30,8 +30,18 @@ test('keeps a missing historical field percentile unavailable rather than turnin
     key: { origin: 'https://example.com', formFactor: 'PHONE' },
     collectionPeriods: [period],
     metrics: {
-      largest_contentful_paint: { histogramTimeseries: [], percentilesTimeseries: { p75s: [1500] } },
-      cumulative_layout_shift: { histogramTimeseries: [], percentilesTimeseries: { p75s: [null] } },
+      largest_contentful_paint: {
+        histogramTimeseries: [],
+        percentilesTimeseries: {
+          p75s: [1500],
+        },
+      },
+      cumulative_layout_shift: {
+        histogramTimeseries: [],
+        percentilesTimeseries: {
+          p75s: [null],
+        },
+      },
     },
   })
   assert.equal(history[0]?.lcp75, 1500)
@@ -43,7 +53,12 @@ test('drops an invalid current percentile instead of supplying it to an assessme
   const current = normalizeCruxCurrent({
     key: { origin: 'https://example.com', formFactor: 'PHONE' },
     collectionPeriod: period,
-    metrics: { cumulative_layout_shift: { histogram: [], percentiles: { p75: 'NaN' } } },
+    metrics: {
+      cumulative_layout_shift: {
+        histogram: [],
+        percentiles: { p75: 'NaN' },
+      },
+    },
   })
   assert.equal(current.cls, undefined)
 })
@@ -61,15 +76,29 @@ test('retains origin fallback identity, collection period, device and raw CLS un
     requests.push(options.body)
     if (options.body.url)
       throw createError({ statusCode: 404 })
-    return { record: {
-      key: { origin: 'https://example.com', formFactor: 'DESKTOP' },
-      collectionPeriod: period,
-      metrics: { cumulative_layout_shift: { percentiles: { p75: '0.05' }, histogram: [{ density: 0.9 }, { density: 0.08 }, { density: 0.02 }] } },
-    } }
+    return {
+      record: {
+        key: { origin: 'https://example.com', formFactor: 'DESKTOP' },
+        collectionPeriod: period,
+        metrics: {
+          cumulative_layout_shift: {
+            percentiles: { p75: '0.05' },
+            histogram: [
+              { density: 0.9 },
+              { density: 0.08 },
+              { density: 0.02 },
+            ],
+          },
+        },
+      },
+    }
   }
   const { default: handler } = await import('../layers/tools/server/api/crux/metric.post.ts')
   const result = await handler({} as never)
-  assert.deepEqual(requests, [{ formFactor: 'DESKTOP', url: 'https://example.com/article' }, { formFactor: 'DESKTOP', origin: 'https://example.com' }])
+  assert.deepEqual(requests, [
+    { formFactor: 'DESKTOP', url: 'https://example.com/article' },
+    { formFactor: 'DESKTOP', origin: 'https://example.com' },
+  ])
   assert.equal(result.p75, 0.05)
   assert.deepEqual(result.source, {
     provider: 'CrUX',

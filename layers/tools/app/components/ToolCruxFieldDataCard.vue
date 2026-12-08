@@ -54,7 +54,9 @@ const comparison = computed(() => {
   const lab = props.labValue
 
   // For CLS, values are small decimals
-  const threshold = props.metric === 'cls' ? 0.02 : lab * 0.15
+  const threshold = props.metric === 'cls'
+    ? 0.02
+    : lab * 0.15
 
   if (fieldP75 > lab + threshold) {
     return {

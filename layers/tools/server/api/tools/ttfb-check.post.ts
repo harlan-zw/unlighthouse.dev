@@ -85,7 +85,9 @@ export default defineEventHandler(async (event): Promise<TTFBCheckResponse> => {
 
   // Fetch lab data if requested
   const labPromise = includeLab
-    ? fetchPSI(event, normalized, formFactor === 'DESKTOP' ? 'desktop' : 'mobile').catch((error) => {
+    ? fetchPSI(event, normalized, formFactor === 'DESKTOP'
+        ? 'desktop'
+        : 'mobile').catch((error) => {
         console.warn('[ttfb-check] Optional lab data unavailable', error)
         return null
       })
@@ -94,7 +96,9 @@ export default defineEventHandler(async (event): Promise<TTFBCheckResponse> => {
   const [cruxCurrent, cruxHistoryResult, labResult] = await trackToolRequest(event, {
     tool: 'ttfb-checker',
     url: normalized,
-    strategy: formFactor === 'DESKTOP' ? 'desktop' : 'mobile',
+    strategy: formFactor === 'DESKTOP'
+      ? 'desktop'
+      : 'mobile',
   }, () => Promise.all([
     cruxCurrentPromise,
     cruxHistoryPromise,
@@ -129,7 +133,9 @@ export default defineEventHandler(async (event): Promise<TTFBCheckResponse> => {
   let history: NormalizedCrUXHistoryResult[] | null = null
   if (cruxHistoryResult?.record) {
     const historyData = normaliseCruxHistory(cruxHistoryResult.record)
-    history = historyData.length > 0 ? historyData : null
+    history = historyData.length > 0
+      ? historyData
+      : null
   }
 
   // Process lab data

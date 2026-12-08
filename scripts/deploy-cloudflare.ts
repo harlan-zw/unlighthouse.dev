@@ -41,12 +41,20 @@ async function main(): Promise<void> {
     secrets: resolvedSecrets.secrets,
     use: secretsPath => runCommand(
       resolve(process.cwd(), 'node_modules/.bin/wrangler'),
-      ['deploy', '--secrets-file', secretsPath, '--tag', versionTag],
+      [
+        'deploy',
+        '--secrets-file',
+        secretsPath,
+        '--tag',
+        versionTag,
+      ],
     ),
   })
 }
 
 main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.stack : String(error))
+  console.error(error instanceof Error
+    ? error.stack
+    : String(error))
   process.exitCode = 1
 })

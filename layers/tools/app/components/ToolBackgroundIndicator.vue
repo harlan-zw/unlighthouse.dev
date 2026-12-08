@@ -19,12 +19,14 @@ watch(requestStatuses, (current, previous) => {
         description: `Results for ${request.url}`,
         icon: 'i-heroicons-check-circle',
         color: 'success',
-        actions: [{
-          label: 'View Results',
-          onClick: async () => {
-            await navigateTo(request.path)
+        actions: [
+          {
+            label: 'View Results',
+            onClick: async () => {
+              await navigateTo(request.path)
+            },
           },
-        }],
+        ],
       })
     }
     else {

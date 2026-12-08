@@ -93,9 +93,13 @@ export function normaliseCruxHistory(data: CrUXHistoryResult): NormalizedCrUXHis
   })
 
   function normaliseP75(segment: number | string | null, i: number) {
-    const value = typeof segment === 'string' ? Number.parseFloat(segment) : segment
+    const value = typeof segment === 'string'
+      ? Number.parseFloat(segment)
+      : segment
     return {
-      value: typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined,
+      value: typeof value === 'number' && Number.isFinite(value) && value >= 0
+        ? value
+        : undefined,
       date: dates[i],
     }
   }
@@ -115,7 +119,9 @@ export function normaliseCruxHistory(data: CrUXHistoryResult): NormalizedCrUXHis
     const needsImprovement = histogramTimeseries[1]?.densities || []
     const poor = histogramTimeseries[2]?.densities || []
 
-    const clean = (v: number | string) => Number.isFinite(Number(v)) ? Number(v) : undefined
+    const clean = (v: number | string) => Number.isFinite(Number(v))
+      ? Number(v)
+      : undefined
 
     return {
       good: good.map(clean),
@@ -136,7 +142,13 @@ export function normaliseCruxHistory(data: CrUXHistoryResult): NormalizedCrUXHis
   const inpStart = inp.findIndex(v => v.value !== undefined)
   const fcpStart = fcp.findIndex(v => v.value !== undefined)
   const ttfbStart = ttfb.findIndex(v => v.value !== undefined)
-  const indexes = [clsStart, lcpStart, inpStart, fcpStart, ttfbStart].filter(i => i > -1)
+  const indexes = [
+    clsStart,
+    lcpStart,
+    inpStart,
+    fcpStart,
+    ttfbStart,
+  ].filter(i => i > -1)
 
   if (!indexes.length)
     return []
@@ -196,7 +208,9 @@ function buildCruxPayload(url: string, mode: 'origin' | 'url', formFactor: FormF
 
   if (mode === 'origin') {
     // Normalize to origin only (strip path)
-    const parsed = new URL(url.startsWith('http') ? url : `https://${url}`)
+    const parsed = new URL(url.startsWith('http')
+      ? url
+      : `https://${url}`)
     payload.origin = `${parsed.protocol}//${parsed.host}`
   }
   else {
@@ -271,13 +285,21 @@ export interface NormalizedCrUXCurrentResult {
 function normalizeMetric(metric: CrUXMetric | undefined): { p75: number, good: number, needsImprovement: number, poor: number } | undefined {
   if (!metric)
     return undefined
-  const p75 = typeof metric.percentiles.p75 === 'string' ? Number.parseFloat(metric.percentiles.p75) : metric.percentiles.p75
+  const p75 = typeof metric.percentiles.p75 === 'string'
+    ? Number.parseFloat(metric.percentiles.p75)
+    : metric.percentiles.p75
   if (!Number.isFinite(p75) || p75 < 0)
     return undefined
   const histogram = metric.histogram || []
-  const good = typeof histogram[0]?.density === 'string' ? Number.parseFloat(histogram[0].density) : (histogram[0]?.density || 0)
-  const needsImprovement = typeof histogram[1]?.density === 'string' ? Number.parseFloat(histogram[1].density) : (histogram[1]?.density || 0)
-  const poor = typeof histogram[2]?.density === 'string' ? Number.parseFloat(histogram[2].density) : (histogram[2]?.density || 0)
+  const good = typeof histogram[0]?.density === 'string'
+    ? Number.parseFloat(histogram[0].density)
+    : (histogram[0]?.density || 0)
+  const needsImprovement = typeof histogram[1]?.density === 'string'
+    ? Number.parseFloat(histogram[1].density)
+    : (histogram[1]?.density || 0)
+  const poor = typeof histogram[2]?.density === 'string'
+    ? Number.parseFloat(histogram[2].density)
+    : (histogram[2]?.density || 0)
   return { p75, good, needsImprovement, poor }
 }
 

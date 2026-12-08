@@ -27,7 +27,9 @@ export default defineEventHandler(async (event) => {
         HAVING lookup_count >= 2
       )
     `),
-    db.select({ total: sql<number>`count(*)`.as('total') }).from(toolLookups),
+    db.select({
+      total: sql<number>`count(*)`.as('total'),
+    }).from(toolLookups),
   ])
 
   const statsByTool = Object.fromEntries(

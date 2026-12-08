@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { assessPsiFieldData, formatMetricValue, getRating, parseFieldData, parsePsiFieldData } from '../layers/tools/server/utils/web-vitals.ts'
@@ -25,7 +24,9 @@ describe('parseFieldData', () => {
   })
 
   it('returns null when metrics exist but none are recognised', () => {
-    assert.equal(parseFieldData(loadingExperience({ SOME_FUTURE_METRIC: { percentile: 10 } })), null)
+    assert.equal(parseFieldData(loadingExperience({
+      SOME_FUTURE_METRIC: { percentile: 10 },
+    })), null)
   })
 
   it('reads INP from CrUX with its distribution', () => {
@@ -95,7 +96,9 @@ describe('PSI field source and assessment', () => {
   it('does not fill partial URL field measurements with another origin population', () => {
     const field = parsePsiFieldData({
       loadingExperience: loadingExperience({ INTERACTION_TO_NEXT_PAINT: INP_GOOD }),
-      originLoadingExperience: loadingExperience({ LARGEST_CONTENTFUL_PAINT_MS: { percentile: 1000 } }),
+      originLoadingExperience: loadingExperience({
+        LARGEST_CONTENTFUL_PAINT_MS: { percentile: 1000 },
+      }),
     }, 'https://example.com/article', 'mobile')
     assert.equal(field?.source.scope, 'url')
     assert.equal(field?.lcp, null)

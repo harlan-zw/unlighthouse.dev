@@ -31,10 +31,16 @@ function toggleAudit(id: string) {
 
 function getSavings(audit: LighthouseAudit): string | null {
   const parts = getAuditSavings(audit).map(({ metric, value, unit }) => {
-    const formatted = unit === 'bytes' ? formatBytes(value) : unit === 'ms' ? `${value} ms` : `${value}`
+    const formatted = unit === 'bytes'
+      ? formatBytes(value)
+      : unit === 'ms'
+        ? `${value} ms`
+        : `${value}`
     return `${metric}: ${formatted}`
   })
-  return parts.length ? parts.join(' · ') : null
+  return parts.length
+    ? parts.join(' · ')
+    : null
 }
 
 function getAuditColor(audit: LighthouseAudit): string {

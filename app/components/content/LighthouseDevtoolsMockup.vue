@@ -8,7 +8,15 @@ const metrics = [
 ]
 
 const score = 92
-const tabs = ['Elements', 'Console', 'Sources', 'Network', 'Performance', 'Lighthouse', 'Application']
+const tabs = [
+  'Elements',
+  'Console',
+  'Sources',
+  'Network',
+  'Performance',
+  'Lighthouse',
+  'Application',
+]
 </script>
 
 <template>

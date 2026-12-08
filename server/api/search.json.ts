@@ -27,7 +27,13 @@ export default defineCachedHandler(async (event) => {
     queryCollectionSearchSections(event, 'learnLighthouse'),
   ])
 
-  return [...root, ...beta.map(entry => ({ ...entry, title: `${entry.title} (v1 beta)` })), ...glossary, ...learnLighthouse, ...toolSearchSections]
+  return [
+    ...root,
+    ...beta.map(entry => ({ ...entry, title: `${entry.title} (v1 beta)` })),
+    ...glossary,
+    ...learnLighthouse,
+    ...toolSearchSections,
+  ]
 }, {
   maxAge: 60 * 60 * 24,
   swr: true,
