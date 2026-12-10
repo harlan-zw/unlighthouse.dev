@@ -36,7 +36,12 @@ export function assessFieldCoreWebVitalRatings(ratings: Partial<Record<CoreWebVi
     return { _tag: 'Unavailable', reason: 'missing-required-metrics', ...coverage }
   if (measured.some(metric => ratings[metric] === 'unknown'))
     return { _tag: 'Unavailable', reason: 'unknown-rating', ...coverage }
-  return { _tag: goodMetricCount === measured.length ? 'Passed' : 'Failed', ...coverage }
+  return {
+    _tag: goodMetricCount === measured.length
+      ? 'Passed'
+      : 'Failed',
+    ...coverage,
+  }
 }
 
 const goodThresholds = { lcp: 2500, cls: 0.1, inp: 200 } as const
@@ -50,5 +55,10 @@ export function assessFieldCoreWebVitals(measurements: FieldMeasurements): Field
   const coverage = { goodMetricCount, measuredMetricCount: measured.length, missingMetrics }
   if (!measured.includes('lcp') || !measured.includes('cls'))
     return { _tag: 'Unavailable', reason: 'missing-required-metrics', ...coverage }
-  return { _tag: goodMetricCount === measured.length ? 'Passed' : 'Failed', ...coverage }
+  return {
+    _tag: goodMetricCount === measured.length
+      ? 'Passed'
+      : 'Failed',
+    ...coverage,
+  }
 }

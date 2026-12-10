@@ -1,10 +1,30 @@
 <script setup lang="ts">
 // LCP phases with educational descriptions
 const phases = [
-  { id: 'ttfb', label: 'TTFB', color: '#3b82f6', description: 'Server responds' },
-  { id: 'loadDelay', label: 'Discovery', color: '#8b5cf6', description: 'Find LCP resource' },
-  { id: 'loadDuration', label: 'Download', color: '#06b6d4', description: 'Fetch the image' },
-  { id: 'renderDelay', label: 'Render', color: '#f59e0b', description: 'Paint to screen' },
+  {
+    id: 'ttfb',
+    label: 'TTFB',
+    color: '#3b82f6',
+    description: 'Server responds',
+  },
+  {
+    id: 'loadDelay',
+    label: 'Discovery',
+    color: '#8b5cf6',
+    description: 'Find LCP resource',
+  },
+  {
+    id: 'loadDuration',
+    label: 'Download',
+    color: '#06b6d4',
+    description: 'Fetch the image',
+  },
+  {
+    id: 'renderDelay',
+    label: 'Render',
+    color: '#f59e0b',
+    description: 'Paint to screen',
+  },
 ]
 
 const timings = ref({
@@ -93,7 +113,9 @@ function animate(timestamp: number) {
       break
     }
   }
-  currentPhase.value = phase === -1 ? 3 : phase
+  currentPhase.value = phase === -1
+    ? 3
+    : phase
 
   if (elapsed < total.value) {
     animationFrame.value = requestAnimationFrame(animate)
@@ -124,10 +146,38 @@ function reset() {
 
 // Presets for learning
 const presets = [
-  { label: 'Fast', ttfb: 200, loadDelay: 50, loadDuration: 400, renderDelay: 50, tip: 'CDN + optimized images' },
-  { label: 'Typical', ttfb: 600, loadDelay: 150, loadDuration: 800, renderDelay: 50, tip: 'Average website' },
-  { label: 'Slow Server', ttfb: 2000, loadDelay: 100, loadDuration: 600, renderDelay: 50, tip: 'Server bottleneck' },
-  { label: 'Large Image', ttfb: 400, loadDelay: 100, loadDuration: 2500, renderDelay: 50, tip: 'Unoptimized hero' },
+  {
+    label: 'Fast',
+    ttfb: 200,
+    loadDelay: 50,
+    loadDuration: 400,
+    renderDelay: 50,
+    tip: 'CDN + optimized images',
+  },
+  {
+    label: 'Typical',
+    ttfb: 600,
+    loadDelay: 150,
+    loadDuration: 800,
+    renderDelay: 50,
+    tip: 'Average website',
+  },
+  {
+    label: 'Slow Server',
+    ttfb: 2000,
+    loadDelay: 100,
+    loadDuration: 600,
+    renderDelay: 50,
+    tip: 'Server bottleneck',
+  },
+  {
+    label: 'Large Image',
+    ttfb: 400,
+    loadDelay: 100,
+    loadDuration: 2500,
+    renderDelay: 50,
+    tip: 'Unoptimized hero',
+  },
 ]
 
 function applyPreset(preset: typeof presets[0]) {

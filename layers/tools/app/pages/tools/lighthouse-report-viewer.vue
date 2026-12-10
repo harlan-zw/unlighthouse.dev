@@ -105,12 +105,42 @@ const categoryDisplayData = computed(() => {
     return []
 
   return [
-    { id: 'performance', label: 'Performance', icon: 'i-heroicons-bolt', category: report.value.categories.performance },
-    { id: 'accessibility', label: 'Accessibility', icon: 'i-heroicons-eye', category: report.value.categories.accessibility },
-    { id: 'best-practices', label: 'Best Practices', icon: 'i-heroicons-check-badge', category: report.value.categories.bestPractices },
-    { id: 'seo', label: 'SEO', icon: 'i-heroicons-magnifying-glass', category: report.value.categories.seo },
-    { id: 'agentic-browsing', label: 'Agentic Browsing', icon: 'i-heroicons-cpu-chip', category: report.value.categories.agenticBrowsing },
-    { id: 'pwa', label: 'PWA', icon: 'i-heroicons-device-phone-mobile', category: report.value.categories.pwa },
+    {
+      id: 'performance',
+      label: 'Performance',
+      icon: 'i-heroicons-bolt',
+      category: report.value.categories.performance,
+    },
+    {
+      id: 'accessibility',
+      label: 'Accessibility',
+      icon: 'i-heroicons-eye',
+      category: report.value.categories.accessibility,
+    },
+    {
+      id: 'best-practices',
+      label: 'Best Practices',
+      icon: 'i-heroicons-check-badge',
+      category: report.value.categories.bestPractices,
+    },
+    {
+      id: 'seo',
+      label: 'SEO',
+      icon: 'i-heroicons-magnifying-glass',
+      category: report.value.categories.seo,
+    },
+    {
+      id: 'agentic-browsing',
+      label: 'Agentic Browsing',
+      icon: 'i-heroicons-cpu-chip',
+      category: report.value.categories.agenticBrowsing,
+    },
+    {
+      id: 'pwa',
+      label: 'PWA',
+      icon: 'i-heroicons-device-phone-mobile',
+      category: report.value.categories.pwa,
+    },
   ].filter(c => c.category !== null).map(c => ({
     ...c,
     label: c.category?.title || c.label,

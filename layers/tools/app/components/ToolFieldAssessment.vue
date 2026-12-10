@@ -2,7 +2,11 @@
 import type { FieldAssessment, FieldSource } from '~~/shared/field-assessment'
 
 const { assessment, source } = defineProps<{ assessment: FieldAssessment, source?: FieldSource | null }>()
-const state = computed(() => assessment._tag === 'Passed' ? 'good' : assessment._tag === 'Failed' ? 'poor' : 'unavailable')
+const state = computed(() => assessment._tag === 'Passed'
+  ? 'good'
+  : assessment._tag === 'Failed'
+    ? 'poor'
+    : 'unavailable')
 </script>
 
 <template>

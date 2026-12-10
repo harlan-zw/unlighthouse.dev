@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -33,7 +32,11 @@ async function readRoutes(dir: string): Promise<Routes> {
 }
 
 test('excludes the zero-runtime og-image route from the worker', async () => {
-  await withRoutesFile({ version: 1, include: ['/*'], exclude: ['/favicon.ico', '/og.png'] }, async (dir) => {
+  await withRoutesFile({
+    version: 1,
+    include: ['/*'],
+    exclude: ['/favicon.ico', '/og.png'],
+  }, async (dir) => {
     await optimizeCloudflareRoutes(dir)
     const routes = await readRoutes(dir)
     assert.ok(routes.exclude.includes('/_og/d/*'))
@@ -45,7 +48,12 @@ test('collapses prerendered page assets into one wildcard per tree', async () =>
   await withRoutesFile({
     version: 1,
     include: ['/*'],
-    exclude: ['/guide/index.html', '/guide/getting-started/installation.html', '/api-doc/config.html', '/favicon.ico'],
+    exclude: [
+      '/guide/index.html',
+      '/guide/getting-started/installation.html',
+      '/api-doc/config.html',
+      '/favicon.ico',
+    ],
   }, async (dir) => {
     const sizes = await optimizeCloudflareRoutes(dir)
     const routes = await readRoutes(dir)
@@ -62,7 +70,11 @@ test('collapses prerendered page assets into one wildcard per tree', async () =>
 })
 
 test('does not duplicate excludes when it runs twice', async () => {
-  await withRoutesFile({ version: 1, include: ['/*'], exclude: ['/favicon.ico'] }, async (dir) => {
+  await withRoutesFile({
+    version: 1,
+    include: ['/*'],
+    exclude: ['/favicon.ico'],
+  }, async (dir) => {
     await optimizeCloudflareRoutes(dir)
     const first = await readRoutes(dir)
     await optimizeCloudflareRoutes(dir)
@@ -83,7 +95,11 @@ test('keeps the exclude list untouched when the file is missing', async () => {
 })
 
 test('serves beta documentation as static assets', async () => {
-  await withRoutesFile({ version: 1, include: ['/*'], exclude: ['/v1/api-doc.html'] }, async (dir) => {
+  await withRoutesFile({
+    version: 1,
+    include: ['/*'],
+    exclude: ['/v1/api-doc.html'],
+  }, async (dir) => {
     await optimizeCloudflareRoutes(dir)
     const routes = await readRoutes(dir)
     assert.ok(routes.exclude.includes('/v1/*'))

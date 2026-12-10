@@ -13,7 +13,11 @@ export default defineExternalCheck({
       dirtyFiles: (await command(context, 'git', ['status', '--short'])).split('\n').filter(Boolean),
       commitsSinceLastRun: commits.split('\n').filter(Boolean).map((line) => {
         const [sha, authoredAt, ...subject] = line.split('\t')
-        return { sha, authoredAt, subject: subject.join('\t') }
+        return {
+          sha,
+          authoredAt,
+          subject: subject.join('\t'),
+        }
       }),
     })
   },

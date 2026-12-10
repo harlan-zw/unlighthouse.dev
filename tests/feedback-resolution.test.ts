@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import type { FeedbackResolutionDatabase } from '../server/utils/feedback-resolution.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -27,7 +26,9 @@ function sqliteDatabase(): FeedbackResolutionDatabase & { close: () => void, res
         run: async () => {
           await Promise.resolve()
           const { changes } = db.prepare(sql).run(...values as never[]) as { changes: number }
-          return { meta: { changes } }
+          return {
+            meta: { changes },
+          }
         },
       }),
     }),

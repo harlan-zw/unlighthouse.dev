@@ -73,13 +73,17 @@ watchDebounced(
   urls,
   (newUrls) => {
     const validUrls = newUrls.filter(u => u.trim())
-    params.sites = validUrls.length >= 2 ? validUrls.join(',') : undefined
+    params.sites = validUrls.length >= 2
+      ? validUrls.join(',')
+      : undefined
   },
   { debounce: 500, deep: true },
 )
 
 watch(formFactor, (newFactor) => {
-  params.device = newFactor === 'DESKTOP' ? 'desktop' : undefined
+  params.device = newFactor === 'DESKTOP'
+    ? 'desktop'
+    : undefined
 })
 
 function addUrl() {
@@ -136,10 +140,30 @@ function isOverallWinner(comp: SiteComparison): boolean {
 }
 
 const siteColors = [
-  { stroke: 'rgb(249 115 22)', fill: 'rgba(249, 115, 22, 0.15)', class: 'text-orange-500', bg: 'bg-orange-500' },
-  { stroke: 'rgb(59 130 246)', fill: 'rgba(59, 130, 246, 0.15)', class: 'text-blue-500', bg: 'bg-blue-500' },
-  { stroke: 'rgb(168 85 247)', fill: 'rgba(168, 85, 247, 0.15)', class: 'text-purple-500', bg: 'bg-purple-500' },
-  { stroke: 'rgb(20 184 166)', fill: 'rgba(20, 184, 166, 0.15)', class: 'text-teal-500', bg: 'bg-teal-500' },
+  {
+    stroke: 'rgb(249 115 22)',
+    fill: 'rgba(249, 115, 22, 0.15)',
+    class: 'text-orange-500',
+    bg: 'bg-orange-500',
+  },
+  {
+    stroke: 'rgb(59 130 246)',
+    fill: 'rgba(59, 130, 246, 0.15)',
+    class: 'text-blue-500',
+    bg: 'bg-blue-500',
+  },
+  {
+    stroke: 'rgb(168 85 247)',
+    fill: 'rgba(168, 85, 247, 0.15)',
+    class: 'text-purple-500',
+    bg: 'bg-purple-500',
+  },
+  {
+    stroke: 'rgb(20 184 166)',
+    fill: 'rgba(20, 184, 166, 0.15)',
+    class: 'text-teal-500',
+    bg: 'bg-teal-500',
+  },
 ]
 
 // Chart data for trend comparison
@@ -187,7 +211,9 @@ const trendChartData = computed(() => {
       const val = values[i]
       return {
         x: (i / (sortedDates.length - 1)) * 100,
-        y: val !== null ? 100 - ((val - 0) / (maxValue - 0)) * 100 : null,
+        y: val !== null
+          ? 100 - ((val - 0) / (maxValue - 0)) * 100
+          : null,
         value: val,
         date,
       }
@@ -198,7 +224,9 @@ const trendChartData = computed(() => {
       color: siteColors[idx % siteColors.length],
       points,
       path: points.length >= 2
-        ? points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ')
+        ? points.map((p, i) => `${i === 0
+            ? 'M'
+            : 'L'} ${p.x} ${p.y}`).join(' ')
         : '',
     }
   })
@@ -228,7 +256,9 @@ function formatCollectionDate(date: string) {
 
 function getDomain(url: string): string {
   const match = url.match(DOMAIN_RE)
-  return (match && match[1]) ? match[1] : url
+  return (match && match[1])
+    ? match[1]
+    : url
 }
 
 function getBarWidth(comp: SiteComparison, metric: MetricKey): number {

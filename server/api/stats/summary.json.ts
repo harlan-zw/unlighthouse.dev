@@ -29,7 +29,10 @@ export async function buildStatsSummaryPayload(options: StatsSummaryPayloadOptio
 }
 
 export default defineCachedHandler(async (event) => {
-  const request = { req: new Request(event.req.url, { headers: event.req.headers }), context: event.context }
+  const request = {
+    req: new Request(event.req.url, { headers: event.req.headers }),
+    context: event.context,
+  }
   return buildStatsSummaryPayload({ request, prerendering: !!import.meta.prerender })
 }, {
   maxAge: 60 * 60 * 24,

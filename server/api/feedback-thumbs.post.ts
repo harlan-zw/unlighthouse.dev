@@ -48,5 +48,16 @@ export default defineEventHandler(async (event): Promise<ThumbsFeedbackResponse>
     return { feedbackId, thumbs, stats }
   }
 
-  return { feedbackId, thumbs, stats: { up: thumbs === 'up' ? 1 : 0, down: thumbs === 'down' ? 1 : 0 } }
+  return {
+    feedbackId,
+    thumbs,
+    stats: {
+      up: thumbs === 'up'
+        ? 1
+        : 0,
+      down: thumbs === 'down'
+        ? 1
+        : 0,
+    },
+  }
 })

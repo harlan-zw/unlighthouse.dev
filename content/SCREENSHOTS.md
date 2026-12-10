@@ -46,7 +46,7 @@ This depends on the pilot's explicit optional none-provider registration in nuxt
 The installed none provider returns the original URL. Fresh pilot HTTP output uses the original PNG for src/srcset and has no modal trigger attributes.
 Use actual PNG dimensions; the shared 680px display cap preserves more than two source pixels per displayed CSS pixel for all three pilot captures.
 
-Put an explicit `<br>` before each caption's full-size link. The renderer can otherwise join adjacent text without whitespace.
+Put an explicit `<br>`{lang="html"} before each caption's full-size link. The renderer can otherwise join adjacent text without whitespace.
 Full-size links are underlined. Set `:external="true"` on each caption asset link so ProseA/ULink uses native same-tab navigation.
 Relative links otherwise use the app router and can show a 404 for a real PNG. Verify keyboard Enter opens the image, then verify browser Back.
 The article's file-local Markdown lint allowlist includes figure, img, figcaption, a and br.

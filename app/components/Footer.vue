@@ -8,7 +8,10 @@ const docsLinks = computed(() => [
   { label: 'Getting Started', icon: 'i-carbon-bookmark', to: '/guide/getting-started/how-it-works' },
   { label: 'Installation', icon: 'i-carbon-download', to: '/guide/getting-started/installation' },
   { label: 'Configuration', icon: 'i-carbon-settings', to: '/guide/guides/config' },
-].map(link => ({ ...link, to: versionedDocPath(link.to, version.value) })))
+].map(link => ({
+  ...link,
+  to: versionedDocPath(link.to, version.value),
+})))
 
 const integrationsLinks = computed(() => (version.value === 'beta'
   ? [
@@ -22,7 +25,10 @@ const integrationsLinks = computed(() => (version.value === 'beta'
       { label: 'Nuxt', icon: 'i-logos-nuxt-icon', to: '/integrations/nuxt' },
       { label: 'Vite', icon: 'i-logos-vitejs', to: '/integrations/vite' },
       { label: 'Webpack', icon: 'i-logos-webpack', to: '/integrations/webpack' },
-    ]).map(link => ({ ...link, to: versionedDocPath(link.to, version.value) })))
+    ]).map(link => ({
+  ...link,
+  to: versionedDocPath(link.to, version.value),
+})))
 
 const learnLinks = [
   { label: 'Core Web Vitals', icon: 'i-heroicons-chart-pie', to: '/learn-lighthouse/core-web-vitals' },

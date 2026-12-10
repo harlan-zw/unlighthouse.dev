@@ -1,6 +1,6 @@
 # Shared check-in adoption
 
-This site uses Nuxt Check-in 0.2.0, Cloudflare 0.4.2, and Sentry 0.1.6.
+This site uses Nuxt Check-in 0.2.0, [Cloudflare](https://cloudflare.com) 0.4.2, and [Sentry](https://sentry.io) 0.1.6.
 The lockfile pins the stable registry versions.
 
 The public health route returns a versioned CheckReport with aggregate evidence.

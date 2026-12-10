@@ -1,15 +1,31 @@
-/* eslint-disable test/no-import-node-test */
 import type { HealthMetrics, ToolBreakdown, ToolWindow } from '../server/utils/health.ts'
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { parseToolBreakdown, parseToolWindow, summarizeHealth } from '../server/utils/health.ts'
 
 function toolWindow(overrides: Partial<ToolWindow> = {}): ToolWindow {
-  return { lookups: 0, statused: 0, errors: 0, slow: 0, avgDurationMs: null, maxDurationMs: null, ...overrides }
+  return {
+    lookups: 0,
+    statused: 0,
+    errors: 0,
+    slow: 0,
+    avgDurationMs: null,
+    maxDurationMs: null,
+    ...overrides,
+  }
 }
 
 function toolBreakdown(tool: string, overrides: Partial<ToolBreakdown> = {}): ToolBreakdown {
-  return { tool, lookups: 0, statused: 0, errors: 0, errorQueries: 0, avgDurationMs: null, maxDurationMs: null, ...overrides }
+  return {
+    tool,
+    lookups: 0,
+    statused: 0,
+    errors: 0,
+    errorQueries: 0,
+    avgDurationMs: null,
+    maxDurationMs: null,
+    ...overrides,
+  }
 }
 
 function metrics(overrides: {
@@ -20,8 +36,18 @@ function metrics(overrides: {
 } = {}): HealthMetrics {
   return {
     feedback: {
-      last24h: { total: 0, up: 0, down: 0, comments: 0 },
-      last7d: { total: 0, up: 0, down: 0, comments: 0 },
+      last24h: {
+        total: 0,
+        up: 0,
+        down: 0,
+        comments: 0,
+      },
+      last7d: {
+        total: 0,
+        up: 0,
+        down: 0,
+        comments: 0,
+      },
       lastAt: null,
       ...overrides.feedback,
     },
@@ -34,48 +60,79 @@ function metrics(overrides: {
 }
 
 function summarize(value: HealthMetrics) {
-  return summarizeHealth({ database: { _tag: 'ok', value } })
+  return summarizeHealth({
+    database: { _tag: 'ok', value },
+  })
 }
 
 describe('summarizeHealth', () => {
   it('is green with no feedback and no tool errors', () => {
     const summary = summarize(metrics({
       last24h: { lookups: 40, statused: 30 },
-      priorSameWeekdays: [toolWindow({ lookups: 120 }), toolWindow({ lookups: 120 })],
+      priorSameWeekdays: [
+        toolWindow({ lookups: 120 }),
+        toolWindow({ lookups: 120 }),
+      ],
     }))
     assert.equal(summary.status, 'GREEN')
     assert.deepEqual(summary.reasons, [])
   })
 
   it('reports a database probe failure as red', () => {
-    const summary = summarizeHealth({ database: { _tag: 'error', message: 'D1_ERROR' } })
+    const summary = summarizeHealth({
+      database: { _tag: 'error', message: 'D1_ERROR' },
+    })
     assert.equal(summary.status, 'RED')
     assert.deepEqual(summary.reasons, ['Database probe failed: D1_ERROR'])
   })
 
   it('turns amber when a user leaves a comment', () => {
-    const summary = summarize(metrics({ feedback: { last24h: { total: 1, up: 0, down: 0, comments: 1 } } }))
+    const summary = summarize(metrics({
+      feedback: {
+        last24h: {
+          total: 1,
+          up: 0,
+          down: 0,
+          comments: 1,
+        },
+      },
+    }))
     assert.equal(summary.status, 'AMBER')
     assert.deepEqual(summary.reasons, ['1 feedback comment awaiting a reply (last 24h)'])
   })
 
   it('turns amber on a thumbs-down vote', () => {
-    const summary = summarize(metrics({ feedback: { last24h: { total: 2, up: 1, down: 1, comments: 0 } } }))
+    const summary = summarize(metrics({
+      feedback: {
+        last24h: {
+          total: 2,
+          up: 1,
+          down: 1,
+          comments: 0,
+        },
+      },
+    }))
     assert.equal(summary.status, 'AMBER')
     assert.deepEqual(summary.reasons, ['1 thumbs-down vote awaiting triage (last 24h)'])
   })
 
   it('ignores a rate built from too few recorded runs', () => {
-    const summary = summarize(metrics({ last24h: { lookups: 9, statused: 9, errors: 9 } }))
+    const summary = summarize(metrics({
+      last24h: { lookups: 9, statused: 9, errors: 9 },
+    }))
     assert.equal(summary.status, 'GREEN')
   })
 
   it('turns amber above a quarter error rate and red above half', () => {
-    const amber = summarize(metrics({ last24h: { lookups: 20, statused: 20, errors: 6 } }))
+    const amber = summarize(metrics({
+      last24h: { lookups: 20, statused: 20, errors: 6 },
+    }))
     assert.equal(amber.status, 'AMBER')
     assert.deepEqual(amber.reasons, ['Tool error rate is 30% over 20 recorded runs'])
 
-    const red = summarize(metrics({ last24h: { lookups: 20, statused: 20, errors: 12 } }))
+    const red = summarize(metrics({
+      last24h: { lookups: 20, statused: 20, errors: 12 },
+    }))
     assert.equal(red.status, 'RED')
   })
 
@@ -84,7 +141,12 @@ describe('summarizeHealth', () => {
       last24h: { lookups: 30, statused: 25, errors: 5 },
       byTool: [
         toolBreakdown('pagespeed-insights', { lookups: 20, statused: 20 }),
-        toolBreakdown('cwv-history', { lookups: 6, statused: 5, errors: 5, errorQueries: 4 }),
+        toolBreakdown('cwv-history', {
+          lookups: 6,
+          statused: 5,
+          errors: 5,
+          errorQueries: 4,
+        }),
       ],
     }))
     assert.equal(summary.status, 'RED')
@@ -95,7 +157,12 @@ describe('summarizeHealth', () => {
     const summary = summarize(metrics({
       last24h: { lookups: 26, statused: 26, errors: 4 },
       byTool: [
-        toolBreakdown('cwv-check', { lookups: 6, statused: 6, errors: 4, errorQueries: 3 }),
+        toolBreakdown('cwv-check', {
+          lookups: 6,
+          statused: 6,
+          errors: 4,
+          errorQueries: 3,
+        }),
         toolBreakdown('pagespeed-insights', { lookups: 6, statused: 6 }),
       ],
     }))
@@ -106,7 +173,14 @@ describe('summarizeHealth', () => {
   it('turns amber on a tool erroring above a quarter of its runs', () => {
     const summary = summarize(metrics({
       last24h: { lookups: 40, statused: 40, errors: 3 },
-      byTool: [toolBreakdown('lcp', { lookups: 8, statused: 8, errors: 3, errorQueries: 2 })],
+      byTool: [
+        toolBreakdown('lcp', {
+          lookups: 8,
+          statused: 8,
+          errors: 3,
+          errorQueries: 2,
+        }),
+      ],
     }))
     assert.equal(summary.status, 'AMBER')
     assert.deepEqual(summary.reasons, ['Tool lcp errored on 3 of 8 recorded runs (38%) across 2 targets'])
@@ -115,7 +189,14 @@ describe('summarizeHealth', () => {
   it('keeps errors concentrated on one target out of the verdict', () => {
     const summary = summarize(metrics({
       last24h: { lookups: 26, statused: 26, errors: 4 },
-      byTool: [toolBreakdown('cwv-check', { lookups: 6, statused: 6, errors: 4, errorQueries: 1 })],
+      byTool: [
+        toolBreakdown('cwv-check', {
+          lookups: 6,
+          statused: 6,
+          errors: 4,
+          errorQueries: 1,
+        }),
+      ],
     }))
     assert.equal(summary.status, 'GREEN')
     assert.deepEqual(summary.warnings, ['Tool cwv-check errored on 4 of 6 recorded runs (67%), all for one target'])
@@ -124,7 +205,14 @@ describe('summarizeHealth', () => {
   it('leaves a low-sample tool failure alone', () => {
     const summary = summarize(metrics({
       last24h: { lookups: 8, statused: 4, errors: 4 },
-      byTool: [toolBreakdown('cwv-history', { lookups: 4, statused: 4, errors: 4, errorQueries: 4 })],
+      byTool: [
+        toolBreakdown('cwv-history', {
+          lookups: 4,
+          statused: 4,
+          errors: 4,
+          errorQueries: 4,
+        }),
+      ],
     }))
     assert.equal(summary.status, 'GREEN')
   })
@@ -132,7 +220,10 @@ describe('summarizeHealth', () => {
   it('flags a traffic collapse against the same-weekday baseline', () => {
     const summary = summarize(metrics({
       last24h: { lookups: 4 },
-      priorSameWeekdays: [toolWindow({ lookups: 300 }), toolWindow({ lookups: 300 })],
+      priorSameWeekdays: [
+        toolWindow({ lookups: 300 }),
+        toolWindow({ lookups: 300 }),
+      ],
     }))
     assert.equal(summary.status, 'AMBER')
     assert.deepEqual(summary.reasons, ['Tool traffic fell to 4 lookups against a 300/day baseline'])
@@ -144,7 +235,10 @@ describe('summarizeHealth', () => {
     // a collapse, and like-for-like the prior Sundays ran just as quiet.
     const summary = summarize(metrics({
       last24h: { lookups: 30 },
-      priorSameWeekdays: [toolWindow({ lookups: 34 }), toolWindow({ lookups: 40 })],
+      priorSameWeekdays: [
+        toolWindow({ lookups: 34 }),
+        toolWindow({ lookups: 40 }),
+      ],
     }))
     assert.equal(summary.status, 'GREEN')
     assert.deepEqual(summary.reasons, [])
@@ -153,16 +247,33 @@ describe('summarizeHealth', () => {
   it('does not call a quiet day an outage without a baseline', () => {
     const summary = summarize(metrics({
       last24h: { lookups: 0 },
-      priorSameWeekdays: [toolWindow({ lookups: 10 }), toolWindow({ lookups: 10 })],
+      priorSameWeekdays: [
+        toolWindow({ lookups: 10 }),
+        toolWindow({ lookups: 10 }),
+      ],
     }))
     assert.equal(summary.status, 'GREEN')
   })
 
   it('orders red reasons before amber reasons', () => {
     const summary = summarize(metrics({
-      feedback: { last24h: { total: 1, up: 0, down: 1, comments: 0 } },
+      feedback: {
+        last24h: {
+          total: 1,
+          up: 0,
+          down: 1,
+          comments: 0,
+        },
+      },
       last24h: { lookups: 20, statused: 20, errors: 20 },
-      byTool: [toolBreakdown('lcp', { lookups: 20, statused: 20, errors: 20, errorQueries: 9 })],
+      byTool: [
+        toolBreakdown('lcp', {
+          lookups: 20,
+          statused: 20,
+          errors: 20,
+          errorQueries: 9,
+        }),
+      ],
     }))
     assert.equal(summary.status, 'RED')
     assert.equal(summary.reasons[0], 'Tool error rate is 100% over 20 recorded runs')
@@ -170,14 +281,29 @@ describe('summarizeHealth', () => {
   })
 
   it('warns on slow lookups without changing the verdict', () => {
-    const summary = summarize(metrics({ last24h: { lookups: 20, statused: 20, slow: 2, avgDurationMs: 25762, maxDurationMs: 76201 } }))
+    const summary = summarize(metrics({
+      last24h: {
+        lookups: 20,
+        statused: 20,
+        slow: 2,
+        avgDurationMs: 25762,
+        maxDurationMs: 76201,
+      },
+    }))
     assert.equal(summary.status, 'GREEN')
     assert.deepEqual(summary.warnings, ['2 lookups of 20 took over 10s, average 25.8s, slowest 76201ms'])
   })
 
   it('warns when a week of feedback is mostly negative', () => {
     const summary = summarize(metrics({
-      feedback: { last7d: { total: 6, up: 2, down: 4, comments: 0 } },
+      feedback: {
+        last7d: {
+          total: 6,
+          up: 2,
+          down: 4,
+          comments: 0,
+        },
+      },
     }))
     assert.deepEqual(summary.warnings, ['7-day feedback is 67% negative across 6 votes'])
   })
@@ -218,8 +344,22 @@ describe('health row parsers', () => {
 
   it('parses the site-wide window row with its durations', () => {
     assert.deepEqual(
-      parseToolWindow({ lookups: 26, statused: 26, errors: 4, slow: 20, avg_ms: 19999.6, max_ms: 76201 }),
-      { lookups: 26, statused: 26, errors: 4, slow: 20, avgDurationMs: 20000, maxDurationMs: 76201 },
+      parseToolWindow({
+        lookups: 26,
+        statused: 26,
+        errors: 4,
+        slow: 20,
+        avg_ms: 19999.6,
+        max_ms: 76201,
+      }),
+      {
+        lookups: 26,
+        statused: 26,
+        errors: 4,
+        slow: 20,
+        avgDurationMs: 20000,
+        maxDurationMs: 76201,
+      },
     )
   })
 })

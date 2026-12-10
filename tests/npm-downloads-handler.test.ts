@@ -34,8 +34,12 @@ test('returns a controlled upstream failure when npm rate limits a refresh', asy
 test('preserves unexpected fetch failures', async () => {
   for (const error of [
     new TypeError('fetch failed'),
-    Object.assign(new FetchError('npm server failed'), { response: new Response(null, { status: 500 }) }),
-    Object.assign(new FetchError('package missing'), { response: new Response(null, { status: 404 }) }),
+    Object.assign(new FetchError('npm server failed'), {
+      response: new Response(null, { status: 500 }),
+    }),
+    Object.assign(new FetchError('package missing'), {
+      response: new Response(null, { status: 404 }),
+    }),
   ]) {
     globals.$fetch = async () => {
       throw error
@@ -45,7 +49,9 @@ test('preserves unexpected fetch failures', async () => {
 })
 
 test('keeps the successful download totals', async () => {
-  const downloads = [{ downloads: 900, day: new Date().toISOString().split('T')[0] }]
+  const downloads = [
+    { downloads: 900, day: new Date().toISOString().split('T')[0] },
+  ]
   globals.$fetch = async () => ({ downloads })
 
   assert.deepEqual(await handler(), {

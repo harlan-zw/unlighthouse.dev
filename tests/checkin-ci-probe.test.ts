@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -23,7 +22,9 @@ console.log(JSON.stringify(branch ? runs.filter(run => run.headBranch === branch
 `)
   chmodSync(join(root, 'gh'), 0o755)
   try {
-    const { report, exitCode } = await runExternalChecks([ci], { required: ['repository.ci'] }, {
+    const { report, exitCode } = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
       rootDir: root,
       env: { ...process.env, PATH: `${root}:${process.env.PATH}` },
     })
@@ -49,12 +50,16 @@ console.log(JSON.stringify([{ workflowName: args[workflow + 1], status: 'complet
 `)
   chmodSync(join(root, 'gh'), 0o755)
   try {
-    const { report, exitCode } = await runExternalChecks([ci], { required: ['repository.ci'] }, {
+    const { report, exitCode } = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
       rootDir: root,
       env: { ...process.env, PATH: `${root}:${process.env.PATH}` },
     })
     assert.equal(exitCode, 0)
-    assert.deepEqual(report.results[0].result.evidence.workflows.map(row => [row.name, row.state._tag]), [['Deploy', 'success']])
+    assert.deepEqual(report.results[0].result.evidence.workflows.map(row => [row.name, row.state._tag]), [
+      ['Deploy', 'success'],
+    ])
   }
   finally {
     rmSync(root, { recursive: true, force: true })

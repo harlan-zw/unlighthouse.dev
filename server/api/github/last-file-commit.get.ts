@@ -12,7 +12,9 @@ export default defineCachedHandler(async (e) => {
   if (!path.endsWith('.md')) {
     path = `${path}.md`
   }
-  const branch = getQuery(e).branch === 'v1' ? 'v1' : '0.x'
+  const branch = getQuery(e).branch === 'v1'
+    ? 'v1'
+    : '0.x'
   const { data } = await octokit.request('GET /repos/{owner}/{repo}/commits', {
     owner,
     repo,
@@ -71,7 +73,9 @@ export default defineCachedHandler(async (e) => {
   })
   return {
     author: {
-      name: committerName?.toLowerCase().startsWith('harlan') ? 'Harlan Wilton' : committerName,
+      name: committerName?.toLowerCase().startsWith('harlan')
+        ? 'Harlan Wilton'
+        : committerName,
       committer: committerLogin,
       avatar: committerAvatar,
     },
@@ -84,5 +88,7 @@ export default defineCachedHandler(async (e) => {
   allowQuery: ['file', 'branch'],
   name: 'github-last-commit',
   maxAge: 60 * 60 * 24, // 1 day
-  getKey: e => `${getQuery(e).branch === 'v1' ? 'v1' : '0.x'}:${String(getQuery(e)?.file || '')}`,
+  getKey: e => `${getQuery(e).branch === 'v1'
+    ? 'v1'
+    : '0.x'}:${String(getQuery(e)?.file || '')}`,
 })

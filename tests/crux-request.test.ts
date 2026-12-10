@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildCruxRequestUrl, cruxFailureErrorOptions, describeCruxFailure } from '../shared/crux-request.ts'
@@ -21,7 +20,9 @@ test('keeps the api key out of the crux history request url', () => {
 test('maps an upstream 500 to the same status without the upstream message', () => {
   const upstream = Object.assign(
     new Error('[POST] "https://chromeuxreport.googleapis.com/v1/records:queryRecord?key=AIzaSyLEAKED": 500 Internal Server Error'),
-    { response: { status: 500 } },
+    {
+      response: { status: 500 },
+    },
   )
 
   const failure = describeCruxFailure(upstream)

@@ -18,9 +18,13 @@ export const toolLookups = sqliteTable('tool_lookups', {
   sessionId: text('session_id'),
   tool: text('tool').notNull().$type<ToolId>(),
   query: text('query').notNull(),
-  strategy: text('strategy', { enum: ['mobile', 'desktop'] }),
+  strategy: text('strategy', {
+    enum: ['mobile', 'desktop'],
+  }),
   params: text('params', { mode: 'json' }).$type<Record<string, unknown>>(),
-  status: text('status', { enum: ['success', 'error'] }),
+  status: text('status', {
+    enum: ['success', 'error'],
+  }),
   durationMs: integer('duration_ms'),
   errorCode: text('error_code'),
   createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
@@ -33,7 +37,9 @@ export const toolLookups = sqliteTable('tool_lookups', {
 export const feedback = sqliteTable('feedback', {
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   path: text('path').notNull(),
-  thumb: text('thumb', { enum: ['up', 'down'] }),
+  thumb: text('thumb', {
+    enum: ['up', 'down'],
+  }),
   comment: text('comment'),
   metadata: text('metadata', { mode: 'json' }).$type<Record<string, unknown>>(),
   userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),

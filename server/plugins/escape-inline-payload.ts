@@ -81,8 +81,12 @@ function escapeInlineNuxtPayload(chunk: string) {
 
     const payloadStart = chunk.lastIndexOf('<script', markerStart)
     const payloadOpenEnd = chunk.indexOf('>', markerStart)
-    const payloadEnd = payloadOpenEnd === -1 ? -1 : findJsonValueEnd(chunk, payloadOpenEnd + 1)
-    const payloadCloseStart = payloadEnd === -1 ? -1 : findNextNonWhitespace(chunk, payloadEnd)
+    const payloadEnd = payloadOpenEnd === -1
+      ? -1
+      : findJsonValueEnd(chunk, payloadOpenEnd + 1)
+    const payloadCloseStart = payloadEnd === -1
+      ? -1
+      : findNextNonWhitespace(chunk, payloadEnd)
 
     if (
       payloadStart === -1
@@ -111,14 +115,21 @@ export default definePlugin((nitroApp) => {
   nitroApp.hooks.hook('render:html', (html) => {
     const htmlSections = html as unknown as Record<string, unknown>
 
-    for (const key of ['head', 'body', 'bodyPrepend', 'bodyAppend']) {
+    for (const key of [
+      'head',
+      'body',
+      'bodyPrepend',
+      'bodyAppend',
+    ]) {
       const section = htmlSections[key]
       if (typeof section === 'string') {
         htmlSections[key] = escapeInlineNuxtPayload(section)
       }
       else if (Array.isArray(section)) {
         htmlSections[key] = section.map((chunk) => {
-          return typeof chunk === 'string' ? escapeInlineNuxtPayload(chunk) : chunk
+          return typeof chunk === 'string'
+            ? escapeInlineNuxtPayload(chunk)
+            : chunk
         })
       }
     }

@@ -26,7 +26,9 @@ if (import.meta.client) {
 
 const githubStars = computed(() => {
   const stars = stats.value?.stars || 0
-  return stars ? Intl.NumberFormat('en', { notation: 'compact', compactDisplay: 'short' }).format(stars) : ''
+  return stars
+    ? Intl.NumberFormat('en', { notation: 'compact', compactDisplay: 'short' }).format(stars)
+    : ''
 })
 
 const navigation = inject<any>('navigation')
@@ -75,9 +77,26 @@ function onMenuEscape(event: KeyboardEvent, value: string): void {
 const route = useRoute()
 
 const megaMenuItems = computed(() => [
-  { value: 'get-started', label: 'Get Started', icon: 'i-ph:book-open-duotone', to: versionedDocPath('/guide/getting-started/installation', docsVersion(route.path)) },
-  { value: 'learn', label: 'Learn', icon: 'i-heroicons-academic-cap', to: '/learn-lighthouse', hasDropdown: true },
-  { value: 'tools', label: 'Tools', icon: 'i-heroicons-wrench-screwdriver', to: '/tools', hasDropdown: true },
+  {
+    value: 'get-started',
+    label: 'Get Started',
+    icon: 'i-ph:book-open-duotone',
+    to: versionedDocPath('/guide/getting-started/installation', docsVersion(route.path)),
+  },
+  {
+    value: 'learn',
+    label: 'Learn',
+    icon: 'i-heroicons-academic-cap',
+    to: '/learn-lighthouse',
+    hasDropdown: true,
+  },
+  {
+    value: 'tools',
+    label: 'Tools',
+    icon: 'i-heroicons-wrench-screwdriver',
+    to: '/tools',
+    hasDropdown: true,
+  },
 ])
 
 // Group docs navigation for mobile — use children to avoid redundant parent labels
@@ -87,9 +106,18 @@ const mobileDocsGroups = computed(() => {
     return []
   const childrenOf = (prefix: string) => nav.find((n: any) => n.path?.startsWith(prefix))?.children || []
   return [
-    { label: 'User Guide', nav: childrenOf('/guide') },
-    { label: 'Integrations', nav: childrenOf('/integrations') },
-    { label: 'API', nav: childrenOf('/api-doc') },
+    {
+      label: 'User Guide',
+      nav: childrenOf('/guide'),
+    },
+    {
+      label: 'Integrations',
+      nav: childrenOf('/integrations'),
+    },
+    {
+      label: 'API',
+      nav: childrenOf('/api-doc'),
+    },
   ].filter(g => g.nav.length)
 })
 </script>

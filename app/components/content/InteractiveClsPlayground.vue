@@ -14,10 +14,38 @@ const protectedMode = ref(false)
 
 // Shift scenarios
 const scenarios = [
-  { id: 'ad', label: 'Late Ad', icon: '📢', impact: 0.25, distance: 0.6, description: 'Ad banner loads after content, pushing everything down' },
-  { id: 'image', label: 'Image Load', icon: '🖼️', impact: 0.15, distance: 0.5, description: 'Image without width/height expands when loaded' },
-  { id: 'font', label: 'Font Swap', icon: '🔤', impact: 0.08, distance: 0.3, description: 'Web font loads and changes text size' },
-  { id: 'dynamic', label: 'Banner', icon: '📝', impact: 0.12, distance: 0.4, description: 'Cookie consent or promo injected at top' },
+  {
+    id: 'ad',
+    label: 'Late Ad',
+    icon: '📢',
+    impact: 0.25,
+    distance: 0.6,
+    description: 'Ad banner loads after content, pushing everything down',
+  },
+  {
+    id: 'image',
+    label: 'Image Load',
+    icon: '🖼️',
+    impact: 0.15,
+    distance: 0.5,
+    description: 'Image without width/height expands when loaded',
+  },
+  {
+    id: 'font',
+    label: 'Font Swap',
+    icon: '🔤',
+    impact: 0.08,
+    distance: 0.3,
+    description: 'Web font loads and changes text size',
+  },
+  {
+    id: 'dynamic',
+    label: 'Banner',
+    icon: '📝',
+    impact: 0.12,
+    distance: 0.4,
+    description: 'Cookie consent or promo injected at top',
+  },
 ]
 
 // Active shift elements state

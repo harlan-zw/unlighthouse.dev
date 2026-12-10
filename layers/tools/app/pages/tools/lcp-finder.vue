@@ -71,7 +71,12 @@ const lcpPhases = computed(() => {
       intensity: 100, // darkest
       icon: 'i-heroicons-server',
       description: 'Time waiting for the server to respond with the first byte of HTML.',
-      tips: ['Use a CDN to serve content closer to users', 'Enable server-side caching', 'Optimize database queries', 'Consider edge rendering (SSR at the edge)'],
+      tips: [
+        'Use a CDN to serve content closer to users',
+        'Enable server-side caching',
+        'Optimize database queries',
+        'Consider edge rendering (SSR at the edge)',
+      ],
       appliesTo: 'both',
     },
     {
@@ -83,7 +88,12 @@ const lcpPhases = computed(() => {
       intensity: 80,
       icon: 'i-heroicons-clock',
       description: 'Time between TTFB and when the browser starts loading the LCP resource.',
-      tips: ['Add <link rel="preload"> for LCP image', 'Avoid lazy-loading the LCP image', 'Inline critical CSS to unblock rendering', 'Remove render-blocking JavaScript'],
+      tips: [
+        'Add <link rel="preload"> for LCP image',
+        'Avoid lazy-loading the LCP image',
+        'Inline critical CSS to unblock rendering',
+        'Remove render-blocking JavaScript',
+      ],
       appliesTo: 'image',
     },
     {
@@ -95,7 +105,12 @@ const lcpPhases = computed(() => {
       intensity: 60,
       icon: 'i-heroicons-arrow-down-tray',
       description: 'Time spent downloading the LCP image or video resource.',
-      tips: ['Compress images with WebP or AVIF', 'Use responsive images with srcset', 'Serve appropriately sized images', 'Use a fast CDN with HTTP/2 or HTTP/3'],
+      tips: [
+        'Compress images with WebP or AVIF',
+        'Use responsive images with srcset',
+        'Serve appropriately sized images',
+        'Use a fast CDN with HTTP/2 or HTTP/3',
+      ],
       appliesTo: 'image',
     },
     {
@@ -107,7 +122,12 @@ const lcpPhases = computed(() => {
       intensity: 40, // lightest
       icon: 'i-heroicons-paint-brush',
       description: 'Time from resource loaded (or TTFB for text) until the element is painted.',
-      tips: ['Reduce JavaScript bundle size', 'Use font-display: optional for web fonts', 'Minimize main thread blocking', 'Defer non-critical JavaScript'],
+      tips: [
+        'Reduce JavaScript bundle size',
+        'Use font-display: optional for web fonts',
+        'Minimize main thread blocking',
+        'Defer non-critical JavaScript',
+      ],
       appliesTo: 'both',
     },
   ].filter(p => p.appliesTo === 'both' || p.appliesTo === lcpPhaseMode.value)

@@ -39,7 +39,17 @@ export default defineExternalCheck({
       nonOk: Object.entries(outcomes).filter(([status]) => !['success', 'clientDisconnected', 'responseStreamDisconnected'].includes(status)).map(([status, requests]) => ({ status, requests })),
     })
     return rows.length >= 100
-      ? { _tag: 'Warn', reason: 'Worker outcomes may be truncated.', coverage: 'incomplete', evidence: { since: context.since.toISOString(), until: context.now.toISOString(), outcomes, errors } }
+      ? {
+          _tag: 'Warn',
+          reason: 'Worker outcomes may be truncated.',
+          coverage: 'incomplete',
+          evidence: {
+            since: context.since.toISOString(),
+            until: context.now.toISOString(),
+            outcomes,
+            errors,
+          },
+        }
       : result
   },
 })

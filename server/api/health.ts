@@ -9,7 +9,9 @@ export default defineEventHandler(async (event) => {
   const metadata = getWorkerEnv<{ CF_VERSION_METADATA: { id?: string } }>(event)?.CF_VERSION_METADATA
   return runChecks(checks, {
     event,
-    identity: metadata?.id ? { site: 'unlighthouse.dev', environment: 'production', deployment: metadata.id } : undefined,
+    identity: metadata?.id
+      ? { site: 'unlighthouse.dev', environment: 'production', deployment: metadata.id }
+      : undefined,
     required: requiredChecks,
     totalTimeoutMs: 15_000,
     timeoutMs: 12_000,

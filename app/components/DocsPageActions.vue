@@ -23,10 +23,22 @@ async function copyPage() {
 
 const items = computed(() => [
   [
-    { label: 'Open in ChatGPT', icon: 'i-simple-icons-openai', to: `https://chatgpt.com/?hints=search&q=${encodeURIComponent(prompt.value)}`, target: '_blank' },
+    {
+      label: 'Open in ChatGPT',
+      icon: 'i-simple-icons-openai',
+      to: `https://chatgpt.com/?hints=search&q=${encodeURIComponent(prompt.value)}`,
+      target: '_blank',
+    },
     { label: 'Open in Claude', to: `https://claude.ai/new?q=${encodeURIComponent(prompt.value)}`, target: '_blank' },
   ],
-  [{ label: 'Edit this page', icon: 'i-simple-icons-github', to: editUrl, target: '_blank' }],
+  [
+    {
+      label: 'Edit this page',
+      icon: 'i-simple-icons-github',
+      to: editUrl,
+      target: '_blank',
+    },
+  ],
 ])
 </script>
 

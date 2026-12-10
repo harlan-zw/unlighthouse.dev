@@ -26,7 +26,11 @@ export default defineEventHandler(async (event): Promise<ToolAnalyticsSummary> =
   if (!accountId || !apiToken) {
     throw createError({
       statusCode: 500,
-      message: `Missing cloudflare config: ${!accountId ? 'accountId' : ''} ${!apiToken ? 'apiToken' : ''}`.trim(),
+      message: `Missing cloudflare config: ${!accountId
+        ? 'accountId'
+        : ''} ${!apiToken
+        ? 'apiToken'
+        : ''}`.trim(),
     })
   }
 
@@ -84,6 +88,8 @@ export default defineEventHandler(async (event): Promise<ToolAnalyticsSummary> =
     topActions: Array.from(actionCounts.entries())
       .map(([action, count]) => ({ action, count }))
       .sort((a, b) => b.count - a.count),
-    errorRate: totalEvents > 0 ? (errorCount / totalEvents) * 100 : 0,
+    errorRate: totalEvents > 0
+      ? (errorCount / totalEvents) * 100
+      : 0,
   }
 })

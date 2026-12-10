@@ -77,7 +77,13 @@ export default defineEventHandler(async (event): Promise<CruxMetricResponse> => 
       provider: 'CrUX',
       scope: result.record.key.url ? 'url' : 'origin',
       url: result.record.key.url || result.record.key.origin || normalized,
-      device: formFactor === 'DESKTOP' ? 'desktop' : formFactor === 'TABLET' ? 'tablet' : formFactor === 'ALL_FORM_FACTORS' ? 'all' : 'mobile',
+      device: formFactor === 'DESKTOP'
+        ? 'desktop'
+        : formFactor === 'TABLET'
+          ? 'tablet'
+          : formFactor === 'ALL_FORM_FACTORS'
+            ? 'all'
+            : 'mobile',
       collectionPeriod: { _tag: 'Dates', start: cruxData.collectionStart, end: cruxData.collectionEnd },
     },
     p75: metricData.p75,

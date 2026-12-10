@@ -27,5 +27,7 @@ export function replaceToolQuery(
 }
 
 export function readToolQueryValue(value: ToolQueryValue): string | undefined {
-  return (Array.isArray(value) ? value[0] : value) ?? undefined
+  return (Array.isArray(value)
+    ? value[0]
+    : value) ?? undefined
 }

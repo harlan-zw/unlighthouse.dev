@@ -26,7 +26,9 @@ export async function buildStatsPayload(options: StatsPayloadOptions) {
     return group
   }, {})
   // first of each group make an object, sort so we get the oldest version
-  const versions = Object.values(versionGroups).sort((a, b) => customSortSemver(a[0]!, b[0]!)).map(v => v[0]!).map(v => v.startsWith('v') ? v : `v${v}`).sort((a, b) => b.localeCompare(a))
+  const versions = Object.values(versionGroups).sort((a, b) => customSortSemver(a[0]!, b[0]!)).map(v => v[0]!).map(v => v.startsWith('v')
+    ? v
+    : `v${v}`).sort((a, b) => b.localeCompare(a))
   return {
     fetchedAt: Date.now(),
     versions,
@@ -40,7 +42,10 @@ export async function buildStatsPayload(options: StatsPayloadOptions) {
 }
 
 export default defineCachedHandler(async (event) => {
-  const request = { req: new Request(event.req.url, { headers: event.req.headers }), context: event.context }
+  const request = {
+    req: new Request(event.req.url, { headers: event.req.headers }),
+    context: event.context,
+  }
   return buildStatsPayload({ request, prerendering: !!import.meta.prerender })
 }, {
   // last for 1 day

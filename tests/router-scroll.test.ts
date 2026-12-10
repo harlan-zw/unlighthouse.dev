@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import routerOptions from '../app/router.options.ts'
@@ -16,7 +15,11 @@ test('ignores URL-state fragments that are not element ids', async () => {
       throw new SyntaxError(`${selector} is not a valid selector`)
     },
   }
-  ;(globalThis as any).useNuxtApp = () => ({ hooks: { hookOnce() {} } })
+  ;(globalThis as any).useNuxtApp = () => ({
+    hooks: {
+      hookOnce() {},
+    },
+  })
   ;(globalThis as any).setTimeout = (callback: (...args: any[]) => void, _delay: number, ...args: any[]) => {
     callback(...args)
     return 0
@@ -47,14 +50,20 @@ test('returns the resolved element instead of the raw hash', async () => {
   const element = { id: 'device=mobile&FCP=3015' }
   ;(globalThis as any).document = {
     getElementById(id: string) {
-      return id === 'device=mobile&FCP=3015' ? element : null
+      return id === 'device=mobile&FCP=3015'
+        ? element
+        : null
     },
     querySelector() {
       throw new SyntaxError('querySelector must not be called')
     },
   }
   ;(globalThis as any).getComputedStyle = () => ({ scrollMarginTop: '12px' })
-  ;(globalThis as any).useNuxtApp = () => ({ hooks: { hookOnce() {} } })
+  ;(globalThis as any).useNuxtApp = () => ({
+    hooks: {
+      hookOnce() {},
+    },
+  })
   ;(globalThis as any).setTimeout = (callback: (...args: any[]) => void, _delay: number, ...args: any[]) => {
     callback(...args)
     return 0

@@ -148,7 +148,9 @@ const sortedEntries = computed(() => {
       cmp = a.status - b.status
     else if (key === 'url')
       cmp = a.url.localeCompare(b.url)
-    return asc ? cmp : -cmp
+    return asc
+      ? cmp
+      : -cmp
   })
   return entries
 })

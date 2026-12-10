@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -10,7 +9,9 @@ import workers from '../checks/external/workers.mjs'
 it('treats a set-but-empty Cloudflare token as unavailable, not an exception', async () => {
   const root = mkdtempSync(join(tmpdir(), 'checkin-workers-'))
   try {
-    const { report } = await runExternalChecks([workers], { required: ['cloudflare.workers'] }, {
+    const { report } = await runExternalChecks([workers], {
+      required: ['cloudflare.workers'],
+    }, {
       rootDir: root,
       env: { ...process.env, CLOUDFLARE_API_TOKEN: '', CF_API_TOKEN: '' },
     })

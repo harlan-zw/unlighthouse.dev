@@ -37,7 +37,9 @@ export default defineEventHandler(async (event): Promise<CWVHistoryResponse> => 
   const result = await trackToolRequest(event, {
     tool: 'cwv-history',
     url: normalized,
-    strategy: formFactor === 'PHONE' ? 'mobile' : 'desktop',
+    strategy: formFactor === 'PHONE'
+      ? 'mobile'
+      : 'desktop',
   }, () => fetchCrUXHistory(event, normalized, mode, formFactor))
 
   if (!result?.record) {
@@ -57,7 +59,9 @@ export default defineEventHandler(async (event): Promise<CWVHistoryResponse> => 
     mode,
     formFactor,
     hasData: history.length > 0,
-    history: history.length > 0 ? history : null,
+    history: history.length > 0
+      ? history
+      : null,
     key: result.record.key,
   }
 })

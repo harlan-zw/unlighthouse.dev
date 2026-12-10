@@ -21,7 +21,9 @@ const TAG_RE = /^<(\w+)/
 const cachedHandler = defineCachedHandler(async (event) => {
   const query = getQuery(event)
   const url = await validateUrl(query.url as string)
-  const strategy = (query.strategy === 'desktop' ? 'desktop' : 'mobile') as 'mobile' | 'desktop'
+  const strategy = (query.strategy === 'desktop'
+    ? 'desktop'
+    : 'mobile') as 'mobile' | 'desktop'
 
   const results = await trackToolRequest(event, { tool: 'lcp', url, strategy }, async () => {
     const result = await fetchPSI(event, url, strategy)

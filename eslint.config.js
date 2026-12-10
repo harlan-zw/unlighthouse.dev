@@ -6,7 +6,9 @@ export default antfu({
     sfcBlocks: false,
   },
   typescript: true,
-}, ...harlanzw({ base: { type: 'app' } }), {
+}, ...harlanzw({
+  base: { type: 'app' },
+}), {
   files: ['tests/**/*.test.ts'],
   rules: {
     // This repository runs its tests with Node's built-in runner.
@@ -18,7 +20,13 @@ export default antfu({
     'harlanzw/nuxt-no-side-effects-in-setup': 'off',
   },
 }, {
-  files: ['**/AGENTS.md', '**/CLAUDE.md', '**/SKILL.md', '**/*.prompt', '**/*.prompt.md'],
+  files: [
+    '**/AGENTS.md',
+    '**/CLAUDE.md',
+    '**/SKILL.md',
+    '**/*.prompt',
+    '**/*.prompt.md',
+  ],
   rules: {
     'harlanzw/prompt-missing-examples': 'off',
   },
@@ -26,6 +34,9 @@ export default antfu({
   files: ['pnpm-workspace.yaml'],
   rules: {
     // Nuxt tools retain TypeScript 6 alongside the native TypeScript 7 checker.
-    'pnpm/yaml-no-duplicate-catalog-item': ['error', { checkDuplicates: 'exact-version' }],
+    'pnpm/yaml-no-duplicate-catalog-item': [
+      'error',
+      { checkDuplicates: 'exact-version' },
+    ],
   },
 })

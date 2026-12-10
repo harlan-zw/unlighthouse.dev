@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildPsiRequestUrl, describePsiFailure, psiFailureErrorOptions } from '../shared/psi-request.ts'
@@ -16,7 +15,9 @@ test('keeps the api key out of the request url', () => {
 test('maps an upstream 500 to a gateway failure without the upstream message', () => {
   const upstream = Object.assign(
     new Error('[GET] "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=x&key=AIzaSyLEAKED": 500 Internal Server Error'),
-    { response: { status: 500 } },
+    {
+      response: { status: 500 },
+    },
   )
 
   const failure = describePsiFailure(upstream)
@@ -47,7 +48,9 @@ test('maps a network failure with no status to a gateway failure', () => {
 })
 
 test('marks a PageSpeed outage response as an expected upstream failure', () => {
-  const options = psiFailureErrorOptions(Object.assign(new Error('fetch failed'), { response: { status: 500 } }))
+  const options = psiFailureErrorOptions(Object.assign(new Error('fetch failed'), {
+    response: { status: 500 },
+  }))
 
   assert.equal(options.statusCode, 502)
   assert.equal(options.data.reason, EXPECTED_UPSTREAM_FAILURE)

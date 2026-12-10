@@ -99,7 +99,7 @@ Local typecheck, full lint and 203 existing tests passed. Production build and r
 
 Typecheck and all 203 existing tests passed. Full lint passed with 52 warnings and no errors. Scoped Markdown lint and case-police passed. Reviewer accepted the final CWV lint-only digest.
 
-The first authenticated full build passed but captured pre-lint prose. A fresh generated `.nuxt` rebuild confirmed final wording, then failed on unrelated OG image 408 timeouts. One unchanged-source retry passed with zero prerender errors. No routes or build settings were weakened. GitHub token remained process-only.
+The first authenticated full build passed but captured pre-lint prose. A fresh generated `.nuxt` rebuild confirmed final wording, then failed on unrelated OG image 408 timeouts. One unchanged-source retry passed with zero prerender errors. No routes or build settings were weakened. [GitHub](https://github.com) token remained process-only.
 
 Actual local production Worker on port 3198 serves both final article bodies with HTTP 200. CWV HTML contains “people encounter” and no stale “actually”. Both figure assets return image/png and match their recorded SHA256 bytes. Browser acceptance remains pending. Generated build and private logs remain in scratch; local unknown-route 301 limitation from the pilot is unchanged.
 
