@@ -23,10 +23,14 @@ export default defineEventHandler(async (event) => {
       thumb: feedback.thumb,
       count: sql<number>`count(*)`.as('count'),
     }).from(feedback).where(sql`${feedback.thumb} IS NOT NULL`).groupBy(feedback.path, feedback.thumb),
-    db.select({ count: sql<number>`count(*)`.as('count') })
+    db.select({
+      count: sql<number>`count(*)`.as('count'),
+    })
       .from(feedback)
       .where(sql`${feedback.comment} IS NOT NULL AND trim(${feedback.comment}) != ''`),
-    db.select({ count: sql<number>`count(*)`.as('count') })
+    db.select({
+      count: sql<number>`count(*)`.as('count'),
+    })
       .from(feedback)
       .where(sql`${feedback.comment} IS NOT NULL AND trim(${feedback.comment}) != '' AND ${feedback.resolvedAt} IS NULL`),
   ])

@@ -3,10 +3,34 @@ import { WorldMapTopoJSON } from '@unovis/ts/maps'
 import { VisSingleContainer, VisTopoJSONMap } from '@unovis/vue'
 
 const PSI_SERVERS = [
-  { id: 'oregon', label: 'Oregon', latitude: 45.84, longitude: -119.7, region: 'US West' },
-  { id: 'south-carolina', label: 'S. Carolina', latitude: 33.84, longitude: -81.16, region: 'US East' },
-  { id: 'netherlands', label: 'Netherlands', latitude: 52.37, longitude: 4.89, region: 'Europe' },
-  { id: 'taiwan', label: 'Taiwan', latitude: 25.03, longitude: 121.57, region: 'Asia Pacific' },
+  {
+    id: 'oregon',
+    label: 'Oregon',
+    latitude: 45.84,
+    longitude: -119.7,
+    region: 'US West',
+  },
+  {
+    id: 'south-carolina',
+    label: 'S. Carolina',
+    latitude: 33.84,
+    longitude: -81.16,
+    region: 'US East',
+  },
+  {
+    id: 'netherlands',
+    label: 'Netherlands',
+    latitude: 52.37,
+    longitude: 4.89,
+    region: 'Europe',
+  },
+  {
+    id: 'taiwan',
+    label: 'Taiwan',
+    latitude: 25.03,
+    longitude: 121.57,
+    region: 'Asia Pacific',
+  },
 ]
 
 const userLocation = ref<{ latitude: number, longitude: number } | null>(null)
@@ -53,7 +77,11 @@ const distances = computed(() => {
     return []
   return PSI_SERVERS.map((s) => {
     const km = haversineDistance(userLocation.value!.latitude, userLocation.value!.longitude, s.latitude, s.longitude)
-    return { ...s, km: Math.round(km), ping: estimatePing(km) }
+    return {
+      ...s,
+      km: Math.round(km),
+      ping: estimatePing(km),
+    }
   }).sort((a, b) => a.km - b.km)
 })
 
@@ -66,8 +94,12 @@ const mapLinks = computed(() => {
     id: `user-${s.id}`,
     source: 'user',
     target: s.id,
-    width: s.id === closestServer.value?.id ? 2 : 0.5,
-    color: s.id === closestServer.value?.id ? '#8B5CF6' : 'rgba(139,92,246,0.2)',
+    width: s.id === closestServer.value?.id
+      ? 2
+      : 0.5,
+    color: s.id === closestServer.value?.id
+      ? '#8B5CF6'
+      : 'rgba(139,92,246,0.2)',
   }))
 })
 
@@ -85,7 +117,9 @@ function locateMe() {
       locating.value = false
     },
     (err) => {
-      locationError.value = err.code === 1 ? 'Location permission denied' : 'Could not determine location'
+      locationError.value = err.code === 1
+        ? 'Location permission denied'
+        : 'Could not determine location'
       locating.value = false
     },
     { timeout: 10000 },

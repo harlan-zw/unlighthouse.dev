@@ -5,8 +5,14 @@ import test from 'node:test'
 const fixture = new URL('./fixtures/github-stats-boundaries.ts', import.meta.url).href
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (['nitro/cache', 'nuxt/server', '~~/server/utils/github', '~~/logger'].includes(specifier))
+    if ([
+      'nitro/cache',
+      'nuxt/server',
+      '~~/server/utils/github',
+      '~~/logger',
+    ].includes(specifier)) {
       return { url: fixture, shortCircuit: true }
+    }
     if (specifier === '../utils/route-json')
       return nextResolve(`${specifier}.ts`, context)
     return nextResolve(specifier, context)
@@ -16,7 +22,10 @@ const { buildStatsPayload } = await import('../server/api/stats.json.ts')
 
 test('stats returns the closed issue count when the installation token cannot query Issues GraphQL', async () => {
   const payload = await buildStatsPayload({
-    request: { req: new Request('https://local.test/api/stats.json'), context: {} },
+    request: {
+      req: new Request('https://local.test/api/stats.json'),
+      context: {},
+    },
     prerendering: true,
   })
   assert.equal(payload.issuesClosed, 142)

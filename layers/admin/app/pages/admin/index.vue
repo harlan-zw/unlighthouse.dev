@@ -140,8 +140,12 @@ const lookupColumns: TableColumn<ToolLookup>[] = [
     cell: ({ row }) => {
       const meta = getToolMeta(row.original.tool)
       return h('div', { class: 'flex items-center gap-2.5' }, [
-        h('div', { class: ['w-8 h-8 rounded-lg flex items-center justify-center', getColorClasses(meta.color).background] }, [
-          h('span', { class: [meta.icon, 'w-4 h-4', getColorClasses(meta.color).text] }),
+        h('div', {
+          class: ['w-8 h-8 rounded-lg flex items-center justify-center', getColorClasses(meta.color).background],
+        }, [
+          h('span', {
+            class: [meta.icon, 'w-4 h-4', getColorClasses(meta.color).text],
+          }),
         ]),
         h('span', { class: 'font-medium text-highlighted' }, meta.name),
       ])
@@ -159,8 +163,12 @@ const lookupColumns: TableColumn<ToolLookup>[] = [
       const strategy = row.original.strategy
       if (!strategy)
         return h('span', { class: 'text-dimmed' }, '—')
-      const icon = strategy === 'mobile' ? 'i-carbon-mobile' : 'i-carbon-laptop'
-      const label = strategy === 'mobile' ? 'Mobile' : 'Desktop'
+      const icon = strategy === 'mobile'
+        ? 'i-carbon-mobile'
+        : 'i-carbon-laptop'
+      const label = strategy === 'mobile'
+        ? 'Mobile'
+        : 'Desktop'
       return h('div', { class: 'flex items-center gap-2 text-muted' }, [
         h('span', { class: `${icon} w-4 h-4` }),
         h('span', { class: 'text-sm' }, label),
@@ -177,15 +185,21 @@ const lookupColumns: TableColumn<ToolLookup>[] = [
 
       const duration = durationMs === null
         ? null
-        : durationMs < 1000 ? `${durationMs}ms` : `${(durationMs / 1000).toFixed(1)}s`
+        : durationMs < 1000
+          ? `${durationMs}ms`
+          : `${(durationMs / 1000).toFixed(1)}s`
       const statusClass = status === 'success'
         ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
         : 'bg-red-500/10 text-red-600 dark:text-red-400'
 
       return h('div', { class: 'flex items-center gap-2 text-xs' }, [
         h('span', { class: `rounded-full px-2 py-0.5 font-medium capitalize ${statusClass}` }, status),
-        duration ? h('span', { class: 'font-mono text-muted tabular-nums' }, duration) : null,
-        errorCode ? h('code', { class: 'text-red-500' }, errorCode) : null,
+        duration
+          ? h('span', { class: 'font-mono text-muted tabular-nums' }, duration)
+          : null,
+        errorCode
+          ? h('code', { class: 'text-red-500' }, errorCode)
+          : null,
       ])
     },
   },
@@ -208,7 +222,11 @@ const lookupColumns: TableColumn<ToolLookup>[] = [
     header: 'Time',
     cell: ({ row }) => {
       const raw = row.original.createdAt
-      const date = raw instanceof Date ? raw : new Date(typeof raw === 'number' ? raw * 1000 : raw)
+      const date = raw instanceof Date
+        ? raw
+        : new Date(typeof raw === 'number'
+            ? raw * 1000
+            : raw)
       if (Number.isNaN(date.getTime()))
         return h('span', { class: 'text-dimmed' }, '—')
       return h('time', {
@@ -263,8 +281,11 @@ interface FeedbackResponse {
 const { data: feedbackData, status: feedbackStatus } = useFetch<FeedbackResponse>('/api/admin/feedback')
 
 const feedbackPaths = computed(() => {
-  if (!feedbackData.value?.byPath)
-    return [{ value: 'all', label: 'All' }]
+  if (!feedbackData.value?.byPath) {
+    return [
+      { value: 'all', label: 'All' },
+    ]
+  }
   return [
     { value: 'all', label: 'All' },
     ...Object.keys(feedbackData.value.byPath).map(p => ({ value: p, label: p })),
@@ -306,7 +327,9 @@ async function setFeedbackResolution(entry: FeedbackEntry, resolved: boolean) {
   if (!result || !feedbackData.value)
     return
   entry.resolvedAt = result.resolvedAt
-  feedbackData.value.openCommentCount += resolved ? -1 : 1
+  feedbackData.value.openCommentCount += resolved
+    ? -1
+    : 1
 }
 
 function getFeedbackMetadata(entry: FeedbackEntry) {
@@ -325,7 +348,9 @@ function getFeedbackMetadata(entry: FeedbackEntry) {
 
 function getLinkedThumbFeedbackId(entry: FeedbackEntry) {
   const value = getFeedbackMetadata(entry).thumbFeedbackId
-  return typeof value === 'string' && value.length > 0 ? value : null
+  return typeof value === 'string' && value.length > 0
+    ? value
+    : null
 }
 
 const feedbackColumns: TableColumn<FeedbackEntry>[] = [
@@ -336,8 +361,12 @@ const feedbackColumns: TableColumn<FeedbackEntry>[] = [
       const path = row.original.path
       const meta = getToolMeta(path)
       return h('div', { class: 'flex items-center gap-2.5' }, [
-        h('div', { class: ['w-8 h-8 rounded-lg flex items-center justify-center', getColorClasses(meta.color).background] }, [
-          h('span', { class: [meta.icon, 'w-4 h-4', getColorClasses(meta.color).text] }),
+        h('div', {
+          class: ['w-8 h-8 rounded-lg flex items-center justify-center', getColorClasses(meta.color).background],
+        }, [
+          h('span', {
+            class: [meta.icon, 'w-4 h-4', getColorClasses(meta.color).text],
+          }),
         ]),
         h('span', { class: 'font-medium text-highlighted text-sm' }, meta.name),
       ])
@@ -350,8 +379,12 @@ const feedbackColumns: TableColumn<FeedbackEntry>[] = [
       const thumb = row.original.thumb
       if (!thumb)
         return h('span', { class: 'text-dimmed' }, '—')
-      const icon = thumb === 'up' ? 'i-carbon-thumbs-up-filled' : 'i-carbon-thumbs-down-filled'
-      const color = thumb === 'up' ? 'text-emerald-500' : 'text-red-500'
+      const icon = thumb === 'up'
+        ? 'i-carbon-thumbs-up-filled'
+        : 'i-carbon-thumbs-down-filled'
+      const color = thumb === 'up'
+        ? 'text-emerald-500'
+        : 'text-red-500'
       return h('span', { class: `${icon} w-4 h-4 ${color}` })
     },
   },
@@ -384,7 +417,11 @@ const feedbackColumns: TableColumn<FeedbackEntry>[] = [
     header: 'Time',
     cell: ({ row }) => {
       const raw = row.original.createdAt
-      const date = raw instanceof Date ? raw : new Date(typeof raw === 'number' ? raw * 1000 : raw)
+      const date = raw instanceof Date
+        ? raw
+        : new Date(typeof raw === 'number'
+            ? raw * 1000
+            : raw)
       if (Number.isNaN(date.getTime()))
         return h('span', { class: 'text-dimmed' }, '—')
       return h('time', {
@@ -418,7 +455,9 @@ const statCards = computed(() => [
     label: 'Error Rate',
     value: analytics.value?.errorRate ?? 0,
     icon: 'i-carbon-warning-alt',
-    color: (analytics.value?.errorRate ?? 0) > 5 ? 'red' : 'emerald',
+    color: (analytics.value?.errorRate ?? 0) > 5
+      ? 'red'
+      : 'emerald',
     isPercent: true,
   },
 ])
@@ -443,8 +482,15 @@ const feedbackRateByTool = computed(() => {
   const lookupStats = lookupData.value.stats
   return feedbackData.value.thumbsByTool.map((t) => {
     const lookups = lookupStats[t.path] ?? 0
-    const rate = lookups > 0 ? ((t.total / lookups) * 100) : 0
-    return { ...t, lookups, rate: Math.round(rate * 10) / 10, meta: getToolMeta(t.path) }
+    const rate = lookups > 0
+      ? ((t.total / lookups) * 100)
+      : 0
+    return {
+      ...t,
+      lookups,
+      rate: Math.round(rate * 10) / 10,
+      meta: getToolMeta(t.path),
+    }
   }).sort((a, b) => b.total - a.total)
 })
 

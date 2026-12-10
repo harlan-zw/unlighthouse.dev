@@ -107,7 +107,9 @@ const estimatedWaitLabel = computed(() => {
   if (urlCount.value === 0)
     return ''
   const seconds = Math.ceil(urlCount.value / 5) * 35
-  return seconds < 60 ? `about ${seconds}s` : `about ${Math.ceil(seconds / 60)} min`
+  return seconds < 60
+    ? `about ${seconds}s`
+    : `about ${Math.ceil(seconds / 60)} min`
 })
 
 const sortedResults = computed(() => {
@@ -137,7 +139,9 @@ const sortedResults = computed(() => {
       bVal = metricB?.value ?? -1
     }
 
-    return sortDirection.value === 'asc' ? aVal - bVal : bVal - aVal
+    return sortDirection.value === 'asc'
+      ? aVal - bVal
+      : bVal - aVal
   })
 })
 
@@ -147,11 +151,15 @@ const failedResults = computed(() =>
 
 function toggleSort(column: typeof sortColumn.value) {
   if (sortColumn.value === column) {
-    sortDirection.value = sortDirection.value === 'asc' ? 'desc' : 'asc'
+    sortDirection.value = sortDirection.value === 'asc'
+      ? 'desc'
+      : 'asc'
   }
   else {
     sortColumn.value = column
-    sortDirection.value = column === 'url' ? 'asc' : 'desc'
+    sortDirection.value = column === 'url'
+      ? 'asc'
+      : 'desc'
   }
 }
 
@@ -209,7 +217,9 @@ async function getResponseErrorMessage(response: Response) {
     return data.data?.message || data.message || data.statusMessage || fallback
   }
   catch {
-    return text.length > 160 ? `${text.slice(0, 160)}...` : text
+    return text.length > 160
+      ? `${text.slice(0, 160)}...`
+      : text
   }
 }
 
@@ -239,7 +249,17 @@ async function runTest(urlsOverride?: string[], mode: RunMode = 'replace') {
     const retrySet = new Set(urls)
     results.value = results.value.map(result =>
       retrySet.has(result.url)
-        ? { ...result, status: 'queued', performance: null, lcp: null, cls: null, fcp: null, tbt: null, si: null, error: undefined }
+        ? {
+            ...result,
+            status: 'queued',
+            performance: null,
+            lcp: null,
+            cls: null,
+            fcp: null,
+            tbt: null,
+            si: null,
+            error: undefined,
+          }
         : result,
     )
   }
@@ -355,7 +375,16 @@ function exportCSV() {
   if (results.value.length === 0)
     return
 
-  const headers = ['URL', 'Performance', 'LCP', 'CLS', 'FCP', 'TBT', 'Status', 'Error']
+  const headers = [
+    'URL',
+    'Performance',
+    'LCP',
+    'CLS',
+    'FCP',
+    'TBT',
+    'Status',
+    'Error',
+  ]
   const rows = results.value.map(r => [
     r.url,
     r.performance ?? 'N/A',
@@ -376,7 +405,12 @@ function exportCSV() {
 function exportJSON() {
   if (results.value.length === 0)
     return
-  const exportData = { results: results.value, summary: summary.value, device: device.value, timestamp: Date.now() }
+  const exportData = {
+    results: results.value,
+    summary: summary.value,
+    device: device.value,
+    timestamp: Date.now(),
+  }
   downloadFile(JSON.stringify(exportData, null, 2), 'bulk-pagespeed-results.json', 'application/json')
 }
 </script>

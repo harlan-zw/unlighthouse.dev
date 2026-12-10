@@ -73,7 +73,9 @@ function extractPerformanceMetrics(audits: Record<string, LighthouseAudit>): Per
       value: audit.numericValue ?? 0,
       displayValue: audit.displayValue ?? '',
       score: audit.score,
-      unit: audit.numericUnit === 'unitless' ? 'unitless' : 'ms',
+      unit: audit.numericUnit === 'unitless'
+        ? 'unitless'
+        : 'ms',
       isCoreWebVital: CORE_WEB_VITALS.includes(id),
     })
   }
@@ -90,7 +92,9 @@ function getAuditsByType(audits: Record<string, LighthouseAudit>, categories: Re
   const manualAudits: LighthouseAudit[] = []
   const informativeAudits: LighthouseAudit[] = []
   const errorAudits: LighthouseAudit[] = []
-  const refs = Object.values(categories).flatMap(category => Array.isArray(category?.auditRefs) ? category.auditRefs : [])
+  const refs = Object.values(categories).flatMap(category => Array.isArray(category?.auditRefs)
+    ? category.auditRefs
+    : [])
   const seen = new Set<string>()
 
   for (const ref of refs) {
@@ -136,17 +140,32 @@ function getAuditsByType(audits: Record<string, LighthouseAudit>, categories: Re
   }
 
   opportunities.sort((a, b) => {
-    const aSavings = a.details?.type === 'opportunity' ? (a.details.overallSavingsMs ?? 0) : 0
-    const bSavings = b.details?.type === 'opportunity' ? (b.details.overallSavingsMs ?? 0) : 0
+    const aSavings = a.details?.type === 'opportunity'
+      ? (a.details.overallSavingsMs ?? 0)
+      : 0
+    const bSavings = b.details?.type === 'opportunity'
+      ? (b.details.overallSavingsMs ?? 0)
+      : 0
     return bSavings - aSavings
   })
 
-  return { opportunities, diagnostics, insights, passedAudits, notApplicableAudits, manualAudits, informativeAudits, errorAudits }
+  return {
+    opportunities,
+    diagnostics,
+    insights,
+    passedAudits,
+    notApplicableAudits,
+    manualAudits,
+    informativeAudits,
+    errorAudits,
+  }
 }
 
 function readCategory(categories: Record<string, any>, id: string): LighthouseCategory | null {
   const category = categories[id]
-  return isRecord(category) ? category as LighthouseCategory : null
+  return isRecord(category)
+    ? category as LighthouseCategory
+    : null
 }
 
 export function getCategoryScoreDisplay(category: LighthouseCategory, audits: Record<string, LighthouseAudit>, gatherMode?: string): CategoryScoreDisplay {
@@ -155,7 +174,9 @@ export function getCategoryScoreDisplay(category: LighthouseCategory, audits: Re
   let numPassed = 0
   let numPassableAudits = 0
   let totalWeight = 0
-  for (const ref of Array.isArray(category.auditRefs) ? category.auditRefs : []) {
+  for (const ref of Array.isArray(category.auditRefs)
+    ? category.auditRefs
+    : []) {
     const audit = audits[ref?.id]
     if (!audit || ref.group === 'hidden' || ['manual', 'notApplicable', 'informative'].includes(audit.scoreDisplayMode))
       continue
@@ -165,7 +186,14 @@ export function getCategoryScoreDisplay(category: LighthouseCategory, audits: Re
     if (supportedMode && !audit.errorMessage && audit.score !== null && audit.score >= 0.9)
       numPassed++
   }
-  return { _tag: 'Fraction', numPassed, numPassableAudits, score: totalWeight > 0 && numPassableAudits > 0 ? numPassed / numPassableAudits : null }
+  return {
+    _tag: 'Fraction',
+    numPassed,
+    numPassableAudits,
+    score: totalWeight > 0 && numPassableAudits > 0
+      ? numPassed / numPassableAudits
+      : null,
+  }
 }
 
 /**
@@ -195,12 +223,18 @@ export function parseLighthouseReport(input: string | object): ParseLighthouseRe
 
   const result = raw as unknown as LighthouseResult
   const categories = raw.categories as Record<string, any>
-  const audits = isRecord(raw.audits) ? raw.audits as Record<string, LighthouseAudit> : {}
+  const audits = isRecord(raw.audits)
+    ? raw.audits as Record<string, LighthouseAudit>
+    : {}
   const performance = readCategory(categories, 'performance')
   const groups = getAuditsByType(audits, categories)
 
-  const parsedFetchTime = typeof raw.fetchTime === 'string' ? new Date(raw.fetchTime) : null
-  const fetchTime = parsedFetchTime && !Number.isNaN(parsedFetchTime.getTime()) ? parsedFetchTime : null
+  const parsedFetchTime = typeof raw.fetchTime === 'string'
+    ? new Date(raw.fetchTime)
+    : null
+  const fetchTime = parsedFetchTime && !Number.isNaN(parsedFetchTime.getTime())
+    ? parsedFetchTime
+    : null
   const screenshot = isRecord(raw.fullPageScreenshot) && isRecord(raw.fullPageScreenshot.screenshot)
     ? raw.fullPageScreenshot.screenshot as ParsedLighthouseReport['screenshot']
     : null
@@ -209,9 +243,13 @@ export function parseLighthouseReport(input: string | object): ParseLighthouseRe
     _tag: 'Ok',
     report: {
       raw: result,
-      url: (typeof raw.finalUrl === 'string' && raw.finalUrl) || (typeof raw.requestedUrl === 'string' ? raw.requestedUrl : ''),
+      url: (typeof raw.finalUrl === 'string' && raw.finalUrl) || (typeof raw.requestedUrl === 'string'
+        ? raw.requestedUrl
+        : ''),
       fetchTime,
-      device: getDevice(isRecord(raw.configSettings) ? raw.configSettings as LighthouseResult['configSettings'] : undefined),
+      device: getDevice(isRecord(raw.configSettings)
+        ? raw.configSettings as LighthouseResult['configSettings']
+        : undefined),
       version: raw.lighthouseVersion,
       categories: {
         performance,
@@ -223,7 +261,10 @@ export function parseLighthouseReport(input: string | object): ParseLighthouseRe
       },
       categoryScores: Object.fromEntries(Object.entries(categories)
         .filter(([, category]) => isRecord(category))
-        .map(([id, category]) => [id, getCategoryScoreDisplay(category, audits, result.configSettings?.gatherMode)])),
+        .map(([id, category]) => [
+          id,
+          getCategoryScoreDisplay(category, audits, result.configSettings?.gatherMode),
+        ])),
       performanceMetrics: extractPerformanceMetrics(audits),
       ...groups,
       screenshot,
@@ -242,7 +283,13 @@ export function getAuditSavings(audit: LighthouseAudit): AuditSaving[] {
   if (audit.metricSavings) {
     return Object.entries(audit.metricSavings)
       .filter(([, value]) => Number.isFinite(value) && value > 0)
-      .map(([metric, value]) => ({ metric, value, unit: metric === 'CLS' ? 'unitless' : 'ms' }))
+      .map(([metric, value]) => ({
+        metric,
+        value,
+        unit: metric === 'CLS'
+          ? 'unitless'
+          : 'ms',
+      }))
   }
   if (audit.details?.type !== 'opportunity')
     return []

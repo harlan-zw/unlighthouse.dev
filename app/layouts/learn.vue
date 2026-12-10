@@ -35,7 +35,14 @@ const sectionConfig = {
     label: 'Automation',
     description: 'CI/CD & APIs',
     icon: 'i-heroicons-cog-6-tooth',
-    paths: ['lighthouse-cli', 'lighthouse-ci', 'playwright', 'pagespeed-insights-api', 'pagespeed-insights-vs-lighthouse', 'bulk-lighthouse-testing'],
+    paths: [
+      'lighthouse-cli',
+      'lighthouse-ci',
+      'playwright',
+      'pagespeed-insights-api',
+      'pagespeed-insights-vs-lighthouse',
+      'bulk-lighthouse-testing',
+    ],
   },
 } satisfies Record<string, { label: string, description: string, icon: string, paths: string[] }>
 
@@ -193,8 +200,12 @@ const breadcrumbs = useBreadcrumbItems({
     }
     return [
       { icon: 'i-heroicons-academic-cap', label: 'Learn Google Lighthouse' },
-      currSection ? { label: currSection.label } : false,
-      currParent ? { label: currParent.title, to: currParent.to || currParent.path } : false,
+      currSection
+        ? { label: currSection.label }
+        : false,
+      currParent
+        ? { label: currParent.title, to: currParent.to || currParent.path }
+        : false,
       { label: currItem?.title || '' },
     ] as (false | { label: string, icon?: string, to?: string })[]
   }),

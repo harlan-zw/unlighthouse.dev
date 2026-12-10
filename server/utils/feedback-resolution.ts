@@ -30,7 +30,9 @@ export async function setFeedbackResolution(
   { id, resolved }: FeedbackResolutionInput,
   now: () => number = () => Math.floor(Date.now() / 1000),
 ): Promise<FeedbackResolutionResult> {
-  const resolvedAt = resolved ? now() : null
+  const resolvedAt = resolved
+    ? now()
+    : null
   const { meta } = await db.prepare(SET_RESOLUTION_SQL).bind(resolvedAt, id).run()
   if (meta.changes === 0)
     return { _tag: 'Err', reason: 'not-found' }

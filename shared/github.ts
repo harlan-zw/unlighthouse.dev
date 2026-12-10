@@ -20,7 +20,9 @@ export function parseGitHubLastPage(link: string | null | undefined): number {
   const url = lastEntry.trim().match(LINK_LAST_RE)![1]!
   try {
     const page = Number.parseInt(new URL(url).searchParams.get('page') ?? '', 10)
-    return Number.isNaN(page) ? 1 : page
+    return Number.isNaN(page)
+      ? 1
+      : page
   }
   catch {
     return 1

@@ -44,7 +44,12 @@ function thumbs(thumbs: 'up' | 'down') {
   thumbSubmissionStatus.value = 'loading'
   $fetch<ThumbsFeedbackResponse>('/api/feedback-thumbs', {
     method: 'POST',
-    body: { thumbs, path: route.path, toolId: props.toolId, context: props.context },
+    body: {
+      thumbs,
+      path: route.path,
+      toolId: props.toolId,
+      context: props.context,
+    },
   })
     .then((response) => {
       thumbsNextStep(response)

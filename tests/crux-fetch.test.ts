@@ -34,7 +34,9 @@ async function captureCruxFetch(work: (calls: CapturedCall[]) => Promise<void>) 
   const previous = globals.$fetch
   globals.$fetch = async (url: string, options: Record<string, unknown>) => {
     calls.push({ url, options })
-    return { record: { metrics: {}, collectionPeriods: [] } }
+    return {
+      record: { metrics: {}, collectionPeriods: [] },
+    }
   }
   try {
     await work(calls)

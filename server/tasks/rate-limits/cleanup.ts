@@ -31,10 +31,14 @@ export default defineTask<{ deleted: number | null }>({
     const { DB } = (event.context as CleanupTaskContext).cloudflare?.env ?? {}
     if (!DB) {
       console.warn('[rate-limit] No database binding; skipped the expired rate limit cleanup')
-      return { result: { deleted: null } }
+      return {
+        result: { deleted: null },
+      }
     }
 
     const deleted = await deleteExpiredRateLimits(DB)
-    return { result: { deleted } }
+    return {
+      result: { deleted },
+    }
   },
 })

@@ -118,7 +118,9 @@ const analysis = computed<Analysis | null>(() => {
   const minifiedText = JSON.stringify(parsed)
   const minifiedSize = new Blob([minifiedText]).size
   const savings = rawSize - minifiedSize
-  const savingsPercent = rawSize > 0 ? (savings / rawSize) * 100 : 0
+  const savingsPercent = rawSize > 0
+    ? (savings / rawSize) * 100
+    : 0
   const gzipEstimate = Math.round(minifiedSize / 4.5)
   const brotliEstimate = Math.round(minifiedSize / 5.1)
 
@@ -164,7 +166,9 @@ const analysis = computed<Analysis | null>(() => {
     }
     const total = topLevelKeys.reduce((s, k) => s + k.size, 0)
     for (const k of topLevelKeys) {
-      k.percent = total > 0 ? (k.size / total) * 100 : 0
+      k.percent = total > 0
+        ? (k.size / total) * 100
+        : 0
     }
     topLevelKeys.sort((a, b) => b.size - a.size)
   }
@@ -205,16 +209,48 @@ function copyMinified() {
 function loadSample() {
   inputText.value = JSON.stringify({
     users: [
-      { id: 1, name: 'Alice Johnson', email: 'alice@example.com', role: 'admin', settings: { theme: 'dark', notifications: true, language: 'en' } },
-      { id: 2, name: 'Bob Smith', email: 'bob@example.com', role: 'editor', settings: { theme: 'light', notifications: false, language: 'en' } },
-      { id: 3, name: 'Charlie Brown', email: 'charlie@example.com', role: 'viewer', settings: { theme: 'dark', notifications: true, language: 'fr' } },
+      {
+        id: 1,
+        name: 'Alice Johnson',
+        email: 'alice@example.com',
+        role: 'admin',
+        settings: { theme: 'dark', notifications: true, language: 'en' },
+      },
+      {
+        id: 2,
+        name: 'Bob Smith',
+        email: 'bob@example.com',
+        role: 'editor',
+        settings: { theme: 'light', notifications: false, language: 'en' },
+      },
+      {
+        id: 3,
+        name: 'Charlie Brown',
+        email: 'charlie@example.com',
+        role: 'viewer',
+        settings: { theme: 'dark', notifications: true, language: 'fr' },
+      },
     ],
-    metadata: { total: 3, page: 1, perPage: 25, hasMore: false },
+    metadata: {
+      total: 3,
+      page: 1,
+      perPage: 25,
+      hasMore: false,
+    },
     apiVersion: '2.1.0',
   }, null, 2)
 }
 
-const keyBarColors = ['bg-teal-500', 'bg-cyan-500', 'bg-blue-500', 'bg-indigo-500', 'bg-purple-500', 'bg-pink-500', 'bg-amber-500', 'bg-green-500']
+const keyBarColors = [
+  'bg-teal-500',
+  'bg-cyan-500',
+  'bg-blue-500',
+  'bg-indigo-500',
+  'bg-purple-500',
+  'bg-pink-500',
+  'bg-amber-500',
+  'bg-green-500',
+]
 </script>
 
 <template>

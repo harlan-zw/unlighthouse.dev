@@ -2,13 +2,23 @@
 const labSteps = [
   { title: 'Your Machine', desc: 'Chrome DevTools or CLI', icon: 'i-heroicons-computer-desktop' },
   { title: 'Lighthouse', desc: 'Simulated or applied throttling', icon: 'i-simple-icons-lighthouse' },
-  { title: 'Synthetic Score', desc: 'Single controlled test', badge: '1 page load', icon: 'i-heroicons-chart-bar' },
+  {
+    title: 'Synthetic Score',
+    desc: 'Single controlled test',
+    badge: '1 page load',
+    icon: 'i-heroicons-chart-bar',
+  },
 ]
 
 const fieldSteps = [
   { title: 'Real Chrome Users', desc: 'Diverse devices & networks', icon: 'i-heroicons-user-group' },
   { title: 'CrUX Dataset', desc: '28-day rolling window, P75', icon: 'i-heroicons-circle-stack' },
-  { title: 'PSI Field Metrics', desc: 'Real-world performance', badge: '1000+ visits', icon: 'i-heroicons-globe-alt' },
+  {
+    title: 'PSI Field Metrics',
+    desc: 'Real-world performance',
+    badge: '1000+ visits',
+    icon: 'i-heroicons-globe-alt',
+  },
 ]
 </script>
 

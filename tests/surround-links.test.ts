@@ -1,12 +1,16 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildSurroundLinks } from '../utils/surround-links.ts'
 
 test('keeps the next relation when the previous article is absent', () => {
   assert.deepEqual(
-    buildSurroundLinks([null, { path: '/learn-lighthouse/performance/lcp' }], 'https://unlighthouse.dev'),
-    [{ rel: 'next', href: 'https://unlighthouse.dev/learn-lighthouse/performance/lcp' }],
+    buildSurroundLinks([
+      null,
+      { path: '/learn-lighthouse/performance/lcp' },
+    ], 'https://unlighthouse.dev'),
+    [
+      { rel: 'next', href: 'https://unlighthouse.dev/learn-lighthouse/performance/lcp' },
+    ],
   )
 })
 

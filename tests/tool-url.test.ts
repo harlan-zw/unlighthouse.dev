@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readToolQueryValue, replaceToolQuery } from '../layers/tools/app/utils/tool-url.ts'
@@ -23,12 +22,14 @@ test('replaces tool query through the router without pre-encoding values', async
 
   await replaceToolQuery(router, 'url', 'bulkpartner.net/type/penthouse/')
 
-  assert.deepEqual(locations, [{
-    query: {
-      strategy: 'desktop',
-      url: 'bulkpartner.net/type/penthouse/',
+  assert.deepEqual(locations, [
+    {
+      query: {
+        strategy: 'desktop',
+        url: 'bulkpartner.net/type/penthouse/',
+      },
     },
-  }])
+  ])
 })
 
 test('removes empty and default tool query values', async () => {
@@ -50,7 +51,11 @@ test('removes empty and default tool query values', async () => {
   await replaceToolQuery(router, 'strategy', 'mobile', 'mobile')
 
   assert.deepEqual(locations, [
-    { query: { strategy: 'desktop' } },
-    { query: { url: 'example.com' } },
+    {
+      query: { strategy: 'desktop' },
+    },
+    {
+      query: { url: 'example.com' },
+    },
   ])
 })

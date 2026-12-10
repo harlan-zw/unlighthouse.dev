@@ -17,8 +17,20 @@ export default defineExternalCheck({
     const names = (await Promise.all(files.map(async file => parseWorkflowName(await readFile(join(directory, file), 'utf8'))))).filter(Boolean).sort()
     const fields = 'databaseId,workflowName,displayTitle,headSha,status,conclusion,createdAt,updatedAt,url'
     const rows = []
-    for (const name of names)
-      rows.push(...await commandJson(context, 'gh', ['run', 'list', '--workflow', name, '--branch', 'main', '--limit', '10', '--json', fields]))
+    for (const name of names) {
+      rows.push(...await commandJson(context, 'gh', [
+        'run',
+        'list',
+        '--workflow',
+        name,
+        '--branch',
+        'main',
+        '--limit',
+        '10',
+        '--json',
+        fields,
+      ]))
+    }
     return evaluateWorkflows(summarizeWorkflowRuns(rows, names))
   },
 })

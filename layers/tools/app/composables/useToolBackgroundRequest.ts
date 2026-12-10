@@ -59,5 +59,13 @@ export function useToolBackgroundRequest<T = any>(toolId: string, opts: {
     delete store.value[toolId]
   }
 
-  return { loading, error, result, startedAt, run, clear, state }
+  return {
+    loading,
+    error,
+    result,
+    startedAt,
+    run,
+    clear,
+    state,
+  }
 }

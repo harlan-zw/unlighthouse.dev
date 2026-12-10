@@ -116,7 +116,9 @@ function analyze() {
 
   fastResult.value = null
   const run = fastPassGate.begin()
-  $fetch<PageWeightResult>('/api/tools/page-weight', { query: { url: urlInput.value } })
+  $fetch<PageWeightResult>('/api/tools/page-weight', {
+    query: { url: urlInput.value },
+  })
     .then((weight) => {
       // A Lighthouse result that already arrived is the better answer, so a
       // slow fast pass never replaces it. A run the visitor superseded is not
@@ -210,7 +212,10 @@ function getPercentilePosition(bytes: number): { percentile: string, position: n
   else
     percentile = 'bottom 10%'
 
-  return { percentile, position: Math.min(position, 95) }
+  return {
+    percentile,
+    position: Math.min(position, 95),
+  }
 }
 
 function truncateUrl(url: string, maxLen = 60): string {
@@ -222,7 +227,9 @@ function truncateUrl(url: string, maxLen = 60): string {
     return `${path.slice(0, maxLen - 3)}...`
   }
   catch {
-    return url.length <= maxLen ? url : `${url.slice(0, maxLen - 3)}...`
+    return url.length <= maxLen
+      ? url
+      : `${url.slice(0, maxLen - 3)}...`
   }
 }
 

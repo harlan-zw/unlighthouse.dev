@@ -15,7 +15,13 @@ function completedState(runs) {
   // read as green. Any other completed conclusion, including `timed_out` and
   // `startup_failure`, carries a deploy verdict, so an unknown conclusion
   // keeps the louder reading and counts as a failure.
-  const ignorableConclusions = new Set(['skipped', 'cancelled', 'neutral', 'action_required', 'stale'])
+  const ignorableConclusions = new Set([
+    'skipped',
+    'cancelled',
+    'neutral',
+    'action_required',
+    'stale',
+  ])
   const substantive = runs.filter(run => run.status === 'completed' && !ignorableConclusions.has(run.conclusion))
   const latest = substantive[0] ?? null
   if (!latest)
@@ -39,8 +45,14 @@ export function summarizeWorkflowRuns(rows, requiredWorkflowNames) {
     const latestCompletedRun = runs.find(run => run.status === 'completed') ?? null
     const previousState = completedState(runs)
 
-    if (!latestRun)
-      return { name, latestRun, latestCompletedRun, state: { _tag: 'missing' } }
+    if (!latestRun) {
+      return {
+        name,
+        latestRun,
+        latestCompletedRun,
+        state: { _tag: 'missing' },
+      }
+    }
 
     if (latestRun.status !== 'completed') {
       return {
@@ -49,11 +61,18 @@ export function summarizeWorkflowRuns(rows, requiredWorkflowNames) {
         latestCompletedRun,
         state: {
           _tag: 'pending',
-          consecutiveFailures: previousState._tag === 'failure' ? previousState.consecutiveFailures : 0,
+          consecutiveFailures: previousState._tag === 'failure'
+            ? previousState.consecutiveFailures
+            : 0,
           previousConclusion: latestCompletedRun?.conclusion || null,
         },
       }
     }
-    return { name, latestRun, latestCompletedRun, state: previousState }
+    return {
+      name,
+      latestRun,
+      latestCompletedRun,
+      state: previousState,
+    }
   })
 }

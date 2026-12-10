@@ -234,7 +234,9 @@ const insights = computed<ToolInsight[]>(() => {
     items.push({
       type: 'warning',
       icon: 'i-heroicons-photo',
-      title: `${unsizedImages.length} image${unsizedImages.length > 1 ? 's' : ''} missing dimensions`,
+      title: `${unsizedImages.length} image${unsizedImages.length > 1
+        ? 's'
+        : ''} missing dimensions`,
       description: 'Add width and height attributes to prevent layout shifts when images load.',
     })
   }

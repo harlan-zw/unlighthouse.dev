@@ -48,5 +48,12 @@ export function useToolHarReport() {
     error.value = null
   }
 
-  return { report, error, loading, loadFromFile, loadFromText, clear }
+  return {
+    report,
+    error,
+    loading,
+    loadFromFile,
+    loadFromText,
+    clear,
+  }
 }

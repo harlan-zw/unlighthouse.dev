@@ -44,14 +44,21 @@ const {
   execute: loadNavigation,
 } = await useAsyncData(() => `navigation:${docsVersion(route.path)}`, async () => {
   const [root, glossary] = await Promise.all([
-    queryCollectionNavigation(docsVersion(route.path) === 'beta' ? 'beta' : 'root'),
+    queryCollectionNavigation(docsVersion(route.path) === 'beta'
+      ? 'beta'
+      : 'root'),
     queryCollectionNavigation('glossary'),
   ])
-  return [...root, ...glossary]
+  return [
+    ...root,
+    ...glossary,
+  ]
 }, {
   default: () => [],
   async transform(res) {
-    const nav = mapPath(res.flatMap((item: any) => item.path === '/v1' ? item.children || [] : [item]))
+    const nav = mapPath(res.flatMap((item: any) => item.path === '/v1'
+      ? item.children || []
+      : [item]))
     return (nav || []).map((m: any) => {
       if (m.children?.length) {
         m.children = m.children.map((c: any) => {
@@ -78,7 +85,9 @@ const {
       return m
     })
   },
-  watch: [() => docsVersion(route.path)],
+  watch: [
+    () => docsVersion(route.path),
+  ],
   immediate: needsDocsNavigation(route.path),
   // Real docs pages are prerendered at build time; skip loading navigation on
   // live Worker SSR requests so 404s under docs prefixes do not decompress and

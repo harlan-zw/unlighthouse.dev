@@ -73,7 +73,15 @@ export type MetricKey = keyof typeof metricDefinitions
 export type CruxRating = 'good' | 'needs-improvement' | 'poor'
 
 export const cwvMetrics: MetricKey[] = ['lcp', 'cls', 'inp']
-export const allMetrics: MetricKey[] = ['lcp', 'cls', 'inp', 'fcp', 'tbt', 'si', 'ttfb']
+export const allMetrics: MetricKey[] = [
+  'lcp',
+  'cls',
+  'inp',
+  'fcp',
+  'tbt',
+  'si',
+  'ttfb',
+]
 
 export function getMetricRating(metric: MetricKey, value: number): CruxRating {
   const def = metricDefinitions[metric]

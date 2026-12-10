@@ -161,4 +161,7 @@ export const resourcesMenu = computed(() => [
 ])
 
 // Combined for mobile
-export const menu = computed(() => [...productMenu.value, ...resourcesMenu.value])
+export const menu = computed(() => [
+  ...productMenu.value,
+  ...resourcesMenu.value,
+])

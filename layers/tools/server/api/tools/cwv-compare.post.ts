@@ -76,11 +76,17 @@ export default defineEventHandler(async (event): Promise<CWVCompareResponse> => 
   const fetchPromises = normalizedUrls.map(async ({ original, normalized }) => {
     const [currentResult, historyResult] = await Promise.all([
       fetchCrUXCurrent(event, normalized, 'origin', formFactor),
-      includeHistory ? fetchCrUXHistory(event, normalized, 'origin', formFactor) : Promise.resolve(null),
+      includeHistory
+        ? fetchCrUXHistory(event, normalized, 'origin', formFactor)
+        : Promise.resolve(null),
     ])
 
-    const current = currentResult?.record ? normalizeCruxCurrent(currentResult.record) : null
-    const history = historyResult?.record ? normaliseCruxHistory(historyResult.record) : null
+    const current = currentResult?.record
+      ? normalizeCruxCurrent(currentResult.record)
+      : null
+    const history = historyResult?.record
+      ? normaliseCruxHistory(historyResult.record)
+      : null
 
     const assessment = assessFieldCoreWebVitals({ lcp: current?.lcp?.p75, cls: current?.cls?.p75, inp: current?.inp?.p75 })
     const cwvScore = assessment.goodMetricCount
@@ -89,7 +95,13 @@ export default defineEventHandler(async (event): Promise<CWVCompareResponse> => 
           provider: 'CrUX',
           scope: 'origin',
           url: currentResult.record.key.origin || new URL(normalized).origin,
-          device: formFactor === 'PHONE' ? 'mobile' : formFactor === 'TABLET' ? 'tablet' : formFactor === 'ALL_FORM_FACTORS' ? 'all' : 'desktop',
+          device: formFactor === 'PHONE'
+            ? 'mobile'
+            : formFactor === 'TABLET'
+              ? 'tablet'
+              : formFactor === 'ALL_FORM_FACTORS'
+                ? 'all'
+                : 'desktop',
           collectionPeriod: { _tag: 'Dates', start: current.collectionStart, end: current.collectionEnd },
         }
       : null
@@ -146,11 +158,15 @@ export default defineEventHandler(async (event): Promise<CWVCompareResponse> => 
       // Then by sum of rankings (lower is better)
       const scoreA = metrics.reduce((sum, m) => {
         const val = a.current?.[m]?.p75
-        return val !== undefined ? sum + val : sum + 999999
+        return val !== undefined
+          ? sum + val
+          : sum + 999999
       }, 0)
       const scoreB = metrics.reduce((sum, m) => {
         const val = b.current?.[m]?.p75
-        return val !== undefined ? sum + val : sum + 999999
+        return val !== undefined
+          ? sum + val
+          : sum + 999999
       }, 0)
       return scoreA - scoreB
     })

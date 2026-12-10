@@ -4,8 +4,12 @@ import { getD1 } from '../../../../../../server/utils/db'
 import { setFeedbackResolution } from '../../../../../../server/utils/feedback-resolution'
 import { requireAdminAuth } from '../../../utils/admin'
 
-const ParamsSchema = z.object({ id: z.string().min(1).max(100) })
-const BodySchema = z.object({ resolved: z.boolean() })
+const ParamsSchema = z.object({
+  id: z.string().min(1).max(100),
+})
+const BodySchema = z.object({
+  resolved: z.boolean(),
+})
 
 /** Marks one feedback comment resolved or reopens it. */
 export default defineEventHandler(async (event) => {

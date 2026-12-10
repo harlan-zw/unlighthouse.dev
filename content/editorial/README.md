@@ -18,7 +18,7 @@ Factual Vue components used by an article are part of that article's review, inc
 | --- | --- | --- | --- |
 | `~/pkg/unlighthouse-alt/docs` | `71afaa9afa0e3210e5b2bda890224aa924e0da54` | 29 | Selected in this environment |
 | `~/pkg/unlighthouse/docs` | `b90c3b407e930f5a0eeb66e290845fb50dfb85ca` | 34 | Second local candidate |
-| GitHub `harlan-zw/unlighthouse` main | `9c69fb998e6a5253251793a2da6456e0a46d8ce9` | Not counted | Remote HEAD observed with git ls-remote; fallback is not pinned by current config |
+| [GitHub](https://github.com) `harlan-zw/unlighthouse` main | `9c69fb998e6a5253251793a2da6456e0a46d8ce9` | Not counted | Remote HEAD observed with git ls-remote; fallback is not pinned by current config |
 
 Record the resolved source again for each build. This is not proof of the production deployment's imported revision.
 Do not mutate either package checkout or rewrite imported docs here. Verify product examples against a deliberately selected released package.
@@ -130,7 +130,7 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/pagespeed-insights-api/3.python-example.md | /learn-lighthouse/pagespeed-insights-api/python-example | PageSpeed Insights API Python Example (googleapis.com/pagespeedonline) | sources needed |
 | content/learn-lighthouse/pagespeed-insights-api/4.bulk-testing.md | /learn-lighthouse/pagespeed-insights-api/bulk-testing | Bulk Testing with PageSpeed Insights API | sources needed |
 | content/learn-lighthouse/pagespeed-insights-api/5.rate-limits.md | /learn-lighthouse/pagespeed-insights-api/rate-limits | PageSpeed Insights API Rate Limits | sources needed |
-| content/learn-lighthouse/playwright/0.index.md | /learn-lighthouse/playwright | Lighthouse with Playwright: Performance Testing Guide | sources needed |
+| content/learn-lighthouse/playwright/0.index.md | /learn-lighthouse/playwright | Lighthouse with [Playwright](https://playwright.dev): Performance Testing Guide | sources needed |
 | content/learn-lighthouse/playwright/1.authentication.md | /learn-lighthouse/playwright/authentication | Lighthouse on Authenticated Pages with Playwright | sources needed |
 | content/learn-lighthouse/playwright/2.ci-cd.md | /learn-lighthouse/playwright/ci-cd | Playwright Lighthouse in GitHub Actions | sources needed |
 | content/learn-lighthouse/playwright/3.troubleshooting.md | /learn-lighthouse/playwright/troubleshooting | Troubleshooting Playwright Lighthouse Integration | sources needed |

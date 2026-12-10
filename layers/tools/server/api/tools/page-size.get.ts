@@ -8,7 +8,9 @@ import { validateUrl } from '../../utils/url'
 const cachedHandler = defineCachedHandler(async (event) => {
   const query = getQuery(event)
   const url = await validateUrl(query.url as string)
-  const strategy = (query.strategy === 'desktop' ? 'desktop' : 'mobile') as 'mobile' | 'desktop'
+  const strategy = (query.strategy === 'desktop'
+    ? 'desktop'
+    : 'mobile') as 'mobile' | 'desktop'
 
   const results = await trackToolRequest(event, { tool: 'page-size', url, strategy }, async () => {
     const result = await fetchPSI(event, url, strategy)
@@ -71,14 +73,20 @@ const cachedHandler = defineCachedHandler(async (event) => {
     totalSize,
     totalUncompressedSize,
     totalRequests,
-    compressionRatio: totalUncompressedSize > 0 ? totalUncompressedSize / Math.max(totalSize, 1) : 1,
+    compressionRatio: totalUncompressedSize > 0
+      ? totalUncompressedSize / Math.max(totalSize, 1)
+      : 1,
     resources: resources.filter((r: { type: string }) => r.type !== 'total'),
     largestResources,
     thirdPartySize: thirdPartyTotalSize,
-    thirdPartyPercent: totalSize > 0 ? (thirdPartyTotalSize / totalSize) * 100 : 0,
+    thirdPartyPercent: totalSize > 0
+      ? (thirdPartyTotalSize / totalSize) * 100
+      : 0,
     thirdPartyDomains: thirdPartyItems.slice(0, 10),
     unusedBytes,
-    unusedPercent: totalSize > 0 ? (unusedBytes / totalSize) * 100 : 0,
+    unusedPercent: totalSize > 0
+      ? (unusedBytes / totalSize) * 100
+      : 0,
     screenshot: extractScreenshot(results),
   }
 }, {

@@ -6,9 +6,22 @@ import { fetchPublicDestination, resolvePublicHostname } from './public-transpor
 const MAX_REDIRECTS = 5
 
 // Hostnames that always resolve to an internal target.
-const BLOCKED_HOSTNAMES = new Set(['localhost', 'localhost.localdomain', 'ip6-localhost', 'ip6-loopback'])
+const BLOCKED_HOSTNAMES = new Set([
+  'localhost',
+  'localhost.localdomain',
+  'ip6-localhost',
+  'ip6-loopback',
+])
 // Internal DNS suffixes (cloud / k8s / docker / mdns).
-const BLOCKED_SUFFIXES = ['.localhost', '.local', '.internal', '.intranet', '.lan', '.home.arpa', '.cluster.local']
+const BLOCKED_SUFFIXES = [
+  '.localhost',
+  '.local',
+  '.internal',
+  '.intranet',
+  '.lan',
+  '.home.arpa',
+  '.cluster.local',
+]
 
 /**
  * Normalise an IPv4 literal in any of the forms a fetch will honour
@@ -151,7 +164,11 @@ function expandIPv6(host: string): number[] | null {
     const missing = wantGroups - head.length - tail.length
     if (missing < 0)
       return null
-    groups = [...head, ...Array.from<number>({ length: missing }).fill(0), ...tail]
+    groups = [
+      ...head,
+      ...Array.from<number>({ length: missing }).fill(0),
+      ...tail,
+    ]
   }
   else {
     if (head.length !== wantGroups)
@@ -162,7 +179,9 @@ function expandIPv6(host: string): number[] | null {
   if (v4Groups)
     groups.push(...v4Groups)
 
-  return groups.length === 8 ? groups : null
+  return groups.length === 8
+    ? groups
+    : null
 }
 
 function isPrivateIPv6(host: string): boolean {
@@ -172,8 +191,11 @@ function isPrivateIPv6(host: string): boolean {
 
   const first = nums[0] ?? 0
   // ::1 loopback (all zero except final 1) and :: unspecified.
-  if (nums.every((n, i) => (i === nums.length - 1 ? n <= 1 : n === 0)))
+  if (nums.every((n, i) => (i === nums.length - 1
+    ? n <= 1
+    : n === 0))) {
     return true
+  }
   // ::ffff:0:0/96 IPv4-mapped — re-check the embedded v4.
   if (nums.length === 8 && nums[0] === 0 && nums[1] === 0 && nums[2] === 0 && nums[3] === 0 && nums[4] === 0 && nums[5] === 0xFFFF) {
     const int = ((nums[6]! << 16) >>> 0) + nums[7]!
@@ -266,20 +288,26 @@ export async function publicFetch(rawUrl: string, init: RequestInit = {}, depend
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     init.signal?.throwIfAborted()
     const hostname = current.hostname.replace(/^\[|\]$/g, '')
-    const addresses = isIP(hostname) ? [hostname] : await dependencies.resolveHostname(hostname)
+    const addresses = isIP(hostname)
+      ? [hostname]
+      : await dependencies.resolveHostname(hostname)
     if (addresses.length === 0)
       throw createSsrfError('DNS returned no public addresses')
     for (const address of addresses) {
       const family = isIP(address)
       if (!family)
         throw createSsrfError('Blocked invalid DNS address')
-      assertPublicUrl(`http://${family === 6 ? `[${address}]` : address}/`)
+      assertPublicUrl(`http://${family === 6
+        ? `[${address}]`
+        : address}/`)
     }
     init.signal?.throwIfAborted()
     const address = addresses[0]!
     const response = await dependencies.fetchDestination(current, { ...init, redirect: 'manual' }, {
       address,
-      family: isIP(address) === 6 ? 6 : 4,
+      family: isIP(address) === 6
+        ? 6
+        : 4,
     })
     const location = response.headers.get('location')
     const isRedirect = [301, 302, 303, 307, 308].includes(response.status) && location

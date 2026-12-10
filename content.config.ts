@@ -29,9 +29,21 @@ function unlighthouseCollection(branch: '0.x' | 'v1', prefix: string) {
     source: {
       ...(process.env.NODE_ENV !== 'production' && branch === 'v1' && process.env.UNLIGHTHOUSE_BETA_DOCS_DIR
         ? { cwd: process.env.UNLIGHTHOUSE_BETA_DOCS_DIR }
-        : { repository: { url: 'https://github.com/harlan-zw/unlighthouse', branch } }),
-      include: process.env.NODE_ENV !== 'production' && branch === 'v1' && process.env.UNLIGHTHOUSE_BETA_DOCS_DIR ? '**/*.md' : 'docs/**/*.md',
-      exclude: branch === 'v1' ? ['**/glossary/**', '**/3.nuxt.md', '**/4.vite.md', '**/webpack.md', '**/0.unlighthouse-cli.md'] : ['**/glossary/**', '**/0.unlighthouse-cli.md'],
+        : {
+            repository: { url: 'https://github.com/harlan-zw/unlighthouse', branch },
+          }),
+      include: process.env.NODE_ENV !== 'production' && branch === 'v1' && process.env.UNLIGHTHOUSE_BETA_DOCS_DIR
+        ? '**/*.md'
+        : 'docs/**/*.md',
+      exclude: branch === 'v1'
+        ? [
+            '**/glossary/**',
+            '**/3.nuxt.md',
+            '**/4.vite.md',
+            '**/webpack.md',
+            '**/0.unlighthouse-cli.md',
+          ]
+        : ['**/glossary/**', '**/0.unlighthouse-cli.md'],
       prefix,
     },
   })

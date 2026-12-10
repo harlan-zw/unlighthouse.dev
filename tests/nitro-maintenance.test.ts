@@ -26,7 +26,10 @@ registerHooks({
     }
     const loaded = nextLoad(url, context)
     if (url.endsWith('/server/storage.ts?prerender')) {
-      return { ...loaded, source: String(loaded.source).replaceAll('import.meta.prerender', 'true') }
+      return {
+        ...loaded,
+        source: String(loaded.source).replaceAll('import.meta.prerender', 'true'),
+      }
     }
     return loaded
   },
@@ -82,9 +85,15 @@ test('payload hooks escape script closures and preserve surrounding HTML', async
   const response = { body: `<main>Before</main>${payload}<footer>After</footer>` }
   await hooks.callHook('render:response', response)
   assert.equal(response.body, `<main>Before</main>${expected}<footer>After</footer>`)
-  const html = { body: [payload], head: '<title>Page</title>' }
+  const html = {
+    body: [payload],
+    head: '<title>Page</title>',
+  }
   await hooks.callHook('render:html', html)
-  assert.deepEqual(html, { body: [expected], head: '<title>Page</title>' })
+  assert.deepEqual(html, {
+    body: [expected],
+    head: '<title>Page</title>',
+  })
 })
 
 test('runtime and prerender storage keep separate values for the same key', async () => {

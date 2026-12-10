@@ -33,7 +33,11 @@ console.log(address, bytes, elapsed)
       compilerOptions: { noEmit: true, incremental: false },
       include: ['./input.ts'],
     }))
-    const result = spawnSync(process.execPath, [resolve(root, 'tools/typecheck/check.ts'), '-p', resolve(fixture, 'tsconfig.json')], {
+    const result = spawnSync(process.execPath, [
+      resolve(root, 'tools/typecheck/check.ts'),
+      '-p',
+      resolve(fixture, 'tsconfig.json'),
+    ], {
       cwd: root,
       encoding: 'utf8',
       timeout: 30_000,

@@ -81,9 +81,18 @@ function ipv6Groups(raw: string): number[] | null {
   const halves = head.split('::')
   if (halves.length > 2)
     return null
-  const left = halves[0] === '' ? [] : halves[0]!.split(':')
-  const right = halves.length === 2 ? (halves[1] === '' ? [] : halves[1]!.split(':')) : []
-  for (const group of [...left, ...right]) {
+  const left = halves[0] === ''
+    ? []
+    : halves[0]!.split(':')
+  const right = halves.length === 2
+    ? (halves[1] === ''
+        ? []
+        : halves[1]!.split(':'))
+    : []
+  for (const group of [
+    ...left,
+    ...right,
+  ]) {
     if (!/^[0-9a-f]{1,4}$/i.test(group))
       return null
   }
@@ -117,7 +126,9 @@ function canonicalGuardHost(hostname: string): string {
   // One trailing dot is the fully qualified spelling of the same name: DNS
   // resolves `localhost.` exactly as it resolves `localhost`, and the URL
   // parser hands the dot through. The guard matches the name without it.
-  const host = hostname.endsWith('.') ? hostname.slice(0, -1) : hostname
+  const host = hostname.endsWith('.')
+    ? hostname.slice(0, -1)
+    : hostname
 
   if (!host.includes(':'))
     return host
@@ -131,7 +142,12 @@ function canonicalGuardHost(hostname: string): string {
   if (!embeddedIPv4)
     return hostname
 
-  const bytes = [groups[6]! >> 8, groups[6]! & 0xFF, groups[7]! >> 8, groups[7]! & 0xFF]
+  const bytes = [
+    groups[6]! >> 8,
+    groups[6]! & 0xFF,
+    groups[7]! >> 8,
+    groups[7]! & 0xFF,
+  ]
   return bytes.join('.')
 }
 
@@ -146,7 +162,9 @@ function canonicalGuardHost(hostname: string): string {
 export function parsePublicHttpUrl(raw: string, base?: string): UrlParse {
   let url: URL
   try {
-    url = base ? new URL(raw, base) : new URL(raw)
+    url = base
+      ? new URL(raw, base)
+      : new URL(raw)
   }
   catch {
     return { _tag: 'err', reason: 'not a URL' }
@@ -260,7 +278,9 @@ function attribute(tag: string, name: string): string | null {
   if (!match)
     return null
   const value = match[1] ?? match[2] ?? match[3]
-  return value === undefined ? null : decodeCharacterReferences(value)
+  return value === undefined
+    ? null
+    : decodeCharacterReferences(value)
 }
 
 /** The first candidate in a `srcset`, which is the one a plain reader would take. */
@@ -273,7 +293,18 @@ function firstSrcsetCandidate(srcset: string): string | null {
 const RAW_TEXT_ELEMENTS = new Set(['script', 'style', 'textarea', 'title'])
 
 /** The elements that can name a subresource. */
-const RESOURCE_ELEMENTS = new Set(['script', 'link', 'img', 'source', 'video', 'audio', 'iframe', 'embed', 'object', 'track'])
+const RESOURCE_ELEMENTS = new Set([
+  'script',
+  'link',
+  'img',
+  'source',
+  'video',
+  'audio',
+  'iframe',
+  'embed',
+  'object',
+  'track',
+])
 
 /** The single element that can change how relative references resolve. */
 const BASE_ELEMENT = new Set(['base'])
@@ -395,7 +426,9 @@ export function resolveDocumentBase(html: string, documentUrl: string): string {
     if (!href)
       continue
     const parsed = parsePublicHttpUrl(href.trim(), documentUrl)
-    return parsed._tag === 'ok' ? parsed.url.toString() : documentUrl
+    return parsed._tag === 'ok'
+      ? parsed.url.toString()
+      : documentUrl
   }
   return documentUrl
 }
@@ -440,8 +473,12 @@ export function extractResourceRefs(html: string, documentUrl: string): Resource
     }
     else if (tag === 'img' || tag === 'source') {
       const srcset = attribute(attrs, 'srcset')
-      raw = (srcset ? firstSrcsetCandidate(srcset) : null) || attribute(attrs, 'src')
-      hinted = tag === 'img' ? 'image' : null
+      raw = (srcset
+        ? firstSrcsetCandidate(srcset)
+        : null) || attribute(attrs, 'src')
+      hinted = tag === 'img'
+        ? 'image'
+        : null
     }
     else if (tag === 'object') {
       // `object` names its resource with `data`, not `src`.
@@ -524,8 +561,12 @@ function concatChunks(chunks: Uint8Array[], total: number): Uint8Array {
  */
 export async function readBodyCapped(response: Response, cap: number): Promise<BodyRead> {
   const body = response.body
-  if (!body)
-    return { _tag: 'ok', bytes: new Uint8Array(0) }
+  if (!body) {
+    return {
+      _tag: 'ok',
+      bytes: new Uint8Array(0),
+    }
+  }
 
   const reader = body.getReader()
   const chunks: Uint8Array[] = []
@@ -533,8 +574,12 @@ export async function readBodyCapped(response: Response, cap: number): Promise<B
 
   while (true) {
     const { done, value } = await reader.read()
-    if (done)
-      return { _tag: 'ok', bytes: concatChunks(chunks, total) }
+    if (done) {
+      return {
+        _tag: 'ok',
+        bytes: concatChunks(chunks, total),
+      }
+    }
 
     total += value.byteLength
     if (total > cap) {
@@ -620,7 +665,12 @@ export function redirectHop(response: Response, baseUrl: string): RedirectHop {
     return { _tag: 'blocked' }
 
   const parsed = parsePublicHttpUrl(location, baseUrl)
-  return parsed._tag === 'ok' ? { _tag: 'follow', url: parsed.url.toString() } : { _tag: 'blocked' }
+  return parsed._tag === 'ok'
+    ? {
+        _tag: 'follow',
+        url: parsed.url.toString(),
+      }
+    : { _tag: 'blocked' }
 }
 
 export interface MeasureResourceOptions {
@@ -661,17 +711,27 @@ function sizeFromHeaders(response: Response | null): { size: number, contentType
     return null
 
   const contentRange = response.headers.get('content-range')
-  const total = contentRange ? Number(contentRange.split('/')[1]) : Number.NaN
-  if (Number.isFinite(total) && total > 0)
-    return { size: total, contentType: response.headers.get('content-type') }
+  const total = contentRange
+    ? Number(contentRange.split('/')[1])
+    : Number.NaN
+  if (Number.isFinite(total) && total > 0) {
+    return {
+      size: total,
+      contentType: response.headers.get('content-type'),
+    }
+  }
 
   if (!response.ok)
     return null
 
   const declared = Number(response.headers.get('content-length'))
   // A one-byte length is the range response itself, not the resource.
-  if (Number.isFinite(declared) && declared > 1)
-    return { size: declared, contentType: response.headers.get('content-type') }
+  if (Number.isFinite(declared) && declared > 1) {
+    return {
+      size: declared,
+      contentType: response.headers.get('content-type'),
+    }
+  }
 
   return null
 }
@@ -747,7 +807,9 @@ export async function measureResource(url: string, options: MeasureResourceOptio
 
   const probes: RequestInit[] = [
     { method: 'HEAD' },
-    { headers: { range: 'bytes=0-0' } },
+    {
+      headers: { range: 'bytes=0-0' },
+    },
   ]
 
   for (const probeInit of probes) {
@@ -764,8 +826,13 @@ export async function measureResource(url: string, options: MeasureResourceOptio
   if ('_tag' in response)
     return response
 
-  if (!response.ok)
-    return { _tag: isResourceGone(response.status) ? 'absent' : 'unmeasured' }
+  if (!response.ok) {
+    return {
+      _tag: isResourceGone(response.status)
+        ? 'absent'
+        : 'unmeasured',
+    }
+  }
 
   const counted = await countBodyCapped(response, options.maxBodyBytes).catch(() => {
     // A body that stops mid-stream leaves no length to report, so the
@@ -776,7 +843,11 @@ export async function measureResource(url: string, options: MeasureResourceOptio
   if (!counted || counted._tag === 'over-cap')
     return { _tag: 'unmeasured' }
 
-  return { _tag: 'measured', size: counted.bytes, contentType: response.headers.get('content-type') }
+  return {
+    _tag: 'measured',
+    size: counted.bytes,
+    contentType: response.headers.get('content-type'),
+  }
 }
 
 export interface WeightEntry {
@@ -815,7 +886,9 @@ export function summarizeWeight(entries: readonly WeightEntry[]): WeightSummary 
   return {
     totalSize: entries.reduce((total, entry) => total + entry.size, 0),
     totalRequests: entries.length,
-    groups: [...groups.values()].sort((a, b) => b.size - a.size),
+    groups: [
+      ...groups.values(),
+    ].sort((a, b) => b.size - a.size),
     largestResources: [...entries]
       .sort((a, b) => b.size - a.size)
       .slice(0, LARGEST_RESOURCE_COUNT)

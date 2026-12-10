@@ -38,13 +38,17 @@ const nextLink = surroundLinks.find(link => link.rel === 'next')
 
 if (previousLink) {
   useHead({
-    link: [{ rel: 'prev', href: previousLink.href }],
+    link: [
+      { rel: 'prev', href: previousLink.href },
+    ],
   })
 }
 
 if (nextLink) {
   useHead({
-    link: [{ rel: 'next', href: nextLink.href }],
+    link: [
+      { rel: 'next', href: nextLink.href },
+    ],
   })
 }
 
@@ -56,8 +60,12 @@ defineOgImage('DocsSatori', {
   headline: headline.value,
 })
 
-const articlePublishedTime = computed(() => page.value?.publishedAt ? `${page.value.publishedAt}T12:00:00Z` : undefined)
-const articleModifiedTime = computed(() => page.value?.updatedAt ? `${page.value.updatedAt}T12:00:00Z` : undefined)
+const articlePublishedTime = computed(() => page.value?.publishedAt
+  ? `${page.value.publishedAt}T12:00:00Z`
+  : undefined)
+const articleModifiedTime = computed(() => page.value?.updatedAt
+  ? `${page.value.updatedAt}T12:00:00Z`
+  : undefined)
 
 useSeoMeta({
   ogType: 'article',
@@ -69,7 +77,9 @@ useSeoMeta({
   articleModifiedTime,
   twitterData1: 'Harlan Wilton',
   twitterLabel1: 'Author',
-  twitterData2: page.value?.readTime === undefined ? undefined : String(page.value.readTime),
+  twitterData2: page.value?.readTime === undefined
+    ? undefined
+    : String(page.value.readTime),
   twitterLabel2: 'Read Time',
 })
 
@@ -93,9 +103,13 @@ useSchemaOrg([
   }),
 ])
 
-const humanPublishedDate = computed(() => page.value?.publishedAt ? humanDate(page.value.publishedAt) : '')
+const humanPublishedDate = computed(() => page.value?.publishedAt
+  ? humanDate(page.value.publishedAt)
+  : '')
 
-const humanUpdatedDate = computed(() => page.value?.updatedAt ? humanDate(page.value.updatedAt) : '')
+const humanUpdatedDate = computed(() => page.value?.updatedAt
+  ? humanDate(page.value.updatedAt)
+  : '')
 </script>
 
 <template>

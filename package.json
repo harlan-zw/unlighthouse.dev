@@ -47,6 +47,7 @@
     "@antfu/eslint-config": "catalog:",
     "@cloudflare/workers-types": "catalog:",
     "@comark/nuxt": "catalog:",
+    "@comark/plugin-rangi": "catalog:",
     "@harlan-zw/comark-content": "catalog:",
     "@harlan-zw/nuxt-checkin": "catalog:",
     "@harlan-zw/nuxt-cloudflare": "catalog:",

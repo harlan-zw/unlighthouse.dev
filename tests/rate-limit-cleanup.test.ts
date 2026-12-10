@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import type { RateLimitDatabase } from '../server/utils/rate-limit.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -30,7 +29,9 @@ function sqliteDatabase(): RateLimitDatabase & { close: () => void, rowCount: ()
         run: async () => {
           await Promise.resolve()
           const { changes } = db.prepare(sql).run(...values as never[]) as { changes: number }
-          return { meta: { changes } }
+          return {
+            meta: { changes },
+          }
         },
       }),
     }),

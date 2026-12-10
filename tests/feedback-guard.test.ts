@@ -33,7 +33,9 @@ function sqliteDatabase(): RateLimitDatabase & { close: () => void } {
         run: async () => {
           await Promise.resolve()
           const { changes } = db.prepare(sql).run(...values as never[]) as { changes: number }
-          return { meta: { changes } }
+          return {
+            meta: { changes },
+          }
         },
       }),
     }),
@@ -54,7 +56,9 @@ function fakeEvent(ip = '203.0.113.1'): H3Event {
 /** A store whose counts the test drives directly. */
 function countingStore(counts: number[]): RateLimitStore {
   let call = 0
-  return { incrementItem: async () => counts[call++] ?? counts[counts.length - 1] ?? 0 }
+  return {
+    incrementItem: async () => counts[call++] ?? counts[counts.length - 1] ?? 0,
+  }
 }
 
 test('counts each increment exactly once under concurrency', async () => {
@@ -116,7 +120,14 @@ test('rejects the submission that passes the daily feedback limit', async () => 
 test('reads the daily counter from a Nitro 3 Worker request', async () => {
   const db = sqliteDatabase()
   const event = fakeEvent()
-  Object.assign(event.req, { runtime: { name: 'cloudflare', cloudflare: { env: { DB: db } } } })
+  Object.assign(event.req, {
+    runtime: {
+      name: 'cloudflare',
+      cloudflare: {
+        env: { DB: db },
+      },
+    },
+  })
   try {
     for (let attempt = 0; attempt < FEEDBACK_DAILY_LIMIT; attempt++)
       await checkFeedbackRateLimit(event)
@@ -134,7 +145,9 @@ test('allows the submission that reaches the daily feedback limit', async () => 
 })
 
 test('allows the submission when the counter fails', async () => {
-  const store: RateLimitStore = { incrementItem: () => Promise.reject(new Error('D1 unavailable')) }
+  const store: RateLimitStore = {
+    incrementItem: () => Promise.reject(new Error('D1 unavailable')),
+  }
 
   await checkFeedbackRateLimit(fakeEvent(), store)
 })

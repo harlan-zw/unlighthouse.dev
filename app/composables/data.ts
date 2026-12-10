@@ -96,7 +96,9 @@ export async function useCurrentDocPage() {
   if (Array.isArray(pageData.relatedPages)) {
     pageData.relatedPages = pageData.relatedPages.map((page: any) => ({
       ...page,
-      path: collection === 'beta' && /^\/(?:guide|integrations|api-doc|architecture|self-host-cloudflare|integration-deprecations)(?:\/|$)/.test(page.path || '') ? versionedDocPath(page.path.replace(/\/index$/, ''), 'beta') : page.path?.replace(/\/index$/, '') || page.path,
+      path: collection === 'beta' && /^\/(?:guide|integrations|api-doc|architecture|self-host-cloudflare|integration-deprecations)(?:\/|$)/.test(page.path || '')
+        ? versionedDocPath(page.path.replace(/\/index$/, ''), 'beta')
+        : page.path?.replace(/\/index$/, '') || page.path,
     }))
   }
 

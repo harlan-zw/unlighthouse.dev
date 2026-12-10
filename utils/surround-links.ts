@@ -14,9 +14,13 @@ export function buildSurroundLinks(
   siteUrl: string,
 ): SurroundLink[] {
   return entries.flatMap((entry, index) => entry
-    ? [{
-        rel: index === 0 ? 'prev' as const : 'next' as const,
-        href: joinURL(siteUrl, entry.path),
-      }]
+    ? [
+        {
+          rel: index === 0
+            ? 'prev' as const
+            : 'next' as const,
+          href: joinURL(siteUrl, entry.path),
+        },
+      ]
     : [])
 }

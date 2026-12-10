@@ -14,7 +14,12 @@ export function getSessionId(event: H3Event): string {
   if (existing)
     return existing
   const id = crypto.randomUUID().substring(0, 8)
-  setCookie(event, SESSION_COOKIE, id, { maxAge: SESSION_MAX_AGE, path: '/', httpOnly: true, sameSite: 'lax' })
+  setCookie(event, SESSION_COOKIE, id, {
+    maxAge: SESSION_MAX_AGE,
+    path: '/',
+    httpOnly: true,
+    sameSite: 'lax',
+  })
   return id
 }
 
@@ -58,7 +63,9 @@ export async function trackToolUsage(
       metadata?.responseTime || 0,
       metadata?.resultCount || 0,
     ],
-    indexes: [sessionId.substring(0, 8)],
+    indexes: [
+      sessionId.substring(0, 8),
+    ],
   }
 
   analytics.writeDataPoint(dataPoint)

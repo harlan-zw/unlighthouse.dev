@@ -32,20 +32,80 @@ const METRIC_COLORS: Record<MetricId, string> = {
 
 // Lighthouse v10+ mobile scoring curves
 const MOBILE_METRICS: Record<MetricId, Omit<MetricDefinition, 'color' | 'isCWV' | 'description'>> = {
-  FCP: { id: 'FCP', name: 'First Contentful Paint', weight: 0.10, curve: { median: 3000, p10: 1800 }, unit: 'ms' },
-  SI: { id: 'SI', name: 'Speed Index', weight: 0.10, curve: { median: 5800, p10: 3387 }, unit: 'ms' },
-  LCP: { id: 'LCP', name: 'Largest Contentful Paint', weight: 0.25, curve: { median: 4000, p10: 2500 }, unit: 'ms' },
-  TBT: { id: 'TBT', name: 'Total Blocking Time', weight: 0.30, curve: { median: 600, p10: 200 }, unit: 'ms' },
-  CLS: { id: 'CLS', name: 'Cumulative Layout Shift', weight: 0.25, curve: { median: 0.25, p10: 0.1 }, unit: 'unitless' },
+  FCP: {
+    id: 'FCP',
+    name: 'First Contentful Paint',
+    weight: 0.10,
+    curve: { median: 3000, p10: 1800 },
+    unit: 'ms',
+  },
+  SI: {
+    id: 'SI',
+    name: 'Speed Index',
+    weight: 0.10,
+    curve: { median: 5800, p10: 3387 },
+    unit: 'ms',
+  },
+  LCP: {
+    id: 'LCP',
+    name: 'Largest Contentful Paint',
+    weight: 0.25,
+    curve: { median: 4000, p10: 2500 },
+    unit: 'ms',
+  },
+  TBT: {
+    id: 'TBT',
+    name: 'Total Blocking Time',
+    weight: 0.30,
+    curve: { median: 600, p10: 200 },
+    unit: 'ms',
+  },
+  CLS: {
+    id: 'CLS',
+    name: 'Cumulative Layout Shift',
+    weight: 0.25,
+    curve: { median: 0.25, p10: 0.1 },
+    unit: 'unitless',
+  },
 }
 
 // Lighthouse v10+ desktop scoring curves
 const DESKTOP_METRICS: Record<MetricId, Omit<MetricDefinition, 'color' | 'isCWV' | 'description'>> = {
-  FCP: { id: 'FCP', name: 'First Contentful Paint', weight: 0.10, curve: { median: 1600, p10: 934 }, unit: 'ms' },
-  SI: { id: 'SI', name: 'Speed Index', weight: 0.10, curve: { median: 2300, p10: 1311 }, unit: 'ms' },
-  LCP: { id: 'LCP', name: 'Largest Contentful Paint', weight: 0.25, curve: { median: 2400, p10: 1200 }, unit: 'ms' },
-  TBT: { id: 'TBT', name: 'Total Blocking Time', weight: 0.30, curve: { median: 350, p10: 150 }, unit: 'ms' },
-  CLS: { id: 'CLS', name: 'Cumulative Layout Shift', weight: 0.25, curve: { median: 0.25, p10: 0.1 }, unit: 'unitless' },
+  FCP: {
+    id: 'FCP',
+    name: 'First Contentful Paint',
+    weight: 0.10,
+    curve: { median: 1600, p10: 934 },
+    unit: 'ms',
+  },
+  SI: {
+    id: 'SI',
+    name: 'Speed Index',
+    weight: 0.10,
+    curve: { median: 2300, p10: 1311 },
+    unit: 'ms',
+  },
+  LCP: {
+    id: 'LCP',
+    name: 'Largest Contentful Paint',
+    weight: 0.25,
+    curve: { median: 2400, p10: 1200 },
+    unit: 'ms',
+  },
+  TBT: {
+    id: 'TBT',
+    name: 'Total Blocking Time',
+    weight: 0.30,
+    curve: { median: 350, p10: 150 },
+    unit: 'ms',
+  },
+  CLS: {
+    id: 'CLS',
+    name: 'Cumulative Layout Shift',
+    weight: 0.25,
+    curve: { median: 0.25, p10: 0.1 },
+    unit: 'unitless',
+  },
 }
 
 const METRIC_DESCRIPTIONS: Record<MetricId, string> = {
@@ -60,7 +120,9 @@ const CWV_METRICS: MetricId[] = ['LCP', 'CLS']
 
 // Gauss error function approximation
 function internalErf(x: number): number {
-  const sign = x < 0 ? -1 : 1
+  const sign = x < 0
+    ? -1
+    : 1
   x = Math.abs(x)
 
   const a1 = 0.254829592
@@ -153,7 +215,9 @@ export function calculateRating(score: number): Rating {
 
 // Get metrics for device
 export function getMetricsForDevice(device: Device): MetricDefinition[] {
-  const metrics = device === 'mobile' ? MOBILE_METRICS : DESKTOP_METRICS
+  const metrics = device === 'mobile'
+    ? MOBILE_METRICS
+    : DESKTOP_METRICS
   return Object.values(metrics).map(m => ({
     ...m,
     color: METRIC_COLORS[m.id],
@@ -182,7 +246,9 @@ export function calculateOverallScore(
   }
 
   return {
-    score: totalWeight > 0 ? weightedSum / totalWeight : 0,
+    score: totalWeight > 0
+      ? weightedSum / totalWeight
+      : 0,
     metricScores,
   }
 }
@@ -275,7 +341,10 @@ export function useToolLighthouseCalculator() {
     if (state) {
       device.value = state.device
       const defaults = getDefaultValues(state.device)
-      values.value = { ...defaults, ...state.values }
+      values.value = {
+        ...defaults,
+        ...state.values,
+      }
     }
   }
 

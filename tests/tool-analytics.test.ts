@@ -1,4 +1,3 @@
-/* eslint-disable test/no-import-node-test */
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
@@ -29,7 +28,9 @@ test('records a successful tool outcome after completion', async () => {
   )
 
   assert.equal(value, 'result')
-  assert.deepEqual(outcomes, [{ status: 'success', durationMs: 45, errorCode: null }])
+  assert.deepEqual(outcomes, [
+    { status: 'success', durationMs: 45, errorCode: null },
+  ])
 })
 
 test('records a failed tool outcome and preserves the original error', async () => {
@@ -46,7 +47,9 @@ test('records a failed tool outcome and preserves the original error', async () 
     candidate => candidate === error,
   )
 
-  assert.deepEqual(outcomes, [{ status: 'error', durationMs: 23, errorCode: '429' }])
+  assert.deepEqual(outcomes, [
+    { status: 'error', durationMs: 23, errorCode: '429' },
+  ])
 })
 
 test('admin lookup totals and fields reflect the full D1 result shape', async () => {

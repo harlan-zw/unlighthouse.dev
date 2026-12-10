@@ -88,7 +88,19 @@ export default defineNuxtConfig({
 
   checkin: {
     external: {
-      required: ['repository.git', 'repository.ci', 'site.deployment', 'site.report', 'site.activity', 'cloudflare.workers', 'sentry.site', 'site.home', 'site.tools', 'site.docs', 'site.glossary'],
+      required: [
+        'repository.git',
+        'repository.ci',
+        'site.deployment',
+        'site.report',
+        'site.activity',
+        'cloudflare.workers',
+        'sentry.site',
+        'site.home',
+        'site.tools',
+        'site.docs',
+        'site.glossary',
+      ],
       prompts: [
         {
           id: 'site.feedback',
@@ -150,7 +162,12 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       },
       timeoutMs: 120_000,
       totalTimeoutMs: 180_000,
-      save: { dir: 'docs/ops/checkins', baseline: 'daily', stateFile: 'state.json', timestampKey: 'lastRunAt' },
+      save: {
+        dir: 'docs/ops/checkins',
+        baseline: 'daily',
+        stateFile: 'state.json',
+        timestampKey: 'lastRunAt',
+      },
     },
   },
 
@@ -162,7 +179,10 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     '@nuxtjs/seo',
     '@comark/nuxt',
     '@nuxt/ui',
-    ['motion-v/nuxt', { directives: true }],
+    [
+      'motion-v/nuxt',
+      { directives: true },
+    ],
     '@harlan-zw/comark-content',
     '@vueuse/nuxt',
     '@nuxt/scripts',
@@ -244,7 +264,9 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       ttl: 60 * 60,
     },
     contentSignal: { search: true, aiInput: true, aiTrain: true },
-    llmsTxt: { directive: { html: true } },
+    llmsTxt: {
+      directive: { html: true },
+    },
     // Publishes `skills/unlighthouse/SKILL.md`: the discovery index with a
     // digest, `/skills/unlighthouse/SKILL.md`, `/SKILL.md`, and an llms.txt
     // section. Vendored from the unlighthouse package; see its source.json.
@@ -325,7 +347,9 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     $development: {
       // Use Wrangler for local bindings and Node to run the dev bundle.
       devServer: { runner: 'node-worker' },
-      plugins: [fileURLToPath(new URL('./server/runtime/cloudflare-dev-platform.ts', import.meta.url))],
+      plugins: [
+        fileURLToPath(new URL('./server/runtime/cloudflare-dev-platform.ts', import.meta.url)),
+      ],
     },
     rollupConfig: {
       output: {
@@ -418,7 +442,14 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       autoSubfolderIndex: false,
       crawlLinks: true,
       routes: ['/', '/404.html'],
-      ignore: ['/llms.txt', '/auth/github', '/auth', '/api/admin/*', '/admin/*', '/api/debug'],
+      ignore: [
+        '/llms.txt',
+        '/auth/github',
+        '/auth',
+        '/api/admin/*',
+        '/admin/*',
+        '/api/debug',
+      ],
     },
     experimental: {
       openAPI: true,
@@ -490,7 +521,9 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       '/api/stats.json': { prerender: true },
       '/api/stats/summary.json': { prerender: true },
       '/api/search.json': { prerender: true },
-      '/api/_nuxt_icon': { cache: { group: 'icon', name: 'icon', maxAge: 60 * 60 * 24 * 7 } },
+      '/api/_nuxt_icon': {
+        cache: { group: 'icon', name: 'icon', maxAge: 60 * 60 * 24 * 7 },
+      },
     },
     scripts: {
       registry: {
@@ -502,31 +535,73 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
   },
 
   routeRules: {
-    '/guide/config.html': { redirect: { to: '/guide/guides/config', status: 301 } },
-    '/api/config': { redirect: { to: '/api-doc/config', status: 301 } },
-    '/api/glossary': { redirect: { to: '/api-doc/glossary', status: 301 } },
-    '/guide/getting-started/unlighthouse-cli': { redirect: { to: '/guide/getting-started/installation', status: 301 } },
-    '/api': { redirect: { to: '/api-doc', status: 301 } },
-    '/cloud': { redirect: { to: '/', status: 301 } },
-    '/guide': { redirect: { to: '/guide/getting-started/installation', status: 301 } },
-    '/guide/getting-started': { redirect: { to: '/guide/getting-started/installation', status: 301 } },
-    '/learn-lighthouse/tbt': { redirect: { to: '/glossary/tbt', status: 301 } },
-    '/glossary/index': { redirect: { to: '/glossary', status: 301 } },
-    '/api-doc/.md': { redirect: { to: '/api-doc', status: 301 } },
-    '/api-doc/index.md': { redirect: { to: '/api-doc', status: 301 } },
-    '/learn-lighthouse/accessibility/fix': { redirect: { to: '/learn-lighthouse/accessibility#common-accessibility-issues', status: 301 } },
-    '/learn-lighthouse/best-practices/fix': { redirect: { to: '/learn-lighthouse/best-practices#all-best-practices-issues', status: 301 } },
-    '/learn-lighthouse/lcp/fix': { redirect: { to: '/learn-lighthouse/lcp#common-lcp-issues', status: 301 } },
-    '/learn-lighthouse/cls/fix': { redirect: { to: '/learn-lighthouse/cls#common-cls-issues', status: 301 } },
-    '/learn-lighthouse/inp/fix': { redirect: { to: '/learn-lighthouse/inp#common-inp-issues', status: 301 } },
-    '/learn-lighthouse/seo/fix': { redirect: { to: '/learn-lighthouse/seo#all-seo-audits', status: 301 } },
+    '/guide/config.html': {
+      redirect: { to: '/guide/guides/config', status: 301 },
+    },
+    '/api/config': {
+      redirect: { to: '/api-doc/config', status: 301 },
+    },
+    '/api/glossary': {
+      redirect: { to: '/api-doc/glossary', status: 301 },
+    },
+    '/guide/getting-started/unlighthouse-cli': {
+      redirect: { to: '/guide/getting-started/installation', status: 301 },
+    },
+    '/api': {
+      redirect: { to: '/api-doc', status: 301 },
+    },
+    '/cloud': {
+      redirect: { to: '/', status: 301 },
+    },
+    '/guide': {
+      redirect: { to: '/guide/getting-started/installation', status: 301 },
+    },
+    '/guide/getting-started': {
+      redirect: { to: '/guide/getting-started/installation', status: 301 },
+    },
+    '/learn-lighthouse/tbt': {
+      redirect: { to: '/glossary/tbt', status: 301 },
+    },
+    '/glossary/index': {
+      redirect: { to: '/glossary', status: 301 },
+    },
+    '/api-doc/.md': {
+      redirect: { to: '/api-doc', status: 301 },
+    },
+    '/api-doc/index.md': {
+      redirect: { to: '/api-doc', status: 301 },
+    },
+    '/learn-lighthouse/accessibility/fix': {
+      redirect: { to: '/learn-lighthouse/accessibility#common-accessibility-issues', status: 301 },
+    },
+    '/learn-lighthouse/best-practices/fix': {
+      redirect: { to: '/learn-lighthouse/best-practices#all-best-practices-issues', status: 301 },
+    },
+    '/learn-lighthouse/lcp/fix': {
+      redirect: { to: '/learn-lighthouse/lcp#common-lcp-issues', status: 301 },
+    },
+    '/learn-lighthouse/cls/fix': {
+      redirect: { to: '/learn-lighthouse/cls#common-cls-issues', status: 301 },
+    },
+    '/learn-lighthouse/inp/fix': {
+      redirect: { to: '/learn-lighthouse/inp#common-inp-issues', status: 301 },
+    },
+    '/learn-lighthouse/seo/fix': {
+      redirect: { to: '/learn-lighthouse/seo#all-seo-audits', status: 301 },
+    },
 
     '/': { prerender: true },
     '/guide/**': { prerender: true },
     '/v1/**': { prerender: true },
-    '/v1': { redirect: { to: '/v1/guide/getting-started/installation', status: 302 } },
-    '/v1/guide/getting-started/unlighthouse-cli': { redirect: { to: '/v1/guide/getting-started/installation', status: 301 } },
-    '/v1/guide': { redirect: { to: '/v1/guide/getting-started/installation', status: 302 } },
+    '/v1': {
+      redirect: { to: '/v1/guide/getting-started/installation', status: 302 },
+    },
+    '/v1/guide/getting-started/unlighthouse-cli': {
+      redirect: { to: '/v1/guide/getting-started/installation', status: 301 },
+    },
+    '/v1/guide': {
+      redirect: { to: '/v1/guide/getting-started/installation', status: 302 },
+    },
     '/integrations/**': { prerender: true },
     '/api-doc': { prerender: true },
     '/api-doc/**': { prerender: true },
@@ -538,7 +613,11 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     '/tools/**': { prerender: true },
 
     // auth endpoints must not be cached or prerendered
-    '/auth/**': { prerender: false, cache: false, headers: { 'cache-control': 'no-store' } },
+    '/auth/**': {
+      prerender: false,
+      cache: false,
+      headers: { 'cache-control': 'no-store' },
+    },
     // Nuxt Robots owns the robots rule. A raw `x-robots-tag` header here is
     // overwritten by its middleware, so the header said `index, follow` while
     // the page meta said noindex. `robots: false` sets both to noindex, nofollow.
@@ -562,10 +641,12 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
   ],
 
   icon: {
-    customCollections: [{
-      prefix: 'custom',
-      dir: resolve('./app/assets/icons'),
-    }],
+    customCollections: [
+      {
+        prefix: 'custom',
+        dir: resolve('./app/assets/icons'),
+      },
+    ],
     clientBundle: {
       scan: {
         globInclude: ['**/*.{vue,jsx,tsx,md,mdc,mdx,yml,yaml}', '**/app.config.{ts,js}'],
@@ -637,8 +718,18 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       },
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
-        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
+        {
+          rel: 'icon',
+          type: 'image/png',
+          sizes: '32x32',
+          href: '/favicon-32x32.png',
+        },
+        {
+          rel: 'icon',
+          type: 'image/png',
+          sizes: '16x16',
+          href: '/favicon-16x16.png',
+        },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/site.webmanifest' },
       ],

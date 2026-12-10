@@ -56,7 +56,12 @@ export default defineUnlighthouseConfig({
     include: ['/', /^\/blog\//, '/docs/**'], // keep '/' so the crawler can start
   },
   ci: {
-    budget: { 'performance': 70, 'accessibility': 95, 'best-practices': 90, 'seo': 90 },
+    budget: {
+      'performance': 70,
+      'accessibility': 95,
+      'best-practices': 90,
+      'seo': 90
+    },
     reporter: 'jsonExpanded',
   },
 })
@@ -79,7 +84,10 @@ export default defineUnlighthouseConfig({
     async authenticate(page) {
       await page.goto('https://example.com/login')
       await page.type('input[name="email"]', 'test@example.com')
-      await Promise.all([page.waitForNavigation(), page.click('button[type="submit"]')])
+      await Promise.all([
+        page.waitForNavigation(),
+        page.click('button[type="submit"]')
+      ])
     },
   },
 })
@@ -107,7 +115,10 @@ Programmatic scan: register `worker-finished` before `start()`. Without a provid
 ```ts
 import { createUnlighthouse } from 'unlighthouse'
 
-const unlighthouse = await createUnlighthouse({ site: 'https://example.com', urls: ['/', '/about'] })
+const unlighthouse = await createUnlighthouse({
+  site: 'https://example.com',
+  urls: ['/', '/about']
+})
 unlighthouse.hooks.hook('worker-finished', async () => {
   console.log(unlighthouse.worker.reports().map(r => [r.route.path, r.report?.score]))
   await unlighthouse.worker.cluster.close()
