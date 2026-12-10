@@ -109,7 +109,9 @@ function shouldSkipUnchanged(
 ): boolean {
   if (!stateIssue)
     return false
-  const updatedMs = stateIssue.updatedAt ? Date.parse(stateIssue.updatedAt) : Number.NaN
+  const updatedMs = stateIssue.updatedAt
+    ? Date.parse(stateIssue.updatedAt)
+    : Number.NaN
   if (!Number.isFinite(updatedMs) || nowMs - updatedMs >= WEEKLY_REFRESH_MS)
     return false
   return issues.every(issue => isTrackedInBody(stateIssue.body, issue))
@@ -147,9 +149,17 @@ function summarizeEvent(event: SentryEventPayload) {
           lineNo: frame.lineNo ?? null,
           colNo: frame.colNo ?? null,
           inApp: frame.inApp === true,
-          ...(preContext.length > 0 ? { preContext } : {}),
-          ...(contextLine ? { contextLine: contextLine.slice(0, 240) } : {}),
-          ...(postContext.length > 0 ? { postContext } : {}),
+          ...(preContext.length > 0
+            ? { preContext }
+            : {}),
+          ...(contextLine
+            ? {
+                contextLine: contextLine.slice(0, 240),
+              }
+            : {}),
+          ...(postContext.length > 0
+            ? { postContext }
+            : {}),
         }
       }),
     }))
@@ -164,7 +174,9 @@ function summarizeEvent(event: SentryEventPayload) {
       ? event.release
       : (event.release?.version ?? ''),
     tags,
-    ...(Object.keys(extra).length > 0 ? { extra } : {}),
+    ...(Object.keys(extra).length > 0
+      ? { extra }
+      : {}),
     exceptions,
   }
 }
