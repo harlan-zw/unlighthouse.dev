@@ -708,7 +708,7 @@ const insights = computed<ToolInsight[]>(() => {
     </ToolCard>
 
     <!-- Educational Content -->
-    <section class="px-3 sm:px-6 lg:px-8 pb-12">
+    <section v-if="!result" class="px-3 sm:px-6 lg:px-8">
       <div class="max-w-6xl mx-auto">
         <!-- What is INP -->
         <div class="mb-10 grid md:grid-cols-[1fr_280px] lg:grid-cols-[1fr_320px] gap-4 sm:gap-6 lg:gap-8 items-start">
@@ -879,7 +879,11 @@ const insights = computed<ToolInsight[]>(() => {
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
+    <section class="px-3 sm:px-6 lg:px-8 pb-12">
+      <div class="max-w-6xl mx-auto">
         <!-- FAQ Section -->
         <ToolFaq :faqs="faqs" color="cyan" />
 

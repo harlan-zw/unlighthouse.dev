@@ -361,7 +361,7 @@ const categoryDisplayData = computed(() => {
     </ToolCard>
 
     <!-- Educational Content -->
-    <section class="px-3 sm:px-6 lg:px-8 pb-12">
+    <section v-if="!report" class="px-3 sm:px-6 lg:px-8">
       <div class="max-w-6xl mx-auto">
         <!-- How to Read -->
         <div class="mb-10 grid lg:grid-cols-2 gap-6 items-start">
@@ -525,7 +525,11 @@ const categoryDisplayData = computed(() => {
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
+    <section class="px-3 sm:px-6 lg:px-8 pb-12">
+      <div class="max-w-6xl mx-auto">
         <!-- Feedback -->
         <ToolFeedback tool-id="lighthouse-report-viewer" :ready="!!report" :context="{ hasReport: !!report }" />
 

@@ -668,7 +668,7 @@ const visualResources = computed(() => {
     </ToolCard>
 
     <!-- Educational Content -->
-    <section class="px-3 sm:px-6 lg:px-8 pb-12">
+    <section v-if="!result" class="px-3 sm:px-6 lg:px-8">
       <div class="max-w-6xl mx-auto">
         <div class="mb-10 grid lg:grid-cols-2 gap-6 items-start">
           <div>
@@ -780,7 +780,11 @@ const visualResources = computed(() => {
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
+    <section class="px-3 sm:px-6 lg:px-8 pb-12">
+      <div class="max-w-6xl mx-auto">
         <ToolFeedback tool-id="page-size" :ready="!!result" :context="{ hasResult: !!result }" />
         <ToolFaq :faqs="faqs" color="cyan" />
 

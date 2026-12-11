@@ -644,7 +644,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
     </ToolCard>
 
     <!-- Educational Content -->
-    <section class="px-3 sm:px-6 lg:px-8 pb-12">
+    <section v-if="!report" class="px-3 sm:px-6 lg:px-8">
       <div class="max-w-6xl mx-auto">
         <!-- How to Read a HAR File -->
         <div class="mb-10 grid lg:grid-cols-2 gap-6 items-start">
@@ -758,7 +758,11 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
+    <section class="px-3 sm:px-6 lg:px-8 pb-12">
+      <div class="max-w-6xl mx-auto">
         <!-- Feedback -->
         <ToolFeedback tool-id="har-viewer" :ready="!!report" :context="{ hasReport: !!report }" />
 
@@ -785,14 +789,6 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
             </UButton>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Show feedback/FAQ after results too -->
-    <section v-if="report" class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-6xl mx-auto">
-        <ToolFeedback tool-id="har-viewer" :context="{ hasReport: true }" />
-        <ToolFaq :faqs="faqs" color="cyan" />
       </div>
     </section>
 

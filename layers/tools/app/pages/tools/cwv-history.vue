@@ -319,7 +319,36 @@ function formatChartDate(date: string) {
       color="indigo"
     />
 
-    <ToolCard icon="i-heroicons-chart-bar" title="CrUX Historical Data" subtitle="Field data from real Chrome users" color="indigo">
+    <ToolCard icon="i-heroicons-chart-bar" title="CrUX Historical Data" color="indigo">
+      <template #header-extra>
+        <UPopover>
+          <button
+            type="button"
+            class="inline-flex items-center justify-center min-w-11 min-h-11 -my-3 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+            aria-label="About Chrome UX Report field data"
+          >
+            <UIcon name="i-heroicons-question-mark-circle" class="w-4 h-4" />
+          </button>
+          <template #content>
+            <div class="p-4 max-w-xs space-y-2.5 text-xs text-gray-600 dark:text-gray-400">
+              <p class="font-semibold text-gray-900 dark:text-white">
+                About CrUX field data
+              </p>
+              <p>
+                Chrome UX Report (CrUX) reports field data from eligible Chrome users. It differs from Lighthouse lab data:
+              </p>
+              <ul class="list-disc list-inside space-y-1">
+                <li>Reflects real user devices and networks</li>
+                <li>Uses a 28-day rolling window</li>
+                <li>Requires minimum Chrome traffic</li>
+              </ul>
+              <NuxtLink to="/learn-lighthouse/core-web-vitals" class="inline-block text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
+                Lab vs field data guide →
+              </NuxtLink>
+            </div>
+          </template>
+        </UPopover>
+      </template>
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
         <form class="space-y-4" @submit.prevent="lookup">
@@ -657,29 +686,6 @@ function formatChartDate(date: string) {
                 {{ metric.name }}
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- Explainer -->
-        <div class="p-4 sm:p-6 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-          <h3 class="font-semibold text-gray-900 dark:text-white mb-3">
-            Understanding Your Results
-          </h3>
-          <div class="space-y-3 text-sm text-gray-600 dark:text-gray-400">
-            <p>
-              This is <strong class="text-gray-900 dark:text-white">field data</strong> from real Chrome users via the Chrome User Experience Report (CrUX).
-              It differs from lab data (Lighthouse) because:
-            </p>
-            <ul class="list-disc list-inside space-y-1 ml-2">
-              <li>Reflects actual user devices & networks</li>
-              <li>Based on 28-day rolling average</li>
-              <li>Requires minimum traffic threshold</li>
-            </ul>
-            <p>
-              <NuxtLink to="/learn-lighthouse/core-web-vitals" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
-                Learn more about Lab vs Field data →
-              </NuxtLink>
-            </p>
           </div>
         </div>
 
