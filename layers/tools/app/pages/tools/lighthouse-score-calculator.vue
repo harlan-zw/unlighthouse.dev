@@ -264,6 +264,7 @@ function fetchFromUrl() {
                   :metric="metric"
                   :value="values[metric.id]"
                   :score="metricScores[metric.id]"
+                  :guide-url="metricGuideLinks[metric.id]"
                   @update:value="(v) => handleMetricUpdate(metric.id, v)"
                 />
               </div>
@@ -303,75 +304,8 @@ function fetchFromUrl() {
           </div>
         </div>
 
-        <!-- Metric Documentation -->
-        <div class="mt-12 sm:mt-16 space-y-8 sm:space-y-12">
-          <div class="text-center max-w-2xl mx-auto">
-            <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
-              Understanding the Metrics
-            </h2>
-            <p class="text-gray-600 dark:text-gray-400">
-              Lighthouse performance score is a weighted average of these five key metrics. Improving any of them will raise your overall score.
-            </p>
-          </div>
-
-          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            <div
-              v-for="metric in metrics"
-              :key="metric.id"
-              class="p-5 sm:p-6 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800"
-            >
-              <div class="flex items-center gap-3 mb-4">
-                <div
-                  class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold"
-                  :style="{ backgroundColor: metric.color }"
-                >
-                  {{ metric.id }}
-                </div>
-                <div>
-                  <h3 class="font-bold text-gray-900 dark:text-white">
-                    <NuxtLink
-                      :to="metricGuideLinks[metric.id]"
-                      class="hover:text-violet-600 dark:hover:text-violet-400 hover:underline"
-                    >
-                      {{ metric.name }}
-                    </NuxtLink>
-                  </h3>
-                  <div class="flex items-center gap-2">
-                    <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
-                      Weight: {{ Math.round(metric.weight * 100) }}%
-                    </span>
-                    <span v-if="metric.isCWV" class="text-[10px] font-bold tracking-wider uppercase text-violet-600 dark:text-violet-400">
-                      Core Web Vital
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                {{ metric.description }}
-              </p>
-            </div>
-          </div>
-        </div>
-
         <!-- FAQ -->
-        <div class="mt-16 sm:mt-24 pt-12 border-t border-gray-200 dark:border-gray-800">
-          <div class="max-w-3xl mx-auto">
-            <h2 class="text-2xl font-bold text-center text-gray-900 dark:text-white mb-10">
-              Frequently Asked Questions
-            </h2>
-            <div class="space-y-6">
-              <div v-for="(faq, i) in faqs" :key="i" class="space-y-2">
-                <h3 class="font-bold text-gray-900 dark:text-white flex items-start gap-2">
-                  <UIcon name="i-heroicons-question-mark-circle" class="w-5 h-5 text-violet-500 shrink-0 mt-0.5" />
-                  {{ faq.question }}
-                </h3>
-                <p class="text-gray-600 dark:text-gray-400 pl-7 text-sm sm:text-base leading-relaxed">
-                  {{ faq.answer }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <ToolFaq :faqs="faqs" color="violet" />
 
         <!-- CTAs -->
         <div class="mt-16 sm:mt-24 p-6 sm:p-10 rounded-3xl bg-violet-600 text-white text-center">

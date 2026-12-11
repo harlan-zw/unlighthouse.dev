@@ -200,7 +200,7 @@ const ttfbTips = [
       color="sky"
     />
 
-    <ToolCard icon="i-heroicons-clock" title="Time to First Byte" subtitle="Server response time" color="sky">
+    <ToolCard icon="i-heroicons-clock" title="Time to First Byte" color="sky">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
         <form class="space-y-4" @submit.prevent="lookup">
@@ -596,7 +596,7 @@ const ttfbTips = [
         <ToolFeedback tool-id="ttfb-checker" :ready="!!result" :context="{ url: urlInput, mode, formFactor }" />
       </div>
 
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-clock" message="Enter a domain to check TTFB" hint="Measures Time to First Byte (server response time)" />
+      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-clock" message="Enter a domain to check TTFB" />
     </ToolCard>
 
     <!-- FAQ Section -->

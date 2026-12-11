@@ -5,6 +5,7 @@ const props = defineProps<{
   metric: MetricDefinition
   value: number
   score: number
+  guideUrl?: string
 }>()
 
 const emit = defineEmits<{
@@ -68,15 +69,46 @@ const thresholds = computed(() => {
 <template>
   <div class="group">
     <div class="flex items-center justify-between mb-2">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
         <span
-          class="size-2.5 rounded-full"
+          class="size-2.5 rounded-full shrink-0"
           :style="{ backgroundColor: metric.color }"
         />
         <span class="font-medium text-sm">{{ metric.name }}</span>
+        <span class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{{ Math.round(metric.weight * 100) }}%</span>
         <UBadge v-if="metric.isCWV" color="primary" variant="subtle" size="xs">
           CWV
         </UBadge>
+        <UPopover>
+          <button
+            type="button"
+            class="inline-flex items-center justify-center min-w-11 min-h-11 sm:min-w-7 sm:min-h-7 -my-3 sm:-my-1 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500"
+            :aria-label="`About ${metric.name}`"
+          >
+            <UIcon name="i-heroicons-question-mark-circle" class="w-4 h-4" />
+          </button>
+          <template #content>
+            <div class="p-3.5 max-w-xs space-y-2 text-xs text-gray-600 dark:text-gray-400">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-gray-900 dark:text-white">{{ metric.name }}</span>
+                <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 shrink-0">
+                  {{ Math.round(metric.weight * 100) }}% weight
+                </span>
+              </div>
+              <p>{{ metric.description }}</p>
+              <p class="text-[11px] text-gray-500 dark:text-gray-400">
+                Good threshold: ≤{{ formatMetricValue(metric.curve.p10, metric.unit) }}
+              </p>
+              <NuxtLink
+                v-if="guideUrl"
+                :to="guideUrl"
+                class="inline-block text-violet-600 dark:text-violet-400 hover:underline font-medium"
+              >
+                Read {{ metric.id }} guide →
+              </NuxtLink>
+            </div>
+          </template>
+        </UPopover>
       </div>
       <div class="flex items-center gap-3">
         <span class="font-mono text-sm tabular-nums">{{ displayValue }}</span>
@@ -158,7 +190,6 @@ const thresholds = computed(() => {
 
     <div class="flex justify-between mt-1 text-xs text-muted">
       <span>{{ formatMetricValue(sliderMin, metric.unit) }}</span>
-      <span class="opacity-60">{{ metric.description }}</span>
       <span>{{ formatMetricValue(sliderMax, metric.unit) }}</span>
     </div>
   </div>
