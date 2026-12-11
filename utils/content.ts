@@ -3,6 +3,19 @@ import { versionedDocPath } from './docs-version.ts'
 
 type AnchorNode = [tag: 'a', props: Record<string, unknown>, ...children: Node[]]
 
+export function separateRepeatedDocTitle(nodes: Node[], title: string) {
+  const heading = nodes[0]
+  if (!Array.isArray(heading) || heading[0] !== 'h1' || heading.length !== 3 || heading[2] !== title)
+    return { nodes, headingId: undefined }
+
+  return {
+    nodes: nodes.slice(1),
+    headingId: typeof heading[1].id === 'string'
+      ? heading[1].id
+      : undefined,
+  }
+}
+
 /**
  * Calls `visit` for every node in document order, parents before children.
  *
