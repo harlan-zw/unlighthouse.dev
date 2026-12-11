@@ -147,6 +147,33 @@ for (const tool of tools) {
   })
 }
 
+test('rejects incomplete PageSpeed results and caches a successful retry', async (t) => {
+  const validResult = state.psiResponse
+  t.after(() => { state.psiResponse = validResult })
+  const request = event('/raw')
+  const url = 'https://example.com/incomplete-psi'
+  const before = state.psiCalls
+  const incompleteResults = [
+    { loadingExperience: {} },
+    null,
+    { lighthouseResult: { categories: {} } },
+    { lighthouseResult: { audits: {}, categories: [] } },
+  ]
+
+  for (const response of incompleteResults) {
+    state.psiResponse = response
+    await assert.rejects(fetchPSI(request, url), {
+      statusCode: 502,
+      message: 'PageSpeed Insights returned an incomplete Lighthouse result',
+    })
+  }
+
+  state.psiResponse = validResult
+  assert.deepEqual(await fetchPSI(request, url), validResult)
+  assert.deepEqual(await fetchPSI(request, url), validResult)
+  assert.equal(state.psiCalls - before, incompleteResults.length + 1)
+})
+
 test('a 40-second PageSpeed lookup succeeds and is cached', async (t) => {
   t.mock.timers.enable({
     apis: ['setTimeout', 'Date'],
