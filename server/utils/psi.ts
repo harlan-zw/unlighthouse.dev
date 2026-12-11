@@ -5,8 +5,12 @@ import { useRuntimeConfig } from 'nuxt/server'
 import { $fetch } from 'ofetch'
 import { buildPsiRequestUrl, psiFailureErrorOptions } from '../../shared/psi-request'
 
+function isRecord(value: unknown) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
 const _fetchPSI = defineCachedFunction(async (url: string, strategy: 'mobile' | 'desktop', token: string) => {
-  return $fetch<PSIResult>(buildPsiRequestUrl(url, strategy), {
+  const result = await $fetch<PSIResult | null>(buildPsiRequestUrl(url, strategy), {
     retry: 0,
     timeout: 120_000, // 2 min - PSI can be slow
     headers: { 'X-Goog-Api-Key': token },
@@ -14,12 +18,17 @@ const _fetchPSI = defineCachedFunction(async (url: string, strategy: 'mobile' | 
     // ofetch puts the full request URL in its message, so never forward it.
     throw createError(psiFailureErrorOptions(error))
   })
+  const lighthouse = result?.lighthouseResult
+  if (!result || !isRecord(lighthouse?.audits) || !isRecord(lighthouse?.categories))
+    throw createError({ statusCode: 502, message: 'PageSpeed Insights returned an incomplete Lighthouse result' })
+  return result
 }, {
   // Leave time to store the result after the upstream deadline.
   maxResolveTime: 125,
   base: 'psi',
   swr: true,
-  getKey: (url: string, strategy: string) => `raw:v1:${strategy}:${url}`,
+  // Older entries may contain incomplete results.
+  getKey: (url: string, strategy: string) => `raw:v2:${strategy}:${url}`,
   maxAge: 60 * 60,
   staleMaxAge: 24 * 60 * 60,
 })
