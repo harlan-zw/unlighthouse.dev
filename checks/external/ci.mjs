@@ -6,6 +6,10 @@ import { commandJson } from '../lib/commands.mjs'
 import { evaluateWorkflows } from '../lib/evidence.mjs'
 import { readPulldGitHubSnapshot } from '../lib/github-snapshot.ts'
 
+// These workflows handle conversations and maintenance, not the repository CI gate.
+// Keep every other workflow required, even when its runs are missing or skipped.
+const automationWorkflowFiles = new Set(['pulld.yml', 'pulld-automations.yml'])
+
 function normalizeWorkflowPath(path) {
   return path.replace(/^(?:\.\/|\/)/, '')
 }
@@ -243,7 +247,7 @@ export default defineExternalCheck({
   id: 'repository.ci',
   async run(context) {
     const directory = join(context.rootDir, '.github/workflows')
-    const files = (await readdir(directory)).filter(file => /\.ya?ml$/.test(file))
+    const files = (await readdir(directory)).filter(file => /\.ya?ml$/.test(file) && !automationWorkflowFiles.has(file))
     const workflows = (await Promise.all(files.map(async (file) => {
       const name = parseWorkflowName(await readFile(join(directory, file), 'utf8'))
       return name
