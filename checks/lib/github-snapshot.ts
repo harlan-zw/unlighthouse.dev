@@ -8,6 +8,7 @@ const REPOSITORY = 'harlan-zw/unlighthouse.dev'
 const BRANCH = 'main'
 const MAX_SNAPSHOT_BYTES = 64 * 1024
 const MAX_SNAPSHOT_ENTRIES = 20
+const MAX_LATEST_BY_WORKFLOW_ENTRIES = 100
 const MAX_AGE_MS = 15 * 60_000
 const MAX_FUTURE_SKEW_MS = 60_000
 const VALID_STATUSES = new Set([
@@ -30,9 +31,34 @@ export interface SnapshotWorkflowRun {
   url: string
 }
 
+export interface SnapshotWorkflowVerdictRun extends SnapshotWorkflowRun {
+  headBranch: string | null
+  event: string
+}
+
+export interface SnapshotWorkflowVerdict {
+  workflowId: number
+  name: string
+  path: string
+  latest: SnapshotWorkflowVerdictRun | null
+  latestNonSkipped: SnapshotWorkflowVerdictRun | null
+}
+
+export type SnapshotLatestByWorkflow
+  = | { _tag: 'Missing' }
+    | { _tag: 'Available', truncated: boolean, entries: SnapshotWorkflowVerdict[] }
+    | { _tag: 'Unavailable', reason: string }
+
 export type PulldGitHubSnapshot
   = | { _tag: 'Missing' }
-    | { _tag: 'Available', runs: SnapshotWorkflowRun[], truncated: boolean, observedAt: string, branchHeadSha: string | null }
+    | {
+      _tag: 'Available'
+      runs: SnapshotWorkflowRun[]
+      truncated: boolean
+      observedAt: string
+      branchHeadSha: string | null
+      latestByWorkflow: SnapshotLatestByWorkflow
+    }
     | { _tag: 'Unavailable', reason: string }
 
 const COMMIT_SHA_RE = /^[a-f\d]{40}$/i
@@ -47,6 +73,147 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isValidDate(value: unknown): value is string {
   return typeof value === 'string' && Number.isFinite(Date.parse(value))
+}
+
+function isPositiveSafeInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+}
+
+function isBoundedNonEmptyString(value: unknown, maxLength: number): value is string {
+  return typeof value === 'string' && value.trim().length > 0 && value.length <= maxLength
+}
+
+function isValidConclusion(value: unknown): value is string | null {
+  return value === null || isBoundedNonEmptyString(value, 200)
+}
+
+function parseBaseRun(entry: Record<string, unknown>): SnapshotWorkflowRun | null {
+  if (
+    !isPositiveSafeInteger(entry.id)
+    || !isBoundedNonEmptyString(entry.name, 500)
+    || typeof entry.head_sha !== 'string'
+    || !COMMIT_SHA_RE.test(entry.head_sha)
+    || typeof entry.status !== 'string'
+    || !VALID_STATUSES.has(entry.status)
+    || !isValidConclusion(entry.conclusion)
+    || !isValidDate(entry.created_at)
+    || !isValidDate(entry.updated_at)
+    || entry.html_url !== `https://github.com/${REPOSITORY}/actions/runs/${entry.id}`
+  ) {
+    return null
+  }
+
+  return {
+    databaseId: entry.id,
+    workflowName: entry.name,
+    headSha: entry.head_sha,
+    status: entry.status,
+    conclusion: entry.conclusion,
+    createdAt: entry.created_at,
+    updatedAt: entry.updated_at,
+    url: entry.html_url,
+  }
+}
+
+function parseVerdictRun(value: unknown): SnapshotWorkflowVerdictRun | null {
+  if (!isRecord(value))
+    return null
+  if (
+    !(value.head_branch === null || isBoundedNonEmptyString(value.head_branch, 255))
+    || !isBoundedNonEmptyString(value.event, 100)
+  ) {
+    return null
+  }
+
+  const base = parseBaseRun(value)
+  if (!base)
+    return null
+
+  return {
+    ...base,
+    headBranch: value.head_branch,
+    event: value.event,
+  }
+}
+
+function parseLatestByWorkflow(value: unknown): SnapshotLatestByWorkflow | null {
+  if (value === undefined)
+    return { _tag: 'Missing' }
+  if (!isRecord(value))
+    return null
+
+  if (value._tag === 'Unavailable') {
+    if (!isBoundedNonEmptyString(value.reason, 1000))
+      return null
+    return { _tag: 'Unavailable', reason: 'The controller could not read per-workflow verdicts.' }
+  }
+
+  if (
+    value._tag !== 'Available'
+    || typeof value.truncated !== 'boolean'
+    || !Array.isArray(value.entries)
+    || value.entries.length > MAX_LATEST_BY_WORKFLOW_ENTRIES
+  ) {
+    return null
+  }
+
+  const seenWorkflowIds = new Set<number>()
+  const entries: SnapshotWorkflowVerdict[] = []
+  for (const entry of value.entries) {
+    if (
+      !isRecord(entry)
+      || !isPositiveSafeInteger(entry.workflowId)
+      || seenWorkflowIds.has(entry.workflowId)
+      || !isBoundedNonEmptyString(entry.name, 500)
+      || !isBoundedNonEmptyString(entry.path, 500)
+    ) {
+      return null
+    }
+    seenWorkflowIds.add(entry.workflowId)
+
+    const latest = entry.latest === null
+      ? null
+      : parseVerdictRun(entry.latest)
+    if (entry.latest !== null && !latest)
+      return null
+
+    const latestNonSkipped = entry.latestNonSkipped === null
+      ? null
+      : parseVerdictRun(entry.latestNonSkipped)
+    if (entry.latestNonSkipped !== null && !latestNonSkipped)
+      return null
+
+    if (latest === null && latestNonSkipped !== null)
+      return null
+    if (latest && latestNonSkipped) {
+      if (Date.parse(latestNonSkipped.createdAt) > Date.parse(latest.createdAt))
+        return null
+      if (
+        latest.databaseId === latestNonSkipped.databaseId
+        && (
+          latest.status !== latestNonSkipped.status
+          || latest.conclusion !== latestNonSkipped.conclusion
+          || latest.headSha !== latestNonSkipped.headSha
+        )
+      ) {
+        return null
+      }
+    }
+
+    entries.push({
+      workflowId: entry.workflowId,
+      name: entry.name,
+      path: entry.path,
+      latest,
+      latestNonSkipped,
+    })
+  }
+
+  return {
+    _tag: 'Available',
+    truncated: value.truncated,
+    entries,
+  }
 }
 
 function readCommitSha(value: unknown): string | null {
@@ -81,9 +248,9 @@ async function readBoundedFile(file: FileHandle, maxBytes: number): Promise<Buff
 }
 
 /**
- * Read and validate the Pulld controller's main-branch workflow runs snapshot.
- * Extra top-level keys on `schemaVersion: 1` are ignored while enforcing the
- * 64 KiB cap and strict `workflowRuns` checks.
+ * Read and validate the Pulld controller's workflow runs and optional
+ * per-workflow verdict snapshot. Extra top-level keys on `schemaVersion: 1`
+ * are ignored while enforcing the 64 KiB cap and strict section checks.
  */
 export async function readPulldGitHubSnapshot(
   env: Readonly<Record<string, string | undefined>>,
@@ -139,6 +306,10 @@ export async function readPulldGitHubSnapshot(
     if (ageMs > MAX_AGE_MS || ageMs < -MAX_FUTURE_SKEW_MS)
       return invalid()
 
+    const latestByWorkflow = parseLatestByWorkflow(body.latestByWorkflow)
+    if (!latestByWorkflow)
+      return invalid()
+
     const section = body.workflowRuns
     if (section._tag === 'Unavailable')
       return { _tag: 'Unavailable', reason: 'The controller could not read GitHub workflow runs.' }
@@ -154,37 +325,12 @@ export async function readPulldGitHubSnapshot(
 
     const runs: SnapshotWorkflowRun[] = []
     for (const entry of section.entries) {
-      if (
-        !isRecord(entry)
-        || typeof entry.id !== 'number'
-        || !Number.isSafeInteger(entry.id)
-        || entry.id <= 0
-        || typeof entry.name !== 'string'
-        || !entry.name
-        || entry.name.length > 500
-        || entry.head_branch !== BRANCH
-        || typeof entry.head_sha !== 'string'
-        || !/^[a-f\d]{40}$/i.test(entry.head_sha)
-        || typeof entry.status !== 'string'
-        || !VALID_STATUSES.has(entry.status)
-        || !(entry.conclusion === null || (typeof entry.conclusion === 'string' && entry.conclusion.length <= 200))
-        || !isValidDate(entry.created_at)
-        || !isValidDate(entry.updated_at)
-        || entry.html_url !== `https://github.com/${REPOSITORY}/actions/runs/${entry.id}`
-      ) {
+      if (!isRecord(entry) || entry.head_branch !== BRANCH)
         return invalid()
-      }
-
-      runs.push({
-        databaseId: entry.id,
-        workflowName: entry.name,
-        headSha: entry.head_sha,
-        status: entry.status,
-        conclusion: entry.conclusion,
-        createdAt: entry.created_at,
-        updatedAt: entry.updated_at,
-        url: entry.html_url,
-      })
+      const parsed = parseBaseRun(entry)
+      if (!parsed)
+        return invalid()
+      runs.push(parsed)
     }
 
     if (runs.some((run, index) => index > 0 && Date.parse(run.createdAt) > Date.parse(runs[index - 1]!.createdAt)))
@@ -196,6 +342,7 @@ export async function readPulldGitHubSnapshot(
       truncated: section.truncated,
       observedAt: body.observedAt,
       branchHeadSha: readBranchHeadSha(body),
+      latestByWorkflow,
     }
   }
   finally {

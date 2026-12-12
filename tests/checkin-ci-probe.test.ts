@@ -7,6 +7,43 @@ import { runExternalChecks } from '@harlan-zw/nuxt-checkin/external'
 import ci from '../checks/external/ci.mjs'
 
 const VALID_SHA = 'a'.repeat(40)
+const OTHER_SHA = 'b'.repeat(40)
+
+function makeVerdictRun(overrides: Record<string, unknown> = {}) {
+  const id = typeof overrides.id === 'number'
+    ? overrides.id
+    : 48905769400
+  return {
+    id,
+    name: 'CI',
+    head_branch: 'fix/feature',
+    head_sha: VALID_SHA,
+    event: 'pull_request',
+    status: 'completed',
+    conclusion: 'success',
+    created_at: '2026-12-12T03:55:00.000Z',
+    updated_at: '2026-12-12T03:58:00.000Z',
+    html_url: `https://github.com/harlan-zw/unlighthouse.dev/actions/runs/${id}`,
+    ...overrides,
+  }
+}
+
+function makeVerdictEntry(overrides: Record<string, unknown> = {}) {
+  const latest = 'latest' in overrides
+    ? overrides.latest
+    : makeVerdictRun()
+  const latestNonSkipped = 'latestNonSkipped' in overrides
+    ? overrides.latestNonSkipped
+    : latest
+  return {
+    workflowId: 1001,
+    name: 'CI',
+    path: '.github/workflows/ci.yml',
+    latest,
+    latestNonSkipped,
+    ...overrides,
+  }
+}
 
 function makeSnapshot(overrides: Record<string, unknown> = {}) {
   const now = new Date('2026-12-12T04:00:00.000Z')
@@ -239,6 +276,888 @@ it('ignores extra top-level keys on schemaVersion 1 snapshots while enforcing si
       env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: oversizedPath },
     })
     assert.equal(oversizedRun.report.results[0].result._tag, 'Unavailable')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('resolves PR-only and weekly workflows cleanly from latestByWorkflow even when workflowRuns is truncated', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-verdicts-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/deploy-cloudflare.yml'), 'name: Deploy to Cloudflare\n')
+  writeFileSync(join(root, '.github/workflows/ci.yml'), 'name: CI\n')
+  writeFileSync(join(root, '.github/workflows/pulld.yml'), 'name: Pulld\n')
+  writeFileSync(join(root, '.github/workflows/pulld-automations.yml'), 'name: Pulld Automations\n')
+  writeFileSync(join(root, '.github/workflows/pulld-d1-query-review.yml'), 'name: Pulld D1 Query Review\n')
+  writeFileSync(join(root, '.github/workflows/pulld-seo-review.yml'), 'name: Pulld SEO Review\n')
+  writeFileSync(join(root, '.github/workflows/pulld-vitals-review.yml'), 'name: Pulld Vitals Review\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nconsole.error("gh must not be called")\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const deployRun = makeVerdictRun({
+    id: 48905769320,
+    name: 'Deploy to Cloudflare',
+    head_branch: 'main',
+    event: 'push',
+  })
+  const snapshotPath = join(root, 'pulld-github-runs.json')
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: true,
+      entries: [
+        {
+          id: 48905769320,
+          name: 'Deploy to Cloudflare',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'completed',
+          conclusion: 'success',
+          created_at: '2026-12-12T03:55:00.000Z',
+          updated_at: '2026-12-12T03:58:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769320',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Deploy to Cloudflare',
+          path: '.github/workflows/deploy-cloudflare.yml',
+          latest: deployRun,
+        }),
+        makeVerdictEntry({
+          workflowId: 1002,
+          name: 'CI',
+          path: '.github/workflows/ci.yml',
+          latest: makeVerdictRun({
+            id: 48905769401,
+            name: 'CI PR #299',
+            head_branch: 'fix/pr-branch',
+            head_sha: OTHER_SHA,
+            event: 'pull_request',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1003,
+          name: 'Pulld',
+          path: '.github/workflows/pulld.yml',
+          latest: makeVerdictRun({
+            id: 48905769402,
+            name: 'Pulld',
+            head_branch: null,
+            head_sha: OTHER_SHA,
+            event: 'pull_request',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1004,
+          name: 'Pulld Automations',
+          path: '.github/workflows/pulld-automations.yml',
+          latest: makeVerdictRun({
+            id: 48905769403,
+            name: 'Pulld Automations',
+            head_branch: 'main',
+            event: 'schedule',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1005,
+          name: 'Pulld D1 Query Review',
+          path: '.github/workflows/pulld-d1-query-review.yml',
+          latest: makeVerdictRun({
+            id: 48905769404,
+            name: 'Pulld D1 Query Review',
+            head_branch: 'main',
+            event: 'schedule',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1006,
+          name: 'Pulld SEO Review',
+          path: '.github/workflows/pulld-seo-review.yml',
+          latest: makeVerdictRun({
+            id: 48905769405,
+            name: 'Pulld SEO Review',
+            head_branch: 'main',
+            event: 'schedule',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1007,
+          name: 'Pulld Vitals Review',
+          path: '.github/workflows/pulld-vitals-review.yml',
+          latest: makeVerdictRun({
+            id: 48905769406,
+            name: 'Pulld Vitals Review',
+            head_branch: 'main',
+            event: 'schedule',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const { report, exitCode } = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
+    })
+    assert.equal(exitCode, 0)
+    assert.equal(report.results[0].result._tag, 'Pass')
+    const workflows = report.results[0].result.evidence.workflows
+    assert.equal(workflows.length, 7)
+    assert.ok(workflows.every(workflow => workflow.state._tag === 'success'))
+    const ciWorkflow = workflows.find(workflow => workflow.name === 'CI')
+    assert.equal(ciWorkflow.latestRun.headSha, OTHER_SHA)
+    assert.equal(ciWorkflow.latestRun.headBranch, 'fix/pr-branch')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('fails when a PR-branch workflow failed in latestByWorkflow', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-pr-fail-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/deploy.yml'), 'name: Deploy\n')
+  writeFileSync(join(root, '.github/workflows/ci.yml'), 'name: CI\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const snapshotPath = join(root, 'pulld-github-runs.json')
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot({
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Deploy',
+          path: '.github/workflows/deploy.yml',
+          latest: makeVerdictRun({
+            id: 48905769320,
+            name: 'Deploy',
+            head_branch: 'main',
+            event: 'push',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1002,
+          name: 'CI',
+          path: '.github/workflows/ci.yml',
+          latest: makeVerdictRun({
+            id: 48905769410,
+            name: 'CI',
+            head_branch: 'fix/broken-pr',
+            conclusion: 'failure',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const { report, exitCode } = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
+    })
+    assert.notEqual(exitCode, 0)
+    assert.equal(report.results[0].result._tag, 'Fail')
+    const ciWorkflow = report.results[0].result.evidence.workflows.find(workflow => workflow.name === 'CI')
+    assert.deepEqual(ciWorkflow.state, { _tag: 'failure', consecutiveFailures: 1 })
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('reads through skipped and cancelled latest runs via latestNonSkipped', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-skipped-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/pulld.yml'), 'name: Pulld\n')
+  writeFileSync(join(root, '.github/workflows/ci.yml'), 'name: CI\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  // Pulld has a skipped issue_comment run on main (in workflowRuns and latest) and a passing PR run in latestNonSkipped.
+  const passSnapshotPath = join(root, 'pulld-pass.json')
+  writeFileSync(passSnapshotPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        {
+          id: 48905769501,
+          name: 'Pulld',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'completed',
+          conclusion: 'skipped',
+          created_at: '2026-12-12T03:59:00.000Z',
+          updated_at: '2026-12-12T03:59:05.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769501',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Pulld',
+          path: '.github/workflows/pulld.yml',
+          latest: makeVerdictRun({
+            id: 48905769501,
+            name: 'Pulld',
+            head_branch: 'main',
+            event: 'issue_comment',
+            conclusion: 'skipped',
+            created_at: '2026-12-12T03:59:00.000Z',
+            updated_at: '2026-12-12T03:59:05.000Z',
+          }),
+          latestNonSkipped: makeVerdictRun({
+            id: 48905769490,
+            name: 'Pulld',
+            head_branch: 'fix/pr',
+            event: 'pull_request',
+            conclusion: 'success',
+            created_at: '2026-12-12T03:40:00.000Z',
+            updated_at: '2026-12-12T03:42:00.000Z',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1002,
+          name: 'CI',
+          path: '.github/workflows/ci.yml',
+          latest: makeVerdictRun({
+            id: 48905769502,
+            name: 'CI',
+            head_branch: 'docs/edit',
+            conclusion: 'cancelled',
+            created_at: '2026-12-12T03:58:00.000Z',
+            updated_at: '2026-12-12T03:58:10.000Z',
+          }),
+          latestNonSkipped: makeVerdictRun({
+            id: 48905769491,
+            name: 'CI',
+            head_branch: 'fix/pr',
+            conclusion: 'success',
+            created_at: '2026-12-12T03:41:00.000Z',
+            updated_at: '2026-12-12T03:44:00.000Z',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  // Cancelled latest run must not mask a prior failure in latestNonSkipped.
+  const failSnapshotPath = join(root, 'pulld-fail.json')
+  writeFileSync(failSnapshotPath, JSON.stringify(makeSnapshot({
+    workflowRuns: { _tag: 'Available', truncated: false, entries: [] },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Pulld',
+          path: '.github/workflows/pulld.yml',
+          latest: makeVerdictRun({ id: 48905769510, name: 'Pulld', conclusion: 'success' }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1002,
+          name: 'CI',
+          path: '.github/workflows/ci.yml',
+          latest: makeVerdictRun({
+            id: 48905769511,
+            name: 'CI',
+            conclusion: 'cancelled',
+            created_at: '2026-12-12T03:59:00.000Z',
+          }),
+          latestNonSkipped: makeVerdictRun({
+            id: 48905769509,
+            name: 'CI',
+            conclusion: 'failure',
+            created_at: '2026-12-12T03:40:00.000Z',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const passRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: passSnapshotPath },
+    })
+    assert.equal(passRun.exitCode, 0)
+    assert.equal(passRun.report.results[0].result._tag, 'Pass')
+    assert.deepEqual(
+      passRun.report.results[0].result.evidence.workflows.map(workflow => [workflow.name, workflow.state._tag]),
+      [
+        ['CI', 'success'],
+        ['Pulld', 'success'],
+      ],
+    )
+
+    const failRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: failSnapshotPath },
+    })
+    assert.notEqual(failRun.exitCode, 0)
+    assert.equal(failRun.report.results[0].result._tag, 'Fail')
+    const ciWorkflow = failRun.report.results[0].result.evidence.workflows.find(workflow => workflow.name === 'CI')
+    assert.deepEqual(ciWorkflow.state, { _tag: 'failure', consecutiveFailures: 1 })
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('retains prior failures while a retry is pending in latestByWorkflow', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-retry-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/ci.yml'), 'name: CI\n')
+  writeFileSync(join(root, '.github/workflows/pulld-daily-checkin.yml'), 'name: Pulld Daily Check-in\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  // Both a PR workflow and a main workflow pending after a prior failure.
+  const retryFailPath = join(root, 'retry-fail.json')
+  writeFileSync(retryFailPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: true,
+      entries: [
+        {
+          id: 48905769602,
+          name: 'Pulld Daily Check-in',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'in_progress',
+          conclusion: null,
+          created_at: '2026-12-12T04:00:00.000Z',
+          updated_at: '2026-12-12T04:00:30.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769602',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'CI',
+          path: '.github/workflows/ci.yml',
+          latest: makeVerdictRun({
+            id: 48905769610,
+            name: 'CI',
+            status: 'in_progress',
+            conclusion: null,
+            created_at: '2026-12-12T04:00:00.000Z',
+            updated_at: '2026-12-12T04:00:10.000Z',
+          }),
+          latestNonSkipped: makeVerdictRun({
+            id: 48905769600,
+            name: 'CI',
+            status: 'completed',
+            conclusion: 'failure',
+            created_at: '2026-12-12T03:30:00.000Z',
+            updated_at: '2026-12-12T03:35:00.000Z',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1002,
+          name: 'Pulld Daily Check-in',
+          path: '.github/workflows/pulld-daily-checkin.yml',
+          latest: makeVerdictRun({
+            id: 48905769602,
+            name: 'Pulld Daily Check-in',
+            head_branch: 'main',
+            event: 'schedule',
+            status: 'in_progress',
+            conclusion: null,
+            created_at: '2026-12-12T04:00:00.000Z',
+            updated_at: '2026-12-12T04:00:30.000Z',
+          }),
+          latestNonSkipped: makeVerdictRun({
+            id: 48905769590,
+            name: 'Pulld Daily Check-in',
+            head_branch: 'main',
+            event: 'schedule',
+            status: 'completed',
+            conclusion: 'failure',
+            created_at: '2026-12-11T21:00:00.000Z',
+            updated_at: '2026-12-11T21:05:00.000Z',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  // Pending retry after a prior success warns instead of failing.
+  const retryWarnPath = join(root, 'retry-warn.json')
+  writeFileSync(retryWarnPath, JSON.stringify(makeSnapshot({
+    workflowRuns: { _tag: 'Available', truncated: false, entries: [] },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'CI',
+          path: '.github/workflows/ci.yml',
+          latest: makeVerdictRun({
+            id: 48905769620,
+            name: 'CI',
+            status: 'in_progress',
+            conclusion: null,
+            created_at: '2026-12-12T04:00:00.000Z',
+          }),
+          latestNonSkipped: makeVerdictRun({
+            id: 48905769619,
+            name: 'CI',
+            status: 'completed',
+            conclusion: 'success',
+            created_at: '2026-12-12T03:30:00.000Z',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1002,
+          name: 'Pulld Daily Check-in',
+          path: '.github/workflows/pulld-daily-checkin.yml',
+          latest: makeVerdictRun({
+            id: 48905769621,
+            name: 'Pulld Daily Check-in',
+            head_branch: 'main',
+            event: 'schedule',
+            conclusion: 'success',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const failRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: retryFailPath },
+    })
+    assert.notEqual(failRun.exitCode, 0)
+    assert.equal(failRun.report.results[0].result._tag, 'Fail')
+    const [ciWorkflow, checkinWorkflow] = failRun.report.results[0].result.evidence.workflows
+    assert.deepEqual(ciWorkflow.state, {
+      _tag: 'pending',
+      consecutiveFailures: 1,
+      previousConclusion: 'failure',
+    })
+    assert.deepEqual(checkinWorkflow.state, {
+      _tag: 'pending',
+      consecutiveFailures: 1,
+      previousConclusion: 'failure',
+    })
+
+    const warnRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: retryWarnPath },
+    })
+    assert.equal(warnRun.report.results[0].result._tag, 'Warn')
+    assert.equal(warnRun.report.results[0].result.coverage, undefined)
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('does not let a PR-branch run in latestByWorkflow override a substantive main verdict', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-main-wins-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/deploy.yml'), 'name: Deploy\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const snapshotPath = join(root, 'main-wins.json')
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot({
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Deploy',
+          path: '.github/workflows/deploy.yml',
+          latest: makeVerdictRun({
+            id: 48905769999,
+            name: 'Deploy',
+            head_branch: 'feat/experimental',
+            head_sha: OTHER_SHA,
+            event: 'workflow_dispatch',
+            conclusion: 'failure',
+            created_at: '2026-12-12T03:59:00.000Z',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const { report, exitCode } = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
+    })
+    assert.equal(exitCode, 0)
+    assert.equal(report.results[0].result._tag, 'Pass')
+    assert.equal(report.results[0].result.evidence.workflows[0].latestRun.headSha, VALID_SHA)
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('keeps coverage incomplete when latestByWorkflow is Unavailable, truncated, or lacks runs for a workflow', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-incomplete-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/deploy.yml'), 'name: Deploy\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const unavailablePath = join(root, 'verdicts-unavailable.json')
+  writeFileSync(unavailablePath, JSON.stringify(makeSnapshot({
+    latestByWorkflow: { _tag: 'Unavailable', reason: 'GitHub workflows endpoint failed.' },
+  })))
+
+  const unavailableFailPath = join(root, 'verdicts-unavailable-fail.json')
+  writeFileSync(unavailableFailPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        {
+          id: 48905769320,
+          name: 'Deploy',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'completed',
+          conclusion: 'failure',
+          created_at: '2026-12-12T03:55:00.000Z',
+          updated_at: '2026-12-12T03:58:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769320',
+        },
+      ],
+    },
+    latestByWorkflow: { _tag: 'Unavailable', reason: 'GitHub workflows endpoint failed.' },
+  })))
+
+  const truncatedPath = join(root, 'verdicts-truncated.json')
+  writeFileSync(truncatedPath, JSON.stringify(makeSnapshot({
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: true,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Deploy',
+          path: '.github/workflows/deploy.yml',
+          latest: makeVerdictRun({
+            id: 48905769320,
+            name: 'Deploy',
+            head_branch: 'main',
+            event: 'push',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  const zeroRunsPath = join(root, 'zero-runs.json')
+  writeFileSync(zeroRunsPath, JSON.stringify(makeSnapshot({
+    workflowRuns: { _tag: 'Available', truncated: false, entries: [] },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Deploy',
+          path: '.github/workflows/deploy.yml',
+          latest: null,
+          latestNonSkipped: null,
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const unavailableRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: unavailablePath },
+    })
+    assert.equal(unavailableRun.report.results[0].result._tag, 'Warn')
+    assert.equal(unavailableRun.report.results[0].result.coverage, 'incomplete')
+    assert.notEqual(unavailableRun.exitCode, 0)
+
+    const unavailableFailRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: unavailableFailPath },
+    })
+    assert.equal(unavailableFailRun.report.results[0].result._tag, 'Fail')
+    assert.equal(unavailableFailRun.report.results[0].result.coverage, 'incomplete')
+    assert.notEqual(unavailableFailRun.exitCode, 0)
+
+    const truncatedRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: truncatedPath },
+    })
+    assert.equal(truncatedRun.report.results[0].result._tag, 'Warn')
+    assert.equal(truncatedRun.report.results[0].result.coverage, 'incomplete')
+    assert.notEqual(truncatedRun.exitCode, 0)
+
+    const zeroRunsRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: zeroRunsPath },
+    })
+    assert.equal(zeroRunsRun.report.results[0].result._tag, 'Unavailable')
+    assert.notEqual(zeroRunsRun.exitCode, 0)
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('rejects malformed latestByWorkflow snapshots fail-closed without falling back to gh', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-invalid-verdicts-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/deploy.yml'), 'name: Deploy\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nconsole.log(JSON.stringify([{ workflowName: "Deploy", status: "completed", conclusion: "success" }]))\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const invalidCases: Array<[string, unknown]> = [
+    ['null section', null],
+    [
+      'unknown tag',
+      { _tag: 'Other' },
+    ],
+    [
+      'unavailable missing reason',
+      { _tag: 'Unavailable', reason: '' },
+    ],
+    [
+      'non-boolean truncated',
+      { _tag: 'Available', truncated: 'no', entries: [] },
+    ],
+    [
+      'too many entries',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: Array.from({ length: 101 }, (_, index) => makeVerdictEntry({
+          workflowId: index + 1,
+          name: `Workflow ${index + 1}`,
+          path: `.github/workflows/w-${index + 1}.yml`,
+          latest: null,
+          latestNonSkipped: null,
+        })),
+      },
+    ],
+    [
+      'non-positive workflowId',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({ workflowId: 0 }),
+        ],
+      },
+    ],
+    [
+      'duplicate workflowId',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({ workflowId: 7, name: 'A', path: '.github/workflows/a.yml' }),
+          makeVerdictEntry({ workflowId: 7, name: 'B', path: '.github/workflows/b.yml' }),
+        ],
+      },
+    ],
+    [
+      'wrong-repo html_url',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({
+            latest: makeVerdictRun({ html_url: 'https://github.com/evil/repo/actions/runs/48905769400' }),
+          }),
+        ],
+      },
+    ],
+    [
+      'bad head_sha',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({
+            latest: makeVerdictRun({ head_sha: 'not-a-sha' }),
+          }),
+        ],
+      },
+    ],
+    [
+      'invalid status',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({
+            latest: makeVerdictRun({ status: 'bogus' }),
+          }),
+        ],
+      },
+    ],
+    [
+      'empty conclusion',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({
+            latest: makeVerdictRun({ conclusion: '' }),
+          }),
+        ],
+      },
+    ],
+    [
+      'invalid date',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({
+            latest: makeVerdictRun({ created_at: 'not-a-date' }),
+          }),
+        ],
+      },
+    ],
+    [
+      'missing event',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({
+            latest: makeVerdictRun({ event: '' }),
+          }),
+        ],
+      },
+    ],
+    [
+      'non-positive run id',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({
+            latest: makeVerdictRun({ id: -1, html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/-1' }),
+          }),
+        ],
+      },
+    ],
+    [
+      'latest null with latestNonSkipped present',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({
+            latest: null,
+            latestNonSkipped: makeVerdictRun(),
+          }),
+        ],
+      },
+    ],
+    [
+      'latestNonSkipped newer than latest',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({
+            latest: makeVerdictRun({ id: 48905769401, created_at: '2026-12-12T03:00:00.000Z' }),
+            latestNonSkipped: makeVerdictRun({ id: 48905769402, created_at: '2026-12-12T03:50:00.000Z' }),
+          }),
+        ],
+      },
+    ],
+    [
+      'same run id with conflicting conclusions',
+      {
+        _tag: 'Available',
+        truncated: false,
+        entries: [
+          makeVerdictEntry({
+            latest: makeVerdictRun({ id: 48905769401, conclusion: 'success' }),
+            latestNonSkipped: makeVerdictRun({ id: 48905769401, conclusion: 'failure' }),
+          }),
+        ],
+      },
+    ],
+  ]
+
+  try {
+    for (const [label, latestByWorkflow] of invalidCases) {
+      const snapshotPath = join(root, `${label.replace(/\W+/g, '-')}.json`)
+      writeFileSync(snapshotPath, JSON.stringify(makeSnapshot({ latestByWorkflow })))
+      const { report } = await runExternalChecks([ci], {
+        required: ['repository.ci'],
+      }, {
+        rootDir: root,
+        now: new Date('2026-12-12T04:01:00.000Z'),
+        env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
+      })
+      assert.equal(report.results[0].result._tag, 'Unavailable', `expected Unavailable for ${label}`)
+    }
   }
   finally {
     rmSync(root, { recursive: true, force: true })
