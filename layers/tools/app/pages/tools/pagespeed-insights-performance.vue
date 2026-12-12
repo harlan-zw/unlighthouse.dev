@@ -330,7 +330,7 @@ const totalResourceSize = computed(() => {
               class="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/30"
             >
               <div class="flex items-center justify-between mb-2">
-                <span class="text-xs font-medium text-gray-500 uppercase tracking-wider">{{ metric.shortTitle }}</span>
+                <span class="text-xs font-medium text-muted">{{ metric.shortTitle }}</span>
                 <div
                   class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
                   :class="getScoreBg(metric.score)"

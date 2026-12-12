@@ -291,16 +291,6 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
 
       <div class="max-w-5xl mx-auto px-6 text-center relative">
         <ClientOnly>
-          <div
-            v-motion="{}"
-            :initial="{ opacity: 0, y: -10 }"
-            :animate="{ opacity: 1, y: 0 }"
-            :transition="{ duration: 0.3 }"
-            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 text-xs font-bold tracking-wider mb-4"
-          >
-            <UIcon name="i-heroicons-trophy" class="w-3 h-3" />
-            PERFORMANCE SHOWDOWN
-          </div>
           <h1
             v-motion="{}"
             :initial="{ opacity: 0, y: 20 }"
@@ -309,10 +299,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
             class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.05] text-gray-900 dark:text-white mb-3"
           >
             CWV
-            <span class="relative">
-              <span class="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 bg-clip-text text-transparent">Compare</span>
-              <span class="absolute -bottom-1 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 rounded-full" />
-            </span>
+            <span class="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 bg-clip-text text-transparent">Compare</span>
           </h1>
           <p
             v-motion="{}"
@@ -324,10 +311,6 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
             Pit your site against competitors. Real Chrome user data. Clear winners.
           </p>
           <template #fallback>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 text-xs font-bold tracking-wider mb-4">
-              <UIcon name="i-heroicons-trophy" class="w-3 h-3" />
-              PERFORMANCE SHOWDOWN
-            </div>
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.05] text-gray-900 dark:text-white mb-3">
               CWV
               <span class="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 bg-clip-text text-transparent">Compare</span>
@@ -439,7 +422,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                 <div class="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center sm:justify-between pt-2">
                   <!-- Device toggle -->
                   <div class="flex items-center gap-3">
-                    <span class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase tracking-wider">Device:</span>
+                    <span class="text-xs text-muted font-medium">Device</span>
                     <ToolDeviceToggle v-model="deviceToggle" :disabled="loading" show-labels />
                   </div>
 
@@ -488,8 +471,8 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                       <UIcon name="i-heroicons-trophy-solid" class="w-10 h-10 text-white" />
                     </div>
                     <div>
-                      <div class="text-xs font-bold text-white/80 uppercase tracking-wider">
-                        Overall Winner
+                      <div class="text-xs font-medium text-white/85">
+                        Overall winner
                       </div>
                       <div class="text-2xl sm:text-3xl font-black text-white">
                         {{ getDomain(result.winners.overall) }}

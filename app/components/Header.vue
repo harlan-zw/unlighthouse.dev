@@ -219,7 +219,7 @@ const mobileDocsGroups = computed(() => {
           <template v-if="group.nav.some((s: any) => s.children?.length)">
             <template v-for="section in group.nav" :key="section.path">
               <div class="space-y-1">
-                <p class="text-[11px] font-semibold text-muted uppercase tracking-wider px-2">
+                <p class="text-xs font-medium text-muted px-2">
                   {{ `${group.label} - ${section.title}` }}
                 </p>
                 <nav :aria-label="`${group.label}: ${section.title}`" class="space-y-0.5">
@@ -239,7 +239,7 @@ const mobileDocsGroups = computed(() => {
           <!-- Flat: sections are leaf items (e.g. Integrations, API) -->
           <template v-else>
             <div class="space-y-1">
-              <p class="text-[11px] font-semibold text-muted uppercase tracking-wider px-2">
+              <p class="text-xs font-medium text-muted px-2">
                 {{ group.label }}
               </p>
               <nav :aria-label="group.label" class="space-y-0.5">
@@ -259,7 +259,7 @@ const mobileDocsGroups = computed(() => {
 
         <!-- Mobile: Learn section -->
         <div class="space-y-1">
-          <p class="text-[11px] font-semibold text-muted uppercase tracking-wider px-2">
+          <p class="text-xs font-medium text-muted px-2">
             Learn
           </p>
           <nav aria-label="Learn" class="space-y-0.5">
@@ -279,7 +279,7 @@ const mobileDocsGroups = computed(() => {
 
         <!-- Mobile: Tools section -->
         <div class="space-y-1">
-          <p class="text-[11px] font-semibold text-muted uppercase tracking-wider px-2">
+          <p class="text-xs font-medium text-muted px-2">
             Tools
           </p>
           <nav aria-label="Tools" class="space-y-0.5">
