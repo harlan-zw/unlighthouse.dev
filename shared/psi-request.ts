@@ -67,15 +67,15 @@ export function describePsiFailure(error: unknown): PsiFailure {
   return {
     statusCode: 502,
     upstreamStatus,
-    message: 'PageSpeed Insights did not return a result for this URL. This is a Google outage, not a problem with the page.',
+    message: 'PageSpeed Insights did not return a result for this URL. Try again later or test another URL.',
   }
 }
 
 /**
  * Build the `createError` input for a failed PageSpeed Insights call.
  *
- * Raise every PageSpeed failure through here, never through a bare `createError`. The message is
- * what keeps a Google outage out of Sentry, through `EXPECTED_UPSTREAM_FAILURE_MESSAGE_RE`.
+ * Use this helper for PageSpeed failures. The message matches
+ * `EXPECTED_UPSTREAM_FAILURE_MESSAGE_RE` so Sentry can filter expected failures.
  */
 export function psiFailureErrorOptions(error: unknown): UpstreamFailureErrorOptions {
   const failure = describePsiFailure(error)

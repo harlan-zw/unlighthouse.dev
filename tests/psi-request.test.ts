@@ -40,11 +40,12 @@ test('maps upstream rate limiting to a rate limited response', () => {
   assert.equal(failure.statusCode, 429)
 })
 
-test('maps a network failure with no status to a gateway failure', () => {
+test('maps a network failure to a gateway failure with retry guidance', () => {
   const failure = describePsiFailure(new Error('fetch failed'))
 
   assert.equal(failure.statusCode, 502)
   assert.equal(failure.upstreamStatus, null)
+  assert.equal(failure.message, 'PageSpeed Insights did not return a result for this URL. Try again later or test another URL.')
 })
 
 test('marks a PageSpeed outage response as an expected upstream failure', () => {
