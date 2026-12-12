@@ -156,37 +156,6 @@ function formatChartDate(date: string) {
   const d = new Date(date)
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
-
-const ttfbFactors = [
-  { icon: 'i-heroicons-server', label: 'Server response time' },
-  { icon: 'i-heroicons-globe-alt', label: 'DNS lookup' },
-  { icon: 'i-heroicons-lock-closed', label: 'SSL/TLS negotiation' },
-  { icon: 'i-heroicons-signal', label: 'Network latency' },
-  { icon: 'i-heroicons-arrow-path', label: 'Redirects' },
-]
-
-const ttfbTips = [
-  {
-    icon: 'i-heroicons-cloud',
-    label: 'Use a CDN',
-    desc: 'Serve content closer to users',
-    link: '/learn-lighthouse/lcp/slow-server-response',
-  },
-  {
-    icon: 'i-heroicons-archive-box',
-    label: 'Enable server caching',
-    desc: 'Cache database queries and pages',
-    link: '/learn-lighthouse/lcp/slow-server-response',
-  },
-  { icon: 'i-heroicons-circle-stack', label: 'Optimize database', desc: 'Index queries, use connection pooling' },
-  { icon: 'i-heroicons-bolt', label: 'Use HTTP/2 or HTTP/3', desc: 'Modern protocols reduce latency' },
-  {
-    icon: 'i-heroicons-arrow-uturn-left',
-    label: 'Reduce redirects',
-    desc: 'Each redirect adds round-trip time',
-    link: '/learn-lighthouse/lcp/redirects',
-  },
-]
 </script>
 
 <template>
@@ -300,7 +269,7 @@ const ttfbTips = [
           >
             <div class="flex items-center gap-2 mb-3">
               <UIcon name="i-heroicons-users" class="w-4 h-4 text-blue-500" />
-              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Field Data (Real Users)</span>
+              <span class="text-xs font-semibold text-muted">Field data (CrUX)</span>
             </div>
 
             <div v-if="result.field">
@@ -342,7 +311,7 @@ const ttfbTips = [
           >
             <div class="flex items-center gap-2 mb-3">
               <UIcon name="i-heroicons-beaker" class="w-4 h-4 text-violet-500" />
-              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Lab Data (Lighthouse)</span>
+              <span class="text-xs font-semibold text-muted">Lab data (Lighthouse)</span>
             </div>
 
             <div v-if="result.lab">
@@ -496,64 +465,6 @@ const ttfbTips = [
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- What Affects TTFB -->
-        <div class="p-4 sm:p-6 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-          <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-question-mark-circle" class="w-5 h-5 text-gray-500" />
-            <h3 class="font-semibold text-gray-900 dark:text-white">
-              What Affects TTFB?
-            </h3>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-            <div
-              v-for="factor in ttfbFactors"
-              :key="factor.label"
-              class="flex flex-col items-center gap-2 p-3 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700"
-            >
-              <UIcon :name="factor.icon" class="w-5 h-5 text-gray-500" />
-              <span class="text-xs text-center text-gray-600 dark:text-gray-400">{{ factor.label }}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- How to Improve TTFB -->
-        <div class="p-4 sm:p-6 rounded-xl bg-gradient-to-br from-sky-50 to-cyan-50 dark:from-sky-900/20 dark:to-cyan-900/20 border border-sky-200 dark:border-sky-800">
-          <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-wrench-screwdriver" class="w-5 h-5 text-sky-600 dark:text-sky-400" />
-            <h3 class="font-semibold text-gray-900 dark:text-white">
-              How to Improve TTFB
-            </h3>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <component
-              :is="tip.link ? resolveComponent('NuxtLink') : 'div'"
-              v-for="tip in ttfbTips"
-              :key="tip.label"
-              :to="tip.link"
-              class="flex items-start gap-3 p-3 rounded-lg bg-white/60 dark:bg-gray-800/60"
-              :class="tip.link ? 'hover:bg-white dark:hover:bg-gray-800 transition-colors group' : ''"
-            >
-              <UIcon :name="tip.icon" class="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" />
-              <div>
-                <p class="text-sm font-medium text-gray-900 dark:text-white">
-                  {{ tip.label }}
-                  <UIcon v-if="tip.link" name="i-heroicons-arrow-right" class="inline w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                </p>
-                <p class="text-xs text-gray-600 dark:text-gray-400">
-                  {{ tip.desc }}
-                </p>
-              </div>
-            </component>
-          </div>
-          <NuxtLink
-            to="/glossary/ttfb"
-            class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 transition-colors"
-          >
-            Learn more about TTFB
-            <UIcon name="i-heroicons-arrow-right" class="w-4 h-4" />
-          </NuxtLink>
         </div>
 
         <!-- Upsell -->

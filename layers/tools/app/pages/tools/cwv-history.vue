@@ -498,7 +498,7 @@ function formatChartDate(date: string) {
               ]"
               @click="selectedMetric = metric.key"
             >
-              <div class="text-xs font-medium uppercase tracking-wider text-gray-500 mb-1">
+              <div class="text-xs font-medium text-muted mb-1">
                 {{ metric.abbr }}
               </div>
               <div class="text-3xl font-bold mb-2" :class="getRating(metric.rating).text">
@@ -676,7 +676,7 @@ function formatChartDate(date: string) {
               ]"
               @click="selectedMetric = metric.key"
             >
-              <div class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
+              <div class="text-xs font-medium text-muted mb-1">
                 {{ metric.abbr }}
               </div>
               <div class="text-xl font-bold" :class="getRating(metric.rating).text">

@@ -34,47 +34,25 @@ const { data: analytics, refresh, status } = useFetch('/api/admin/tool-analytics
   watch: [timeRange],
 })
 
-const colorClasses: Record<string, { background: string, text: string, bar: string }> = {
-  emerald: { background: 'bg-emerald-500/10', text: 'text-emerald-500', bar: 'bg-emerald-500' },
-  blue: { background: 'bg-blue-500/10', text: 'text-blue-500', bar: 'bg-blue-500' },
-  amber: { background: 'bg-amber-500/10', text: 'text-amber-500', bar: 'bg-amber-500' },
-  violet: { background: 'bg-violet-500/10', text: 'text-violet-500', bar: 'bg-violet-500' },
-  teal: { background: 'bg-teal-500/10', text: 'text-teal-500', bar: 'bg-teal-500' },
-  indigo: { background: 'bg-indigo-500/10', text: 'text-indigo-500', bar: 'bg-indigo-500' },
-  purple: { background: 'bg-purple-500/10', text: 'text-purple-500', bar: 'bg-purple-500' },
-  orange: { background: 'bg-orange-500/10', text: 'text-orange-500', bar: 'bg-orange-500' },
-  lime: { background: 'bg-lime-500/10', text: 'text-lime-500', bar: 'bg-lime-500' },
-  sky: { background: 'bg-sky-500/10', text: 'text-sky-500', bar: 'bg-sky-500' },
-  rose: { background: 'bg-rose-500/10', text: 'text-rose-500', bar: 'bg-rose-500' },
-  pink: { background: 'bg-pink-500/10', text: 'text-pink-500', bar: 'bg-pink-500' },
-  red: { background: 'bg-red-500/10', text: 'text-red-500', bar: 'bg-red-500' },
-  cyan: { background: 'bg-cyan-500/10', text: 'text-cyan-500', bar: 'bg-cyan-500' },
-  gray: { background: 'bg-gray-500/10', text: 'text-gray-500', bar: 'bg-gray-500' },
-}
-
-function getColorClasses(color: string) {
-  return colorClasses[color] ?? colorClasses.gray!
-}
-
-const toolMetadata: Record<string, { name: string, icon: string, color: string }> = {
-  'pagespeed-insights': { name: 'PageSpeed Insights', icon: 'i-carbon-meter', color: 'emerald' },
-  'lcp': { name: 'LCP Finder', icon: 'i-carbon-image', color: 'blue' },
-  'cls': { name: 'CLS Debugger', icon: 'i-carbon-move', color: 'amber' },
-  'inp': { name: 'INP Analyzer', icon: 'i-carbon-touch-interaction', color: 'violet' },
-  'cwv-check': { name: 'CWV Checker', icon: 'i-carbon-chart-evaluation', color: 'teal' },
-  'cwv-history': { name: 'CWV History', icon: 'i-carbon-chart-line', color: 'indigo' },
-  'cwv-compare': { name: 'CWV Compare', icon: 'i-carbon-compare', color: 'purple' },
-  'ttfb-checker': { name: 'TTFB Checker', icon: 'i-carbon-timer', color: 'orange' },
-  'bulk-pagespeed': { name: 'Bulk PageSpeed', icon: 'i-carbon-batch-job', color: 'lime' },
-  'page-size': { name: 'Page Size', icon: 'i-carbon-scale', color: 'sky' },
-  'har-viewer': { name: 'HAR Viewer', icon: 'i-carbon-document', color: 'rose' },
-  'json-size': { name: 'JSON Size', icon: 'i-carbon-json', color: 'pink' },
-  'lighthouse-report-viewer': { name: 'Report Viewer', icon: 'i-carbon-report', color: 'red' },
-  'lighthouse-score-calculator': { name: 'Performance Score Calculator', icon: 'i-carbon-calculator', color: 'cyan' },
+const toolMetadata: Record<string, { name: string, icon: string }> = {
+  'pagespeed-insights': { name: 'PageSpeed Insights', icon: 'i-carbon-meter' },
+  'lcp': { name: 'LCP Finder', icon: 'i-carbon-image' },
+  'cls': { name: 'CLS Debugger', icon: 'i-carbon-move' },
+  'inp': { name: 'INP Analyzer', icon: 'i-carbon-touch-interaction' },
+  'cwv-check': { name: 'CWV Checker', icon: 'i-carbon-chart-evaluation' },
+  'cwv-history': { name: 'CWV History', icon: 'i-carbon-chart-line' },
+  'cwv-compare': { name: 'CWV Compare', icon: 'i-carbon-compare' },
+  'ttfb-checker': { name: 'TTFB Checker', icon: 'i-carbon-timer' },
+  'bulk-pagespeed': { name: 'Bulk PageSpeed', icon: 'i-carbon-batch-job' },
+  'page-size': { name: 'Page Size', icon: 'i-carbon-scale' },
+  'har-viewer': { name: 'HAR Viewer', icon: 'i-carbon-document' },
+  'json-size': { name: 'JSON Size', icon: 'i-carbon-json' },
+  'lighthouse-report-viewer': { name: 'Report Viewer', icon: 'i-carbon-report' },
+  'lighthouse-score-calculator': { name: 'Performance Score Calculator', icon: 'i-carbon-calculator' },
 }
 
 function getToolMeta(id: string) {
-  return toolMetadata[id] || { name: id, icon: 'i-carbon-tool-box', color: 'gray' }
+  return toolMetadata[id] || { name: id, icon: 'i-carbon-tool-box' }
 }
 
 // Computed for progress bars
@@ -141,10 +119,10 @@ const lookupColumns: TableColumn<ToolLookup>[] = [
       const meta = getToolMeta(row.original.tool)
       return h('div', { class: 'flex items-center gap-2.5' }, [
         h('div', {
-          class: ['w-8 h-8 rounded-lg flex items-center justify-center', getColorClasses(meta.color).background],
+          class: 'w-8 h-8 rounded-lg flex items-center justify-center bg-default text-muted',
         }, [
           h('span', {
-            class: [meta.icon, 'w-4 h-4', getColorClasses(meta.color).text],
+            class: [meta.icon, 'w-4 h-4'],
           }),
         ]),
         h('span', { class: 'font-medium text-highlighted' }, meta.name),
@@ -189,8 +167,8 @@ const lookupColumns: TableColumn<ToolLookup>[] = [
           ? `${durationMs}ms`
           : `${(durationMs / 1000).toFixed(1)}s`
       const statusClass = status === 'success'
-        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-        : 'bg-red-500/10 text-red-600 dark:text-red-400'
+        ? 'bg-success/10 text-success'
+        : 'bg-error/10 text-error'
 
       return h('div', { class: 'flex items-center gap-2 text-xs' }, [
         h('span', { class: `rounded-full px-2 py-0.5 font-medium capitalize ${statusClass}` }, status),
@@ -362,10 +340,10 @@ const feedbackColumns: TableColumn<FeedbackEntry>[] = [
       const meta = getToolMeta(path)
       return h('div', { class: 'flex items-center gap-2.5' }, [
         h('div', {
-          class: ['w-8 h-8 rounded-lg flex items-center justify-center', getColorClasses(meta.color).background],
+          class: 'w-8 h-8 rounded-lg flex items-center justify-center bg-default text-muted',
         }, [
           h('span', {
-            class: [meta.icon, 'w-4 h-4', getColorClasses(meta.color).text],
+            class: [meta.icon, 'w-4 h-4'],
           }),
         ]),
         h('span', { class: 'font-medium text-highlighted text-sm' }, meta.name),
@@ -437,27 +415,25 @@ const statCards = computed(() => [
     label: 'Total Events',
     value: analytics.value?.totalEvents ?? 0,
     icon: 'i-carbon-activity',
-    color: 'blue',
+    isError: false,
   },
   {
     label: 'Unique Sessions',
     value: analytics.value?.uniqueSessions ?? 0,
     icon: 'i-carbon-user-multiple',
-    color: 'violet',
+    isError: false,
   },
   {
     label: 'Active Tools',
     value: analytics.value?.topTools?.length ?? 0,
     icon: 'i-carbon-tool-box',
-    color: 'emerald',
+    isError: false,
   },
   {
     label: 'Error Rate',
     value: analytics.value?.errorRate ?? 0,
     icon: 'i-carbon-warning-alt',
-    color: (analytics.value?.errorRate ?? 0) > 5
-      ? 'red'
-      : 'emerald',
+    isError: (analytics.value?.errorRate ?? 0) > 5,
     isPercent: true,
   },
 ])
@@ -534,20 +510,12 @@ function toggleJourney(id: string) {
           >
             <UIcon name="i-carbon-arrow-left" class="w-4 h-4" />
           </NuxtLink>
-          <div>
-            <h1 class="text-base font-semibold text-highlighted">
-              Admin Dashboard
-            </h1>
-            <p class="text-xs text-dimmed">
-              Analytics & Tool Usage
-            </p>
-          </div>
+          <h1 class="text-base font-semibold text-highlighted">
+            Admin Dashboard
+          </h1>
         </div>
         <div v-if="loggedIn" class="flex items-center gap-4">
-          <div class="flex items-center gap-2">
-            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span class="text-sm text-muted">{{ (user as any)?.email }}</span>
-          </div>
+          <span class="text-sm text-muted">{{ (user as any)?.email }}</span>
           <UButton variant="ghost" size="sm" color="neutral" @click="clear">
             Sign out
           </UButton>
@@ -573,8 +541,8 @@ function toggleJourney(id: string) {
       </div>
 
       <div v-else-if="!isAdmin" class="flex flex-col items-center justify-center py-24">
-        <div class="w-20 h-20 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center mb-6">
-          <UIcon name="i-carbon-warning" class="w-8 h-8 text-amber-500" />
+        <div class="w-20 h-20 rounded-2xl bg-warning/10 border border-warning/20 flex items-center justify-center mb-6">
+          <UIcon name="i-carbon-warning" class="w-8 h-8 text-warning" />
         </div>
         <h2 class="text-xl font-semibold text-highlighted mb-2">
           Access Denied
@@ -593,14 +561,9 @@ function toggleJourney(id: string) {
         <!-- Section: Analytics Overview -->
         <section>
           <div class="flex items-center justify-between mb-6">
-            <div>
-              <h2 class="text-lg font-semibold text-highlighted">
-                Analytics Overview
-              </h2>
-              <p class="text-sm text-dimmed">
-                Real-time tool usage metrics
-              </p>
-            </div>
+            <h2 class="text-lg font-semibold text-highlighted">
+              Analytics Overview
+            </h2>
             <div class="flex items-center gap-2">
               <USelect
                 v-model="timeRange"
@@ -630,9 +593,9 @@ function toggleJourney(id: string) {
               <div class="flex items-start justify-between mb-3">
                 <div
                   class="w-10 h-10 rounded-lg flex items-center justify-center"
-                  :class="getColorClasses(stat.color).background"
+                  :class="stat.isError ? 'bg-error/10 text-error' : 'bg-default text-muted'"
                 >
-                  <UIcon :name="stat.icon" class="w-5 h-5" :class="getColorClasses(stat.color).text" />
+                  <UIcon :name="stat.icon" class="w-5 h-5" />
                 </div>
                 <div v-if="status === 'pending'" class="w-12 h-4 rounded bg-default animate-pulse" />
               </div>
@@ -651,21 +614,17 @@ function toggleJourney(id: string) {
           <!-- Tool Usage with Progress Bars -->
           <div class="grid lg:grid-cols-2 gap-6">
             <div class="p-6 rounded-xl bg-elevated border border-default">
-              <h3 class="text-sm font-medium text-muted uppercase tracking-wider mb-5">
+              <h3 class="text-sm font-semibold text-highlighted mb-5">
                 Tool Usage
               </h3>
               <div v-if="analytics?.topTools?.length" class="space-y-4">
                 <div v-for="tool in analytics.topTools" :key="tool.tool">
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center gap-2.5">
-                      <div
-                        class="w-7 h-7 rounded-md flex items-center justify-center"
-                        :class="getColorClasses(getToolMeta(tool.tool).color).background"
-                      >
+                      <div class="w-7 h-7 rounded-md bg-default text-muted flex items-center justify-center">
                         <UIcon
                           :name="getToolMeta(tool.tool).icon"
                           class="w-3.5 h-3.5"
-                          :class="getColorClasses(getToolMeta(tool.tool).color).text"
                         />
                       </div>
                       <span class="text-sm font-medium text-highlighted">
@@ -678,8 +637,7 @@ function toggleJourney(id: string) {
                   </div>
                   <div class="h-1.5 rounded-full bg-default overflow-hidden">
                     <div
-                      class="h-full rounded-full transition-all duration-500"
-                      :class="getColorClasses(getToolMeta(tool.tool).color).bar"
+                      class="h-full rounded-full bg-primary transition-all duration-500"
                       :style="{ width: `${(tool.count / maxToolCount) * 100}%` }"
                     />
                   </div>
@@ -700,7 +658,7 @@ function toggleJourney(id: string) {
             </div>
 
             <div class="p-6 rounded-xl bg-elevated border border-default">
-              <h3 class="text-sm font-medium text-muted uppercase tracking-wider mb-5">
+              <h3 class="text-sm font-semibold text-highlighted mb-5">
                 Action Breakdown
               </h3>
               <div v-if="analytics?.topActions?.length" class="space-y-3">
@@ -735,33 +693,24 @@ function toggleJourney(id: string) {
 
         <!-- Section: Tool Insights -->
         <section>
-          <div class="mb-6">
-            <h2 class="text-lg font-semibold text-highlighted">
-              Tool Insights
-            </h2>
-            <p class="text-sm text-dimmed">
-              Feedback sentiment and session engagement
-            </p>
-          </div>
+          <h2 class="text-lg font-semibold text-highlighted mb-6">
+            Tool Insights
+          </h2>
 
           <div class="grid lg:grid-cols-2 gap-6">
             <!-- Feedback Sentiment Per Tool -->
             <div class="p-6 rounded-xl bg-elevated border border-default">
-              <h3 class="text-sm font-medium text-muted uppercase tracking-wider mb-5">
+              <h3 class="text-sm font-semibold text-highlighted mb-5">
                 Feedback Sentiment Per Tool
               </h3>
               <div v-if="feedbackRateByTool.length" class="space-y-5">
                 <div v-for="tool in feedbackRateByTool" :key="tool.path">
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center gap-2.5">
-                      <div
-                        class="w-7 h-7 rounded-md flex items-center justify-center"
-                        :class="getColorClasses(tool.meta.color).background"
-                      >
+                      <div class="w-7 h-7 rounded-md bg-default text-muted flex items-center justify-center">
                         <UIcon
                           :name="tool.meta.icon"
                           class="w-3.5 h-3.5"
-                          :class="getColorClasses(tool.meta.color).text"
                         />
                       </div>
                       <span class="text-sm font-medium text-highlighted">{{ tool.meta.name }}</span>
@@ -798,7 +747,7 @@ function toggleJourney(id: string) {
 
             <!-- Engagement -->
             <div class="p-6 rounded-xl bg-elevated border border-default">
-              <h3 class="text-sm font-medium text-muted uppercase tracking-wider mb-5">
+              <h3 class="text-sm font-semibold text-highlighted mb-5">
                 Session Engagement
               </h3>
               <div v-if="lookupData?.engagement && engagementTotal > 0">
@@ -900,14 +849,9 @@ function toggleJourney(id: string) {
 
         <!-- Section: Top Domains -->
         <section>
-          <div class="mb-6">
-            <h2 class="text-lg font-semibold text-highlighted">
-              Top Domains
-            </h2>
-            <p class="text-sm text-dimmed">
-              Most queried domains across all tools
-            </p>
-          </div>
+          <h2 class="text-lg font-semibold text-highlighted mb-6">
+            Top Domains
+          </h2>
 
           <div class="p-6 rounded-xl bg-elevated border border-default">
             <div v-if="topDomains.length" class="space-y-3">
@@ -935,14 +879,9 @@ function toggleJourney(id: string) {
 
         <!-- Section: Session Journeys -->
         <section>
-          <div class="mb-6">
-            <h2 class="text-lg font-semibold text-highlighted">
-              Session Journeys
-            </h2>
-            <p class="text-sm text-dimmed">
-              Tool usage patterns per session
-            </p>
-          </div>
+          <h2 class="text-lg font-semibold text-highlighted mb-6">
+            Session Journeys
+          </h2>
 
           <div class="rounded-xl border border-default bg-elevated overflow-hidden">
             <div v-if="insightsData?.journeys?.length" class="divide-y divide-[var(--ui-border)]">
@@ -957,18 +896,17 @@ function toggleJourney(id: string) {
                     :class="{ 'rotate-90': expandedJourneys.has(journey.sessionId) }"
                   />
                   <code class="text-xs font-mono text-muted">{{ journey.sessionId.slice(0, 12) }}</code>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono bg-[var(--ui-primary)]/10 text-primary">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono bg-primary/10 text-primary">
                     {{ journey.toolCount }} tools
                   </span>
                   <div class="flex items-center gap-1.5 flex-1 min-w-0">
                     <div
                       v-for="(lookup, li) in journey.lookups.slice(0, 8)"
                       :key="li"
-                      class="w-6 h-6 rounded flex items-center justify-center shrink-0"
-                      :class="getColorClasses(getToolMeta(lookup.tool).color).background"
+                      class="w-6 h-6 rounded bg-default text-muted flex items-center justify-center shrink-0"
                       :title="getToolMeta(lookup.tool).name"
                     >
-                      <UIcon :name="getToolMeta(lookup.tool).icon" class="w-3 h-3" :class="getColorClasses(getToolMeta(lookup.tool).color).text" />
+                      <UIcon :name="getToolMeta(lookup.tool).icon" class="w-3 h-3" />
                     </div>
                     <span v-if="journey.lookups.length > 8" class="text-xs text-dimmed">+{{ journey.lookups.length - 8 }}</span>
                   </div>
@@ -984,11 +922,8 @@ function toggleJourney(id: string) {
                     :key="li"
                     class="flex items-center gap-3 text-sm"
                   >
-                    <div
-                      class="w-6 h-6 rounded flex items-center justify-center shrink-0"
-                      :class="getColorClasses(getToolMeta(lookup.tool).color).background"
-                    >
-                      <UIcon :name="getToolMeta(lookup.tool).icon" class="w-3 h-3" :class="getColorClasses(getToolMeta(lookup.tool).color).text" />
+                    <div class="w-6 h-6 rounded bg-default text-muted flex items-center justify-center shrink-0">
+                      <UIcon :name="getToolMeta(lookup.tool).icon" class="w-3 h-3" />
                     </div>
                     <span class="text-highlighted">{{ getToolMeta(lookup.tool).name }}</span>
                     <code class="text-xs text-muted">{{ lookup.query }}</code>
@@ -999,8 +934,8 @@ function toggleJourney(id: string) {
                     :key="`fb-${fi}`"
                     class="flex items-center gap-3 text-sm"
                   >
-                    <div class="w-6 h-6 rounded flex items-center justify-center shrink-0 bg-gray-500/10">
-                      <UIcon :name="fb.thumb === 'up' ? 'i-carbon-thumbs-up-filled' : fb.thumb === 'down' ? 'i-carbon-thumbs-down-filled' : 'i-carbon-chat'" class="w-3 h-3" :class="fb.thumb === 'up' ? 'text-emerald-500' : fb.thumb === 'down' ? 'text-red-500' : 'text-dimmed'" />
+                    <div class="w-6 h-6 rounded flex items-center justify-center shrink-0 bg-default">
+                      <UIcon :name="fb.thumb === 'up' ? 'i-carbon-thumbs-up-filled' : fb.thumb === 'down' ? 'i-carbon-thumbs-down-filled' : 'i-carbon-chat'" class="w-3 h-3" :class="fb.thumb === 'up' ? 'text-success' : fb.thumb === 'down' ? 'text-error' : 'text-dimmed'" />
                     </div>
                     <span class="text-muted">Feedback on {{ getToolMeta(fb.path).name }}</span>
                     <span class="text-xs text-dimmed ml-auto">{{ formatRelativeTime(new Date(typeof fb.createdAt === 'number' ? fb.createdAt * 1000 : fb.createdAt)) }}</span>
@@ -1037,14 +972,9 @@ function toggleJourney(id: string) {
         <!-- Section: Feedback -->
         <section>
           <div class="flex items-center justify-between mb-6">
-            <div>
-              <h2 class="text-lg font-semibold text-highlighted">
-                User Feedback
-              </h2>
-              <p class="text-sm text-dimmed">
-                Thumbs &amp; comments from D1
-              </p>
-            </div>
+            <h2 class="text-lg font-semibold text-highlighted">
+              User Feedback
+            </h2>
             <div class="text-sm font-mono text-dimmed">
               {{ feedbackData?.total ?? 0 }} total
             </div>
@@ -1112,7 +1042,7 @@ function toggleJourney(id: string) {
 
           <!-- Comments -->
           <div v-if="feedbackComments.length" class="space-y-3 mb-6">
-            <h3 class="text-sm font-medium text-muted uppercase tracking-wider">
+            <h3 class="text-sm font-semibold text-highlighted">
               Comments ({{ openFeedbackComments.length }} open of {{ feedbackComments.length }})
             </h3>
             <div class="grid gap-3">
@@ -1125,12 +1055,11 @@ function toggleJourney(id: string) {
                 <div class="flex items-start gap-3">
                   <div
                     class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
-                    :class="entry.thumb === 'up' ? 'bg-emerald-500/10' : entry.thumb === 'down' ? 'bg-red-500/10' : 'bg-gray-500/10'"
+                    :class="entry.thumb === 'up' ? 'bg-success/10 text-success' : entry.thumb === 'down' ? 'bg-error/10 text-error' : 'bg-default text-dimmed'"
                   >
                     <UIcon
                       :name="entry.thumb === 'up' ? 'i-carbon-thumbs-up-filled' : entry.thumb === 'down' ? 'i-carbon-thumbs-down-filled' : 'i-carbon-chat'"
                       class="w-4 h-4"
-                      :class="entry.thumb === 'up' ? 'text-emerald-500' : entry.thumb === 'down' ? 'text-red-500' : 'text-dimmed'"
                     />
                   </div>
                   <div class="flex-1 min-w-0">
@@ -1139,11 +1068,8 @@ function toggleJourney(id: string) {
                     </p>
                     <div class="flex items-center gap-3 mt-2 text-xs text-dimmed">
                       <div class="flex items-center gap-1.5">
-                        <div
-                          class="w-5 h-5 rounded flex items-center justify-center"
-                          :class="getColorClasses(getToolMeta(entry.path).color).background"
-                        >
-                          <UIcon :name="getToolMeta(entry.path).icon" class="w-2.5 h-2.5" :class="getColorClasses(getToolMeta(entry.path).color).text" />
+                        <div class="w-5 h-5 rounded bg-default text-muted flex items-center justify-center">
+                          <UIcon :name="getToolMeta(entry.path).icon" class="w-2.5 h-2.5" />
                         </div>
                         <span>{{ getToolMeta(entry.path).name }}</span>
                       </div>

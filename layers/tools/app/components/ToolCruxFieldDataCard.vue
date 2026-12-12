@@ -185,7 +185,7 @@ watch(() => props.formFactor, () => {
               <span class="text-xs text-gray-400 dark:text-gray-500 font-medium">P75</span>
             </div>
             <div
-              class="mt-1 text-xs font-medium uppercase tracking-wide"
+              class="mt-1 text-xs font-medium capitalize"
               :class="styles?.text"
             >
               {{ data.rating.replace('-', ' ') }}
@@ -197,7 +197,7 @@ watch(() => props.formFactor, () => {
             v-if="comparison && labDisplayValue"
             class="flex flex-col items-end gap-1"
           >
-            <div class="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wide">
+            <div class="text-xs text-muted">
               Lab
             </div>
             <div class="text-sm font-semibold text-gray-600 dark:text-gray-300 tabular-nums">

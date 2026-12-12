@@ -49,7 +49,7 @@ const otherTerms = computed(() =>
 
     <!-- Core Web Vitals -->
     <section class="mb-12">
-      <h2 class="text-sm font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wide mb-4">
+      <h2 class="text-base font-semibold text-primary mb-2">
         Core Web Vitals
       </h2>
       <p class="text-gray-600 dark:text-gray-400 mb-6">
@@ -74,7 +74,7 @@ const otherTerms = computed(() =>
 
     <!-- Lighthouse Metrics -->
     <section class="mb-12">
-      <h2 class="text-sm font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wide mb-4">
+      <h2 class="text-base font-semibold text-primary mb-2">
         Lighthouse Performance Metrics
       </h2>
       <p class="text-gray-600 dark:text-gray-400 mb-6">
@@ -99,7 +99,7 @@ const otherTerms = computed(() =>
 
     <!-- TTFB -->
     <section v-if="diagnosticMetrics.length" class="mb-12">
-      <h2 class="text-sm font-semibold text-violet-600 dark:text-violet-400 uppercase tracking-wide mb-4">
+      <h2 class="text-base font-semibold text-primary mb-2">
         TTFB
       </h2>
       <p class="text-gray-600 dark:text-gray-400 mb-6">
@@ -124,7 +124,7 @@ const otherTerms = computed(() =>
 
     <!-- Deprecated -->
     <section v-if="otherTerms?.length" class="mb-12">
-      <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4">
+      <h2 class="text-base font-semibold text-muted mb-2">
         Deprecated Metrics
       </h2>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">

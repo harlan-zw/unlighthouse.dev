@@ -7,37 +7,12 @@ interface Tool {
 
 interface ToolCategory {
   label: string
-  description: string
-  color: keyof typeof colorClasses
   tools: Tool[]
-}
-
-const colorClasses = {
-  emerald: {
-    dot: 'bg-emerald-500',
-    iconBg: 'bg-emerald-500/10 dark:bg-emerald-500/15',
-    icon: 'text-emerald-600 dark:text-emerald-400',
-    hover: 'hover:bg-emerald-500/5 dark:hover:bg-emerald-500/10',
-  },
-  violet: {
-    dot: 'bg-violet-500',
-    iconBg: 'bg-violet-500/10 dark:bg-violet-500/15',
-    icon: 'text-violet-600 dark:text-violet-400',
-    hover: 'hover:bg-violet-500/5 dark:hover:bg-violet-500/10',
-  },
-  amber: {
-    dot: 'bg-amber-500',
-    iconBg: 'bg-amber-500/10 dark:bg-amber-500/15',
-    icon: 'text-amber-600 dark:text-amber-400',
-    hover: 'hover:bg-amber-500/5 dark:hover:bg-amber-500/10',
-  },
 }
 
 const toolCategories: ToolCategory[] = [
   {
     label: 'Core Web Vitals',
-    description: 'Debug individual metrics',
-    color: 'emerald',
     tools: [
       { label: 'LCP Finder', icon: 'i-heroicons-photo', to: '/tools/lcp-finder' },
       { label: 'CLS Debugger', icon: 'i-heroicons-arrows-pointing-out', to: '/tools/cls-debugger' },
@@ -46,8 +21,6 @@ const toolCategories: ToolCategory[] = [
   },
   {
     label: 'Site Analysis',
-    description: 'Measure & compare',
-    color: 'violet',
     tools: [
       { label: 'CWV Checker', icon: 'i-heroicons-check-badge', to: '/tools/cwv-checker' },
       { label: 'CWV History', icon: 'i-heroicons-chart-bar', to: '/tools/cwv-history' },
@@ -58,8 +31,6 @@ const toolCategories: ToolCategory[] = [
   },
   {
     label: 'Lighthouse',
-    description: 'Scores & reports',
-    color: 'amber',
     tools: [
       { label: 'Performance Score Calculator', icon: 'i-heroicons-calculator', to: '/tools/lighthouse-score-calculator' },
       { label: 'Report Viewer', icon: 'i-heroicons-document-chart-bar', to: '/tools/lighthouse-report-viewer' },
@@ -83,19 +54,10 @@ const toolCategories: ToolCategory[] = [
       ]"
     >
       <!-- Category header -->
-      <div class="px-4 pt-4 pb-2">
-        <div class="flex items-center gap-2 mb-0.5">
-          <span
-            class="w-1.5 h-1.5 rounded-full"
-            :class="colorClasses[category.color].dot"
-          />
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">
-            {{ category.label }}
-          </span>
-        </div>
-        <p class="text-[10px] text-dimmed pl-3.5">
-          {{ category.description }}
-        </p>
+      <div class="px-4 pt-3.5 pb-1.5">
+        <span class="text-xs font-semibold text-muted">
+          {{ category.label }}
+        </span>
       </div>
 
       <!-- Tools list -->
@@ -104,18 +66,13 @@ const toolCategories: ToolCategory[] = [
           v-for="tool in category.tools"
           :key="tool.to"
           :to="tool.to"
-          class="group flex items-center gap-2.5 px-2 py-2 rounded-lg transition-all duration-200"
-          :class="colorClasses[category.color].hover"
+          class="group flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-default/60 transition-colors duration-150"
         >
           <!-- Icon -->
-          <div
-            class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-transform duration-200 group-hover:scale-110"
-            :class="colorClasses[category.color].iconBg"
-          >
+          <div class="shrink-0 w-8 h-8 rounded-lg bg-default text-muted group-hover:bg-primary/10 group-hover:text-primary flex items-center justify-center transition-colors duration-150">
             <UIcon
               :name="tool.icon"
-              class="w-4 h-4 transition-colors"
-              :class="colorClasses[category.color].icon"
+              class="w-4 h-4"
             />
           </div>
 
