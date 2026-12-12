@@ -174,6 +174,8 @@ it('never falls back to gh when PULLD_GITHUB_RUNS_SNAPSHOT_PATH is invalid, stal
   })))
 
   const cases = [
+    '',
+    '   ',
     join(root, 'does-not-exist.json'),
     'pulld-github-runs.json',
     symlinkPath,
@@ -191,8 +193,52 @@ it('never falls back to gh when PULLD_GITHUB_RUNS_SNAPSHOT_PATH is invalid, stal
         now: new Date('2026-12-12T04:01:00.000Z'),
         env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
       })
-      assert.equal(report.results[0].result._tag, 'Unavailable', `expected Unavailable for ${snapshotPath}`)
+      assert.equal(report.results[0].result._tag, 'Unavailable', `expected Unavailable for ${JSON.stringify(snapshotPath)}`)
     }
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('ignores extra top-level keys on schemaVersion 1 snapshots while enforcing size and workflowRuns limits', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/deploy.yml'), 'name: Deploy\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const extraKeysPath = join(root, 'extra-keys.json')
+  writeFileSync(extraKeysPath, JSON.stringify(makeSnapshot({
+    headSha: VALID_SHA,
+    workflowVerdicts: { Deploy: 'success' },
+    futureMetadata: { source: 'pulld-v1.1' },
+  })))
+
+  const oversizedPath = join(root, 'oversized.json')
+  writeFileSync(oversizedPath, JSON.stringify(makeSnapshot({
+    futureMetadata: 'x'.repeat(70 * 1024),
+  })))
+
+  try {
+    const okRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: extraKeysPath },
+    })
+    assert.equal(okRun.exitCode, 0)
+    assert.equal(okRun.report.results[0].result._tag, 'Pass')
+
+    const oversizedRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: oversizedPath },
+    })
+    assert.equal(oversizedRun.report.results[0].result._tag, 'Unavailable')
   }
   finally {
     rmSync(root, { recursive: true, force: true })

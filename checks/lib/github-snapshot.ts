@@ -1,3 +1,5 @@
+import type { FileHandle } from 'node:fs/promises'
+import { Buffer } from 'node:buffer'
 import { constants } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
@@ -30,7 +32,7 @@ export interface SnapshotWorkflowRun {
 
 export type PulldGitHubSnapshot
   = | { _tag: 'Missing' }
-    | { _tag: 'Available', runs: SnapshotWorkflowRun[], truncated: boolean }
+    | { _tag: 'Available', runs: SnapshotWorkflowRun[], truncated: boolean, observedAt: string }
     | { _tag: 'Unavailable', reason: string }
 
 function invalid(): PulldGitHubSnapshot {
@@ -45,17 +47,39 @@ function isValidDate(value: unknown): value is string {
   return typeof value === 'string' && Number.isFinite(Date.parse(value))
 }
 
-/** Read and validate the Pulld controller's main-branch workflow runs snapshot. */
+async function readBoundedFile(file: FileHandle, maxBytes: number): Promise<Buffer | null> {
+  const chunks: Buffer[] = []
+  let total = 0
+  const chunk = Buffer.allocUnsafe(8192)
+  while (true) {
+    const { bytesRead } = await file.read(chunk, 0, Math.min(chunk.length, maxBytes - total + 1), null)
+    if (bytesRead === 0)
+      break
+    total += bytesRead
+    if (total > maxBytes)
+      return null
+    chunks.push(Buffer.from(chunk.subarray(0, bytesRead)))
+  }
+  return Buffer.concat(chunks, total)
+}
+
+/**
+ * Read and validate the Pulld controller's main-branch workflow runs snapshot.
+ * Extra top-level keys on `schemaVersion: 1` are ignored while enforcing the
+ * 64 KiB cap and strict `workflowRuns` checks.
+ */
 export async function readPulldGitHubSnapshot(
   env: Readonly<Record<string, string | undefined>>,
   now: Date,
 ): Promise<PulldGitHubSnapshot> {
-  const rawPath = typeof env.PULLD_GITHUB_RUNS_SNAPSHOT_PATH === 'string'
-    ? env.PULLD_GITHUB_RUNS_SNAPSHOT_PATH.trim()
-    : ''
-  if (!rawPath)
+  const configuredPath = env.PULLD_GITHUB_RUNS_SNAPSHOT_PATH
+  if (configuredPath === undefined)
     return { _tag: 'Missing' }
-  if (!isAbsolute(rawPath))
+
+  const rawPath = typeof configuredPath === 'string'
+    ? configuredPath.trim()
+    : ''
+  if (!rawPath || !isAbsolute(rawPath))
     return invalid()
 
   const flags = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0)
@@ -71,10 +95,13 @@ export async function readPulldGitHubSnapshot(
     if (!stat.isFile() || stat.size > MAX_SNAPSHOT_BYTES)
       return invalid()
 
-    const text = await file.readFile('utf8')
+    const buffer = await readBoundedFile(file, MAX_SNAPSHOT_BYTES)
+    if (!buffer)
+      return invalid()
+
     let body: unknown
     try {
-      body = JSON.parse(text)
+      body = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(buffer))
     }
     catch {
       return invalid()
@@ -146,7 +173,12 @@ export async function readPulldGitHubSnapshot(
     if (runs.some((run, index) => index > 0 && Date.parse(run.createdAt) > Date.parse(runs[index - 1]!.createdAt)))
       return invalid()
 
-    return { _tag: 'Available', runs, truncated: section.truncated }
+    return {
+      _tag: 'Available',
+      runs,
+      truncated: section.truncated,
+      observedAt: body.observedAt,
+    }
   }
   finally {
     await file.close()
