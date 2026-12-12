@@ -291,16 +291,6 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
 
       <div class="max-w-5xl mx-auto px-6 text-center relative">
         <ClientOnly>
-          <div
-            v-motion="{}"
-            :initial="{ opacity: 0, y: -10 }"
-            :animate="{ opacity: 1, y: 0 }"
-            :transition="{ duration: 0.3 }"
-            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 text-xs font-bold tracking-wider mb-4"
-          >
-            <UIcon name="i-heroicons-trophy" class="w-3 h-3" />
-            PERFORMANCE SHOWDOWN
-          </div>
           <h1
             v-motion="{}"
             :initial="{ opacity: 0, y: 20 }"
@@ -309,10 +299,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
             class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.05] text-gray-900 dark:text-white mb-3"
           >
             CWV
-            <span class="relative">
-              <span class="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 bg-clip-text text-transparent">Compare</span>
-              <span class="absolute -bottom-1 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 rounded-full" />
-            </span>
+            <span class="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 bg-clip-text text-transparent">Compare</span>
           </h1>
           <p
             v-motion="{}"
@@ -324,10 +311,6 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
             Pit your site against competitors. Real Chrome user data. Clear winners.
           </p>
           <template #fallback>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 text-xs font-bold tracking-wider mb-4">
-              <UIcon name="i-heroicons-trophy" class="w-3 h-3" />
-              PERFORMANCE SHOWDOWN
-            </div>
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.05] text-gray-900 dark:text-white mb-3">
               CWV
               <span class="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 bg-clip-text text-transparent">Compare</span>
@@ -353,9 +336,30 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
               <div class="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 shadow-lg">
                 <UIcon name="i-heroicons-scale" class="w-5 h-5 text-white" />
               </div>
-              <div class="flex-1">
+              <div class="flex-1 flex items-center gap-1">
                 <span class="text-sm font-bold text-gray-900 dark:text-white">Core Web Vitals Comparison</span>
-                <span class="ml-2 text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">• Field data from real Chrome users</span>
+                <UPopover>
+                  <button
+                    type="button"
+                    class="inline-flex items-center justify-center min-w-11 min-h-11 -my-2.5 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-orange-100/60 dark:hover:bg-orange-900/30 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500"
+                    aria-label="About this comparison"
+                  >
+                    <UIcon name="i-heroicons-question-mark-circle" class="w-4 h-4" />
+                  </button>
+                  <template #content>
+                    <div class="p-4 max-w-xs space-y-2 text-xs text-gray-600 dark:text-gray-400">
+                      <p class="font-semibold text-gray-900 dark:text-white">
+                        About this comparison
+                      </p>
+                      <p>
+                        Compares Chrome UX Report (CrUX) field data at the 75th percentile (p75) for each metric.
+                      </p>
+                      <p>
+                        The lowest p75 value wins each metric. The overall winner ranks by good Core Web Vitals metrics and combined metric values.
+                      </p>
+                    </div>
+                  </template>
+                </UPopover>
               </div>
               <div class="text-xs font-medium px-2 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300">
                 CrUX
@@ -418,7 +422,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                 <div class="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center sm:justify-between pt-2">
                   <!-- Device toggle -->
                   <div class="flex items-center gap-3">
-                    <span class="text-xs text-gray-500 dark:text-gray-400 font-semibold uppercase tracking-wider">Device:</span>
+                    <span class="text-xs text-muted font-medium">Device</span>
                     <ToolDeviceToggle v-model="deviceToggle" :disabled="loading" show-labels />
                   </div>
 
@@ -467,8 +471,8 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                       <UIcon name="i-heroicons-trophy-solid" class="w-10 h-10 text-white" />
                     </div>
                     <div>
-                      <div class="text-xs font-bold text-white/80 uppercase tracking-wider">
-                        Overall Winner
+                      <div class="text-xs font-medium text-white/85">
+                        Overall winner
                       </div>
                       <div class="text-2xl sm:text-3xl font-black text-white">
                         {{ getDomain(result.winners.overall) }}
@@ -828,18 +832,6 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                     No CrUX data
                   </div>
                 </div>
-              </div>
-
-              <!-- Explainer -->
-              <div class="p-4 sm:p-5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-                <h3 class="font-bold text-gray-900 dark:text-white mb-2">
-                  About This Comparison
-                </h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400">
-                  This comparison uses real Chrome user data (CrUX) showing the 75th percentile (P75) of each metric.
-                  Winners are determined by the lowest (best) P75 value for each metric. Overall winner considers
-                  the number of good Core Web Vitals metrics and combined metric performance.
-                </p>
               </div>
 
               <!-- Upsell -->

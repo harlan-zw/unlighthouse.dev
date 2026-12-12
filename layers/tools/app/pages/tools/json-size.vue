@@ -506,138 +506,8 @@ const keyBarColors = [
       </div>
     </ToolCard>
 
-    <!-- Educational Content -->
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-6xl mx-auto">
-        <div class="mb-10 grid lg:grid-cols-2 gap-6 items-start">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-bold mb-3 text-gray-900 dark:text-white">
-              Why JSON Size Matters
-            </h2>
-            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">
-              JSON is the most common data format for APIs and configuration files. Large JSON payloads directly impact
-              <strong class="text-gray-900 dark:text-white">page load time, Time to First Byte (TTFB), and Largest Contentful Paint (LCP)</strong>.
-              Every kilobyte matters on mobile networks.
-            </p>
-            <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-              Minification removes whitespace and formatting, typically saving
-              <strong class="text-gray-900 dark:text-white">10-30%</strong> of raw size.
-              Server compression (gzip/brotli) provides another
-              <strong class="text-gray-900 dark:text-white">70-85%</strong> reduction on top of that.
-            </p>
-          </div>
-
-          <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">
-              Compression Comparison
-            </h3>
-            <div class="space-y-3">
-              <div class="flex items-center gap-3">
-                <div class="w-20 text-xs font-medium text-gray-600 dark:text-gray-400">
-                  Raw
-                </div>
-                <div class="flex-1 h-3 rounded-full bg-gray-300 dark:bg-gray-600" />
-                <span class="text-xs font-mono text-gray-500 w-12 text-right">100%</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="w-20 text-xs font-medium text-gray-600 dark:text-gray-400">
-                  Minified
-                </div>
-                <div class="flex-1 h-3 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
-                  <div class="h-full rounded-full bg-teal-400" style="width: 75%" />
-                </div>
-                <span class="text-xs font-mono text-gray-500 w-12 text-right">~75%</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="w-20 text-xs font-medium text-gray-600 dark:text-gray-400">
-                  Gzip
-                </div>
-                <div class="flex-1 h-3 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
-                  <div class="h-full rounded-full bg-blue-400" style="width: 22%" />
-                </div>
-                <span class="text-xs font-mono text-gray-500 w-12 text-right">~22%</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="w-20 text-xs font-medium text-gray-600 dark:text-gray-400">
-                  Brotli
-                </div>
-                <div class="flex-1 h-3 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
-                  <div class="h-full rounded-full bg-purple-400" style="width: 20%" />
-                </div>
-                <span class="text-xs font-mono text-gray-500 w-12 text-right">~20%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tips -->
-        <div class="mb-12 relative overflow-hidden rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
-          <div class="p-5 sm:p-6">
-            <h2 class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
-              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-teal-600">
-                <UIcon name="i-heroicons-light-bulb" class="w-4 h-4 text-white" />
-              </span>
-              Tips to Reduce JSON Size
-            </h2>
-
-            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
-                  Shorten Key Names
-                </h3>
-                <p class="text-xs text-gray-600 dark:text-gray-400">
-                  In arrays of objects, key names repeat for every item. Shorter keys like "n" instead of "name" save bytes multiplied by array length.
-                </p>
-              </div>
-
-              <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
-                  Remove Nulls
-                </h3>
-                <p class="text-xs text-gray-600 dark:text-gray-400">
-                  Omit null and empty string fields from API responses. The absence of a key is more compact than "key":null.
-                </p>
-              </div>
-
-              <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
-                  Enable Compression
-                </h3>
-                <p class="text-xs text-gray-600 dark:text-gray-400">
-                  Always serve JSON with Content-Encoding: br (Brotli) or gzip. This is the single biggest size reduction you can apply.
-                </p>
-              </div>
-
-              <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
-                  Paginate Large Arrays
-                </h3>
-                <p class="text-xs text-gray-600 dark:text-gray-400">
-                  Don't return 1000 items when the client only shows 20. Use cursor-based pagination to keep payloads small.
-                </p>
-              </div>
-
-              <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
-                  Use Field Selection
-                </h3>
-                <p class="text-xs text-gray-600 dark:text-gray-400">
-                  Implement sparse fieldsets or GraphQL to let clients request only the fields they need, reducing payload size.
-                </p>
-              </div>
-
-              <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-2">
-                  Consider Alternatives
-                </h3>
-                <p class="text-xs text-gray-600 dark:text-gray-400">
-                  For very large datasets, consider MessagePack, Protocol Buffers, or streaming JSON (NDJSON) instead of monolithic JSON.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <ToolFeedback tool-id="json-size" :ready="!!analysis" :context="{ hasAnalysis: !!analysis }" />
         <ToolFaq :faqs="faqs" color="cyan" />
 
@@ -661,14 +531,6 @@ const keyBarColors = [
             </UButton>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Feedback/FAQ after analysis -->
-    <section v-if="analysis" class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-6xl mx-auto">
-        <ToolFeedback tool-id="json-size" :context="{ hasAnalysis: true }" />
-        <ToolFaq :faqs="faqs" color="cyan" />
       </div>
     </section>
   </div>

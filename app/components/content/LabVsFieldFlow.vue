@@ -12,7 +12,7 @@ const labSteps = [
 
 const fieldSteps = [
   { title: 'Real Chrome Users', desc: 'Diverse devices & networks', icon: 'i-heroicons-user-group' },
-  { title: 'CrUX Dataset', desc: '28-day rolling window, P75', icon: 'i-heroicons-circle-stack' },
+  { title: 'CrUX Dataset', desc: '28-day rolling window, p75', icon: 'i-heroicons-circle-stack' },
   {
     title: 'PSI Field Metrics',
     desc: 'Real-world performance',
@@ -28,7 +28,7 @@ const fieldSteps = [
       <!-- Lab row -->
       <div class="p-4 sm:p-5">
         <div class="flex items-center gap-2 mb-3">
-          <span class="text-xs font-bold tracking-wider uppercase text-primary">Lab Data</span>
+          <span class="text-xs font-semibold text-primary">Lab data</span>
           <span class="text-xs text-dimmed">Lighthouse</span>
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
@@ -55,14 +55,14 @@ const fieldSteps = [
       <!-- Field row -->
       <div class="p-4 sm:p-5">
         <div class="flex items-center gap-2 mb-3">
-          <span class="text-xs font-bold tracking-wider uppercase text-emerald-500">Field Data</span>
+          <span class="text-xs font-semibold text-success">Field data</span>
           <span class="text-xs text-dimmed">CrUX / PSI</span>
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
           <template v-for="(step, i) in fieldSteps" :key="step.title">
-            <div class="flex-1 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 sm:p-4 min-w-0">
+            <div class="flex-1 rounded-lg border border-success/20 bg-success/5 p-3 sm:p-4 min-w-0">
               <div class="flex items-center gap-2 mb-1">
-                <UIcon :name="step.icon" class="text-emerald-500 shrink-0 size-4" />
+                <UIcon :name="step.icon" class="text-success shrink-0 size-4" />
                 <span class="font-semibold text-sm sm:text-base truncate">{{ step.title }}</span>
               </div>
               <p class="text-xs text-dimmed hidden sm:block">
@@ -72,7 +72,7 @@ const fieldSteps = [
                 {{ step.badge }}
               </UBadge>
             </div>
-            <UIcon v-if="i < fieldSteps.length - 1" name="i-heroicons-arrow-right" class="text-emerald-500 shrink-0 size-4" />
+            <UIcon v-if="i < fieldSteps.length - 1" name="i-heroicons-arrow-right" class="text-success shrink-0 size-4" />
           </template>
         </div>
       </div>

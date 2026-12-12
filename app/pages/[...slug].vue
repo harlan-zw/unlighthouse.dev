@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { titleCase } from 'scule'
+import { separateRepeatedDocTitle } from '~~/utils/content'
 import { docsBranch } from '~~/utils/docs-version'
 import { buildSurroundLinks } from '~~/utils/surround-links'
 import { getLastPathSegment, getPathSegments } from '~~/utils/urls'
@@ -15,6 +16,21 @@ const { page, surround, lastCommit } = await useCurrentDocPage()
 if (!page.value?.id) {
   throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
 }
+
+const content = computed(() => {
+  const doc = page.value
+  if (!doc?.body)
+    return null
+
+  const { nodes, headingId } = separateRepeatedDocTitle(doc.body.nodes, doc.title)
+  return {
+    headingId,
+    page: {
+      ...doc,
+      body: { ...doc.body, nodes },
+    },
+  }
+})
 
 // Handle client-side navigation
 watch(() => route.path, async () => {
@@ -87,7 +103,9 @@ watchEffect(() => {
   <div class="flex justify-between w-full">
     <div class="max-w-[66ch] ml-auto md:ml-0 md:mr-auto w-full">
       <UPageHeader
+        :id="content?.headingId"
         :title="page?.title" :headline="headline" class="text-balance pt-4"
+        :class="{ 'scroll-mt-[calc(45px+var(--ui-header-height))] lg:scroll-mt-(--ui-header-height)': content?.headingId }"
         :ui="{ title: 'leading-normal' }"
       >
         <DocsPageActions :edit-url="repoLinks[0]!.to" :markdown-url="repoLinks[1]!.to" />
@@ -111,7 +129,7 @@ watchEffect(() => {
       </UPageHeader>
 
       <UPageBody class="pb-0">
-        <ContentRenderer v-if="page?.body" :value="page" class="mb-10" />
+        <ContentRenderer v-if="content" :value="content.page" class="mb-10" />
         <div v-if="repoLinks[0]" class="justify-center flex items-center gap-5 font-semibold">
           <div class="flex items-center gap-2">
             <UIcon name="i-simple-icons-github" class="w-5 h-5" />

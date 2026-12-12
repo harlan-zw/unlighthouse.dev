@@ -135,19 +135,11 @@ watch(() => props.formFactor, () => {
     ]"
   >
     <!-- Header -->
-    <div class="flex items-center gap-2.5 px-4 py-3 border-b border-inherit">
-      <div class="flex items-center justify-center w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/40">
-        <UIcon name="i-heroicons-users" class="w-4 h-4 text-blue-600 dark:text-blue-400" />
+    <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-inherit">
+      <div class="text-sm font-semibold text-gray-900 dark:text-white min-w-0 truncate">
+        {{ data?.source.scope === 'origin' ? 'Origin field data' : 'URL field data' }}
       </div>
-      <div class="flex-1 min-w-0">
-        <div class="text-sm font-semibold text-gray-900 dark:text-white">
-          {{ data?.source.scope === 'origin' ? 'Origin field data' : 'URL field data' }}
-        </div>
-        <div class="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-          Chrome UX Report
-        </div>
-      </div>
-      <div v-if="data" class="text-[10px] text-gray-400 dark:text-gray-500">
+      <div v-if="data" class="text-[10px] text-gray-400 dark:text-gray-500 shrink-0">
         {{ data.collectionEnd }}
       </div>
     </div>
@@ -193,7 +185,7 @@ watch(() => props.formFactor, () => {
               <span class="text-xs text-gray-400 dark:text-gray-500 font-medium">P75</span>
             </div>
             <div
-              class="mt-1 text-xs font-medium uppercase tracking-wide"
+              class="mt-1 text-xs font-medium capitalize"
               :class="styles?.text"
             >
               {{ data.rating.replace('-', ' ') }}
@@ -205,7 +197,7 @@ watch(() => props.formFactor, () => {
             v-if="comparison && labDisplayValue"
             class="flex flex-col items-end gap-1"
           >
-            <div class="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wide">
+            <div class="text-xs text-muted">
               Lab
             </div>
             <div class="text-sm font-semibold text-gray-600 dark:text-gray-300 tabular-nums">

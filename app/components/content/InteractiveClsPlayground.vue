@@ -157,7 +157,7 @@ function toggleProtectedMode() {
                   <div
                     v-if="activeShifts.dynamic"
                     class="mb-3 p-2 rounded border border-dashed flex items-center justify-center text-xs"
-                    :class="protectedMode ? 'border-default bg-accented' : 'border-amber-500/50 bg-amber-500/10 text-amber-600 dark:text-amber-400'"
+                    :class="protectedMode ? 'border-default bg-accented' : 'border-warning/50 bg-warning/10 text-warning'"
                   >
                     {{ protectedMode ? '📝 Banner (reserved space)' : '📝 Cookie consent banner appeared!' }}
                   </div>
@@ -182,7 +182,7 @@ function toggleProtectedMode() {
                   <div
                     v-if="activeShifts.ad"
                     class="mb-3 h-16 rounded border border-dashed flex items-center justify-center text-xs"
-                    :class="protectedMode ? 'border-default bg-accented' : 'border-rose-500/50 bg-rose-500/10 text-rose-600 dark:text-rose-400'"
+                    :class="protectedMode ? 'border-default bg-accented' : 'border-error/50 bg-error/10 text-error'"
                   >
                     {{ protectedMode ? '📢 Ad (reserved space)' : '📢 Advertisement loaded late!' }}
                   </div>
@@ -213,7 +213,7 @@ function toggleProtectedMode() {
                     activeShifts.image
                       ? protectedMode
                         ? 'border border-dashed border-default bg-accented'
-                        : 'border border-dashed border-cyan-500/50 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400'
+                        : 'border border-dashed border-info/50 bg-info/10 text-info'
                       : 'bg-accented text-muted',
                   ]"
                 >
@@ -228,7 +228,7 @@ function toggleProtectedMode() {
                 <div
                   v-if="activeShifts.font"
                   class="absolute bottom-2 right-2 px-2 py-1 rounded text-xs"
-                  :class="protectedMode ? 'bg-accented text-muted' : 'bg-purple-500/10 text-purple-600 dark:text-purple-400'"
+                  :class="protectedMode ? 'bg-accented text-muted' : 'bg-primary/10 text-primary'"
                 >
                   🔤 {{ protectedMode ? 'Font (fallback sized)' : 'Font swapped!' }}
                 </div>
