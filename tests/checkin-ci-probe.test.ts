@@ -1104,6 +1104,80 @@ it('does not let flat workflowRuns hide a PR failure when two workflows share th
   }
 })
 
+it('does not let a renamed workflow flat run satisfy a new workflow that reuses its old name', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-rename-reuse-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/a.yml'), 'name: New\n')
+  writeFileSync(join(root, '.github/workflows/b.yml'), 'name: Old\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const snapshotPath = join(root, 'rename-reuse.json')
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        {
+          id: 48905769820,
+          name: 'Old',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'completed',
+          conclusion: 'success',
+          created_at: '2026-12-12T03:55:00.000Z',
+          updated_at: '2026-12-12T03:58:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769820',
+        },
+        {
+          id: 48905769819,
+          name: 'Old',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'completed',
+          conclusion: 'success',
+          created_at: '2026-12-12T03:45:00.000Z',
+          updated_at: '2026-12-12T03:48:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769819',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Old',
+          path: '.github/workflows/a.yml',
+          latest: makeVerdictRun({
+            id: 48905769820,
+            name: 'Old',
+            head_branch: 'main',
+            event: 'push',
+            conclusion: 'success',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const { report, exitCode } = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
+    })
+    assert.notEqual(exitCode, 0)
+    assert.equal(report.results[0].result._tag, 'Unavailable')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 it('keeps coverage incomplete when latestByWorkflow is Unavailable, truncated, or lacks runs for a workflow', async () => {
   const root = mkdtempSync(join(tmpdir(), 'checkin-ci-incomplete-'))
   mkdirSync(join(root, '.github/workflows'), { recursive: true })
@@ -1259,6 +1333,47 @@ it('keeps coverage incomplete when latestByWorkflow is Unavailable, truncated, o
     },
   })))
 
+  const discardedBranchTruncatedPath = join(root, 'discarded-branch-truncated.json')
+  writeFileSync(discardedBranchTruncatedPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: true,
+      entries: [
+        {
+          id: 48905769320,
+          name: 'Deploy',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'completed',
+          conclusion: 'success',
+          created_at: '2026-12-12T03:55:00.000Z',
+          updated_at: '2026-12-12T03:58:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769320',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Deploy',
+          path: '.github/workflows/deploy.yml',
+          latest: makeVerdictRun({
+            id: 48905769325,
+            name: 'Deploy',
+            head_branch: 'feat/preview',
+            head_sha: OTHER_SHA,
+            event: 'workflow_dispatch',
+            conclusion: 'success',
+            created_at: '2026-12-12T03:59:00.000Z',
+          }),
+        }),
+      ],
+    },
+  })))
+
   try {
     const unavailableRun = await runExternalChecks([ci], {
       required: ['repository.ci'],
@@ -1324,6 +1439,17 @@ it('keeps coverage incomplete when latestByWorkflow is Unavailable, truncated, o
     assert.equal(ignoredVerdictTruncatedRun.report.results[0].result._tag, 'Warn')
     assert.equal(ignoredVerdictTruncatedRun.report.results[0].result.coverage, 'incomplete')
     assert.notEqual(ignoredVerdictTruncatedRun.exitCode, 0)
+
+    const discardedBranchTruncatedRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: discardedBranchTruncatedPath },
+    })
+    assert.equal(discardedBranchTruncatedRun.report.results[0].result._tag, 'Warn')
+    assert.equal(discardedBranchTruncatedRun.report.results[0].result.coverage, 'incomplete')
+    assert.notEqual(discardedBranchTruncatedRun.exitCode, 0)
   }
   finally {
     rmSync(root, { recursive: true, force: true })

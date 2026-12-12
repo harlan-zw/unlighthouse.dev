@@ -49,10 +49,66 @@ function hasSubstantiveCompletedRun(runs, name) {
   return summarizeWorkflowRuns(completed, [name])[0].state._tag !== 'missing'
 }
 
-function selectWorkflowRuns(workflow, mainRuns, verdict, hasUniqueName) {
-  const workflowMainRuns = hasUniqueName
-    ? mainRuns.filter(run => run.workflowName === workflow.name)
-    : []
+function hasVerdictState(workflowName, runs) {
+  if (!runs.length)
+    return false
+  return summarizeWorkflowRuns(runs, [workflowName])[0].state._tag !== 'missing'
+}
+
+function buildRunOwnership(workflows, verdictEntries) {
+  const localNameCounts = new Map()
+  for (const workflow of workflows)
+    localNameCounts.set(workflow.name, (localNameCounts.get(workflow.name) ?? 0) + 1)
+
+  const runOwnerById = new Map()
+  const snapshotNameOwners = new Map()
+  for (const entry of verdictEntries) {
+    let owners = snapshotNameOwners.get(entry.name)
+    if (!owners) {
+      owners = new Set()
+      snapshotNameOwners.set(entry.name, owners)
+    }
+    owners.add(entry.workflowId)
+
+    for (const run of [entry.latest, entry.latestNonSkipped]) {
+      if (!run)
+        continue
+      const existing = runOwnerById.get(run.databaseId)
+      if (existing === undefined)
+        runOwnerById.set(run.databaseId, entry.workflowId)
+      else if (existing !== entry.workflowId)
+        runOwnerById.set(run.databaseId, null)
+    }
+  }
+
+  return {
+    localNameCounts,
+    runOwnerById,
+    canClaimName(name, ownerId) {
+      const owners = snapshotNameOwners.get(name)
+      if (!owners || owners.size === 0)
+        return true
+      return owners.size === 1 && ownerId !== null && owners.has(ownerId)
+    },
+  }
+}
+
+function selectWorkflowMainRuns(workflow, mainRuns, verdict, ownership) {
+  const ownerId = verdict?.workflowId ?? null
+  const canMatchByName = ownership.localNameCounts.get(workflow.name) === 1
+    && ownership.canClaimName(workflow.name, ownerId)
+
+  return mainRuns
+    .filter((run) => {
+      if (ownership.runOwnerById.has(run.databaseId))
+        return ownerId !== null && ownership.runOwnerById.get(run.databaseId) === ownerId
+      return canMatchByName && run.workflowName === workflow.name
+    })
+    .map(run => ({ ...run, workflowName: workflow.name }))
+}
+
+function selectWorkflowEvidence(workflow, mainRuns, verdict, ownership) {
+  const workflowMainRuns = selectWorkflowMainRuns(workflow, mainRuns, verdict, ownership)
   const verdictRuns = verdict
     ? [verdict.latest, verdict.latestNonSkipped]
         .filter(Boolean)
@@ -60,16 +116,25 @@ function selectWorkflowRuns(workflow, mainRuns, verdict, hasUniqueName) {
     : []
 
   if (!verdictRuns.length)
-    return workflowMainRuns
+    return { runs: workflowMainRuns, coveredByVerdict: false }
 
+  const mainVerdictRuns = verdictRuns.filter(run => run.headBranch === 'main')
   const mainState = summarizeWorkflowRuns(workflowMainRuns, [workflow.name])[0].state
-  if (mainState._tag === 'success' || mainState._tag === 'failure')
-    return mergeRuns(workflowMainRuns, verdictRuns.filter(run => run.headBranch === 'main'))
+  if (mainState._tag === 'success' || mainState._tag === 'failure') {
+    return {
+      runs: mergeRuns(workflowMainRuns, mainVerdictRuns),
+      coveredByVerdict: hasVerdictState(workflow.name, mainVerdictRuns),
+    }
+  }
 
   if (mainState._tag === 'pending') {
-    const mainMerged = mergeRuns(workflowMainRuns, verdictRuns.filter(run => run.headBranch === 'main'))
-    if (hasSubstantiveCompletedRun(mainMerged, workflow.name))
-      return mainMerged
+    const mainMerged = mergeRuns(workflowMainRuns, mainVerdictRuns)
+    if (hasSubstantiveCompletedRun(mainMerged, workflow.name)) {
+      return {
+        runs: mainMerged,
+        coveredByVerdict: hasVerdictState(workflow.name, mainVerdictRuns),
+      }
+    }
     const mainIds = new Set(mainMerged.map(run => run.databaseId))
     const pendingCreatedAt = Date.parse(mainMerged[0].createdAt)
     const fallbackHistory = mergeRuns(
@@ -81,24 +146,23 @@ function selectWorkflowRuns(workflow, mainRuns, verdict, hasUniqueName) {
       ),
       [],
     )
-    return [
-      ...mainMerged,
+    const eligibleVerdictRuns = [
+      ...mainVerdictRuns,
       ...fallbackHistory,
     ]
+    return {
+      runs: [
+        ...mainMerged,
+        ...fallbackHistory,
+      ],
+      coveredByVerdict: hasVerdictState(workflow.name, eligibleVerdictRuns),
+    }
   }
 
-  return mergeRuns(workflowMainRuns, verdictRuns)
-}
-
-function hasUsableVerdict(workflow, verdict) {
-  if (!verdict)
-    return false
-  const runs = [verdict.latest, verdict.latestNonSkipped]
-    .filter(Boolean)
-    .map(run => ({ ...run, workflowName: workflow.name }))
-  if (!runs.length)
-    return false
-  return summarizeWorkflowRuns(runs, [workflow.name])[0].state._tag !== 'missing'
+  return {
+    runs: mergeRuns(workflowMainRuns, verdictRuns),
+    coveredByVerdict: hasVerdictState(workflow.name, verdictRuns),
+  }
 }
 
 function matchWorkflowVerdicts(workflows, entries) {
@@ -188,28 +252,18 @@ export default defineExternalCheck({
     if (snapshot._tag === 'Unavailable')
       return unavailable(snapshot.reason)
     if (snapshot._tag === 'Available') {
-      const localNameCounts = new Map()
-      for (const workflow of workflows)
-        localNameCounts.set(workflow.name, (localNameCounts.get(workflow.name) ?? 0) + 1)
-
-      const snapshotNameCounts = new Map()
-      if (snapshot.latestByWorkflow._tag === 'Available') {
-        for (const entry of snapshot.latestByWorkflow.entries)
-          snapshotNameCounts.set(entry.name, (snapshotNameCounts.get(entry.name) ?? 0) + 1)
-      }
-
-      const matchedVerdicts = snapshot.latestByWorkflow._tag === 'Available'
-        ? matchWorkflowVerdicts(workflows, snapshot.latestByWorkflow.entries)
-        : new Map()
+      const verdictEntries = snapshot.latestByWorkflow._tag === 'Available'
+        ? snapshot.latestByWorkflow.entries
+        : []
+      const ownership = buildRunOwnership(workflows, verdictEntries)
+      const matchedVerdicts = matchWorkflowVerdicts(workflows, verdictEntries)
 
       const coveredPaths = new Set()
       const summaries = workflows.map((workflow) => {
         const verdict = matchedVerdicts.get(workflow.path) ?? null
-        if (hasUsableVerdict(workflow, verdict))
+        const { runs, coveredByVerdict } = selectWorkflowEvidence(workflow, snapshot.runs, verdict, ownership)
+        if (coveredByVerdict)
           coveredPaths.add(workflow.path)
-        const hasUniqueName = localNameCounts.get(workflow.name) === 1
-          && (snapshotNameCounts.get(workflow.name) ?? 0) <= 1
-        const runs = selectWorkflowRuns(workflow, snapshot.runs, verdict, hasUniqueName)
         return summarizeWorkflowRuns(runs, [workflow.name])[0]
       })
 
