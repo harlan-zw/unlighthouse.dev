@@ -49,8 +49,10 @@ function hasSubstantiveCompletedRun(runs, name) {
   return summarizeWorkflowRuns(completed, [name])[0].state._tag !== 'missing'
 }
 
-function selectWorkflowRuns(workflow, mainRuns, verdict) {
-  const workflowMainRuns = mainRuns.filter(run => run.workflowName === workflow.name)
+function selectWorkflowRuns(workflow, mainRuns, verdict, hasUniqueName) {
+  const workflowMainRuns = hasUniqueName
+    ? mainRuns.filter(run => run.workflowName === workflow.name)
+    : []
   const verdictRuns = verdict
     ? [verdict.latest, verdict.latestNonSkipped]
         .filter(Boolean)
@@ -88,16 +90,15 @@ function selectWorkflowRuns(workflow, mainRuns, verdict) {
   return mergeRuns(workflowMainRuns, verdictRuns)
 }
 
-function hasUsableVerdict(verdict) {
+function hasUsableVerdict(workflow, verdict) {
   if (!verdict)
     return false
-  if (verdict.latestNonSkipped)
-    return true
-  if (!verdict.latest)
+  const runs = [verdict.latest, verdict.latestNonSkipped]
+    .filter(Boolean)
+    .map(run => ({ ...run, workflowName: workflow.name }))
+  if (!runs.length)
     return false
-  if (verdict.latest.status !== 'completed')
-    return true
-  return summarizeWorkflowRuns([verdict.latest], [verdict.latest.workflowName])[0].state._tag !== 'missing'
+  return summarizeWorkflowRuns(runs, [workflow.name])[0].state._tag !== 'missing'
 }
 
 function matchWorkflowVerdicts(workflows, entries) {
@@ -187,6 +188,16 @@ export default defineExternalCheck({
     if (snapshot._tag === 'Unavailable')
       return unavailable(snapshot.reason)
     if (snapshot._tag === 'Available') {
+      const localNameCounts = new Map()
+      for (const workflow of workflows)
+        localNameCounts.set(workflow.name, (localNameCounts.get(workflow.name) ?? 0) + 1)
+
+      const snapshotNameCounts = new Map()
+      if (snapshot.latestByWorkflow._tag === 'Available') {
+        for (const entry of snapshot.latestByWorkflow.entries)
+          snapshotNameCounts.set(entry.name, (snapshotNameCounts.get(entry.name) ?? 0) + 1)
+      }
+
       const matchedVerdicts = snapshot.latestByWorkflow._tag === 'Available'
         ? matchWorkflowVerdicts(workflows, snapshot.latestByWorkflow.entries)
         : new Map()
@@ -194,9 +205,11 @@ export default defineExternalCheck({
       const coveredPaths = new Set()
       const summaries = workflows.map((workflow) => {
         const verdict = matchedVerdicts.get(workflow.path) ?? null
-        if (hasUsableVerdict(verdict))
+        if (hasUsableVerdict(workflow, verdict))
           coveredPaths.add(workflow.path)
-        const runs = selectWorkflowRuns(workflow, snapshot.runs, verdict)
+        const hasUniqueName = localNameCounts.get(workflow.name) === 1
+          && (snapshotNameCounts.get(workflow.name) ?? 0) <= 1
+        const runs = selectWorkflowRuns(workflow, snapshot.runs, verdict, hasUniqueName)
         return summarizeWorkflowRuns(runs, [workflow.name])[0]
       })
 

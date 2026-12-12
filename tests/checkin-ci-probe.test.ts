@@ -1024,6 +1024,86 @@ it('reserves exact path matches before applying name fallback so one verdict can
   }
 })
 
+it('does not let flat workflowRuns hide a PR failure when two workflows share the same name', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-shared-name-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/ci-main.yml'), 'name: CI\n')
+  writeFileSync(join(root, '.github/workflows/ci-pr.yml'), 'name: CI\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const snapshotPath = join(root, 'shared-name.json')
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        {
+          id: 48905769810,
+          name: 'CI',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'completed',
+          conclusion: 'success',
+          created_at: '2026-12-12T03:55:00.000Z',
+          updated_at: '2026-12-12T03:58:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769810',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'CI',
+          path: '.github/workflows/ci-main.yml',
+          latest: makeVerdictRun({
+            id: 48905769810,
+            name: 'CI',
+            head_branch: 'main',
+            event: 'push',
+            conclusion: 'success',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1002,
+          name: 'CI',
+          path: '.github/workflows/ci-pr.yml',
+          latest: makeVerdictRun({
+            id: 48905769811,
+            name: 'CI',
+            head_branch: 'fix/pr',
+            head_sha: OTHER_SHA,
+            event: 'pull_request',
+            conclusion: 'failure',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const { report, exitCode } = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
+    })
+    assert.notEqual(exitCode, 0)
+    assert.equal(report.results[0].result._tag, 'Fail')
+    assert.deepEqual(
+      report.results[0].result.evidence.workflows.map(workflow => workflow.state._tag).sort(),
+      ['failure', 'success'],
+    )
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 it('keeps coverage incomplete when latestByWorkflow is Unavailable, truncated, or lacks runs for a workflow', async () => {
   const root = mkdtempSync(join(tmpdir(), 'checkin-ci-incomplete-'))
   mkdirSync(join(root, '.github/workflows'), { recursive: true })
@@ -1131,6 +1211,54 @@ it('keeps coverage incomplete when latestByWorkflow is Unavailable, truncated, o
     },
   })))
 
+  const ignoredVerdictTruncatedPath = join(root, 'ignored-verdict-truncated.json')
+  writeFileSync(ignoredVerdictTruncatedPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: true,
+      entries: [
+        {
+          id: 48905769320,
+          name: 'Deploy',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'completed',
+          conclusion: 'success',
+          created_at: '2026-12-12T03:55:00.000Z',
+          updated_at: '2026-12-12T03:58:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769320',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Deploy',
+          path: '.github/workflows/deploy.yml',
+          latest: makeVerdictRun({
+            id: 48905769322,
+            name: 'Deploy',
+            head_branch: 'main',
+            event: 'push',
+            conclusion: 'skipped',
+            created_at: '2026-12-12T03:59:00.000Z',
+          }),
+          latestNonSkipped: makeVerdictRun({
+            id: 48905769321,
+            name: 'Deploy',
+            head_branch: 'main',
+            event: 'push',
+            conclusion: 'cancelled',
+            created_at: '2026-12-12T03:57:00.000Z',
+          }),
+        }),
+      ],
+    },
+  })))
+
   try {
     const unavailableRun = await runExternalChecks([ci], {
       required: ['repository.ci'],
@@ -1185,6 +1313,17 @@ it('keeps coverage incomplete when latestByWorkflow is Unavailable, truncated, o
     assert.equal(emptyVerdictTruncatedRun.report.results[0].result._tag, 'Warn')
     assert.equal(emptyVerdictTruncatedRun.report.results[0].result.coverage, 'incomplete')
     assert.notEqual(emptyVerdictTruncatedRun.exitCode, 0)
+
+    const ignoredVerdictTruncatedRun = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: ignoredVerdictTruncatedPath },
+    })
+    assert.equal(ignoredVerdictTruncatedRun.report.results[0].result._tag, 'Warn')
+    assert.equal(ignoredVerdictTruncatedRun.report.results[0].result.coverage, 'incomplete')
+    assert.notEqual(ignoredVerdictTruncatedRun.exitCode, 0)
   }
   finally {
     rmSync(root, { recursive: true, force: true })
