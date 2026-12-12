@@ -10,6 +10,7 @@ import deployment from '../checks/external/deployment.mjs'
 import gitCheck from '../checks/external/git.mjs'
 
 const HEAD_SHA = '557fe39131c18df7fa6a74a359c1c210bffc7128'
+const BRANCH_HEAD_SHA = '99887766554433221100ffeeddccbbaa99887766'
 const DEPLOYED_SHA = '20c11c267d63aa11bb22cc33dd44ee55ff667788'
 const NOW = new Date('2026-12-12T05:05:00.000Z')
 
@@ -182,10 +183,10 @@ function d1ResponseForSql(sql: string) {
   throw new Error(`Unexpected D1 SQL: ${sql}`)
 }
 
-it('reads repository.git from the validated Pulld snapshot when .git is absent in a staged checkout', async () => {
+it('reads repository.git from the controller snapshot branch ref when .git is absent in a staged checkout', async () => {
   const root = mkdtempSync(join(tmpdir(), 'checkin-git-stage-'))
   const snapshotPath = join(root, 'pulld-github-runs.json')
-  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot()))
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot({ headSha: BRANCH_HEAD_SHA })))
   makeFakeForbiddenBinary(root, 'git')
   const since = new Date('2026-12-11T05:05:00.000Z')
   try {
@@ -204,7 +205,7 @@ it('reads repository.git from the validated Pulld snapshot when .git is absent i
       since: since.toISOString(),
       until: NOW.toISOString(),
       branch: 'main',
-      head: HEAD_SHA,
+      head: BRANCH_HEAD_SHA,
       dirtyFiles: [],
       commitsSinceLastRun: [],
       source: 'pulld-snapshot',
@@ -215,16 +216,46 @@ it('reads repository.git from the validated Pulld snapshot when .git is absent i
   }
 })
 
-it('fails closed on repository.git when a staged Pulld snapshot is invalid or has no workflow runs', async () => {
+it('marks repository.git coverage incomplete when the staged snapshot omits the main branch ref', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-git-stage-incomplete-'))
+  const snapshotPath = join(root, 'pulld-github-runs.json')
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot()))
+  makeFakeForbiddenBinary(root, 'git')
+  const since = new Date('2026-12-11T05:05:00.000Z')
+  try {
+    const { report, exitCode } = await runExternalChecks([gitCheck], {
+      required: ['repository.git'],
+    }, {
+      rootDir: root,
+      now: NOW,
+      since,
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
+    })
+    assert.equal(exitCode, 2)
+    const result = report.results[0].result
+    assert.equal(result._tag, 'Warn')
+    assert.equal((result as { coverage?: string }).coverage, 'incomplete')
+    assert.deepEqual(result.evidence, {
+      since: since.toISOString(),
+      until: NOW.toISOString(),
+      branch: 'main',
+      head: null,
+      latestWorkflowRunHeadSha: HEAD_SHA,
+      dirtyFiles: [],
+      commitsSinceLastRun: [],
+      source: 'pulld-snapshot',
+    })
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('fails closed on repository.git when a staged Pulld snapshot is invalid or unavailable', async () => {
   const root = mkdtempSync(join(tmpdir(), 'checkin-git-stage-'))
-  const emptyRunsPath = join(root, 'empty-runs.json')
-  writeFileSync(emptyRunsPath, JSON.stringify(makeSnapshot({
-    workflowRuns: { _tag: 'Available', truncated: false, entries: [] },
-  })))
   makeFakeForbiddenBinary(root, 'git')
   try {
     for (const snapshotPath of [
-      emptyRunsPath,
       join(root, 'missing.json'),
       '',
     ]) {
@@ -567,6 +598,69 @@ else
     assert.equal((report.results[0].result.evidence as { users: { total: number } }).users.total, 7)
   }
   finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('marks staged site.deployment coverage incomplete when the active version tag cannot be read', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-deploy-stage-missing-tag-'))
+  const snapshotPath = join(root, 'pulld-github-runs.json')
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot()))
+  makeFakeWrangler(root, '#!/usr/bin/env node\nconsole.error("wrangler must not be called")\nprocess.exit(1)\n')
+
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const url = typeof input === 'string'
+      ? input
+      : input instanceof URL
+        ? input.toString()
+        : input.url
+    if (url.endsWith('/workers/scripts/unlighthouse-dev/deployments')) {
+      return jsonResponse({
+        success: true,
+        result: {
+          deployments: [
+            {
+              id: 'dep-1',
+              created_on: '2026-12-12T05:03:28Z',
+              versions: [
+                { version_id: 'ver-123', percentage: 100 },
+              ],
+              annotations: { 'workers/message': 'deploy' },
+            },
+          ],
+        },
+      })
+    }
+    return jsonResponse({
+      success: false,
+      errors: [
+        { code: 10000, message: 'Forbidden' },
+      ],
+    }, 403)
+  }) as typeof fetch
+
+  try {
+    const { report, exitCode } = await runExternalChecks([deployment], {
+      required: ['site.deployment'],
+    }, {
+      rootDir: root,
+      now: NOW,
+      env: {
+        ...process.env,
+        PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath,
+        CLOUDFLARE_API_TOKEN: 'cf-read-token',
+        CLOUDFLARE_ACCOUNT_ID: 'acct-123',
+      },
+    })
+    assert.equal(exitCode, 2)
+    const result = report.results[0].result
+    assert.equal(result._tag, 'Warn')
+    assert.equal((result as { coverage?: string }).coverage, 'incomplete')
+    assert.equal((result.evidence as { latest: { approxDeployedSha: string | null } }).latest.approxDeployedSha, null)
+  }
+  finally {
+    globalThis.fetch = originalFetch
     rmSync(root, { recursive: true, force: true })
   }
 })

@@ -1,4 +1,4 @@
-import { defineExternalCheck, pass, unavailable } from '@harlan-zw/nuxt-checkin/external'
+import { defineExternalCheck, pass, unavailable, warn } from '@harlan-zw/nuxt-checkin/external'
 import { command, isStagedPulldCheckout } from '../lib/commands.mjs'
 import { readPulldGitHubSnapshot } from '../lib/github-snapshot.ts'
 
@@ -11,14 +11,26 @@ export default defineExternalCheck({
         return unavailable(snapshot.reason)
       if (snapshot._tag !== 'Available')
         return unavailable('The controller GitHub snapshot is unavailable.')
-      const head = snapshot.runs[0]?.headSha ?? null
-      if (!head)
-        return unavailable('Main branch head SHA is unavailable in the Pulld GitHub snapshot.')
+      if (!snapshot.branchHeadSha) {
+        return {
+          ...warn('Main branch ref is missing from the controller snapshot.', {
+            since: context.since.toISOString(),
+            until: context.now.toISOString(),
+            branch: 'main',
+            head: null,
+            latestWorkflowRunHeadSha: snapshot.runs[0]?.headSha ?? null,
+            dirtyFiles: [],
+            commitsSinceLastRun: [],
+            source: 'pulld-snapshot',
+          }),
+          coverage: 'incomplete',
+        }
+      }
       return pass({
         since: context.since.toISOString(),
         until: context.now.toISOString(),
         branch: 'main',
-        head,
+        head: snapshot.branchHeadSha,
         dirtyFiles: [],
         commitsSinceLastRun: [],
         source: 'pulld-snapshot',

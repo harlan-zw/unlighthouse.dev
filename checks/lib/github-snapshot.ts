@@ -32,8 +32,10 @@ export interface SnapshotWorkflowRun {
 
 export type PulldGitHubSnapshot
   = | { _tag: 'Missing' }
-    | { _tag: 'Available', runs: SnapshotWorkflowRun[], truncated: boolean, observedAt: string }
+    | { _tag: 'Available', runs: SnapshotWorkflowRun[], truncated: boolean, observedAt: string, branchHeadSha: string | null }
     | { _tag: 'Unavailable', reason: string }
+
+const COMMIT_SHA_RE = /^[a-f\d]{40}$/i
 
 function invalid(): PulldGitHubSnapshot {
   return { _tag: 'Unavailable', reason: 'The controller GitHub snapshot is invalid, stale, or for another repository.' }
@@ -45,6 +47,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isValidDate(value: unknown): value is string {
   return typeof value === 'string' && Number.isFinite(Date.parse(value))
+}
+
+function readCommitSha(value: unknown): string | null {
+  return typeof value === 'string' && COMMIT_SHA_RE.test(value)
+    ? value.toLowerCase()
+    : null
+}
+
+function readBranchHeadSha(body: Record<string, unknown>): string | null {
+  const direct = readCommitSha(body.headSha) ?? readCommitSha(body.branchHeadSha)
+  if (direct)
+    return direct
+  if (isRecord(body.branchRef) && (body.branchRef._tag === undefined || body.branchRef._tag === 'Available'))
+    return readCommitSha(body.branchRef.sha) ?? readCommitSha(body.branchRef.headSha)
+  return null
 }
 
 async function readBoundedFile(file: FileHandle, maxBytes: number): Promise<Buffer | null> {
@@ -178,6 +195,7 @@ export async function readPulldGitHubSnapshot(
       runs,
       truncated: section.truncated,
       observedAt: body.observedAt,
+      branchHeadSha: readBranchHeadSha(body),
     }
   }
   finally {
