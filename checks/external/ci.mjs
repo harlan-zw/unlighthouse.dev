@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { defineExternalCheck, unavailable, warn } from '@harlan-zw/nuxt-checkin/external'
-import { parseWorkflowName, summarizeWorkflowRuns } from '../../scripts/tools/checkin-observability.mjs'
+import { isIgnorableCompletedRun, parseWorkflowName, summarizeWorkflowRuns } from '../../scripts/tools/checkin-observability.mjs'
 import { commandJson } from '../lib/commands.mjs'
 import { evaluateWorkflows } from '../lib/evidence.mjs'
 import { readPulldGitHubSnapshot } from '../lib/github-snapshot.ts'
@@ -128,11 +128,15 @@ function selectWorkflowEvidence(workflow, mainRuns, verdict, ownership) {
   }
 
   if (mainState._tag === 'pending') {
-    const mainMerged = mergeRuns(workflowMainRuns, mainVerdictRuns)
+    const workflowMainIds = new Set(workflowMainRuns.map(run => run.databaseId))
+    const pendingMainVerdictRuns = mainVerdictRuns.filter(run =>
+      workflowMainIds.has(run.databaseId) || !isIgnorableCompletedRun(run),
+    )
+    const mainMerged = mergeRuns(workflowMainRuns, pendingMainVerdictRuns)
     if (hasSubstantiveCompletedRun(mainMerged, workflow.name)) {
       return {
         runs: mainMerged,
-        coveredByVerdict: hasVerdictState(workflow.name, mainVerdictRuns),
+        coveredByVerdict: hasVerdictState(workflow.name, pendingMainVerdictRuns),
       }
     }
     const mainIds = new Set(mainMerged.map(run => run.databaseId))
@@ -141,13 +145,14 @@ function selectWorkflowEvidence(workflow, mainRuns, verdict, ownership) {
       verdictRuns.filter(run =>
         run.headBranch !== 'main'
         && run.status === 'completed'
+        && !isIgnorableCompletedRun(run)
         && !mainIds.has(run.databaseId)
         && Date.parse(run.createdAt) <= pendingCreatedAt,
       ),
       [],
     )
     const eligibleVerdictRuns = [
-      ...mainVerdictRuns,
+      ...pendingMainVerdictRuns,
       ...fallbackHistory,
     ]
     return {
@@ -193,7 +198,10 @@ function matchWorkflowVerdicts(workflows, entries) {
   for (const workflow of workflows)
     localNameCounts.set(workflow.name, (localNameCounts.get(workflow.name) ?? 0) + 1)
 
-  const unclaimedEntries = entries.filter(entry => !claimedWorkflowIds.has(entry.workflowId))
+  const unclaimedEntries = entries.filter(entry =>
+    !claimedWorkflowIds.has(entry.workflowId)
+    && !normalizeWorkflowPath(entry.path).startsWith('.github/workflows/'),
+  )
   const unclaimedNameCounts = new Map()
   const unclaimedByName = new Map()
   for (const entry of unclaimedEntries) {

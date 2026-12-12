@@ -931,6 +931,94 @@ it('keeps a pending main run authoritative when latestByWorkflow has a newer bra
   }
 })
 
+it('does not let a newer skipped verdict turn an in-progress main retry green', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-skipped-pending-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/deploy.yml'), 'name: Deploy\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const snapshotPath = join(root, 'skipped-pending.json')
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        {
+          id: 48905769720,
+          name: 'Deploy',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'in_progress',
+          conclusion: null,
+          created_at: '2026-12-12T03:55:00.000Z',
+          updated_at: '2026-12-12T03:56:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769720',
+        },
+        {
+          id: 48905769719,
+          name: 'Deploy',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'completed',
+          conclusion: 'success',
+          created_at: '2026-12-12T03:50:00.000Z',
+          updated_at: '2026-12-12T03:52:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769719',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Deploy',
+          path: '.github/workflows/deploy.yml',
+          latest: makeVerdictRun({
+            id: 48905769721,
+            name: 'Deploy',
+            head_branch: 'main',
+            event: 'push',
+            status: 'completed',
+            conclusion: 'skipped',
+            created_at: '2026-12-12T03:59:00.000Z',
+            updated_at: '2026-12-12T03:59:05.000Z',
+          }),
+          latestNonSkipped: makeVerdictRun({
+            id: 48905769719,
+            name: 'Deploy',
+            head_branch: 'main',
+            event: 'push',
+            status: 'completed',
+            conclusion: 'success',
+            created_at: '2026-12-12T03:50:00.000Z',
+            updated_at: '2026-12-12T03:52:00.000Z',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const { report, exitCode } = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
+    })
+    assert.notEqual(exitCode, 0)
+    assert.equal(report.results[0].result._tag, 'Warn')
+    assert.equal(report.results[0].result.evidence.workflows[0].latestRun.databaseId, 48905769720)
+    assert.equal(report.results[0].result.evidence.workflows[0].state._tag, 'pending')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 it('does not let a PR-branch run in latestByWorkflow override a substantive main verdict', async () => {
   const root = mkdtempSync(join(tmpdir(), 'checkin-ci-main-wins-'))
   mkdirSync(join(root, '.github/workflows'), { recursive: true })
@@ -1155,6 +1243,50 @@ it('does not let a renamed workflow flat run satisfy a new workflow that reuses 
             name: 'Old',
             head_branch: 'main',
             event: 'push',
+            conclusion: 'success',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const { report, exitCode } = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
+    })
+    assert.notEqual(exitCode, 0)
+    assert.equal(report.results[0].result._tag, 'Unavailable')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it('does not let a removed workflow file verdict satisfy a replacement workflow with the same name', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-removed-file-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/new.yml'), 'name: CI\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const snapshotPath = join(root, 'removed-file.json')
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot({
+    workflowRuns: { _tag: 'Available', truncated: false, entries: [] },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'CI',
+          path: '.github/workflows/old.yml',
+          latest: makeVerdictRun({
+            id: 48905769830,
+            name: 'CI',
             conclusion: 'success',
           }),
         }),
