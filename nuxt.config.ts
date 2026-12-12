@@ -3,6 +3,7 @@ import { defineNuxtConfig } from 'nuxt/config'
 import { resolve } from 'pathe'
 import { gray, logger } from './logger.ts'
 import { CLOUDFLARE_REQUIRED_SECRETS } from './shared/cloudflare.ts'
+import { disableEntryDynamicPrefetch } from './shared/deferred-prefetch.ts'
 import { optimizeCloudflareRoutes } from './shared/routes-exclude.ts'
 import {
   CARBONADS_SCRIPT_ELEMENT_RE,
@@ -489,6 +490,9 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
   ],
 
   hooks: {
+    'build:manifest': (manifest) => {
+      disableEntryDynamicPrefetch(manifest)
+    },
     'nitro:init': (nitro) => {
       nitro.hooks.hook('prerender:config', (config) => {
         // The Node prerender process has no Cloudflare CACHE binding.
