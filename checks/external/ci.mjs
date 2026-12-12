@@ -10,19 +10,36 @@ function normalizeWorkflowPath(path) {
   return path.replace(/^(?:\.\/|\/)/, '')
 }
 
+function preferRun(existing, candidate) {
+  const existingUpdated = Date.parse(existing.updatedAt)
+  const candidateUpdated = Date.parse(candidate.updatedAt)
+  if (candidateUpdated !== existingUpdated) {
+    return candidateUpdated > existingUpdated
+      ? candidate
+      : existing
+  }
+  if (existing.status !== 'completed' && candidate.status === 'completed')
+    return candidate
+  return existing
+}
+
 function mergeRuns(primary, secondary) {
-  const seen = new Set()
-  const merged = []
+  const byId = new Map()
   for (const run of [
     ...primary,
     ...secondary,
   ]) {
-    if (seen.has(run.databaseId))
-      continue
-    seen.add(run.databaseId)
-    merged.push(run)
+    const existing = byId.get(run.databaseId)
+    byId.set(
+      run.databaseId,
+      existing
+        ? preferRun(existing, run)
+        : run,
+    )
   }
-  return merged.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+  return [
+    ...byId.values(),
+  ].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
 }
 
 function hasSubstantiveCompletedRun(runs, name) {
@@ -57,13 +74,13 @@ function selectWorkflowRuns(workflow, mainRuns, verdict) {
   return mergeRuns(workflowMainRuns, verdictRuns)
 }
 
-function resolveIncompleteReason(snapshot, workflows, matchedVerdicts) {
+function resolveIncompleteReason(snapshot, workflows, coveredPaths) {
   if (snapshot.latestByWorkflow._tag === 'Unavailable')
     return 'Per-workflow verdict snapshot is unavailable.'
   if (snapshot.latestByWorkflow._tag === 'Available') {
     if (snapshot.latestByWorkflow.truncated)
       return 'Per-workflow verdict snapshot may be truncated.'
-    if (snapshot.truncated && workflows.some(workflow => !matchedVerdicts.has(workflow.name)))
+    if (snapshot.truncated && workflows.some(workflow => !coveredPaths.has(workflow.path)))
       return 'Workflow runs snapshot may be truncated.'
     return null
   }
@@ -103,17 +120,17 @@ export default defineExternalCheck({
         }
       }
 
-      const matchedVerdicts = new Map()
-      const mergedRows = []
-      for (const workflow of workflows) {
+      const coveredPaths = new Set()
+      const summaries = workflows.map((workflow) => {
         const verdict = verdictByPath.get(workflow.path) ?? verdictByName.get(workflow.name) ?? null
-        if (verdict)
-          matchedVerdicts.set(workflow.name, verdict)
-        mergedRows.push(...selectWorkflowRuns(workflow, snapshot.runs, verdict))
-      }
+        if (verdict && (verdict.latest || verdict.latestNonSkipped))
+          coveredPaths.add(workflow.path)
+        const runs = selectWorkflowRuns(workflow, snapshot.runs, verdict)
+        return summarizeWorkflowRuns(runs, [workflow.name])[0]
+      })
 
-      const result = evaluateWorkflows(summarizeWorkflowRuns(mergedRows, names))
-      const incompleteReason = resolveIncompleteReason(snapshot, workflows, matchedVerdicts)
+      const result = evaluateWorkflows(summaries)
+      const incompleteReason = resolveIncompleteReason(snapshot, workflows, coveredPaths)
       if (!incompleteReason || result._tag === 'Unavailable')
         return result
       if (result._tag === 'Pass') {
