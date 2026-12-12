@@ -1,4 +1,4 @@
-export const state = { delay: 0, psiCalls: 0 }
+export const state = { delay: 0, psiCalls: 0, psiResponse: undefined as unknown }
 export const logger = { warn: () => {} }
 const runtimeConfig = () => ({ googleApiToken: 'fixture-only' })
 export { runtimeConfig as useRuntimeConfig }
@@ -6,6 +6,8 @@ export async function $fetch() {
   state.psiCalls++
   if (state.delay)
     await new Promise(resolve => setTimeout(resolve, state.delay))
+  if (state.psiResponse !== undefined)
+    return state.psiResponse
   return { lighthouseResult: { audits: {}, categories: { performance: { score: 1 } } } }
 }
 export async function publicFetch() {
