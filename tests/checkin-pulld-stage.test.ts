@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { it } from 'node:test'
 import { runExternalChecks } from '@harlan-zw/nuxt-checkin/external'
 import d1 from '../checks/external/d1.mjs'
@@ -456,6 +457,46 @@ it('queries D1 via Cloudflare REST API with CLOUDFLARE_D1_API_TOKEN fallback and
     globalThis.fetch = originalFetch
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+it('reports distinct recorded queries for each tool error fingerprint', async (t) => {
+  const db = new DatabaseSync(':memory:')
+  t.after(() => db.close())
+  for (const file of ['0001_initial.sql', '0002_add_session_id.sql', '0003_tool_outcomes.sql', '0005_feedback_resolved_at.sql'])
+    db.exec(readFileSync(new URL(`../server/database/migrations/${file}`, import.meta.url), 'utf8'))
+
+  db.exec(`INSERT INTO tool_lookups (tool, query, status, error_code, created_at) VALUES
+    ('pagespeed-insights', 'repeat.example', 'error', '502', unixepoch('2026-12-11 05:05:00')),
+    ('pagespeed-insights', 'repeat.example', 'error', '502', unixepoch('2026-12-11 05:05:01')),
+    ('pagespeed-insights', 'other.example', 'error', '502', unixepoch('2026-12-11 05:05:02')),
+    ('pagespeed-insights', '', 'error', '502', unixepoch('2026-12-11 05:05:03')),
+    ('pagespeed-insights', 'old.example', 'error', '502', unixepoch('2026-12-05 05:04:59')),
+    ('pagespeed-insights', 'good.example', 'success', '502', unixepoch('2026-12-11 05:05:04')),
+    ('pagespeed-insights', 'repeat.example', 'error', '422', unixepoch('2026-12-11 05:05:05')),
+    ('inp', 'repeat.example', 'error', '502', unixepoch('2026-12-11 05:05:06')),
+    ('inp', 'repeat.example', 'error', '502', unixepoch('2026-12-11 05:05:07'))`)
+
+  t.mock.method(globalThis, 'fetch', async (_input: string | URL | Request, init?: RequestInit) => {
+    const { sql } = JSON.parse(String(init?.body))
+    return jsonResponse({ success: true, result: [{ success: true, results: db.prepare(sql).all() }] })
+  })
+
+  const { report } = await runExternalChecks([d1], { required: ['site.activity'] }, {
+    rootDir: join(import.meta.dirname, '..'),
+    now: NOW,
+    since: new Date('2026-12-11T05:05:00.000Z'),
+    env: { CLOUDFLARE_D1_API_TOKEN: '***' },
+  })
+  const result = report.results[0].result
+  assert.equal(result._tag, 'Pass')
+  const { toolErrorFingerprints } = result.evidence as {
+    toolErrorFingerprints: Array<{ tool: string, error_code: string, count: number, error_queries: number }>
+  }
+  assert.deepEqual(toolErrorFingerprints.map(row => [row.tool, row.error_code, row.count, row.error_queries]), [
+    ['pagespeed-insights', '502', 4, 2],
+    ['inp', '502', 2, 1],
+    ['pagespeed-insights', '422', 1, 1],
+  ])
 })
 
 it('reports an explicit Unavailable reason on D1 HTTP 403 without leaking tokens or invoking wrangler', async () => {
