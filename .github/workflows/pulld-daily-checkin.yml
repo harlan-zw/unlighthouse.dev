@@ -37,7 +37,6 @@ jobs:
     secrets:
       PULLD_APP_PRIVATE_KEY: ${{ secrets.PULLD_APP_PRIVATE_KEY }}
       collect-secrets: |
-        GH_TOKEN=${{ github.token }}
         SENTRY_AUTH_TOKEN=${{ secrets.PULLD_SENTRY_READ_TOKEN }}
         CLOUDFLARE_API_TOKEN=${{ secrets.PULLD_CLOUDFLARE_READ_TOKEN }}
         CLOUDFLARE_ACCOUNT_ID=${{ secrets.PULLD_CLOUDFLARE_ACCOUNT_ID }}
