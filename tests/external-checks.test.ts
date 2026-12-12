@@ -34,6 +34,25 @@ it('keeps pending workflows visible', () => {
   ])._tag, 'Warn')
 })
 
+it('keeps a CI failure active while a retry is pending', () => {
+  const workflows = [
+    {
+      name: 'Pulld Daily Check-in',
+      state: { _tag: 'pending', consecutiveFailures: 1, previousConclusion: 'failure' },
+    },
+    {
+      name: 'CI',
+      state: { _tag: 'missing' },
+    },
+  ]
+  assert.deepEqual(evaluateWorkflows(workflows), {
+    _tag: 'Fail',
+    reason: 'A workflow failed.',
+    coverage: 'incomplete',
+    evidence: { workflows },
+  })
+})
+
 it('keeps non-success Worker outcomes visible', () => {
   assert.equal(evaluateWorkers({
     errors: 0,
