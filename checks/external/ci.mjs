@@ -66,9 +66,23 @@ function selectWorkflowRuns(workflow, mainRuns, verdict) {
 
   if (mainState._tag === 'pending') {
     const mainMerged = mergeRuns(workflowMainRuns, verdictRuns.filter(run => run.headBranch === 'main'))
-    return hasSubstantiveCompletedRun(mainMerged, workflow.name)
-      ? mainMerged
-      : mergeRuns(mainMerged, verdictRuns)
+    if (hasSubstantiveCompletedRun(mainMerged, workflow.name))
+      return mainMerged
+    const mainIds = new Set(mainMerged.map(run => run.databaseId))
+    const pendingCreatedAt = Date.parse(mainMerged[0].createdAt)
+    const fallbackHistory = mergeRuns(
+      verdictRuns.filter(run =>
+        run.headBranch !== 'main'
+        && run.status === 'completed'
+        && !mainIds.has(run.databaseId)
+        && Date.parse(run.createdAt) <= pendingCreatedAt,
+      ),
+      [],
+    )
+    return [
+      ...mainMerged,
+      ...fallbackHistory,
+    ]
   }
 
   return mergeRuns(workflowMainRuns, verdictRuns)
@@ -110,19 +124,29 @@ export default defineExternalCheck({
     if (snapshot._tag === 'Unavailable')
       return unavailable(snapshot.reason)
     if (snapshot._tag === 'Available') {
+      const localNameCounts = new Map()
+      for (const workflow of workflows)
+        localNameCounts.set(workflow.name, (localNameCounts.get(workflow.name) ?? 0) + 1)
+
       const verdictByPath = new Map()
       const verdictByName = new Map()
+      const snapshotNameCounts = new Map()
       if (snapshot.latestByWorkflow._tag === 'Available') {
         for (const entry of snapshot.latestByWorkflow.entries) {
           verdictByPath.set(normalizeWorkflowPath(entry.path), entry)
-          if (!verdictByName.has(entry.name))
-            verdictByName.set(entry.name, entry)
+          snapshotNameCounts.set(entry.name, (snapshotNameCounts.get(entry.name) ?? 0) + 1)
+          verdictByName.set(entry.name, entry)
         }
       }
 
       const coveredPaths = new Set()
       const summaries = workflows.map((workflow) => {
-        const verdict = verdictByPath.get(workflow.path) ?? verdictByName.get(workflow.name) ?? null
+        const canFallbackByName = localNameCounts.get(workflow.name) === 1
+          && snapshotNameCounts.get(workflow.name) === 1
+        const fallbackVerdict = canFallbackByName
+          ? verdictByName.get(workflow.name)
+          : null
+        const verdict = verdictByPath.get(workflow.path) ?? fallbackVerdict ?? null
         if (verdict && (verdict.latest || verdict.latestNonSkipped))
           coveredPaths.add(workflow.path)
         const runs = selectWorkflowRuns(workflow, snapshot.runs, verdict)

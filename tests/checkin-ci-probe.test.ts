@@ -863,6 +863,74 @@ it('prefers the fresher completed verdict copy when workflowRuns still shows the
   }
 })
 
+it('keeps a pending main run authoritative when latestByWorkflow has a newer branch success', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-pending-main-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/deploy.yml'), 'name: Deploy\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const snapshotPath = join(root, 'pending-main.json')
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        {
+          id: 48905769710,
+          name: 'Deploy',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'in_progress',
+          conclusion: null,
+          created_at: '2026-12-12T03:55:00.000Z',
+          updated_at: '2026-12-12T03:56:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/48905769710',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'Deploy',
+          path: '.github/workflows/deploy.yml',
+          latest: makeVerdictRun({
+            id: 48905769711,
+            name: 'Deploy',
+            head_branch: 'feat/preview',
+            head_sha: OTHER_SHA,
+            event: 'workflow_dispatch',
+            status: 'completed',
+            conclusion: 'success',
+            created_at: '2026-12-12T03:59:00.000Z',
+            updated_at: '2026-12-12T04:00:00.000Z',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const { report, exitCode } = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
+    })
+    assert.notEqual(exitCode, 0)
+    assert.equal(report.results[0].result._tag, 'Warn')
+    assert.equal(report.results[0].result.evidence.workflows[0].latestRun.databaseId, 48905769710)
+    assert.equal(report.results[0].result.evidence.workflows[0].state._tag, 'pending')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 it('does not let a PR-branch run in latestByWorkflow override a substantive main verdict', async () => {
   const root = mkdtempSync(join(tmpdir(), 'checkin-ci-main-wins-'))
   mkdirSync(join(root, '.github/workflows'), { recursive: true })
