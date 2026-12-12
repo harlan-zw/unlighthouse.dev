@@ -194,6 +194,10 @@ function parseLatestByWorkflow(value: unknown): SnapshotLatestByWorkflow | null 
           latest.status !== latestNonSkipped.status
           || latest.conclusion !== latestNonSkipped.conclusion
           || latest.headSha !== latestNonSkipped.headSha
+          || latest.createdAt !== latestNonSkipped.createdAt
+          || latest.updatedAt !== latestNonSkipped.updatedAt
+          || latest.headBranch !== latestNonSkipped.headBranch
+          || latest.event !== latestNonSkipped.event
         )
       ) {
         return null

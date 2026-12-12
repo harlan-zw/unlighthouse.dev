@@ -88,6 +88,69 @@ function selectWorkflowRuns(workflow, mainRuns, verdict) {
   return mergeRuns(workflowMainRuns, verdictRuns)
 }
 
+function hasUsableVerdict(verdict) {
+  if (!verdict)
+    return false
+  if (verdict.latestNonSkipped)
+    return true
+  if (!verdict.latest)
+    return false
+  if (verdict.latest.status !== 'completed')
+    return true
+  return summarizeWorkflowRuns([verdict.latest], [verdict.latest.workflowName])[0].state._tag !== 'missing'
+}
+
+function matchWorkflowVerdicts(workflows, entries) {
+  const matchedByPath = new Map()
+  const claimedWorkflowIds = new Set()
+  const verdictByPath = new Map()
+  const duplicatePaths = new Set()
+
+  for (const entry of entries) {
+    const normalizedPath = normalizeWorkflowPath(entry.path)
+    if (verdictByPath.has(normalizedPath))
+      duplicatePaths.add(normalizedPath)
+    else
+      verdictByPath.set(normalizedPath, entry)
+  }
+
+  for (const workflow of workflows) {
+    if (duplicatePaths.has(workflow.path))
+      continue
+    const entry = verdictByPath.get(workflow.path)
+    if (!entry)
+      continue
+    matchedByPath.set(workflow.path, entry)
+    claimedWorkflowIds.add(entry.workflowId)
+  }
+
+  const localNameCounts = new Map()
+  for (const workflow of workflows)
+    localNameCounts.set(workflow.name, (localNameCounts.get(workflow.name) ?? 0) + 1)
+
+  const unclaimedEntries = entries.filter(entry => !claimedWorkflowIds.has(entry.workflowId))
+  const unclaimedNameCounts = new Map()
+  const unclaimedByName = new Map()
+  for (const entry of unclaimedEntries) {
+    unclaimedNameCounts.set(entry.name, (unclaimedNameCounts.get(entry.name) ?? 0) + 1)
+    unclaimedByName.set(entry.name, entry)
+  }
+
+  for (const workflow of workflows) {
+    if (matchedByPath.has(workflow.path))
+      continue
+    if (localNameCounts.get(workflow.name) !== 1 || unclaimedNameCounts.get(workflow.name) !== 1)
+      continue
+    const entry = unclaimedByName.get(workflow.name)
+    if (!entry || claimedWorkflowIds.has(entry.workflowId))
+      continue
+    matchedByPath.set(workflow.path, entry)
+    claimedWorkflowIds.add(entry.workflowId)
+  }
+
+  return matchedByPath
+}
+
 function resolveIncompleteReason(snapshot, workflows, coveredPaths) {
   if (snapshot.latestByWorkflow._tag === 'Unavailable')
     return 'Per-workflow verdict snapshot is unavailable.'
@@ -124,30 +187,14 @@ export default defineExternalCheck({
     if (snapshot._tag === 'Unavailable')
       return unavailable(snapshot.reason)
     if (snapshot._tag === 'Available') {
-      const localNameCounts = new Map()
-      for (const workflow of workflows)
-        localNameCounts.set(workflow.name, (localNameCounts.get(workflow.name) ?? 0) + 1)
-
-      const verdictByPath = new Map()
-      const verdictByName = new Map()
-      const snapshotNameCounts = new Map()
-      if (snapshot.latestByWorkflow._tag === 'Available') {
-        for (const entry of snapshot.latestByWorkflow.entries) {
-          verdictByPath.set(normalizeWorkflowPath(entry.path), entry)
-          snapshotNameCounts.set(entry.name, (snapshotNameCounts.get(entry.name) ?? 0) + 1)
-          verdictByName.set(entry.name, entry)
-        }
-      }
+      const matchedVerdicts = snapshot.latestByWorkflow._tag === 'Available'
+        ? matchWorkflowVerdicts(workflows, snapshot.latestByWorkflow.entries)
+        : new Map()
 
       const coveredPaths = new Set()
       const summaries = workflows.map((workflow) => {
-        const canFallbackByName = localNameCounts.get(workflow.name) === 1
-          && snapshotNameCounts.get(workflow.name) === 1
-        const fallbackVerdict = canFallbackByName
-          ? verdictByName.get(workflow.name)
-          : null
-        const verdict = verdictByPath.get(workflow.path) ?? fallbackVerdict ?? null
-        if (verdict && (verdict.latest || verdict.latestNonSkipped))
+        const verdict = matchedVerdicts.get(workflow.path) ?? null
+        if (hasUsableVerdict(verdict))
           coveredPaths.add(workflow.path)
         const runs = selectWorkflowRuns(workflow, snapshot.runs, verdict)
         return summarizeWorkflowRuns(runs, [workflow.name])[0]

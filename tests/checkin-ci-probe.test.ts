@@ -979,6 +979,51 @@ it('does not let a PR-branch run in latestByWorkflow override a substantive main
   }
 })
 
+it('reserves exact path matches before applying name fallback so one verdict cannot satisfy two workflows', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-no-double-match-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/a.yml'), 'name: Old\n')
+  writeFileSync(join(root, '.github/workflows/b.yml'), 'name: New\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const snapshotPath = join(root, 'single-verdict.json')
+  writeFileSync(snapshotPath, JSON.stringify(makeSnapshot({
+    workflowRuns: { _tag: 'Available', truncated: false, entries: [] },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'New',
+          path: '.github/workflows/a.yml',
+          latest: makeVerdictRun({
+            id: 48905769800,
+            name: 'New',
+            conclusion: 'success',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const { report, exitCode } = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: snapshotPath },
+    })
+    assert.notEqual(exitCode, 0)
+    assert.equal(report.results[0].result._tag, 'Unavailable')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 it('keeps coverage incomplete when latestByWorkflow is Unavailable, truncated, or lacks runs for a workflow', async () => {
   const root = mkdtempSync(join(tmpdir(), 'checkin-ci-incomplete-'))
   mkdirSync(join(root, '.github/workflows'), { recursive: true })
