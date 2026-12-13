@@ -34,7 +34,7 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'Lighthouse Performance Score Calculator: Metrics and Weights',
+  title: 'Lighthouse Performance Score Calculator',
   description: 'Enter FCP, Speed Index, LCP, TBT, and CLS values to calculate a Lighthouse Performance score. See each metric weight, threshold, and metric score.',
   faqs,
 })
