@@ -2,13 +2,64 @@
 @import '@nuxt/ui';
 
 @theme {
-  --font-sans: 'Nunito Sans', sans-serif;
-  --font-display: 'Hubot Sans', sans-serif;
+  --font-sans: 'Bricolage Grotesque', 'Nunito Sans', sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Hubot Sans', sans-serif;
+  --font-poster: 'Anton', 'Bricolage Grotesque', sans-serif;
   --font-mono: 'Fira Code', monospace;
 }
 
 :root {
   --container-width: 90rem;
+  --ul-chalk: #F2EFE8;
+  --ul-chalk-card: #FAF8F4;
+  --ul-obsidian: #07080A;
+  --ul-panel: #0D1016;
+  --ul-ink: #111316;
+  --ul-fg: #111316;
+  --ul-fg-muted: rgba(17, 19, 22, 0.74);
+  --ul-spark-anchor: #111316;
+  --ul-spark-blend: multiply;
+  --ul-pill-bg: rgba(255, 255, 255, 0.8);
+  --ul-pill-bg-hover: #FFFFFF;
+  --ul-pill-border: rgba(17, 19, 22, 0.18);
+  --ul-pill-border-hover: rgba(17, 19, 22, 0.42);
+  --ul-pill-ink-bg: #111316;
+  --ul-pill-ink-fg: #F2EFE8;
+  --ul-drawer-bg: #FAF8F4;
+  --ul-drawer-border: rgba(17, 19, 22, 0.16);
+  --ul-drawer-hover: rgba(17, 19, 22, 0.06);
+  --ul-hero-bg: #DDDAD2;
+  --ul-hero-photo-opacity: 1;
+  --ul-hero-scrim-opacity: 0;
+  --ul-strip-bg: rgba(242, 239, 232, 0.92);
+  --ul-strip-border: rgba(17, 19, 22, 0.14);
+  --ul-cmd-bg: #FAF8F4;
+  --ui-bg: #F2EFE8;
+  --ui-bg-elevated: #FAF8F4;
+}
+
+.dark {
+  --ul-fg: #F2EFE8;
+  --ul-fg-muted: rgba(242, 239, 232, 0.76);
+  --ul-spark-anchor: #F2EFE8;
+  --ul-spark-blend: screen;
+  --ul-pill-bg: rgba(242, 239, 232, 0.08);
+  --ul-pill-bg-hover: rgba(242, 239, 232, 0.16);
+  --ul-pill-border: rgba(242, 239, 232, 0.2);
+  --ul-pill-border-hover: rgba(242, 239, 232, 0.38);
+  --ul-pill-ink-bg: #F2EFE8;
+  --ul-pill-ink-fg: #111316;
+  --ul-drawer-bg: #0D1016;
+  --ul-drawer-border: rgba(242, 239, 232, 0.16);
+  --ul-drawer-hover: rgba(242, 239, 232, 0.08);
+  --ul-hero-bg: #07080A;
+  --ul-hero-photo-opacity: 0.45;
+  --ul-hero-scrim-opacity: 1;
+  --ul-strip-bg: rgba(7, 8, 10, 0.9);
+  --ul-strip-border: rgba(242, 239, 232, 0.14);
+  --ul-cmd-bg: #0D1016;
+  --ui-bg: #07080A;
+  --ui-bg-elevated: #0D1016;
 }
 
 body {
@@ -136,13 +187,13 @@ html.dark {
   height: 30vh;
   filter: blur(180px);
   z-index: -1;
-  background: radial-gradient(50% 50% at 50% 50%, var(--ui-color-primary-100) 0%, var(--ui-color-primary-300) 100%);
-  opacity: 0.75;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(16, 185, 129, 0.14) 0%, rgba(14, 165, 233, 0.08) 100%);
+  opacity: 0.45;
 }
 
 .dark .gradient {
-  background: radial-gradient(50% 50% at 50% 50%, var(--ui-color-primary-900) 0%, var(--ui-color-primary-800) 100%);
-  opacity: 0.1;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(16, 185, 129, 0.18) 0%, rgba(14, 165, 233, 0.1) 100%);
+  opacity: 0.18;
 }
 
 @keyframes slide-right {

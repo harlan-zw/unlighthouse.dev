@@ -18,8 +18,8 @@ useHead({
     lang: 'en',
   },
   meta: [
-    { name: 'theme-color', content: '#a684ff', media: '(prefers-color-scheme: light)' },
-    { name: 'theme-color', content: '#5d0ec0', media: '(prefers-color-scheme: dark)' },
+    { name: 'theme-color', content: '#F2EFE8', media: '(prefers-color-scheme: light)' },
+    { name: 'theme-color', content: '#07080A', media: '(prefers-color-scheme: dark)' },
     { name: 'color-scheme', content: 'light dark' },
   ],
 })

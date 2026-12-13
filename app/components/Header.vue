@@ -42,6 +42,7 @@ const learnNav = computed(() => resourcesMenu.value.find(i => i.label === 'Learn
 const toolsNav = computed(() => resourcesMenu.value.find(i => i.label === 'Tools'))
 const activeMegaMenu = ref('')
 const loadedMegaMenus = ref(new Set<string>())
+const mobileMenuOpen = ref(false)
 
 watch(activeMegaMenu, (value) => {
   if (!value || loadedMegaMenus.value.has(value))
@@ -49,8 +50,7 @@ watch(activeMegaMenu, (value) => {
   loadedMegaMenus.value = new Set([...loadedMegaMenus.value, value])
 })
 
-// The menus mount once the page is idle after hydration, so opening one only
-// shows rows that already exist. A hover before idle still mounts its menu.
+// Mount mega-menus once idle after hydration so opening one renders zero new rows.
 onNuxtReady(() => {
   loadedMegaMenus.value = new Set(['learn', 'tools'])
 })
@@ -59,10 +59,7 @@ function isMegaMenuLoaded(value: string) {
   return loadedMegaMenus.value.has(value)
 }
 
-// The menus stay mounted, and Reka keeps one dismissable layer per menu. The
-// last layer, Tools, hears every Escape on the page, and its handler closes a
-// menu and focuses the Tools trigger, even when no menu is open. Escape now
-// acts only on the open menu, and focus returns to that menu's own trigger.
+// Escape closes only the open menu and returns focus to its own trigger.
 function onMenuEscape(event: KeyboardEvent, value: string): void {
   const open = activeMegaMenu.value
   if (open === value)
@@ -75,31 +72,38 @@ function onMenuEscape(event: KeyboardEvent, value: string): void {
 }
 
 const route = useRoute()
+const isHomepage = computed(() => route.path === '/')
+
+watch(() => route.fullPath, () => {
+  mobileMenuOpen.value = false
+  activeMegaMenu.value = ''
+})
 
 const megaMenuItems = computed(() => [
   {
     value: 'get-started',
     label: 'Get Started',
-    icon: 'i-ph:book-open-duotone',
     to: versionedDocPath('/guide/getting-started/installation', docsVersion(route.path)),
   },
   {
     value: 'learn',
     label: 'Learn',
-    icon: 'i-heroicons-academic-cap',
     to: '/learn-lighthouse',
     hasDropdown: true,
   },
   {
     value: 'tools',
     label: 'Tools',
-    icon: 'i-heroicons-wrench-screwdriver',
     to: '/tools',
     hasDropdown: true,
   },
+  {
+    value: 'glossary',
+    label: 'Glossary',
+    to: '/glossary',
+  },
 ])
 
-// Group docs navigation for mobile — use children to avoid redundant parent labels
 const mobileDocsGroups = computed(() => {
   const nav = toValue(navigation)
   if (!nav?.length)
@@ -123,40 +127,31 @@ const mobileDocsGroups = computed(() => {
 </script>
 
 <template>
-  <UHeader
-    :to="undefined"
-    :menu="{
-      title: 'Site navigation',
-      description: 'Browse guides, Learn articles, and tools.',
-    }"
-    :ui="{
-      root: 'border-none bg-transparent pt-2 mb-3 px-5 h-auto',
-      container: 'max-w-[1452px] lg:bg-white/3 lg:border border-default lg:dark:bg-gray-900/10 mx-auto py-0 px-0 lg:px-5 sm:px-0 rounded-lg',
-    }"
+  <header
+    class="ul-header-root"
+    :class="isHomepage ? 'ul-header-root--overlay' : 'ul-header-root--page'"
   >
-    <template #left>
-      <Logo />
-    </template>
+    <div class="ul-header-inner">
+      <Logo :size="26" />
 
-    <template #default>
-      <!--
-        The menus must open the moment a pointer or key asks. Reka waits 200ms
-        before opening by default; 40ms still ignores a pointer that only
-        passes over the bar. The menus stay mounted, so opening one only shows
-        it and never renders its rows on the interaction that INP measures.
-      -->
-      <NavigationMenuRoot v-model="activeMegaMenu" aria-label="Primary" class="hidden lg:flex justify-center relative py-2" :delay-duration="40" :unmount-on-hide="false">
-        <NavigationMenuList class="flex items-center gap-0.5">
+      <NavigationMenuRoot
+        v-model="activeMegaMenu"
+        aria-label="Primary"
+        class="hidden lg:flex justify-center relative"
+        :delay-duration="40"
+        :unmount-on-hide="false"
+      >
+        <NavigationMenuList class="flex items-center gap-6">
           <NavigationMenuItem v-for="item in megaMenuItems" :key="item.value" :value="item.value">
             <template v-if="item.hasDropdown">
               <NavigationMenuTrigger as-child>
                 <NuxtLink
                   :to="item.to"
                   :data-menu-trigger="item.value"
-                  class="group relative flex items-center gap-1.5 font-medium text-sm px-2.5 py-1.5 before:absolute before:z-[-1] before:rounded-md before:inset-x-px before:inset-y-0 data-[state=open]:before:bg-elevated data-[state=open]:text-highlighted before:transition-colors transition-colors"
+                  class="ul-nav-link"
                 >
-                  <UIcon :name="item.icon" class="shrink-0 size-4 opacity-50 group-hover:opacity-80 group-data-[state=open]:opacity-90 transition-opacity" />
-                  {{ item.label }}
+                  <span>{{ item.label }}</span>
+                  <UIcon name="i-carbon-chevron-down" class="size-3.5 opacity-60 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
                 </NuxtLink>
               </NavigationMenuTrigger>
               <NavigationMenuContent
@@ -171,9 +166,9 @@ const mobileDocsGroups = computed(() => {
             <NuxtLink
               v-else
               :to="item.to"
-              class="group relative flex items-center gap-1.5 font-medium text-sm px-2.5 py-1.5 before:absolute before:z-[-1] before:rounded-md before:inset-x-px before:inset-y-0 before:transition-colors transition-colors"
+              class="ul-nav-link"
+              :class="{ 'ul-nav-link--active': route.path.startsWith(item.to) }"
             >
-              <UIcon :name="item.icon" class="shrink-0 size-4 opacity-50 group-hover:opacity-80 transition-opacity" />
               {{ item.label }}
             </NuxtLink>
           </NavigationMenuItem>
@@ -181,171 +176,331 @@ const mobileDocsGroups = computed(() => {
 
         <Teleport to="body">
           <NavigationMenuViewport
-            class="fixed top-[60px] left-1/2 -translate-x-1/2 overflow-hidden bg-elevated shadow-xl rounded-md ring-1 ring-[var(--ui-border-accented)] h-(--reka-navigation-menu-viewport-height) w-(--reka-navigation-menu-viewport-width) data-[state=closed]:hidden z-[100]"
+            class="fixed top-[68px] left-1/2 -translate-x-1/2 overflow-hidden bg-elevated shadow-xl rounded-xl ring-1 ring-default h-(--reka-navigation-menu-viewport-height) w-(--reka-navigation-menu-viewport-width) data-[state=closed]:hidden z-[120]"
           />
         </Teleport>
       </NavigationMenuRoot>
-    </template>
 
-    <template #body>
-      <div class="space-y-4">
-        <!-- Mobile: Search & actions -->
-        <div class="flex items-center gap-2">
-          <UButton class="flex-1" variant="outline" color="neutral" @click="showSearch">
-            <template #leading>
-              <UIcon name="i-heroicons-magnifying-glass" class="w-4 h-4 opacity-60" />
-            </template>
-            Search...
-            <template #trailing>
-              <UKbd>/</UKbd>
-            </template>
-          </UButton>
-          <UButton
-            aria-label="Unlighthouse on GitHub"
-            to="https://github.com/harlan-zw/unlighthouse"
-            target="_blank"
-            color="neutral"
-            variant="outline"
-            icon="i-carbon-logo-github"
-          />
-          <ColorModeButton />
-        </div>
-
-        <USeparator />
-
-        <!-- Mobile: Docs navigation grouped -->
-        <template v-for="group in mobileDocsGroups" :key="group.label">
-          <!-- Nested: sections have their own children (e.g. User Guide) -->
-          <template v-if="group.nav.some((s: any) => s.children?.length)">
-            <template v-for="section in group.nav" :key="section.path">
-              <div class="space-y-1">
-                <p class="text-xs font-medium text-muted px-2">
-                  {{ `${group.label} - ${section.title}` }}
-                </p>
-                <nav :aria-label="`${group.label}: ${section.title}`" class="space-y-0.5">
-                  <NuxtLink
-                    v-for="child in (section.children || [section])"
-                    :key="child.path"
-                    :to="child.path"
-                    class="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm text-default hover:bg-elevated transition-colors"
-                  >
-                    {{ child.title }}
-                  </NuxtLink>
-                </nav>
-              </div>
-              <USeparator />
-            </template>
-          </template>
-          <!-- Flat: sections are leaf items (e.g. Integrations, API) -->
-          <template v-else>
-            <div class="space-y-1">
-              <p class="text-xs font-medium text-muted px-2">
-                {{ group.label }}
-              </p>
-              <nav :aria-label="group.label" class="space-y-0.5">
-                <NuxtLink
-                  v-for="item in group.nav"
-                  :key="item.path"
-                  :to="item.path"
-                  class="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm text-default hover:bg-elevated transition-colors"
-                >
-                  {{ item.title }}
-                </NuxtLink>
-              </nav>
-            </div>
-            <USeparator />
-          </template>
-        </template>
-
-        <!-- Mobile: Learn section -->
-        <div class="space-y-1">
-          <p class="text-xs font-medium text-muted px-2">
-            Learn
-          </p>
-          <nav aria-label="Learn" class="space-y-0.5">
-            <NuxtLink
-              v-for="item in learnNav?.children"
-              :key="item.to"
-              :to="item.to"
-              class="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm text-default hover:bg-elevated transition-colors"
-            >
-              <UIcon v-if="item.icon" :name="item.icon" class="w-4 h-4 opacity-60" />
-              {{ item.label }}
-            </NuxtLink>
-          </nav>
-        </div>
-
-        <USeparator />
-
-        <!-- Mobile: Tools section -->
-        <div class="space-y-1">
-          <p class="text-xs font-medium text-muted px-2">
-            Tools
-          </p>
-          <nav aria-label="Tools" class="space-y-0.5">
-            <NuxtLink
-              v-for="item in toolsNav?.children"
-              :key="item.to"
-              :to="item.to"
-              class="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm text-default hover:bg-elevated transition-colors"
-            >
-              <UIcon v-if="item.icon" :name="item.icon" class="w-4 h-4 opacity-60" />
-              {{ item.label }}
-            </NuxtLink>
-          </nav>
-        </div>
-      </div>
-    </template>
-
-    <template #right>
-      <div class="flex items-center justify-end lg:-mr-1.5 ml-3 gap-2">
-        <!-- Search -->
-        <UContentSearchButton
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          class="ul-pill ul-pill--mono hidden lg:inline-flex"
           aria-label="Search site"
-          icon="i-heroicons-magnifying-glass"
-          label="Search site"
-          :kbds="['/']"
-          size="sm"
-          class="cursor-pointer hidden lg:inline-flex"
-        />
+          @click="showSearch"
+        >
+          <UIcon name="i-carbon-search" class="size-3.5 opacity-70" aria-hidden="true" />
+          <span>Search</span>
+          <kbd class="ul-kbd">/</kbd>
+        </button>
 
-        <!-- GitHub stars -->
-        <UTooltip text="Star on GitHub">
-          <UButton
-            aria-label="Star Unlighthouse on GitHub"
-            class="hidden sm:flex"
-            to="https://github.com/harlan-zw/unlighthouse"
-            target="_blank"
-            color="primary"
-            variant="ghost"
-          >
-            <template #leading>
-              <div class="flex items-center transition rounded-l py-1 space-x-1 dark:text-neutral-200">
-                <UIcon name="i-carbon-star" class="w-3 h-3" />
-              </div>
-            </template>
-            <div class="font-semibold font-mono">
-              <span class="inline-block min-w-[4ch] text-right">{{ githubStars }}</span>
-            </div>
-          </UButton>
-        </UTooltip>
+        <a
+          href="https://github.com/harlan-zw/unlighthouse"
+          target="_blank"
+          rel="noopener"
+          aria-label="Star Unlighthouse on GitHub"
+          class="ul-pill ul-pill--mono hidden sm:inline-flex"
+        >
+          <UIcon name="i-carbon-logo-github" class="size-3.5" aria-hidden="true" />
+          <span v-if="githubStars" class="tabular-nums">{{ githubStars }}</span>
+          <span v-else>GitHub</span>
+        </a>
 
-        <!-- Color mode -->
-        <ColorModeButton />
+        <ColorModeButton class="ul-icon-pill" />
 
-        <!-- GitHub link -->
-        <UTooltip text="Open Unlighthouse on GitHub">
-          <UButton
-            aria-label="Unlighthouse on GitHub"
-            to="https://github.com/harlan-zw/unlighthouse"
-            target="_blank"
-            color="neutral"
-            variant="ghost"
-            class="hidden lg:inline-flex transition opacity-85"
-            icon="i-carbon-logo-github"
-          />
-        </UTooltip>
+        <NuxtLink
+          :to="versionedDocPath('/guide/getting-started/installation', 'beta')"
+          class="ul-pill-ink hidden md:inline-flex"
+        >
+          <span class="size-2 rounded-full bg-emerald-400 inline-block" aria-hidden="true" />
+          <span>Try v1</span>
+        </NuxtLink>
+
+        <button
+          type="button"
+          class="ul-mobile-trigger inline-flex lg:hidden"
+          :aria-expanded="mobileMenuOpen"
+          aria-controls="ul-mobile-nav"
+          aria-label="Toggle site navigation"
+          @click="mobileMenuOpen = !mobileMenuOpen"
+        >
+          <UIcon :name="mobileMenuOpen ? 'i-carbon-close' : 'i-carbon-menu'" class="size-5" aria-hidden="true" />
+        </button>
       </div>
-    </template>
-  </UHeader>
+    </div>
+
+    <!-- Mobile navigation drawer -->
+    <div
+      v-if="mobileMenuOpen"
+      id="ul-mobile-nav"
+      class="ul-mobile-drawer lg:hidden"
+    >
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="ul-pill ul-pill--mono inline-flex flex-1 justify-between"
+          @click="mobileMenuOpen = false; showSearch()"
+        >
+          <span class="inline-flex items-center gap-2">
+            <UIcon name="i-carbon-search" class="size-4 opacity-70" aria-hidden="true" />
+            <span>Search site...</span>
+          </span>
+          <kbd class="ul-kbd">/</kbd>
+        </button>
+        <a
+          href="https://github.com/harlan-zw/unlighthouse"
+          target="_blank"
+          rel="noopener"
+          aria-label="Unlighthouse on GitHub"
+          class="ul-icon-pill"
+        >
+          <UIcon name="i-carbon-logo-github" class="size-4" aria-hidden="true" />
+        </a>
+      </div>
+
+      <nav aria-label="Mobile primary" class="flex flex-col gap-1">
+        <NuxtLink
+          :to="versionedDocPath('/guide/getting-started/installation', docsVersion(route.path))"
+          class="ul-mobile-link"
+        >
+          Get Started
+        </NuxtLink>
+        <NuxtLink to="/glossary" class="ul-mobile-link">
+          Glossary
+        </NuxtLink>
+      </nav>
+
+      <template v-for="group in mobileDocsGroups" :key="group.label">
+        <div class="ul-mobile-group">
+          <p class="ul-mobile-heading">
+            {{ group.label }}
+          </p>
+          <nav :aria-label="group.label" class="flex flex-col gap-0.5">
+            <template v-for="section in group.nav" :key="section.path">
+              <NuxtLink
+                v-for="child in (section.children?.length ? section.children : [section])"
+                :key="child.path"
+                :to="child.path"
+                class="ul-mobile-link"
+              >
+                {{ child.title }}
+              </NuxtLink>
+            </template>
+          </nav>
+        </div>
+      </template>
+
+      <div v-if="learnNav?.children?.length" class="ul-mobile-group">
+        <p class="ul-mobile-heading">
+          Learn
+        </p>
+        <nav aria-label="Learn" class="flex flex-col gap-0.5">
+          <NuxtLink
+            v-for="item in learnNav.children"
+            :key="item.to"
+            :to="item.to"
+            class="ul-mobile-link"
+          >
+            {{ item.label }}
+          </NuxtLink>
+        </nav>
+      </div>
+
+      <div v-if="toolsNav?.children?.length" class="ul-mobile-group">
+        <p class="ul-mobile-heading">
+          Tools
+        </p>
+        <nav aria-label="Tools" class="flex flex-col gap-0.5">
+          <NuxtLink
+            v-for="item in toolsNav.children"
+            :key="item.to"
+            :to="item.to"
+            class="ul-mobile-link"
+          >
+            {{ item.label }}
+          </NuxtLink>
+        </nav>
+      </div>
+    </div>
+  </header>
 </template>
+
+<style scoped>
+.ul-header-root {
+  width: 100%;
+  position: relative;
+  z-index: 60;
+}
+
+.ul-header-root--overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: transparent;
+}
+
+.ul-header-root--page {
+  border-bottom: 1px solid var(--ui-border);
+  background: color-mix(in srgb, var(--ui-bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.ul-header-inner {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding: 12px clamp(16px, 2.4vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ul-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 6px 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ul-fg-muted, rgba(17, 19, 22, 0.74));
+  border-bottom: 2px solid transparent;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+
+.ul-nav-link:hover,
+.ul-nav-link--active,
+.ul-nav-link[data-state='open'] {
+  color: var(--ul-fg, #111316);
+  border-bottom-color: var(--ul-fg, #111316);
+}
+
+.ul-pill {
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ul-pill-border, rgba(17, 19, 22, 0.18));
+  background: var(--ul-pill-bg, rgba(255, 255, 255, 0.78));
+  color: var(--ul-fg, #111316);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.ul-pill:hover {
+  background: var(--ul-pill-bg-hover, #FFFFFF);
+  border-color: var(--ul-pill-border-hover, rgba(17, 19, 22, 0.42));
+}
+
+.ul-pill--mono {
+  font-family: var(--font-mono, 'Fira Code', monospace);
+  font-size: 12.5px;
+}
+
+.ul-kbd {
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid currentColor;
+  opacity: 0.55;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.ul-pill-ink {
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--ul-pill-ink-bg, #111316);
+  background: var(--ul-pill-ink-bg, #111316);
+  color: var(--ul-pill-ink-fg, #F2EFE8);
+  font-size: 13px;
+  font-weight: 700;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.ul-pill-ink:hover {
+  opacity: 0.9;
+}
+
+.ul-icon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--ul-pill-border, rgba(17, 19, 22, 0.18));
+  background: var(--ul-pill-bg, rgba(255, 255, 255, 0.78));
+  color: var(--ul-fg, #111316);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.ul-mobile-trigger {
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--ul-pill-border, rgba(17, 19, 22, 0.18));
+  background: var(--ul-pill-bg, rgba(255, 255, 255, 0.78));
+  color: var(--ul-fg, #111316);
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.ul-icon-pill:hover,
+.ul-mobile-trigger:hover {
+  background: var(--ul-pill-bg-hover, #FFFFFF);
+  border-color: var(--ul-pill-border-hover, rgba(17, 19, 22, 0.42));
+}
+
+.ul-mobile-drawer {
+  margin: 0 16px 12px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--ul-drawer-border, rgba(17, 19, 22, 0.16));
+  background: var(--ul-drawer-bg, #FAF8F4);
+  color: var(--ul-fg, #111316);
+  box-shadow: 0 18px 40px -12px rgba(17, 19, 22, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 88px);
+  overflow-y: auto;
+}
+
+.ul-mobile-group {
+  border-top: 1px solid var(--ul-drawer-border, rgba(17, 19, 22, 0.1));
+  padding-top: 10px;
+}
+
+.ul-mobile-heading {
+  font-family: var(--font-mono, 'Fira Code', monospace);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+  padding: 0 10px 6px;
+}
+
+.ul-mobile-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ul-mobile-link:hover {
+  background: var(--ul-drawer-hover, rgba(17, 19, 22, 0.06));
+}
+</style>

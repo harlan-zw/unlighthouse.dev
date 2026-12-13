@@ -61,9 +61,9 @@ export default ({
       },
     },
     colors: {
-      primary: 'violet',
-      neutral: 'mauve',
-      pro: 'violet',
+      primary: 'emerald',
+      neutral: 'zinc',
+      pro: 'emerald',
     },
     separator: {
       slots: {
