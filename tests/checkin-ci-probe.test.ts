@@ -1787,3 +1787,277 @@ it('rejects malformed latestByWorkflow snapshots fail-closed without falling bac
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+it('passes when only Pulld Daily Check-in itself is in progress after a clean prior run', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'checkin-ci-self-pending-'))
+  mkdirSync(join(root, '.github/workflows'), { recursive: true })
+  writeFileSync(join(root, '.github/workflows/ci.yml'), 'name: CI\n')
+  writeFileSync(join(root, '.github/workflows/pulld-daily-checkin.yml'), 'name: Pulld Daily Check-in\n')
+  writeFileSync(join(root, 'gh'), '#!/usr/bin/env node\nprocess.exit(1)\n')
+  chmodSync(join(root, 'gh'), 0o755)
+
+  const selfHealthyPath = join(root, 'self-healthy.json')
+  writeFileSync(selfHealthyPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        {
+          id: 49060431985,
+          name: 'Pulld Daily Check-in',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'in_progress',
+          conclusion: null,
+          created_at: '2026-12-12T04:00:00.000Z',
+          updated_at: '2026-12-12T04:00:30.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/49060431985',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'CI',
+          path: '.github/workflows/ci.yml',
+          latest: makeVerdictRun({
+            id: 49060431900,
+            name: 'CI',
+            status: 'completed',
+            conclusion: 'success',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1002,
+          name: 'Pulld Daily Check-in',
+          path: '.github/workflows/pulld-daily-checkin.yml',
+          latest: makeVerdictRun({
+            id: 49060431985,
+            name: 'Pulld Daily Check-in',
+            head_branch: 'main',
+            event: 'schedule',
+            status: 'in_progress',
+            conclusion: null,
+            created_at: '2026-12-12T04:00:00.000Z',
+            updated_at: '2026-12-12T04:00:30.000Z',
+          }),
+          latestNonSkipped: makeVerdictRun({
+            id: 49026141691,
+            name: 'Pulld Daily Check-in',
+            head_branch: 'main',
+            event: 'schedule',
+            status: 'completed',
+            conclusion: 'success',
+            created_at: '2026-12-11T21:05:00.000Z',
+            updated_at: '2026-12-11T21:11:00.000Z',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  const selfStalledPath = join(root, 'self-stalled.json')
+  writeFileSync(selfStalledPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        {
+          id: 49060431985,
+          name: 'Pulld Daily Check-in',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'in_progress',
+          conclusion: null,
+          created_at: '2026-12-12T03:15:00.000Z',
+          updated_at: '2026-12-12T03:20:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/49060431985',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'CI',
+          path: '.github/workflows/ci.yml',
+          latest: makeVerdictRun({
+            id: 49060431900,
+            name: 'CI',
+            status: 'completed',
+            conclusion: 'success',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1002,
+          name: 'Pulld Daily Check-in',
+          path: '.github/workflows/pulld-daily-checkin.yml',
+          latest: makeVerdictRun({
+            id: 49060431985,
+            name: 'Pulld Daily Check-in',
+            head_branch: 'main',
+            event: 'schedule',
+            status: 'in_progress',
+            conclusion: null,
+            created_at: '2026-12-12T03:15:00.000Z',
+            updated_at: '2026-12-12T03:20:00.000Z',
+          }),
+          latestNonSkipped: makeVerdictRun({
+            id: 49026141691,
+            name: 'Pulld Daily Check-in',
+            head_branch: 'main',
+            event: 'schedule',
+            status: 'completed',
+            conclusion: 'success',
+            created_at: '2026-12-11T21:05:00.000Z',
+            updated_at: '2026-12-11T21:11:00.000Z',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  const selfStackedPath = join(root, 'self-stacked.json')
+  writeFileSync(selfStackedPath, JSON.stringify(makeSnapshot({
+    workflowRuns: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        {
+          id: 49060431990,
+          name: 'Pulld Daily Check-in',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'queued',
+          conclusion: null,
+          created_at: '2026-12-12T04:00:30.000Z',
+          updated_at: '2026-12-12T04:00:30.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/49060431990',
+        },
+        {
+          id: 49060431985,
+          name: 'Pulld Daily Check-in',
+          head_branch: 'main',
+          head_sha: VALID_SHA,
+          status: 'in_progress',
+          conclusion: null,
+          created_at: '2026-12-12T03:55:00.000Z',
+          updated_at: '2026-12-12T03:56:00.000Z',
+          html_url: 'https://github.com/harlan-zw/unlighthouse.dev/actions/runs/49060431985',
+        },
+      ],
+    },
+    latestByWorkflow: {
+      _tag: 'Available',
+      truncated: false,
+      entries: [
+        makeVerdictEntry({
+          workflowId: 1001,
+          name: 'CI',
+          path: '.github/workflows/ci.yml',
+          latest: makeVerdictRun({
+            id: 49060431900,
+            name: 'CI',
+            status: 'completed',
+            conclusion: 'success',
+          }),
+        }),
+        makeVerdictEntry({
+          workflowId: 1002,
+          name: 'Pulld Daily Check-in',
+          path: '.github/workflows/pulld-daily-checkin.yml',
+          latest: makeVerdictRun({
+            id: 49060431990,
+            name: 'Pulld Daily Check-in',
+            head_branch: 'main',
+            event: 'workflow_dispatch',
+            status: 'queued',
+            conclusion: null,
+            created_at: '2026-12-12T04:00:30.000Z',
+            updated_at: '2026-12-12T04:00:30.000Z',
+          }),
+          latestNonSkipped: makeVerdictRun({
+            id: 49026141691,
+            name: 'Pulld Daily Check-in',
+            head_branch: 'main',
+            event: 'schedule',
+            status: 'completed',
+            conclusion: 'success',
+            created_at: '2026-12-11T21:05:00.000Z',
+            updated_at: '2026-12-11T21:11:00.000Z',
+          }),
+        }),
+      ],
+    },
+  })))
+
+  try {
+    const cleanEnv = { ...process.env, PATH: `${root}:${process.env.PATH}` }
+    delete cleanEnv.GITHUB_RUN_ID
+    delete cleanEnv.GITHUB_WORKFLOW
+
+    const healthy = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...cleanEnv, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfHealthyPath },
+    })
+    assert.equal(healthy.exitCode, 0)
+    assert.equal(healthy.report.results[0].result._tag, 'Pass')
+    const selfWorkflow = healthy.report.results[0].result.evidence.workflows.find(w => w.name === 'Pulld Daily Check-in')
+    assert.deepEqual(selfWorkflow.state, {
+      _tag: 'pending',
+      consecutiveFailures: 0,
+      previousConclusion: 'success',
+    })
+
+    const matchingRunId = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...cleanEnv, GITHUB_RUN_ID: '49060431985', PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfHealthyPath },
+    })
+    assert.equal(matchingRunId.exitCode, 0)
+    assert.equal(matchingRunId.report.results[0].result._tag, 'Pass')
+
+    const mismatchedRunId = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...cleanEnv, GITHUB_RUN_ID: '99999999999', PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfHealthyPath },
+    })
+    assert.notEqual(mismatchedRunId.exitCode, 0)
+    assert.equal(mismatchedRunId.report.results[0].result._tag, 'Warn')
+
+    const stalled = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...cleanEnv, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfStalledPath },
+    })
+    assert.notEqual(stalled.exitCode, 0)
+    assert.equal(stalled.report.results[0].result._tag, 'Warn')
+
+    const stacked = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...cleanEnv, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfStackedPath },
+    })
+    assert.notEqual(stacked.exitCode, 0)
+    assert.equal(stacked.report.results[0].result._tag, 'Warn')
+  }
+  finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
