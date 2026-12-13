@@ -462,7 +462,12 @@ it('queries D1 via Cloudflare REST API with CLOUDFLARE_D1_API_TOKEN fallback and
 it('reports distinct recorded queries for each tool error fingerprint', async (t) => {
   const db = new DatabaseSync(':memory:')
   t.after(() => db.close())
-  for (const file of ['0001_initial.sql', '0002_add_session_id.sql', '0003_tool_outcomes.sql', '0005_feedback_resolved_at.sql'])
+  for (const file of [
+    '0001_initial.sql',
+    '0002_add_session_id.sql',
+    '0003_tool_outcomes.sql',
+    '0005_feedback_resolved_at.sql',
+  ])
     db.exec(readFileSync(new URL(`../server/database/migrations/${file}`, import.meta.url), 'utf8'))
 
   db.exec(`INSERT INTO tool_lookups (tool, query, status, error_code, created_at) VALUES
@@ -478,10 +483,20 @@ it('reports distinct recorded queries for each tool error fingerprint', async (t
 
   t.mock.method(globalThis, 'fetch', async (_input: string | URL | Request, init?: RequestInit) => {
     const { sql } = JSON.parse(String(init?.body))
-    return jsonResponse({ success: true, result: [{ success: true, results: db.prepare(sql).all() }] })
+    return jsonResponse({
+      success: true,
+      result: [
+        {
+          success: true,
+          results: db.prepare(sql).all(),
+        },
+      ],
+    })
   })
 
-  const { report } = await runExternalChecks([d1], { required: ['site.activity'] }, {
+  const { report } = await runExternalChecks([d1], {
+    required: ['site.activity'],
+  }, {
     rootDir: join(import.meta.dirname, '..'),
     now: NOW,
     since: new Date('2026-12-11T05:05:00.000Z'),
@@ -492,7 +507,12 @@ it('reports distinct recorded queries for each tool error fingerprint', async (t
   const { toolErrorFingerprints } = result.evidence as {
     toolErrorFingerprints: Array<{ tool: string, error_code: string, count: number, error_queries: number }>
   }
-  assert.deepEqual(toolErrorFingerprints.map(row => [row.tool, row.error_code, row.count, row.error_queries]), [
+  assert.deepEqual(toolErrorFingerprints.map(row => [
+    row.tool,
+    row.error_code,
+    row.count,
+    row.error_queries,
+  ]), [
     ['pagespeed-insights', '502', 4, 2],
     ['inp', '502', 2, 1],
     ['pagespeed-insights', '422', 1, 1],
