@@ -1997,12 +1997,16 @@ it('passes when only Pulld Daily Check-in itself is in progress after a clean pr
   })))
 
   try {
+    const cleanEnv = { ...process.env, PATH: `${root}:${process.env.PATH}` }
+    delete cleanEnv.GITHUB_RUN_ID
+    delete cleanEnv.GITHUB_WORKFLOW
+
     const healthy = await runExternalChecks([ci], {
       required: ['repository.ci'],
     }, {
       rootDir: root,
       now: new Date('2026-12-12T04:01:00.000Z'),
-      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfHealthyPath },
+      env: { ...cleanEnv, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfHealthyPath },
     })
     assert.equal(healthy.exitCode, 0)
     assert.equal(healthy.report.results[0].result._tag, 'Pass')
@@ -2013,12 +2017,32 @@ it('passes when only Pulld Daily Check-in itself is in progress after a clean pr
       previousConclusion: 'success',
     })
 
+    const matchingRunId = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...cleanEnv, GITHUB_RUN_ID: '49060431985', PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfHealthyPath },
+    })
+    assert.equal(matchingRunId.exitCode, 0)
+    assert.equal(matchingRunId.report.results[0].result._tag, 'Pass')
+
+    const mismatchedRunId = await runExternalChecks([ci], {
+      required: ['repository.ci'],
+    }, {
+      rootDir: root,
+      now: new Date('2026-12-12T04:01:00.000Z'),
+      env: { ...cleanEnv, GITHUB_RUN_ID: '99999999999', PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfHealthyPath },
+    })
+    assert.notEqual(mismatchedRunId.exitCode, 0)
+    assert.equal(mismatchedRunId.report.results[0].result._tag, 'Warn')
+
     const stalled = await runExternalChecks([ci], {
       required: ['repository.ci'],
     }, {
       rootDir: root,
       now: new Date('2026-12-12T04:01:00.000Z'),
-      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfStalledPath },
+      env: { ...cleanEnv, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfStalledPath },
     })
     assert.notEqual(stalled.exitCode, 0)
     assert.equal(stalled.report.results[0].result._tag, 'Warn')
@@ -2028,7 +2052,7 @@ it('passes when only Pulld Daily Check-in itself is in progress after a clean pr
     }, {
       rootDir: root,
       now: new Date('2026-12-12T04:01:00.000Z'),
-      env: { ...process.env, PATH: `${root}:${process.env.PATH}`, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfStackedPath },
+      env: { ...cleanEnv, PULLD_GITHUB_RUNS_SNAPSHOT_PATH: selfStackedPath },
     })
     assert.notEqual(stacked.exitCode, 0)
     assert.equal(stacked.report.results[0].result._tag, 'Warn')
