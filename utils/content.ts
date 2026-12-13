@@ -31,6 +31,26 @@ function walkNodes(nodes: readonly Node[], visit: (node: Node) => void): void {
   }
 }
 
+/** Share identical highlight attributes so the Nuxt payload stores them once. */
+export function shareHighlightAttributes(nodes: readonly Node[]): void {
+  const attributes = new Map<string, Exclude<Node, string>[1]>()
+  walkNodes(nodes, (node) => {
+    if (typeof node === 'string' || node[0] !== 'span')
+      return
+
+    const props = node[1]
+    if (typeof props.class !== 'string' || typeof props.style !== 'string' || Object.keys(props).length !== 2)
+      return
+
+    const key = JSON.stringify([props.class, props.style])
+    const existing = attributes.get(key)
+    if (existing)
+      node[1] = existing
+    else
+      attributes.set(key, props)
+  })
+}
+
 function isAnchor(node: Node): node is AnchorNode {
   return typeof node !== 'string' && node[0] === 'a' && typeof node[1].href === 'string'
 }

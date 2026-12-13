@@ -9,9 +9,22 @@ import { readPulldGitHubSnapshot } from '../lib/github-snapshot.ts'
 // These workflows handle conversations and maintenance, not the repository CI gate.
 // Keep every other workflow required, even when its runs are missing or skipped.
 const automationWorkflowFiles = new Set(['pulld.yml', 'pulld-automations.yml'])
+const DAILY_CHECKIN_WORKFLOW_PATH = '.github/workflows/pulld-daily-checkin.yml'
 
 function normalizeWorkflowPath(path) {
   return path.replace(/^(?:\.\/|\/)/, '')
+}
+
+function parseCurrentRunId(env) {
+  const raw = typeof env?.GITHUB_RUN_ID === 'string'
+    ? env.GITHUB_RUN_ID.trim()
+    : ''
+  if (!/^\d+$/.test(raw))
+    return null
+  const id = Number(raw)
+  return Number.isSafeInteger(id) && id > 0
+    ? id
+    : null
 }
 
 function preferRun(existing, candidate) {
@@ -271,15 +284,26 @@ export default defineExternalCheck({
       const matchedVerdicts = matchWorkflowVerdicts(workflows, verdictEntries)
 
       const coveredPaths = new Set()
+      const selfWorkflowEntry = workflows.find(workflow => workflow.path === DAILY_CHECKIN_WORKFLOW_PATH) ?? null
+      let allowSelfPending = selfWorkflowEntry !== null
+        && workflows.filter(workflow => workflow.name === selfWorkflowEntry.name).length === 1
       const summaries = workflows.map((workflow) => {
         const verdict = matchedVerdicts.get(workflow.path) ?? null
         const { runs, coveredByVerdict } = selectWorkflowEvidence(workflow, snapshot.runs, verdict, ownership)
         if (coveredByVerdict)
           coveredPaths.add(workflow.path)
+        if (workflow.path === DAILY_CHECKIN_WORKFLOW_PATH && runs.filter(run => run.status !== 'completed').length > 1)
+          allowSelfPending = false
         return summarizeWorkflowRuns(runs, [workflow.name])[0]
       })
 
-      const result = evaluateWorkflows(summaries)
+      const result = evaluateWorkflows(summaries, {
+        selfWorkflow: allowSelfPending
+          ? selfWorkflowEntry.name
+          : null,
+        currentRunId: parseCurrentRunId(context.env),
+        now: context.now,
+      })
       const incompleteReason = resolveIncompleteReason(snapshot, workflows, coveredPaths)
       if (!incompleteReason || result._tag === 'Unavailable')
         return result
@@ -308,6 +332,19 @@ export default defineExternalCheck({
         fields,
       ]))
     }
-    return evaluateWorkflows(summarizeWorkflowRuns(rows, names))
+    const currentRunId = parseCurrentRunId(context.env)
+    const selfWorkflowName = currentRunId !== null && typeof context.env?.GITHUB_WORKFLOW === 'string'
+      ? context.env.GITHUB_WORKFLOW.trim() || null
+      : null
+    const allowSelfPending = selfWorkflowName !== null
+      && names.filter(name => name === selfWorkflowName).length === 1
+      && rows.filter(row => row.workflowName === selfWorkflowName && row.status !== 'completed').length === 1
+    return evaluateWorkflows(summarizeWorkflowRuns(rows, names), {
+      selfWorkflow: allowSelfPending
+        ? selfWorkflowName
+        : null,
+      currentRunId,
+      now: context.now,
+    })
   },
 })

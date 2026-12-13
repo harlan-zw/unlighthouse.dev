@@ -6,7 +6,7 @@ import { $fetch } from 'ofetch'
 import { buildPsiRequestUrl, psiFailureErrorOptions } from '../../shared/psi-request'
 
 const _fetchPSI = defineCachedFunction(async (url: string, strategy: 'mobile' | 'desktop', token: string) => {
-  return $fetch<PSIResult>(buildPsiRequestUrl(url, strategy), {
+  const result = await $fetch<PSIResult | null>(buildPsiRequestUrl(url, strategy), {
     retry: 0,
     timeout: 120_000, // 2 min - PSI can be slow
     headers: { 'X-Goog-Api-Key': token },
@@ -14,12 +14,18 @@ const _fetchPSI = defineCachedFunction(async (url: string, strategy: 'mobile' | 
     // ofetch puts the full request URL in its message, so never forward it.
     throw createError(psiFailureErrorOptions(error))
   })
+
+  if (!result?.lighthouseResult?.audits || !result.lighthouseResult.categories)
+    throw createError(psiFailureErrorOptions(undefined))
+
+  return result
 }, {
   // Leave time to store the result after the upstream deadline.
   maxResolveTime: 125,
   base: 'psi',
   swr: true,
-  getKey: (url: string, strategy: string) => `raw:v1:${strategy}:${url}`,
+  // Skip raw results cached before validation.
+  getKey: (url: string, strategy: string) => `raw:v2:${strategy}:${url}`,
   maxAge: 60 * 60,
   staleMaxAge: 24 * 60 * 60,
 })
