@@ -43,6 +43,25 @@ const toolsNav = computed(() => resourcesMenu.value.find(i => i.label === 'Tools
 const activeMegaMenu = ref('')
 const loadedMegaMenus = ref(new Set<string>())
 const mobileMenuOpen = ref(false)
+const mobileTriggerRef = ref<HTMLButtonElement | null>(null)
+
+function closeMobileMenu(restoreFocus = false) {
+  if (!mobileMenuOpen.value)
+    return
+  mobileMenuOpen.value = false
+  if (restoreFocus) {
+    nextTick(() => {
+      mobileTriggerRef.value?.focus()
+    })
+  }
+}
+
+onKeyStroke('Escape', (event) => {
+  if (!mobileMenuOpen.value)
+    return
+  event.preventDefault()
+  closeMobileMenu(true)
+})
 
 watch(activeMegaMenu, (value) => {
   if (!value || loadedMegaMenus.value.has(value))
@@ -216,6 +235,7 @@ const mobileDocsGroups = computed(() => {
         </NuxtLink>
 
         <button
+          ref="mobileTriggerRef"
           type="button"
           class="ul-mobile-trigger inline-flex lg:hidden"
           :aria-expanded="mobileMenuOpen"
@@ -232,7 +252,9 @@ const mobileDocsGroups = computed(() => {
     <div
       v-if="mobileMenuOpen"
       id="ul-mobile-nav"
-      class="ul-mobile-drawer lg:hidden"
+      role="dialog"
+      aria-label="Site navigation"
+      class="ul-mobile-drawer flex flex-col lg:hidden"
     >
       <div class="flex items-center gap-2">
         <button
@@ -468,8 +490,6 @@ const mobileDocsGroups = computed(() => {
   background: var(--ul-drawer-bg, #FAF8F4);
   color: var(--ul-fg, #111316);
   box-shadow: 0 18px 40px -12px rgba(17, 19, 22, 0.24);
-  display: flex;
-  flex-direction: column;
   gap: 12px;
   max-height: calc(100vh - 88px);
   overflow-y: auto;

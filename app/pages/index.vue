@@ -50,9 +50,9 @@ const activeRuntime = ref<RuntimeId>('cli')
 
 const runtimes: { id: RuntimeId, label: string, cmd: string }[] = [
   { id: 'cli', label: 'CLI', cmd: 'npx unlighthouse@beta --site https://example.com' },
-  { id: 'ci', label: 'CI', cmd: 'npx unlighthouse-ci --site https://example.com --budget 80' },
-  { id: 'mcp', label: 'MCP', cmd: 'npx unlighthouse-mcp --site https://example.com' },
-  { id: 'static', label: 'Static report', cmd: 'npx unlighthouse-ci --site https://example.com --build-static' },
+  { id: 'ci', label: 'CI', cmd: 'npx --package=unlighthouse@beta unlighthouse-ci --site https://example.com --budget 80' },
+  { id: 'mcp', label: 'MCP', cmd: 'npx --package=unlighthouse@beta unlighthouse-mcp --site https://example.com' },
+  { id: 'static', label: 'Static report', cmd: 'npx --package=unlighthouse@beta unlighthouse-ci --site https://example.com --build-static' },
 ]
 
 const currentCommand = computed(() => runtimes.find(r => r.id === activeRuntime.value)?.cmd ?? runtimes[0]!.cmd)
@@ -145,6 +145,7 @@ const exploreLinks = [
                 type="button"
                 class="ul-runtime-pill"
                 :class="{ 'ul-runtime-pill--active': activeRuntime === r.id }"
+                :aria-pressed="activeRuntime === r.id"
                 @click="activeRuntime = r.id"
               >
                 {{ r.label }}
@@ -155,7 +156,7 @@ const exploreLinks = [
           <button
             type="button"
             class="ul-cmd-pill"
-            aria-label="Copy Unlighthouse command"
+            :aria-label="`Copy command: ${currentCommand}`"
             @click="copy(currentCommand)"
           >
             <span class="text-emerald-600 dark:text-emerald-400 font-bold" aria-hidden="true">$</span>

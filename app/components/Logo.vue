@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { NuxtLink } from '#components'
+
 const {
   size = 26,
   showWordmark = true,
@@ -65,7 +67,7 @@ const activeSparks = computed(() => size <= 20
 
 <template>
   <component
-    :is="to === false ? 'span' : 'NuxtLink'"
+    :is="to === false ? 'span' : NuxtLink"
     :to="to === false ? undefined : to"
     class="ul-logo navbar-logo"
     :class="{ 'ul-logo--mono': mono }"
