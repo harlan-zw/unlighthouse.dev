@@ -113,7 +113,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
         <UFormField label="Comments" name="comment" class="mb-3">
           <UTextarea v-model="state.comment" class="w-full" />
         </UFormField>
-        <UButton type="submit" size="sm" color="secondary" :loading="commentSubmissionStatus === 'loading'">
+        <UButton type="submit" size="sm" color="primary" :loading="commentSubmissionStatus === 'loading'">
           Send feedback
         </UButton>
       </UForm>

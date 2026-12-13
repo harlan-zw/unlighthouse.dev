@@ -92,11 +92,11 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
               Discord
             </UButton>
             <ColorModeButton verbose />
-            <ULink target="_blank" external href="/llms.txt" class="flex items-center gap-1 hover:underline transition">
+            <ULink target="_blank" external href="/llms.txt" class="flex min-h-6 min-w-6 items-center gap-1 hover:underline transition">
               <UIcon name="i-noto-sparkles" class="w-4 h-4" />
               /llms.txt
             </ULink>
-            <ULink target="_blank" rel="noopener" external href="https://skilld.dev/gh/harlan-zw/unlighthouse" class="flex items-center gap-1 hover:underline transition">
+            <ULink target="_blank" rel="noopener" external href="https://skilld.dev/gh/harlan-zw/unlighthouse" class="flex min-h-6 min-w-6 items-center gap-1 hover:underline transition">
               <UIcon name="i-carbon-bot" class="w-4 h-4" />
               Agent Skill
             </ULink>
@@ -112,7 +112,7 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
               <nav aria-label="Documentation">
                 <ul class="space-y-4">
                   <li v-for="(link, key) in docsLinks" :key="key">
-                    <ULink :to="link.to" class="flex items-center gap-1 hover:underline transition">
+                    <ULink :to="link.to" class="flex min-h-6 min-w-6 items-center gap-1 hover:underline transition">
                       <UIcon v-if="link.icon" :name="link.icon" class="w-4 h-4" />
                       {{ link.label }}
                     </ULink>
@@ -127,7 +127,7 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
               <nav aria-label="Integrations">
                 <ul class="grid grid-cols-2 gap-4">
                   <li v-for="(link, key) in integrationsLinks" :key="key">
-                    <ULink :to="link.to" class="flex items-center gap-1 hover:underline transition">
+                    <ULink :to="link.to" class="flex min-h-6 min-w-6 items-center gap-1 hover:underline transition">
                       <UIcon v-if="link.icon" :name="link.icon" class="w-4 h-4" />
                       {{ link.label }}
                     </ULink>
@@ -148,7 +148,7 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
             <nav aria-label="Learn Lighthouse">
               <ul class="grid grid-cols-2 gap-x-6 gap-y-4">
                 <li v-for="(link, key) in learnLinks" :key="key">
-                  <ULink :to="link.to" class="flex items-center gap-1 hover:underline transition">
+                  <ULink :to="link.to" class="flex min-h-6 min-w-6 items-center gap-1 hover:underline transition">
                     <UIcon v-if="link.icon" :name="link.icon" class="w-4 h-4" />
                     {{ link.label }}
                   </ULink>
@@ -168,7 +168,7 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
             <nav aria-label="Performance tools">
               <ul class="space-y-4">
                 <li v-for="(link, key) in toolsLinks" :key="key">
-                  <ULink :to="link.to" class="flex items-center gap-1 hover:underline transition">
+                  <ULink :to="link.to" class="flex min-h-6 min-w-6 items-center gap-1 hover:underline transition">
                     <UIcon v-if="link.icon" :name="link.icon" class="w-4 h-4" />
                     {{ link.label }}
                   </ULink>
