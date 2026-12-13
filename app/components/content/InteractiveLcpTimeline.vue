@@ -266,8 +266,8 @@ function getRating(ms: number) {
                   <div class="space-y-3">
                     <div class="h-5 bg-[var(--ui-text-highlighted)] rounded w-1/3 animate-pulse" />
                     <div class="h-3 bg-[var(--ui-text-muted)]/30 rounded w-2/3" />
-                    <div class="h-20 bg-purple-500/20 border-2 border-dashed border-purple-500/50 rounded flex items-center justify-center">
-                      <span class="text-xs text-purple-500 font-medium">🔍 Discovering LCP element...</span>
+                    <div class="h-20 bg-primary/15 border-2 border-dashed border-primary/50 rounded flex items-center justify-center">
+                      <span class="text-xs text-primary font-medium">🔍 Discovering LCP element...</span>
                     </div>
                   </div>
                 </div>

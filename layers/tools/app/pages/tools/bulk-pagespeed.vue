@@ -901,51 +901,47 @@ https://example.com/pricing"
     <!-- Upsell Section -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
       <div class="max-w-4xl mx-auto">
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-transparent border border-amber-200 dark:border-amber-800/50 p-6 md:p-8">
-          <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-amber-500/10 to-transparent rounded-full blur-3xl -mr-32 -mt-32" />
-
-          <div class="relative">
-            <div class="flex items-center gap-2 mb-4">
-              <div class="p-2 rounded-lg bg-amber-500/20">
-                <UIcon name="i-heroicons-rocket-launch" class="w-5 h-5 text-amber-600 dark:text-amber-400" />
-              </div>
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white">
-                Need to scan your entire site?
-              </h3>
+        <div class="rounded-2xl bg-elevated border border-default p-6 md:p-8">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="p-2 rounded-lg bg-primary/10 text-primary">
+              <UIcon name="i-heroicons-rocket-launch" class="w-5 h-5" />
             </div>
+            <h3 class="text-xl font-bold text-highlighted">
+              Need to scan your entire site?
+            </h3>
+          </div>
 
-            <p class="text-gray-600 dark:text-gray-400 mb-6 max-w-xl">
-              Unlighthouse automatically discovers and audits hundreds of pages on your site. Get comprehensive performance insights with a single command.
-            </p>
+          <p class="text-muted mb-6 max-w-xl">
+            Unlighthouse automatically discovers and audits hundreds of pages on your site. Get comprehensive performance insights with a single command.
+          </p>
 
-            <div class="bg-gray-900 dark:bg-black rounded-lg p-4 mb-6 font-mono text-sm">
-              <span class="text-gray-500">$</span>
-              <span class="text-amber-400"> npx</span>
-              <span class="text-white"> unlighthouse</span>
-              <span class="text-green-400"> --site</span>
-              <span class="text-cyan-400"> example.com</span>
-            </div>
+          <div class="bg-gray-900 dark:bg-black rounded-lg p-4 mb-6 font-mono text-sm">
+            <span class="text-gray-500">$</span>
+            <span class="text-amber-400"> npx</span>
+            <span class="text-white"> unlighthouse</span>
+            <span class="text-green-400"> --site</span>
+            <span class="text-cyan-400"> example.com</span>
+          </div>
 
-            <div class="flex flex-col sm:flex-row gap-3">
-              <UButton
-                to="/guide/getting-started/installation"
-                size="lg"
-                class="bg-amber-600 hover:bg-amber-500 text-white w-full sm:w-auto justify-center"
-                trailing-icon="i-heroicons-arrow-right"
-              >
-                Try Unlighthouse CLI (Free)
-              </UButton>
-              <UButton
-                to="/integrations/ci"
-                size="lg"
-                variant="outline"
-                color="neutral"
-                class="w-full sm:w-auto justify-center"
-              >
-                <UIcon name="i-heroicons-cloud" class="w-4 h-4" />
-                Automate Audits in CI
-              </UButton>
-            </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <UButton
+              to="/guide/getting-started/installation"
+              size="lg"
+              class="w-full sm:w-auto justify-center"
+              trailing-icon="i-heroicons-arrow-right"
+            >
+              Try Unlighthouse CLI (Free)
+            </UButton>
+            <UButton
+              to="/integrations/ci"
+              size="lg"
+              variant="outline"
+              color="neutral"
+              class="w-full sm:w-auto justify-center"
+            >
+              <UIcon name="i-heroicons-cloud" class="w-4 h-4" />
+              Automate Audits in CI
+            </UButton>
           </div>
         </div>
       </div>

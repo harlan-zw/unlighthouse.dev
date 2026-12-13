@@ -25,6 +25,7 @@ withDefaults(defineProps<{
           <div class="flex items-center gap-2 px-4 sm:px-6 py-3 border-b border-gray-200 dark:border-gray-800">
             <UIcon :name="icon" class="w-4 h-4" :class="toolIconClass(color)" />
             <span class="text-sm font-semibold">{{ title }}</span>
+            <slot name="header-extra" />
             <span v-if="subtitle" class="ml-auto text-xs text-gray-500 dark:text-gray-400 hidden sm:inline">{{ subtitle }}</span>
           </div>
 

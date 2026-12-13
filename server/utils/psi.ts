@@ -35,6 +35,7 @@ const _fetchPSI = defineCachedFunction(async (url: string, strategy: 'mobile' | 
   maxResolveTime: 125,
   base: 'psi',
   swr: true,
+  // Skip raw results cached before validation.
   getKey: (url: string, strategy: string) => `raw:v2:${strategy}:${url}`,
   maxAge: 60 * 60,
   staleMaxAge: 24 * 60 * 60,

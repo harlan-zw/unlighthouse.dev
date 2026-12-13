@@ -327,7 +327,7 @@ const exploreLinks = [
           </div>
           <div v-if="sponsors?._tag === 'available'">
             <div v-if="sponsors.tiers.top?.length" class="mb-6">
-              <h3 class="text-sm font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wide mb-3">
+              <h3 class="text-sm font-semibold text-muted mb-3">
                 Top Sponsors
               </h3>
               <div class="flex flex-wrap gap-4">
@@ -338,7 +338,7 @@ const exploreLinks = [
               </div>
             </div>
             <div v-if="sponsors.tiers.gold?.length" class="mb-6">
-              <h3 class="text-sm font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wide mb-3">
+              <h3 class="text-sm font-semibold text-muted mb-3">
                 Gold Sponsors
               </h3>
               <div class="flex flex-wrap gap-3">
@@ -348,7 +348,7 @@ const exploreLinks = [
               </div>
             </div>
             <div v-if="sponsors.ungrouped.length">
-              <h3 class="text-sm font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wide mb-3">
+              <h3 class="text-sm font-semibold text-muted mb-3">
                 Backers
               </h3>
               <div class="flex flex-wrap gap-2">

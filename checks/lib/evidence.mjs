@@ -6,7 +6,10 @@ export function evaluateWorkflows(workflows) {
   const coverage = incomplete
     ? { coverage: 'incomplete' }
     : {}
-  if (workflows.some(workflow => workflow.state._tag === 'failure')) {
+  const hasFailure = workflows.some(({ state }) =>
+    state._tag === 'failure' || (state._tag === 'pending' && state.consecutiveFailures > 0),
+  )
+  if (hasFailure) {
     return {
       ...fail('A workflow failed.', evidence),
       ...coverage,

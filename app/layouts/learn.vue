@@ -12,7 +12,6 @@ interface NavItem {
 interface NavSection {
   key: string
   label: string
-  description: string
   icon: string
   items: NavItem[]
 }
@@ -21,19 +20,16 @@ interface NavSection {
 const sectionConfig = {
   'core-web-vitals': {
     label: 'Core Web Vitals',
-    description: 'Fix performance issues',
     icon: 'i-heroicons-bolt',
     paths: ['core-web-vitals', 'lcp', 'cls', 'inp'],
   },
   'audits': {
     label: 'Lighthouse Audits',
-    description: 'Category deep-dives',
     icon: 'i-heroicons-clipboard-document-check',
     paths: ['accessibility', 'seo', 'best-practices'],
   },
   'automation': {
     label: 'Automation',
-    description: 'CI/CD & APIs',
     icon: 'i-heroicons-cog-6-tooth',
     paths: [
       'lighthouse-cli',
@@ -44,7 +40,7 @@ const sectionConfig = {
       'bulk-lighthouse-testing',
     ],
   },
-} satisfies Record<string, { label: string, description: string, icon: string, paths: string[] }>
+} satisfies Record<string, { label: string, icon: string, paths: string[] }>
 
 // Item config for icons and titles
 const itemConfig: Record<string, { icon: string, title: string }> = {
@@ -131,7 +127,6 @@ function transformLearnNav(res: any): NavSection[] {
     return {
       key,
       label: config.label,
-      description: config.description,
       icon: config.icon,
       items,
     }
@@ -216,8 +211,8 @@ const breadcrumbs = useBreadcrumbItems({
   <div>
     <div class="relative mb-20 px-5">
       <!-- Ambient glow -->
-      <div class="absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-amber-500/[0.07] to-transparent pointer-events-none" />
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[800px] h-px bg-gradient-to-r from-transparent via-amber-500/40 to-transparent" />
+      <div class="absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-primary/[0.06] to-transparent pointer-events-none" />
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[800px] h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
 
       <div class="max-w-[1400px] mx-auto lg:pt-5 relative">
         <UPage :ui="{ left: 'lg:col-span-3 xl:col-span-2', center: 'col-span-5 lg:col-span-7 xl:col-span-8' }">
@@ -226,7 +221,7 @@ const breadcrumbs = useBreadcrumbItems({
               <div class="flex flex-col pt-4">
                 <!-- Header -->
                 <div class="flex items-center gap-2 mb-4 px-1">
-                  <UIcon name="i-heroicons-academic-cap" class="size-4 text-amber-500" />
+                  <UIcon name="i-heroicons-academic-cap" class="size-4 text-primary" />
                   <span class="text-sm font-semibold text-highlighted">Learn Google Lighthouse</span>
                 </div>
 
@@ -236,24 +231,24 @@ const breadcrumbs = useBreadcrumbItems({
                     v-for="section in allSections"
                     :key="section.key"
                     :to="section.items[0]?.to || section.items[0]?.path"
-                    class="group relative flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200"
+                    class="group relative flex items-center gap-3 px-3 py-2 rounded-lg transition-colors duration-150"
                     :class="[
                       activeSection === section.key
-                        ? 'bg-amber-500/10 dark:bg-amber-500/15'
+                        ? 'bg-primary/10'
                         : 'hover:bg-[var(--ui-bg-elevated)]/50',
                     ]"
                   >
                     <!-- Active indicator -->
                     <div
-                      class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full transition-all duration-200"
-                      :class="activeSection === section.key ? 'bg-amber-500' : 'bg-transparent'"
+                      class="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-full transition-colors duration-150"
+                      :class="activeSection === section.key ? 'bg-primary' : 'bg-transparent'"
                     />
 
                     <div
-                      class="flex items-center justify-center size-8 rounded-md transition-colors"
+                      class="flex items-center justify-center size-7 rounded-md transition-colors"
                       :class="[
                         activeSection === section.key
-                          ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                          ? 'bg-primary/15 text-primary'
                           : 'bg-elevated text-dimmed group-hover:text-muted',
                       ]"
                     >
@@ -265,14 +260,11 @@ const breadcrumbs = useBreadcrumbItems({
                         class="text-[13px] font-medium truncate transition-colors"
                         :class="[
                           activeSection === section.key
-                            ? 'text-amber-600 dark:text-amber-400'
+                            ? 'text-primary'
                             : 'text-muted group-hover:text-highlighted',
                         ]"
                       >
                         {{ section.label }}
-                      </div>
-                      <div class="text-[11px] text-dimmed truncate">
-                        {{ section.description }}
                       </div>
                     </div>
                   </NuxtLink>
@@ -288,17 +280,17 @@ const breadcrumbs = useBreadcrumbItems({
                     <NuxtLink
                       v-if="!item.children?.length"
                       :to="item.to || item.path"
-                      class="group relative flex items-center gap-2.5 px-3 py-1.5 rounded-md transition-all duration-150"
+                      class="group relative flex items-center gap-2.5 px-3 py-1.5 rounded-md transition-colors duration-150"
                       :class="[
                         isActive(item.to || item.path)
-                          ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium'
+                          ? 'bg-primary/10 text-primary font-medium'
                           : 'text-muted hover:text-highlighted hover:bg-[var(--ui-bg-elevated)]/50',
                       ]"
                     >
                       <UIcon
                         :name="item.icon!"
                         class="size-3.5 flex-shrink-0 transition-colors"
-                        :class="isActive(item.to || item.path) ? 'text-amber-500' : 'text-dimmed group-hover:text-amber-500/70'"
+                        :class="isActive(item.to || item.path) ? 'text-primary' : 'text-dimmed group-hover:text-primary/70'"
                       />
                       <span class="text-[13px]">{{ item.title }}</span>
                     </NuxtLink>
@@ -309,10 +301,10 @@ const breadcrumbs = useBreadcrumbItems({
                       <NuxtLink
                         v-if="item.to"
                         :to="item.to"
-                        class="group relative flex items-center gap-2.5 px-3 py-1.5 rounded-md transition-all duration-150"
+                        class="group relative flex items-center gap-2.5 px-3 py-1.5 rounded-md transition-colors duration-150"
                         :class="[
                           isActive(item.to)
-                            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 font-medium'
+                            ? 'bg-primary/10 text-primary font-medium'
                             : isInSection(item.path)
                               ? 'text-highlighted font-medium'
                               : 'text-muted hover:text-highlighted hover:bg-[var(--ui-bg-elevated)]/50',
@@ -321,7 +313,7 @@ const breadcrumbs = useBreadcrumbItems({
                         <UIcon
                           :name="item.icon!"
                           class="size-3.5 flex-shrink-0 transition-colors"
-                          :class="isInSection(item.path) ? 'text-amber-500' : 'text-dimmed group-hover:text-amber-500/70'"
+                          :class="isInSection(item.path) ? 'text-primary' : 'text-dimmed group-hover:text-primary/70'"
                         />
                         <span class="text-[13px]">{{ item.title }}</span>
                       </NuxtLink>
@@ -338,7 +330,7 @@ const breadcrumbs = useBreadcrumbItems({
                           class="block px-2 py-1 text-[12px] rounded transition-colors"
                           :class="[
                             isActive(child.path)
-                              ? 'text-amber-600 dark:text-amber-400 font-medium bg-amber-500/5'
+                              ? 'text-primary font-medium bg-primary/5'
                               : 'text-muted hover:text-highlighted',
                           ]"
                         >

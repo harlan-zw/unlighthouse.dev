@@ -9,20 +9,25 @@ export function parseWorkflowName(source) {
   return declared.replace(/^(['"])(.*)\1$/, '$2').trim() || null
 }
 
+// These conclusions are the gate deciding not to give a verdict, such as the
+// deploy workflow skipping a PR-triggered run. They are ignored rather than
+// read as green. Any other completed conclusion, including `timed_out` and
+// `startup_failure`, carries a deploy verdict, so an unknown conclusion
+// keeps the louder reading and counts as a failure.
+const IGNORABLE_CONCLUSIONS = new Set([
+  'skipped',
+  'cancelled',
+  'neutral',
+  'action_required',
+  'stale',
+])
+
+export function isIgnorableCompletedRun(run) {
+  return run.status === 'completed' && IGNORABLE_CONCLUSIONS.has(run.conclusion)
+}
+
 function completedState(runs) {
-  // These conclusions are the gate deciding not to give a verdict, such as the
-  // deploy workflow skipping a PR-triggered run. They are ignored rather than
-  // read as green. Any other completed conclusion, including `timed_out` and
-  // `startup_failure`, carries a deploy verdict, so an unknown conclusion
-  // keeps the louder reading and counts as a failure.
-  const ignorableConclusions = new Set([
-    'skipped',
-    'cancelled',
-    'neutral',
-    'action_required',
-    'stale',
-  ])
-  const substantive = runs.filter(run => run.status === 'completed' && !ignorableConclusions.has(run.conclusion))
+  const substantive = runs.filter(run => run.status === 'completed' && !IGNORABLE_CONCLUSIONS.has(run.conclusion))
   const latest = substantive[0] ?? null
   if (!latest)
     return { _tag: 'missing' }
@@ -43,6 +48,7 @@ export function summarizeWorkflowRuns(rows, requiredWorkflowNames) {
     const runs = rows.filter(row => row.workflowName === name)
     const latestRun = runs[0] ?? null
     const latestCompletedRun = runs.find(run => run.status === 'completed') ?? null
+    const latestDecisionRun = runs.find(run => !isIgnorableCompletedRun(run)) ?? null
     const previousState = completedState(runs)
 
     if (!latestRun) {
@@ -54,7 +60,7 @@ export function summarizeWorkflowRuns(rows, requiredWorkflowNames) {
       }
     }
 
-    if (latestRun.status !== 'completed') {
+    if (latestDecisionRun && latestDecisionRun.status !== 'completed') {
       return {
         name,
         latestRun,

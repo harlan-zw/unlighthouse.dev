@@ -1,11 +1,19 @@
 import { checkReport, defineExternalCheck, readBoundedResponseText, unavailable } from '@harlan-zw/nuxt-checkin/external'
 import { requiredChecks } from '../../shared/checkin.ts'
-import { deployment } from '../lib/commands.mjs'
+import { deployment, isUnavailableError } from '../lib/commands.mjs'
 
 export default defineExternalCheck({
   id: 'site.report',
   async run(context) {
-    const deployed = await deployment(context)
+    let deployed
+    try {
+      deployed = await deployment(context)
+    }
+    catch (error) {
+      if (isUnavailableError(error))
+        return unavailable(error.message)
+      throw error
+    }
     if (!deployed.versionId)
       return unavailable('Deployed Worker identity is unavailable.')
     const response = await fetch('https://unlighthouse.dev/api/health', { signal: context.signal, redirect: 'error' })

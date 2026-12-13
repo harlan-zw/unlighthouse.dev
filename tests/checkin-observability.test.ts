@@ -70,3 +70,13 @@ test('real consecutive failures still count', () => {
 
   assert.deepEqual(workflow.state, { _tag: 'failure', consecutiveFailures: 2 })
 })
+
+test('a newer skipped run does not hide an older in-progress run', () => {
+  const [workflow] = summarizeWorkflowRuns([
+    run('completed', 'skipped'),
+    run('in_progress', null),
+    run('completed', 'success'),
+  ], ['Deploy to Cloudflare'])
+
+  assert.equal(workflow.state._tag, 'pending')
+})

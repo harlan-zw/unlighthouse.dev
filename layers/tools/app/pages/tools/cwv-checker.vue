@@ -240,9 +240,9 @@ const cwvMetrics = computed(() => {
                 {{ metric.source === 'field' ? 'Field' : 'Lab' }}
               </span>
 
-              <div class="text-xs font-medium uppercase tracking-wider text-gray-500 mb-1">
+              <div class="text-xs font-medium text-muted mb-1">
                 {{ metric.label }}
-                <span v-if="metric.isProxy" class="text-[10px] normal-case">(proxy for INP)</span>
+                <span v-if="metric.isProxy" class="text-[10px]">(proxy for INP)</span>
               </div>
               <div class="text-3xl font-bold mb-2" :class="ratingColors[metric.rating]?.text || ratingColors.poor.text">
                 {{ metric.value }}
@@ -326,7 +326,7 @@ const cwvMetrics = computed(() => {
               :key="key"
               class="p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30"
             >
-              <div class="text-[10px] font-medium text-gray-500 uppercase tracking-wider mb-1">
+              <div class="text-xs font-medium text-muted mb-1">
                 {{ key.toUpperCase() }}
               </div>
               <div
@@ -417,45 +417,6 @@ const cwvMetrics = computed(() => {
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- What are CWV -->
-        <div class="p-4 sm:p-6 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-          <h3 class="font-semibold text-gray-900 dark:text-white mb-4">
-            What are Core Web Vitals?
-          </h3>
-          <div class="space-y-3 text-sm">
-            <div class="flex gap-3">
-              <span class="shrink-0 w-10 h-6 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center">LCP</span>
-              <div>
-                <NuxtLink to="/glossary/lcp" class="font-medium text-gray-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400">
-                  Largest Contentful Paint
-                </NuxtLink>
-                <span class="text-gray-500"> - Loading performance. Good: ≤2.5s</span>
-              </div>
-            </div>
-            <div class="flex gap-3">
-              <span class="shrink-0 w-10 h-6 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center">CLS</span>
-              <div>
-                <NuxtLink to="/glossary/cls" class="font-medium text-gray-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400">
-                  Cumulative Layout Shift
-                </NuxtLink>
-                <span class="text-gray-500"> - Visual stability. Good: ≤0.1</span>
-              </div>
-            </div>
-            <div class="flex gap-3">
-              <span class="shrink-0 w-10 h-6 rounded bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-center">INP</span>
-              <div>
-                <NuxtLink to="/glossary/inp" class="font-medium text-gray-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400">
-                  Interaction to Next Paint
-                </NuxtLink>
-                <span class="text-gray-500"> - Responsiveness. Good: ≤200ms</span>
-              </div>
-            </div>
-          </div>
-          <p class="text-xs text-gray-500 mt-4">
-            Core Web Vitals are a set of metrics that measure real-world user experience for loading, interactivity, and visual stability. They are a confirmed Google ranking factor.
-          </p>
         </div>
 
         <!-- Upsell -->

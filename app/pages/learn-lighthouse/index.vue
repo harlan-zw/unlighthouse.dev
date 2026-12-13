@@ -20,7 +20,6 @@ const metrics = [
     description: 'Improve loading performance. Only 59% of mobile sites pass.',
     icon: 'i-heroicons-photo',
     to: '/learn-lighthouse/lcp',
-    color: 'text-green-500',
     stat: '59%',
     statLabel: 'mobile pass rate',
   },
@@ -29,7 +28,6 @@ const metrics = [
     description: 'Eliminate layout shifts. 79% of mobile sites pass.',
     icon: 'i-heroicons-arrows-pointing-in',
     to: '/learn-lighthouse/cls',
-    color: 'text-blue-500',
     stat: '79%',
     statLabel: 'mobile pass rate',
   },
@@ -38,7 +36,6 @@ const metrics = [
     description: 'Make interactions responsive. Replaced FID in March 2024.',
     icon: 'i-heroicons-cursor-arrow-ripple',
     to: '/learn-lighthouse/inp',
-    color: 'text-purple-500',
     stat: 'New',
     statLabel: 'replaced FID',
   },
@@ -95,21 +92,18 @@ const categories = [
     description: 'All 8 Lighthouse SEO checks explained with fixes.',
     icon: 'i-heroicons-magnifying-glass',
     to: '/learn-lighthouse/seo',
-    color: 'text-cyan-500',
   },
   {
     title: 'Accessibility',
     description: '16 audit guides covering ARIA, contrast, and screen readers.',
     icon: 'i-heroicons-eye',
     to: '/learn-lighthouse/accessibility',
-    color: 'text-violet-500',
   },
   {
     title: 'Best Practices',
     description: 'HTTPS, console errors, deprecated APIs, and more.',
     icon: 'i-heroicons-shield-check',
     to: '/learn-lighthouse/best-practices',
-    color: 'text-amber-500',
   },
 ]
 
@@ -139,7 +133,7 @@ const tools = [
   <div class="py-8">
     <UPageHeader
       title="Learn Google Lighthouse"
-      description="Guides and tutorials for improving your site's Core Web Vitals and performance. All guides include authoritative citations from Google and real-world statistics."
+      description="Guides and tutorials for improving Core Web Vitals and Lighthouse performance."
       :ui="{ title: 'text-3xl', description: 'text-lg max-w-2xl' }"
     />
 
@@ -156,14 +150,14 @@ const tools = [
           v-for="metric in metrics"
           :key="metric.title"
           :to="metric.to"
-          class="group relative overflow-hidden rounded-xl border border-default bg-default p-6 hover:border-accented transition-all hover:shadow-lg"
+          class="group relative overflow-hidden rounded-xl border border-default bg-default p-6 hover:border-primary/40 transition-colors"
         >
           <div class="flex items-start justify-between mb-4">
-            <div class="p-2 rounded-lg bg-current/10" :class="[metric.color]">
-              <UIcon :name="metric.icon" class="size-6" :class="metric.color" />
+            <div class="p-2 rounded-lg bg-primary/10 text-primary">
+              <UIcon :name="metric.icon" class="size-6" />
             </div>
             <div class="text-right">
-              <div class="text-2xl font-bold" :class="metric.color">
+              <div class="text-2xl font-bold text-highlighted tabular-nums">
                 {{ metric.stat }}
               </div>
               <div class="text-xs text-dimmed">
@@ -177,7 +171,6 @@ const tools = [
           <p class="text-sm text-muted">
             {{ metric.description }}
           </p>
-          <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-current to-transparent opacity-0 group-hover:opacity-20 transition-opacity" :class="metric.color" />
         </NuxtLink>
       </div>
     </div>
@@ -192,10 +185,10 @@ const tools = [
           v-for="guide in guides"
           :key="guide.title"
           :to="guide.to"
-          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-default hover:border-accented transition-all"
+          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-default hover:border-primary/40 transition-colors"
         >
-          <div class="p-2 rounded-lg bg-amber-500/10">
-            <UIcon :name="guide.icon" class="size-5 text-amber-500" />
+          <div class="p-2 rounded-lg bg-elevated text-muted group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+            <UIcon :name="guide.icon" class="size-5" />
           </div>
           <div>
             <h3 class="font-semibold mb-1 group-hover:text-primary transition-colors">
@@ -219,10 +212,10 @@ const tools = [
           v-for="cat in categories"
           :key="cat.title"
           :to="cat.to"
-          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-default hover:border-accented transition-all"
+          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-default hover:border-primary/40 transition-colors"
         >
-          <div class="p-2 rounded-lg bg-current/10" :class="[cat.color]">
-            <UIcon :name="cat.icon" class="size-5" :class="cat.color" />
+          <div class="p-2 rounded-lg bg-elevated text-muted group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+            <UIcon :name="cat.icon" class="size-5" />
           </div>
           <div>
             <h3 class="font-semibold mb-1 group-hover:text-primary transition-colors">
@@ -246,10 +239,10 @@ const tools = [
           v-for="tool in tools"
           :key="tool.title"
           :to="tool.to"
-          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-default hover:border-accented transition-all"
+          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-default hover:border-primary/40 transition-colors"
         >
-          <div class="p-2 rounded-lg bg-emerald-500/10">
-            <UIcon :name="tool.icon" class="size-5 text-emerald-500" />
+          <div class="p-2 rounded-lg bg-elevated text-muted group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+            <UIcon :name="tool.icon" class="size-5" />
           </div>
           <div>
             <h3 class="font-semibold mb-1 group-hover:text-primary transition-colors">
@@ -263,7 +256,7 @@ const tools = [
       </div>
     </div>
 
-    <div class="mt-16 p-8 rounded-xl bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/20">
+    <div class="mt-16 p-8 rounded-xl bg-elevated border border-default">
       <div class="flex flex-col md:flex-row items-start md:items-center gap-6">
         <div class="flex-1">
           <h3 class="text-lg font-semibold mb-2">
@@ -273,13 +266,14 @@ const tools = [
             Most tools only test one page at a time. Unlighthouse scans your entire site and shows scores for every page.
           </p>
         </div>
-        <NuxtLink
+        <UButton
           to="/guide/getting-started/installation"
-          class="inline-flex items-center gap-2 px-6 py-3 bg-amber-500 text-white font-semibold rounded-lg hover:bg-amber-600 transition-colors whitespace-nowrap"
+          size="lg"
+          trailing-icon="i-heroicons-arrow-right"
+          class="whitespace-nowrap"
         >
           Get Started
-          <UIcon name="i-heroicons-arrow-right" class="size-4" />
-        </NuxtLink>
+        </UButton>
       </div>
     </div>
   </div>
