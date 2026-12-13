@@ -4,6 +4,7 @@
 version: 1
 preset: rapid
 prConformance: true
+classifierMode: enforce
 
 review:
   roles:
