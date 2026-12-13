@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { titleCase } from 'scule'
+import { shareHighlightAttributes } from '~~/utils/content'
 import { buildSurroundLinks } from '~~/utils/surround-links'
 import { getLastPathSegment, getPathSegments } from '~~/utils/urls'
 
@@ -9,7 +10,13 @@ definePageMeta({
 
 const route = useRoute()
 
-const { data: page } = await useAsyncData(`learn-${route.path}`, () => queryCollection('learnLighthouse').path(route.path).first())
+const { data: page } = await useAsyncData(`learn-${route.path}`, () => queryCollection('learnLighthouse').path(route.path).first(), {
+  transform(document) {
+    if (document?.body?.nodes)
+      shareHighlightAttributes(document.body.nodes)
+    return document
+  },
+})
 
 if (!page.value)
   throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
