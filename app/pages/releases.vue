@@ -33,11 +33,13 @@ const { data: releaseData, error: releaseError } = await useFetch('/api/github/r
   },
 })
 
-const releases = computed(() => releaseData.value?.releases.map(release => ({
-  name: release.name || 'release',
-  publishedAt: release.publishedAt || null,
-  body: release.body || '',
-})) || [])
+const releases = computed(() => Array.isArray(releaseData.value?.releases)
+  ? releaseData.value.releases.map(release => ({
+      name: release.name || 'release',
+      publishedAt: release.publishedAt || null,
+      body: release.body || '',
+    }))
+  : [])
 
 function formatIsoDate(iso: string) {
   return iso.slice(0, 10)
