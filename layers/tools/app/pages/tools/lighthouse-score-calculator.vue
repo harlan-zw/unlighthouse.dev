@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
-import type { MetricId } from '../../composables/useToolLighthouseScoring'
-import { useToolLighthouseCalculator } from '../../composables/useToolLighthouseScoring'
+import type { RiplhPreviewResponse } from '~~/shared/riplh-preview'
+import type { ToolNextLinkItem } from '../../components/ToolNextLinks.vue'
+import type { Device, MetricId } from '../../composables/useToolLighthouseScoring'
+import {
+  calculateOverallScore,
+  formatMetricValue,
+  useToolLighthouseCalculator,
+} from '../../composables/useToolLighthouseScoring'
+import { readToolQueryValue } from '../../utils/tool-url'
 
 definePageMeta({
   breadcrumb: {
@@ -35,9 +42,11 @@ const faqs = [
 
 useToolSeo({
   title: 'Lighthouse Performance Score Calculator',
-  description: 'Enter FCP, Speed Index, LCP, TBT, and CLS values to calculate a Lighthouse Performance score. See each metric weight, threshold, and metric score.',
+  description: 'Enter FCP, Speed Index, LCP, TBT, and CLS values to calculate a Lighthouse Performance score. Pin a baseline, find the highest-leverage next fix, and import live URLs.',
   faqs,
 })
+
+const route = useRoute()
 
 const {
   device,
@@ -61,9 +70,86 @@ const metricGuideLinks: Record<MetricId, string> = {
 
 const { trackUse } = useToolTracking('lighthouse-score-calculator')
 
-// Sync from URL on mount
+interface BaselineSnapshot {
+  label: string
+  device: Device
+  values: Record<MetricId, number>
+  score: number
+}
+
+const baseline = ref<BaselineSnapshot | null>(null)
+
+// Reactive share URL
+const shareUrl = ref('')
+function updateShareUrl() {
+  if (import.meta.client)
+    shareUrl.value = window.location.href
+}
+
+// URL testing
+const urlInput = ref('')
+const fetchLoading = ref(false)
+const fetchError = ref<string | null>(null)
+const testedUrl = ref<string | null>(null)
+const previewSource = ref<'riplh' | 'psi' | null>(null)
+const fetchStartedAt = ref<number>()
+const loadingMessage = ref('Importing metrics from PageSpeed Insights...')
+let activeRequestId = 0
+
+const loadingContainerRef = ref<HTMLElement | ComponentPublicInstance | null>(null)
+const { showFloatingLoader } = useToolFloatingLoader(fetchLoading, loadingContainerRef)
+
+const PSI_METRIC_MAP: Record<string, MetricId> = {
+  fcp: 'FCP',
+  si: 'SI',
+  lcp: 'LCP',
+  tbt: 'TBT',
+  cls: 'CLS',
+}
+
+function pinBaseline(label?: string) {
+  baseline.value = {
+    label: label || testedUrl.value || `${device.value === 'desktop'
+      ? 'Desktop'
+      : 'Mobile'} snapshot`,
+    device: device.value,
+    values: { ...values.value },
+    score: overallScore.value,
+  }
+}
+
+function restoreBaseline() {
+  if (!baseline.value || baseline.value.device !== device.value)
+    return
+  for (const id of Object.keys(baseline.value.values) as MetricId[])
+    setMetricValue(id, baseline.value.values[id])
+}
+
+function clearBaseline() {
+  baseline.value = null
+}
+
+watch(device, (nextDevice) => {
+  if (baseline.value && baseline.value.device !== nextDevice)
+    baseline.value = null
+})
+
+// Sync from URL on mount (supports hash state plus ?url=&device= or ?strategy= auto-import)
 onMounted(() => {
   syncFromHash()
+
+  const queryDevice = readToolQueryValue(route.query.device) || readToolQueryValue(route.query.strategy)
+  if (queryDevice === 'desktop' || queryDevice === 'mobile')
+    device.value = queryDevice
+
+  const queryUrl = readToolQueryValue(route.query.url)
+  if (queryUrl) {
+    urlInput.value = queryUrl
+    void nextTick(() => {
+      fetchFromUrl()
+    })
+  }
+
   updateShareUrl()
   window.addEventListener('hashchange', syncFromHash)
 })
@@ -96,192 +182,495 @@ const metricContributions = computed(() =>
   })),
 )
 
-// Reactive share URL
-const shareUrl = ref('')
-function updateShareUrl() {
-  if (import.meta.client)
-    shareUrl.value = window.location.href
+const currentScorePts = computed(() => Math.round(overallScore.value * 100))
+
+const baselineDeltaPts = computed<number | null>(() => {
+  if (!baseline.value || baseline.value.device !== device.value)
+    return null
+  return currentScorePts.value - Math.round(baseline.value.score * 100)
+})
+
+interface LeverageRecommendation {
+  id: MetricId
+  name: string
+  targetValue: number
+  targetLabel: string
+  currentLabel: string
+  gainPts: number
+  newScorePts: number
+}
+
+const leverageRankings = computed<LeverageRecommendation[]>(() => {
+  const currentPts = currentScorePts.value
+  const currentValues = values.value
+  const currentDevice = device.value
+  const candidates: LeverageRecommendation[] = []
+
+  for (const metric of metrics.value) {
+    const currentVal = currentValues[metric.id]
+    const targetVal = metric.curve.p10
+    if (currentVal <= targetVal)
+      continue
+
+    const simulated = calculateOverallScore(
+      { ...currentValues, [metric.id]: targetVal },
+      currentDevice,
+    )
+    const newScorePts = Math.round(simulated.score * 100)
+    const gainPts = newScorePts - currentPts
+    if (gainPts <= 0)
+      continue
+
+    candidates.push({
+      id: metric.id,
+      name: metric.name,
+      targetValue: targetVal,
+      targetLabel: formatMetricValue(targetVal, metric.unit),
+      currentLabel: formatMetricValue(currentVal, metric.unit),
+      gainPts,
+      newScorePts,
+    })
+  }
+
+  return candidates.sort((a, b) => b.gainPts - a.gainPts)
+})
+
+const topLeverageFix = computed(() => leverageRankings.value[0] ?? null)
+
+function applyLeverageFix(item: LeverageRecommendation) {
+  setMetricValue(item.id, item.targetValue)
 }
 
 function handleMetricUpdate(id: MetricId, value: number) {
   setMetricValue(id, value)
 }
 
-// URL testing
-const urlInput = ref('')
-const fetchLoading = ref(false)
-const fetchError = ref<string | null>(null)
-const testedUrl = ref<string | null>(null)
-const fetchStartedAt = ref<number>()
-const loadingMessage = 'Importing metrics from PageSpeed Insights...'
-
-const loadingContainerRef = ref<HTMLElement | ComponentPublicInstance | null>(null)
-const { showFloatingLoader } = useToolFloatingLoader(fetchLoading, loadingContainerRef)
-
-const PSI_METRIC_MAP: Record<string, MetricId> = {
-  fcp: 'FCP',
-  si: 'SI',
-  lcp: 'LCP',
-  tbt: 'TBT',
-  cls: 'CLS',
+function handleReset() {
+  reset()
+  clearBaseline()
 }
 
 function fetchFromUrl() {
   const url = urlInput.value.trim()
   if (!url || fetchLoading.value)
     return
+
+  const requestId = ++activeRequestId
+  const targetDevice = device.value
   fetchError.value = null
   fetchLoading.value = true
   fetchStartedAt.value = Date.now()
+  loadingMessage.value = 'Fetching fast preview and PageSpeed Insights lab run...'
   testedUrl.value = null
+  previewSource.value = null
 
-  $fetch('/api/tools/pagespeed-insights', {
-    query: { url, strategy: device.value },
+  let psiDone = false
+
+  // Fast HTML preview via riplh so sliders respond in ~1 to 2 seconds while PSI runs.
+  $fetch<RiplhPreviewResponse>('/api/tools/riplh-preview', {
+    query: { url, strategy: targetDevice },
   })
-    .then((result: Record<string, any>) => {
-      for (const metric of result.metrics) {
+    .then((preview) => {
+      if (requestId !== activeRequestId || psiDone || device.value !== targetDevice)
+        return
+      if (preview.metrics.fcp?.value !== undefined)
+        setMetricValue('FCP', preview.metrics.fcp.value)
+      if (preview.metrics.lcp?.value !== undefined)
+        setMetricValue('LCP', preview.metrics.lcp.value)
+      if (preview.needsBrowser.predictedTbtMs > 0)
+        setMetricValue('TBT', preview.needsBrowser.predictedTbtMs)
+      if (preview.clsFloor !== null)
+        setMetricValue('CLS', preview.clsFloor)
+      testedUrl.value = preview.fetchedUrl || preview.url
+      previewSource.value = 'riplh'
+      loadingMessage.value = 'Preview loaded; refining all 5 metrics with PageSpeed Insights...'
+    })
+    .catch((err) => {
+      console.warn('[lighthouse-score-calculator] Fast riplh preview unavailable; waiting for PageSpeed Insights', err)
+    })
+
+  // Authoritative Lighthouse lab run via PageSpeed Insights.
+  $fetch<Record<string, any>>('/api/tools/pagespeed-insights', {
+    query: { url, strategy: targetDevice },
+  })
+    .then((result) => {
+      if (requestId !== activeRequestId)
+        return
+      psiDone = true
+      if (device.value !== targetDevice)
+        return
+      for (const metric of result.metrics || []) {
         const calcId = PSI_METRIC_MAP[metric.id]
-        if (calcId)
+        if (calcId && typeof metric.numericValue === 'number')
           setMetricValue(calcId, metric.numericValue)
       }
       testedUrl.value = result.fetchedUrl || result.url
+      previewSource.value = 'psi'
+      pinBaseline(testedUrl.value || url)
       trackUse()
     })
     .catch((err: any) => {
-      fetchError.value = err?.data?.message || err.message || 'Failed to fetch PageSpeed data'
+      if (requestId !== activeRequestId)
+        return
+      psiDone = true
+      fetchError.value = err?.data?.message || err?.message || 'Failed to fetch PageSpeed Insights data.'
     })
     .finally(() => {
-      fetchLoading.value = false
+      if (requestId === activeRequestId)
+        fetchLoading.value = false
     })
 }
+
+const markdownSummary = computed(() => {
+  const lines = [
+    `### Lighthouse Performance Score Simulation (${device.value === 'desktop'
+      ? 'Desktop'
+      : 'Mobile'})`,
+    '',
+    `- **Performance Score**: ${currentScorePts.value}/100${baselineDeltaPts.value !== null
+      ? ` (${baselineDeltaPts.value >= 0
+        ? '+'
+        : ''}${baselineDeltaPts.value} pts vs baseline)`
+      : ''}`,
+    ...(testedUrl.value
+      ? [`- **Imported URL**: ${testedUrl.value}`]
+      : []),
+    '',
+    '| Metric | Value | Weight | Score | Contribution |',
+    '| --- | --- | --- | --- | --- |',
+  ]
+  for (const m of metrics.value) {
+    const val = formatMetricValue(values.value[m.id], m.unit)
+    const mScore = Math.round((metricScores.value[m.id] || 0) * 100)
+    const contrib = Math.round(m.weight * (metricScores.value[m.id] || 0) * 100)
+    lines.push(`| ${m.id} (${m.name}) | ${val} | ${Math.round(m.weight * 100)}% | ${mScore} | +${contrib} |`)
+  }
+  if (topLeverageFix.value) {
+    lines.push('', `**Highest-leverage next fix**: Improving ${topLeverageFix.value.id} from ${topLeverageFix.value.currentLabel} to ${topLeverageFix.value.targetLabel} adds +${topLeverageFix.value.gainPts} pts (to ${topLeverageFix.value.newScorePts}/100).`)
+  }
+  return lines.join('\n')
+})
+
+const nextLinks: ToolNextLinkItem[] = [
+  {
+    id: 'cwv-checker',
+    label: 'Core Web Vitals Checker',
+    to: '/tools/cwv-checker',
+    icon: 'i-carbon-meter',
+  },
+  {
+    id: 'lcp-finder',
+    label: 'LCP Finder',
+    to: '/tools/lcp-finder',
+    icon: 'i-carbon-image',
+  },
+  {
+    id: 'cls-debugger',
+    label: 'CLS Debugger',
+    to: '/tools/cls-debugger',
+    icon: 'i-carbon-fit-to-screen',
+  },
+  {
+    id: 'ttfb-checker',
+    label: 'TTFB Checker',
+    to: '/tools/ttfb-checker',
+    icon: 'i-carbon-time',
+  },
+  {
+    id: 'lighthouse-report-viewer',
+    label: 'Report Viewer',
+    to: '/tools/lighthouse-report-viewer',
+    icon: 'i-carbon-document-view',
+  },
+]
 </script>
 
 <template>
   <div class="min-h-screen">
     <ToolFloatingLoader :show="fetchLoading && showFloatingLoader" :message="loadingMessage" :started-at="fetchStartedAt" color="emerald" />
 
-    <ToolPageHero title="Lighthouse Performance Score" accent="Calculator" description="See exactly how each metric contributes to your performance score." color="emerald" />
+    <ToolPageHero
+      title="Lighthouse Performance Score"
+      accent="Calculator"
+      description="Model how FCP, Speed Index, LCP, TBT, and CLS affect your Lighthouse Performance score, pin a baseline, and rank your highest-leverage fix."
+      color="emerald"
+    />
 
-    <!-- Calculator -->
-    <section class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-4xl mx-auto">
-        <div class="space-y-6 sm:space-y-8">
-          <!-- URL test -->
-          <div class="p-4 sm:p-6 bg-elevated rounded-xl sm:rounded-2xl border border-default shadow-xs">
-            <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-              <UIcon name="i-carbon-globe" class="w-4 h-4 text-primary" />
-              Import from PageSpeed Insights
-            </h2>
-            <form class="flex flex-col sm:flex-row gap-3" @submit.prevent="fetchFromUrl">
-              <UInput
-                v-model="urlInput"
-                placeholder="Enter URL to fetch real metrics..."
-                size="lg"
-                class="flex-1"
-                icon="i-carbon-link"
-                :disabled="fetchLoading"
-              />
-              <UButton
-                type="submit"
-                :loading="fetchLoading"
-                color="primary"
-                size="lg"
-                class="sm:w-auto"
-              >
-                Fetch Metrics
-              </UButton>
-            </form>
-            <ToolLoadingPill v-if="fetchLoading" ref="loadingContainerRef" :message="loadingMessage" color="emerald" :started-at="fetchStartedAt" expected="Usually 10 to 30 seconds." />
+    <ToolCard icon="i-carbon-calculator" title="Lighthouse Performance Score Calculator" subtitle="Lighthouse v13" color="emerald" max-width="max-w-4xl">
+      <template #header-extra>
+        <div class="ml-auto flex items-center gap-2">
+          <ToolDeviceToggle v-model="device" show-labels :disabled="fetchLoading" />
+          <UButton type="button" variant="ghost" color="neutral" size="xs" class="min-h-11 sm:min-h-8 cursor-pointer" @click="handleReset">
+            Reset
+          </UButton>
+        </div>
+      </template>
 
-            <p v-if="fetchError" class="mt-2 text-xs text-red-500 pl-1">
-              {{ fetchError }}
-            </p>
+      <!-- URL Import -->
+      <div class="p-4 sm:p-6 border-b border-default space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold text-highlighted flex items-center gap-2">
+            <UIcon name="i-carbon-globe" class="w-4 h-4 text-primary" aria-hidden="true" />
+            Import live metrics from a URL
+          </h2>
+          <ToolActionBar
+            :share-url="shareUrl"
+            :markdown="markdownSummary"
+            markdown-label="Copy Markdown"
+          />
+        </div>
 
-            <!-- Tested URL indicator -->
-            <Transition
-              enter-active-class="transition-all duration-300"
-              enter-from-class="opacity-0 -translate-y-1"
-              enter-to-class="opacity-100 translate-y-0"
+        <form class="flex flex-col sm:flex-row gap-3" @submit.prevent="fetchFromUrl">
+          <UInput
+            v-model="urlInput"
+            placeholder="Enter URL to fetch real metrics (e.g., https://example.com)..."
+            size="lg"
+            class="flex-1"
+            icon="i-carbon-link"
+            :disabled="fetchLoading"
+          />
+          <UButton
+            type="submit"
+            :disabled="!urlInput.trim() || fetchLoading"
+            :loading="fetchLoading"
+            color="primary"
+            size="lg"
+            class="sm:w-auto justify-center"
+          >
+            Fetch Metrics
+          </UButton>
+        </form>
+
+        <ToolLoadingPill
+          v-if="fetchLoading"
+          ref="loadingContainerRef"
+          :message="loadingMessage"
+          color="emerald"
+          :started-at="fetchStartedAt"
+          expected="Fast preview in ~2s; full PageSpeed Insights in 10 to 30 seconds."
+          background
+        />
+
+        <!-- Tested URL indicator -->
+        <p v-if="testedUrl && previewSource === 'riplh' && fetchLoading" class="flex items-center gap-1.5 text-xs text-sky-700 dark:text-sky-400">
+          <UIcon name="i-carbon-flash" class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          Fast HTML preview applied for <span class="font-mono font-medium truncate">{{ testedUrl }}</span>; waiting for full PageSpeed Insights metrics.
+        </p>
+        <p v-else-if="testedUrl && !fetchLoading" class="flex items-center gap-1.5 text-xs text-muted">
+          <UIcon name="i-carbon-checkmark-filled" class="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+          Loaded {{ previewSource === 'riplh' ? 'fast preview' : 'PageSpeed Insights metrics' }} from <span class="font-medium text-default truncate">{{ testedUrl }}</span>. Adjust sliders to compare against your baseline.
+        </p>
+      </div>
+
+      <ToolError :error="fetchError" />
+
+      <!-- Gauge & Sliders -->
+      <div class="grid lg:grid-cols-2 gap-0 border-b border-default">
+        <!-- Score Gauge + Baseline Controls -->
+        <div class="p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center gap-4 border-b lg:border-b-0 lg:border-r border-default bg-default/50">
+          <ToolLighthouseGauge
+            :score="overallScore"
+            :metrics="metricContributions"
+          />
+
+          <!-- Baseline Delta & Pin Actions -->
+          <div class="w-full max-w-xs space-y-2.5">
+            <div
+              v-if="baseline && baselineDeltaPts !== null"
+              class="rounded-xl border border-default bg-elevated px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs"
             >
-              <p v-if="testedUrl && !fetchLoading" class="mt-2 flex items-center gap-1.5 text-xs text-muted pl-1">
-                <UIcon name="i-carbon-checkmark-filled" class="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                Loaded from <span class="font-medium text-default truncate">{{ testedUrl }}</span>.
-                <span class="text-muted">Adjust sliders to explore scenarios.</span>
-              </p>
-            </Transition>
-          </div>
-
-          <div class="relative bg-elevated rounded-xl sm:rounded-2xl overflow-hidden shadow-lg ring-1 transition-shadow duration-200" :class="fetchLoading ? 'ring-emerald-500/40' : 'ring-default'">
-            <!-- Device toggle header -->
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-3 border-b border-default">
-              <div class="flex items-center gap-2">
-                <UIcon name="i-carbon-mobile" class="w-4 h-4 text-primary" />
-                <span class="text-sm font-semibold text-highlighted">Lighthouse v13 Scoring</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <ToolDeviceToggle v-model="device" show-labels />
-                <UButton variant="ghost" color="neutral" size="sm" @click="reset()">
-                  Reset
-                </UButton>
-              </div>
-            </div>
-
-            <div class="grid lg:grid-cols-2 gap-0">
-              <!-- Score Gauge -->
-              <div class="p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-default bg-default/50">
-                <ToolLighthouseGauge
-                  :score="overallScore"
-                  :metrics="metricContributions"
-                />
-              </div>
-
-              <!-- Metric Sliders -->
-              <div class="p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-5">
-                <ToolLighthouseMetricSlider
-                  v-for="metric in metrics"
-                  :key="metric.id"
-                  :metric="metric"
-                  :value="values[metric.id]"
-                  :score="metricScores[metric.id]"
-                  :guide-url="metricGuideLinks[metric.id]"
-                  @update:value="(v) => handleMetricUpdate(metric.id, v)"
-                />
-              </div>
-            </div>
-
-            <!-- Score Breakdown Bar -->
-            <div class="px-3 sm:px-4 py-2.5 bg-default/60 border-t border-default">
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
-                <!-- Metric contributions -->
-                <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-1 sm:pb-0">
-                  <div
-                    v-for="metric in metrics"
-                    :key="metric.id"
-                    class="flex items-center gap-1 shrink-0"
-                  >
-                    <span
-                      class="size-2 rounded-full"
-                      :style="{ backgroundColor: metric.color }"
-                    />
-                    <span class="text-[10px] sm:text-xs font-medium text-muted">{{ metric.id }}</span>
-                    <span class="text-[10px] sm:text-xs font-mono font-semibold" :style="{ color: metric.color }">
-                      +{{ Math.round(metric.weight * (metricScores[metric.id] || 0) * 100) }}
-                    </span>
-                  </div>
+              <div class="min-w-0">
+                <div class="text-muted truncate">
+                  Baseline: <span class="font-mono font-semibold text-highlighted">{{ Math.round(baseline.score * 100) }}</span>
                 </div>
-
-                <!-- Total score -->
-                <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-                  <span class="text-[10px] sm:text-xs text-muted">=</span>
-                  <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-elevated border border-default">
-                    <span class="text-sm font-bold tabular-nums">{{ Math.round(overallScore * 100) }}</span>
-                    <span class="text-[10px] sm:text-xs text-muted">/ 100</span>
-                  </div>
+                <div class="text-[11px] text-muted truncate">
+                  {{ baseline.label }}
                 </div>
               </div>
+              <span
+                class="shrink-0 rounded-full px-2.5 py-0.5 font-mono font-bold tabular-nums"
+                :class="baselineDeltaPts > 0
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                  : baselineDeltaPts < 0
+                    ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
+                    : 'bg-muted text-muted'"
+              >
+                {{ baselineDeltaPts > 0 ? `+${baselineDeltaPts}` : baselineDeltaPts }} pts
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <UButton
+                type="button"
+                size="xs"
+                color="neutral"
+                variant="outline"
+                icon="i-carbon-pin"
+                class="min-h-11 sm:min-h-8 cursor-pointer"
+                @click="pinBaseline()"
+              >
+                {{ baseline ? 'Update baseline' : 'Pin as baseline' }}
+              </UButton>
+              <UButton
+                v-if="baseline && baselineDeltaPts !== 0"
+                type="button"
+                size="xs"
+                color="neutral"
+                variant="ghost"
+                icon="i-carbon-undo"
+                class="min-h-11 sm:min-h-8 cursor-pointer"
+                @click="restoreBaseline"
+              >
+                Restore
+              </UButton>
+              <UButton
+                v-if="baseline"
+                type="button"
+                size="xs"
+                color="neutral"
+                variant="ghost"
+                icon="i-carbon-close"
+                class="min-h-11 sm:min-h-8 cursor-pointer"
+                @click="clearBaseline"
+              >
+                Clear
+              </UButton>
             </div>
           </div>
         </div>
+
+        <!-- Metric Sliders -->
+        <div class="p-4 sm:p-5 lg:p-6 space-y-4 sm:space-y-5">
+          <ToolLighthouseMetricSlider
+            v-for="metric in metrics"
+            :key="metric.id"
+            :metric="metric"
+            :value="values[metric.id]"
+            :score="metricScores[metric.id]"
+            :guide-url="metricGuideLinks[metric.id]"
+            @update:value="(v) => handleMetricUpdate(metric.id, v)"
+          />
+        </div>
+      </div>
+
+      <!-- Highest-Leverage Next Fix Ranker -->
+      <div class="p-4 sm:p-6 border-b border-default bg-default/40 space-y-3">
+        <div class="flex items-center gap-2">
+          <UIcon name="i-carbon-chart-line-data" class="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+          <h3 class="text-sm font-semibold text-highlighted">
+            Highest-Leverage Next Fix
+          </h3>
+        </div>
+
+        <template v-if="topLeverageFix">
+          <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/8 p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="space-y-0.5">
+              <p class="text-sm font-semibold text-highlighted">
+                Improving {{ topLeverageFix.id }} to {{ topLeverageFix.targetLabel }} adds
+                <span class="font-mono text-emerald-700 dark:text-emerald-400">+{{ topLeverageFix.gainPts }} pts</span>
+              </p>
+              <p class="text-xs text-muted">
+                Current {{ topLeverageFix.name }}: <span class="font-mono text-highlighted">{{ topLeverageFix.currentLabel }}</span>. Reaching the Good threshold lifts your score to <span class="font-mono font-semibold text-highlighted">{{ topLeverageFix.newScorePts }}/100</span>.
+              </p>
+            </div>
+            <UButton
+              type="button"
+              size="xs"
+              color="primary"
+              variant="soft"
+              class="shrink-0 min-h-11 sm:min-h-8 cursor-pointer"
+              @click="applyLeverageFix(topLeverageFix)"
+            >
+              Preview fix
+            </UButton>
+          </div>
+
+          <div v-if="leverageRankings.length > 1" class="grid sm:grid-cols-2 gap-2">
+            <div
+              v-for="item in leverageRankings.slice(1)"
+              :key="item.id"
+              class="rounded-lg border border-default bg-elevated px-3 py-2 flex items-center justify-between gap-2 text-xs"
+            >
+              <div class="min-w-0">
+                <span class="font-mono font-semibold text-highlighted">{{ item.id }}</span>
+                <span class="text-muted"> to {{ item.targetLabel }}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">+{{ item.gainPts }} pts</span>
+                <button
+                  type="button"
+                  class="text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                  @click="applyLeverageFix(item)"
+                >
+                  Apply
+                </button>
+              </div>
+            </div>
+          </div>
+        </template>
+        <p v-else class="text-xs text-muted">
+          All 5 metrics are already at or better than their Good threshold.
+        </p>
+      </div>
+
+      <!-- Score Breakdown Bar -->
+      <div class="px-3 sm:px-6 py-3 bg-default/60 border-b border-default">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
+          <!-- Metric contributions -->
+          <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-1 sm:pb-0">
+            <div
+              v-for="metric in metrics"
+              :key="metric.id"
+              class="flex items-center gap-1 shrink-0"
+            >
+              <span
+                class="size-2 rounded-full"
+                :style="{ backgroundColor: metric.color }"
+              />
+              <span class="text-[10px] sm:text-xs font-medium text-muted">{{ metric.id }}</span>
+              <span class="text-[10px] sm:text-xs font-mono font-semibold tabular-nums" :style="{ color: metric.color }">
+                +{{ Math.round(metric.weight * (metricScores[metric.id] || 0) * 100) }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Total score -->
+          <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+            <span class="text-[10px] sm:text-xs text-muted">=</span>
+            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-elevated border border-default">
+              <span class="text-sm font-bold font-mono tabular-nums">{{ currentScorePts }}</span>
+              <span class="text-[10px] sm:text-xs text-muted">/ 100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Links & CLI -->
+      <div class="p-4 sm:p-6 space-y-4">
+        <ToolNextLinks
+          current-tool-id="lighthouse-score-calculator"
+          :url="testedUrl || urlInput"
+          :strategy="device"
+          :links="nextLinks"
+        />
+
+        <ToolCliCommand
+          :site="testedUrl || urlInput"
+          label="Measure every page on your site with Unlighthouse"
+          description="Use Unlighthouse CLI to run Lighthouse across all discovered routes instead of simulating one URL."
+        />
+      </div>
+    </ToolCard>
+
+    <!-- Feedback, FAQ & Related Resources -->
+    <section class="px-3 sm:px-6 lg:px-8 pb-16">
+      <div class="max-w-4xl mx-auto">
+        <ToolFeedback
+          tool-id="lighthouse-score-calculator"
+          :ready="true"
+          :has-error="Boolean(fetchError)"
+          :context="{ device, score: currentScorePts, hasTestedUrl: Boolean(testedUrl) }"
+        />
 
         <!-- FAQ -->
         <ToolFaq :faqs="faqs" color="emerald" />
@@ -316,7 +705,7 @@ function fetchFromUrl() {
             >
               <span class="text-sm font-semibold text-highlighted">TTFB Checker</span>
               <p class="text-xs text-muted mt-1 leading-relaxed">
-                Measure server response time with field p75 data, lab timings, and 25-week trends.
+                Measure server response time with field p75 data, live HTTP probes, and 25-week trends.
               </p>
             </NuxtLink>
             <NuxtLink
@@ -330,24 +719,6 @@ function fetchFromUrl() {
             </NuxtLink>
           </div>
         </section>
-
-        <!-- CTAs -->
-        <div class="mt-16 sm:mt-24 p-6 sm:p-10 rounded-2xl bg-elevated border border-default text-center">
-          <h2 class="text-2xl sm:text-3xl font-bold text-highlighted mb-4">
-            Optimize Your Real-World Scores
-          </h2>
-          <p class="text-muted max-w-xl mx-auto mb-8">
-            Lighthouse is a lab test. For production sites, use our free tools to check your real Chrome User Experience data.
-          </p>
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <UButton to="/v1/guide/getting-started/installation" color="neutral" size="md">
-              Try Unlighthouse v1
-            </UButton>
-            <UButton to="/learn-lighthouse/core-web-vitals" variant="outline" color="neutral" size="md">
-              Learn Web Vitals
-            </UButton>
-          </div>
-        </div>
       </div>
     </section>
   </div>

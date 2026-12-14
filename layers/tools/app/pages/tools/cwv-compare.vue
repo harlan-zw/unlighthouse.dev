@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import type { CWVCompareResponse, SiteComparison } from '../../../server/api/tools/cwv-compare.post'
+import type { CruxTrendSeries } from '../../components/ToolCruxTrendChart.vue'
+import type { MetricKey } from '../../utils/crux'
 import { useUrlSearchParams, watchDebounced } from '@vueuse/core'
+import {
+  cwvMetrics,
+  formatCruxMetricValue,
+  getMetricRating,
+  metricDefinitions,
+  ratingColors,
+} from '../../utils/crux'
 
 definePageMeta({
   breadcrumb: {
@@ -28,7 +37,7 @@ const faqs = [
   },
   {
     question: 'Can I share this comparison?',
-    answer: 'Yes. The URL query parameters update as you enter sites and switch devices. Copy the URL to share the same comparison.',
+    answer: 'Yes. The URL query parameters update as you enter sites and switch devices. Copy the share link or copy the Markdown table for a pull request or report.',
   },
 ]
 
@@ -43,6 +52,7 @@ const { trackUse } = useToolTracking('cwv-compare')
 const params = useUrlSearchParams<Record<string, string | undefined>>('history')
 
 const DOMAIN_RE = /^(?:https?:\/\/)?(?:www\.)?([^/]+)/i
+const cruxCompareMetrics: MetricKey[] = ['lcp', 'cls', 'inp', 'fcp', 'ttfb']
 
 const urls = ref<string[]>(['', ''])
 const formFactor = ref<FormFactor>('PHONE')
@@ -66,9 +76,10 @@ onMounted(() => {
     const parsed = sitesParam.split(',').map(s => s.trim()).filter(Boolean)
     if (parsed.length >= 2) {
       urls.value = parsed.slice(0, 4)
-      while (urls.value.length < 2)
-        urls.value.push('')
       compare()
+    }
+    else if (parsed.length === 1) {
+      urls.value = [parsed[0]!, '']
     }
   }
 })
@@ -98,6 +109,10 @@ function addUrl() {
 function removeUrl(index: number) {
   if (urls.value.length > 2)
     urls.value.splice(index, 1)
+}
+
+function loadSampleComparison() {
+  urls.value = ['nuxt.com', 'astro.build', 'nextjs.org']
 }
 
 function compare() {
@@ -138,120 +153,120 @@ function isWinner(comp: SiteComparison, metric: MetricKey): boolean {
   return result.value?.winners[metric] === comp.url
 }
 
-// Overall winner considers Core Web Vitals pass rate and combined metric performance.
 function isOverallWinner(comp: SiteComparison): boolean {
   return result.value?.winners.overall === comp.url
 }
 
 const siteColors = [
   {
-    stroke: 'rgb(245 158 11)',
-    fill: 'rgba(245, 158, 11, 0.15)',
+    stroke: '#F59E0B',
     class: 'text-amber-500',
     bg: 'bg-amber-500',
   },
   {
-    stroke: 'rgb(14 165 233)',
-    fill: 'rgba(14, 165, 233, 0.15)',
+    stroke: '#0EA5E9',
     class: 'text-sky-500',
     bg: 'bg-sky-500',
   },
   {
-    stroke: 'rgb(244 63 94)',
-    fill: 'rgba(244, 63, 94, 0.15)',
+    stroke: '#F43F5E',
     class: 'text-rose-500',
     bg: 'bg-rose-500',
   },
   {
-    stroke: 'rgb(16 185 129)',
-    fill: 'rgba(16, 185, 129, 0.15)',
+    stroke: '#10B981',
     class: 'text-emerald-500',
     bg: 'bg-emerald-500',
   },
 ]
 
-// Chart data for trend comparison
-const trendChartData = computed(() => {
+const selectedTrendDef = computed(() => metricDefinitions[selectedTrendMetric.value])
+
+const trendSeries = computed<CruxTrendSeries[]>(() => {
   if (!result.value)
-    return null
+    return []
 
   const metric = selectedTrendMetric.value
-  const def = metricDefinitions[metric]
   const p75Key = `${metric}75` as const
 
-  // Collect all dates and values
-  const sitesWithHistory = result.value.comparisons.filter(c => c.history?.length)
+  const sitesWithHistory = result.value.comparisons
+    .map((site, idx) => ({ site, idx }))
+    .filter(({ site }) => Boolean(site.history?.length))
+
   if (!sitesWithHistory.length)
-    return null
+    return []
 
-  // Find common date range
-  const allDates = new Set<string>()
-  sitesWithHistory.forEach((site) => {
-    site.history?.forEach(h => allDates.add(h.date))
-  })
-  const sortedDates = [...allDates].sort()
-
-  if (sortedDates.length < 2)
-    return null
-
-  // Get max value across all sites
-  let maxValue = def.poor * 1.2
-  sitesWithHistory.forEach((site) => {
-    site.history?.forEach((h: any) => {
-      const val = h[p75Key]
-      if (val && val > maxValue)
-        maxValue = val * 1.1
-    })
-  })
-
-  // Build series for each site
-  const series = sitesWithHistory.map((site, idx) => {
-    const values = sortedDates.map((date) => {
-      const entry = site.history?.find(h => h.date === date) as any
-      return entry?.[p75Key] || null
-    })
-
-    const points = sortedDates.map((date, i) => {
-      const val = values[i]
+  const series: CruxTrendSeries[] = sitesWithHistory.map(({ site, idx }) => {
+    const points = (site.history ?? []).map((entry) => {
+      const raw = (entry as unknown as Record<string, number | undefined>)[p75Key]
+      const value = typeof raw === 'number' && Number.isFinite(raw)
+        ? (metric === 'cls'
+            ? raw
+            : (raw > 0
+                ? raw
+                : null))
+        : null
       return {
-        x: (i / (sortedDates.length - 1)) * 100,
-        y: val !== null
-          ? 100 - ((val - 0) / (maxValue - 0)) * 100
-          : null,
-        value: val,
-        date,
+        date: entry.date,
+        value,
       }
-    }).filter(p => p.y !== null)
-
+    })
     return {
-      url: site.url,
-      color: siteColors[idx % siteColors.length],
+      label: getDomain(site.url),
+      color: siteColors[idx % siteColors.length]!.stroke,
       points,
-      path: points.length >= 2
-        ? points.map((p, i) => `${i === 0
-            ? 'M'
-            : 'L'} ${p.x} ${p.y}`).join(' ')
-        : '',
     }
   })
 
-  const goodY = 100 - ((def.good - 0) / (maxValue - 0)) * 100
-  const poorY = 100 - ((def.poor - 0) / (maxValue - 0)) * 100
-
-  return {
-    series,
-    dates: sortedDates,
-    maxValue,
-    goodY,
-    poorY,
-    def,
-  }
+  return series.some(s => s.points.some(p => p.value !== null))
+    ? series
+    : []
 })
 
-function formatChartDate(date: string) {
-  const d = new Date(date)
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-}
+const trendExportFilename = computed(() => {
+  return `cwv-compare-${selectedTrendMetric.value}-${deviceToggle.value}.csv`
+})
+
+const markdownComparisonTable = computed(() => {
+  const snapshot = result.value
+  if (!snapshot)
+    return ''
+
+  const period = snapshot.collectionPeriod
+    ? `${formatCollectionDate(snapshot.collectionPeriod.start)} to ${formatCollectionDate(snapshot.collectionPeriod.end)}`
+    : 'Last 28 days'
+
+  const lines = [
+    `### Core Web Vitals Comparison (${deviceToggle.value === 'desktop'
+      ? 'Desktop'
+      : 'Mobile'}, Origin CrUX p75)`,
+    `Collection period: ${period}`,
+    '',
+    '| Site | Assessment | Good CWV | LCP | INP | CLS | FCP | TTFB |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+  ]
+
+  for (const comp of snapshot.comparisons) {
+    const domain = getDomain(comp.url)
+    const winnerMark = isOverallWinner(comp)
+      ? ' (Leader)'
+      : ''
+    if (!comp.hasData) {
+      lines.push(`| ${domain} | Unavailable | 0/0 | - | - | - | - | - |`)
+      continue
+    }
+    const assessment = comp.assessment._tag
+    const goodCount = `${comp.cwvScore}/${comp.assessment.measuredMetricCount}`
+    const lcp = formatCruxMetricValue('lcp', getMetricValue(comp, 'lcp'))
+    const inp = formatCruxMetricValue('inp', getMetricValue(comp, 'inp'))
+    const cls = formatCruxMetricValue('cls', getMetricValue(comp, 'cls'))
+    const fcp = formatCruxMetricValue('fcp', getMetricValue(comp, 'fcp'))
+    const ttfb = formatCruxMetricValue('ttfb', getMetricValue(comp, 'ttfb'))
+    lines.push(`| ${domain}${winnerMark} | ${assessment} | ${goodCount} | ${lcp} | ${inp} | ${cls} | ${fcp} | ${ttfb} |`)
+  }
+
+  return lines.join('\n')
+})
 
 function formatCollectionDate(date: string) {
   const d = new Date(date)
@@ -276,6 +291,18 @@ function getBarWidth(comp: SiteComparison, metric: MetricKey): number {
   // Scale: 0 = 0%, poor threshold = 80%, max = 100%
   const maxDisplay = def.poor * 1.5
   return Math.min(100, (value / maxDisplay) * 100)
+}
+
+function cwvCheckerRouteFor(siteUrl: string) {
+  return {
+    path: '/tools/cwv-checker',
+    query: {
+      url: siteUrl,
+      strategy: deviceToggle.value === 'desktop'
+        ? 'desktop'
+        : 'mobile',
+    },
+  }
 }
 
 const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
@@ -324,6 +351,21 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
       <!-- Input Section -->
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-4" @submit.prevent="compare">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-muted">Enter 2 to 4 domains to compare</span>
+            <UButton
+              type="button"
+              size="xs"
+              variant="ghost"
+              color="neutral"
+              class="min-h-11 sm:min-h-8 cursor-pointer"
+              :disabled="loading"
+              @click="loadSampleComparison"
+            >
+              Load sample comparison
+            </UButton>
+          </div>
+
           <!-- URL Inputs -->
           <div class="space-y-3">
             <div
@@ -406,6 +448,20 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
 
       <!-- Results -->
       <div v-if="result && !loading" class="p-4 sm:p-6 space-y-8">
+        <!-- Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div v-if="result.collectionPeriod" class="text-xs font-mono text-muted">
+            <UIcon name="i-carbon-calendar" class="w-3.5 h-3.5 inline mr-1" aria-hidden="true" />
+            {{ formatCollectionDate(result.collectionPeriod.start) }} to {{ formatCollectionDate(result.collectionPeriod.end) }}
+          </div>
+          <ToolActionBar
+            :markdown="markdownComparisonTable"
+            markdown-label="Copy Markdown table"
+            :json-data="result"
+            json-filename="cwv-compare.json"
+          />
+        </div>
+
         <!-- Overall Winner Banner -->
         <div
           v-if="result.winners.overall"
@@ -416,7 +472,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
               <UIcon name="i-carbon-trophy-filled" class="w-7 h-7 text-amber-700 dark:text-amber-400 shrink-0" aria-hidden="true" />
               <div>
                 <div class="text-xs font-mono text-muted">
-                  Overall winner
+                  Overall leader
                 </div>
                 <div class="text-xl sm:text-2xl font-bold text-highlighted">
                   {{ getDomain(result.winners.overall) }}
@@ -426,27 +482,21 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
             <div class="flex items-center gap-2">
               <template v-for="comp in result.comparisons.filter(c => c.url === result!.winners.overall)" :key="comp.url">
                 <div class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-800 dark:text-amber-300 text-sm font-mono font-semibold tabular-nums">
-                  Good Core Web Vitals: {{ comp.cwvScore }} of {{ comp.assessment.measuredMetricCount }}
+                  Good Core Web Vitals metrics: {{ comp.cwvScore }} of {{ comp.assessment.measuredMetricCount }}
                 </div>
               </template>
             </div>
           </div>
         </div>
 
-        <!-- Collection Period -->
-        <div v-if="result.collectionPeriod" class="text-center text-xs text-muted">
-          <UIcon name="i-carbon-calendar" class="w-3.5 h-3.5 inline mr-1" />
-          Data from {{ formatCollectionDate(result.collectionPeriod.start) }} to {{ formatCollectionDate(result.collectionPeriod.end) }}
-        </div>
-
         <!-- CWV Metric Comparisons -->
         <div class="space-y-6">
           <div class="flex items-center gap-2">
-            <UIcon name="i-carbon-flash" class="w-5 h-5 text-orange-500" />
+            <UIcon name="i-carbon-flash" class="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             <h3 class="text-lg font-bold text-highlighted">
               Core Web Vitals
             </h3>
-            <span class="text-xs text-muted font-medium">(P75 values)</span>
+            <span class="text-xs text-muted font-medium">(p75 values)</span>
           </div>
 
           <div
@@ -522,8 +572,14 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                         </div>
 
                         <!-- No data -->
-                        <div v-else class="absolute inset-0 flex items-center justify-center text-xs text-muted">
-                          No data
+                        <div v-else class="absolute inset-0 flex items-center justify-center gap-2 text-xs text-muted">
+                          <span>Field data unavailable</span>
+                          <NuxtLink
+                            :to="cwvCheckerRouteFor(comp.url)"
+                            class="font-medium text-primary hover:underline"
+                          >
+                            Run lab test →
+                          </NuxtLink>
                         </div>
                       </div>
                     </div>
@@ -538,23 +594,23 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                     </div>
                   </div>
 
-                  <!-- Histogram under bar -->
+                  <!-- Field histogram under bar -->
                   <div v-if="getMetricHistogram(comp, metric)" class="ml-9 sm:ml-[4.5rem] mt-1 flex items-center gap-2">
                     <div class="flex-1 h-1.5 rounded-full overflow-hidden flex">
                       <div
-                        class="bg-emerald-400"
+                        class="bg-emerald-500"
                         :style="{ width: `${getMetricHistogram(comp, metric)!.good}%` }"
                       />
                       <div
-                        class="bg-amber-400"
+                        class="bg-amber-500"
                         :style="{ width: `${getMetricHistogram(comp, metric)!.needsImprovement}%` }"
                       />
                       <div
-                        class="bg-red-400"
+                        class="bg-rose-500"
                         :style="{ width: `${getMetricHistogram(comp, metric)!.poor}%` }"
                       />
                     </div>
-                    <span class="text-[10px] text-muted w-14 text-right">{{ getMetricHistogram(comp, metric)!.good }}% good</span>
+                    <span class="text-[10px] font-mono tabular-nums text-muted w-14 text-right">{{ getMetricHistogram(comp, metric)!.good }}% good</span>
                   </div>
                 </div>
               </div>
@@ -565,7 +621,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
         <!-- Supporting Metrics -->
         <div class="space-y-4">
           <div class="flex items-center gap-2">
-            <UIcon name="i-carbon-chemistry" class="w-5 h-5 text-muted" />
+            <UIcon name="i-carbon-chemistry" class="w-5 h-5 text-muted" aria-hidden="true" />
             <h3 class="text-lg font-bold text-highlighted">
               Supporting Metrics
             </h3>
@@ -619,17 +675,17 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
         </div>
 
         <!-- Trend Comparison Chart -->
-        <div v-if="trendChartData" class="space-y-4">
+        <div v-if="trendSeries.length > 0" class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="flex items-center gap-2">
-              <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-primary" />
+              <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-primary" aria-hidden="true" />
               <h3 class="text-lg font-bold text-highlighted">
-                Trend Comparison
+                25-Week Trend Comparison
               </h3>
             </div>
             <div class="flex gap-1 overflow-x-auto pb-1 sm:pb-0 -mx-1 px-1">
               <button
-                v-for="m in allMetrics"
+                v-for="m in cruxCompareMetrics"
                 :key="m"
                 type="button"
                 class="min-h-11 sm:min-h-8 px-3 rounded-lg text-xs font-mono font-semibold transition-colors whitespace-nowrap cursor-pointer"
@@ -643,71 +699,13 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
             </div>
           </div>
 
-          <div class="relative bg-muted/60 rounded-xl p-4 border border-default">
-            <!-- Y-axis labels -->
-            <div class="absolute left-2 top-4 bottom-12 flex flex-col justify-between text-[10px] text-muted font-mono">
-              <span>{{ selectedTrendMetric === 'cls' ? trendChartData.maxValue.toFixed(2) : Math.round(trendChartData.maxValue) }}</span>
-              <span>{{ selectedTrendMetric === 'cls' ? trendChartData.def.poor.toFixed(2) : trendChartData.def.poor }}</span>
-              <span>{{ selectedTrendMetric === 'cls' ? trendChartData.def.good.toFixed(2) : trendChartData.def.good }}</span>
-              <span>0</span>
-            </div>
-
-            <!-- Chart -->
-            <div class="ml-10 mr-2">
-              <svg class="w-full h-52" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <!-- Good zone -->
-                <rect x="0" :y="trendChartData.goodY" width="100" :height="100 - trendChartData.goodY" fill="rgb(16 185 129 / 0.08)" />
-                <!-- NI zone -->
-                <rect x="0" :y="trendChartData.poorY" width="100" :height="trendChartData.goodY - trendChartData.poorY" fill="rgb(245 158 11 / 0.08)" />
-                <!-- Poor zone -->
-                <rect x="0" y="0" width="100" :height="trendChartData.poorY" fill="rgb(239 68 68 / 0.05)" />
-
-                <!-- Threshold lines -->
-                <line x1="0" :y1="trendChartData.goodY" x2="100" :y2="trendChartData.goodY" stroke="rgb(16 185 129)" stroke-width="0.3" stroke-dasharray="2,2" />
-                <line x1="0" :y1="trendChartData.poorY" x2="100" :y2="trendChartData.poorY" stroke="rgb(239 68 68)" stroke-width="0.3" stroke-dasharray="2,2" />
-
-                <!-- Site lines -->
-                <template v-for="series in trendChartData.series" :key="series.url">
-                  <path
-                    v-if="series.path"
-                    :d="series.path"
-                    fill="none"
-                    :stroke="series.color?.stroke"
-                    stroke-width="0.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                  <g v-for="(point, i) in series.points" :key="i">
-                    <circle
-                      :cx="point.x"
-                      :cy="point.y!"
-                      r="0.8"
-                      :fill="series.color?.stroke"
-                    />
-                  </g>
-                </template>
-              </svg>
-
-              <!-- X-axis labels -->
-              <div class="flex justify-between mt-2 text-[10px] text-muted font-mono">
-                <span>{{ formatChartDate(trendChartData.dates[0] || '') }}</span>
-                <span v-if="trendChartData.dates.length > 10">{{ formatChartDate(trendChartData.dates[Math.floor(trendChartData.dates.length / 2)] || '') }}</span>
-                <span>{{ formatChartDate(trendChartData.dates[trendChartData.dates.length - 1] || '') }}</span>
-              </div>
-            </div>
-
-            <!-- Legend -->
-            <div class="flex flex-wrap items-center justify-center gap-4 mt-4">
-              <div
-                v-for="series in trendChartData.series"
-                :key="series.url"
-                class="flex items-center gap-2"
-              >
-                <div class="w-4 h-1 rounded" :style="{ backgroundColor: series.color?.stroke }" />
-                <span class="text-xs text-muted">{{ getDomain(series.url) }}</span>
-              </div>
-            </div>
-          </div>
+          <ToolCruxTrendChart
+            :series="trendSeries"
+            :unit="selectedTrendMetric === 'cls' ? 'score' : 'ms'"
+            :thresholds="{ good: selectedTrendDef.good, poor: selectedTrendDef.poor }"
+            :metric-label="`${selectedTrendDef.abbr} (${selectedTrendDef.name})`"
+            :export-filename="trendExportFilename"
+          />
         </div>
 
         <!-- Summary Cards -->
@@ -761,54 +759,39 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
               <div
                 class="text-center py-2 rounded-lg text-sm font-bold"
                 :class="comp.assessment._tag === 'Unavailable' ? 'bg-muted text-muted' : comp.assessment._tag === 'Passed'
-                  ? 'bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
-                  : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'"
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'"
               >
                 {{ comp.assessment._tag === 'Unavailable' ? 'Core Web Vitals assessment unavailable' : comp.assessment._tag === 'Passed' ? 'Core Web Vitals assessment: Passed' : 'Core Web Vitals assessment: Failed' }}
               </div>
             </div>
-            <div v-else class="text-center py-4 text-sm text-muted">
-              No CrUX data
-            </div>
-          </div>
-        </div>
-
-        <!-- Upsell -->
-        <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
-          <div class="flex items-start gap-3">
-            <UIcon name="i-carbon-search" class="w-5 h-5 text-muted shrink-0 mt-0.5" aria-hidden="true" />
-            <div class="flex-1">
-              <h3 class="font-semibold text-highlighted">
-                Go deeper with full-site audits
-              </h3>
-              <p class="text-sm text-muted mt-1">
-                Compare performance across all pages on each site with Unlighthouse CLI:
+            <div v-else class="text-center py-4 space-y-2.5">
+              <p class="text-sm font-medium text-highlighted">
+                Field data unavailable
               </p>
-              <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
-                npx unlighthouse@beta --site {{ urls.filter(u => u.trim())[0] || 'example.com' }}
-              </div>
-              <div class="flex gap-2 mt-4">
-                <UButton
-                  to="/guide/getting-started/installation"
-                  color="primary"
-                  size="sm"
-                >
-                  Scan Entire Site (Free)
-                </UButton>
-                <UButton
-                  to="/integrations/ci"
-                  variant="outline"
-                  size="sm"
-                >
-                  Automate Audits in CI
-                </UButton>
-              </div>
+              <p class="text-xs text-muted">
+                Insufficient Chrome traffic in CrUX for this origin.
+              </p>
+              <UButton
+                :to="cwvCheckerRouteFor(comp.url)"
+                size="xs"
+                variant="outline"
+                color="neutral"
+                trailing-icon="i-carbon-arrow-right"
+                class="min-h-11 sm:min-h-8"
+              >
+                Inspect lab metrics
+              </UButton>
             </div>
           </div>
         </div>
 
-        <!-- Feedback -->
-        <ToolFeedback tool-id="cwv-compare" :ready="!!result" :context="{ urls: urls.filter(u => u.trim()), formFactor }" />
+        <!-- CLI Command -->
+        <ToolCliCommand
+          :site="urls.filter(u => u.trim())[0] || undefined"
+          label="Go deeper with site-wide Lighthouse scans"
+          description="Compare performance across every route on each site with Unlighthouse CLI."
+        />
       </div>
 
       <!-- Empty state -->
@@ -820,10 +803,17 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
       />
     </ToolCard>
 
-    <!-- Guidance & FAQ Section -->
+    <!-- Feedback, Guidance & FAQ Section -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
       <div class="max-w-5xl mx-auto">
-        <div class="mt-4 rounded-xl border border-default bg-elevated p-6 space-y-5">
+        <ToolFeedback
+          tool-id="cwv-compare"
+          :ready="!!result"
+          :has-error="Boolean(error)"
+          :context="{ urls: urls.filter(u => u.trim()), formFactor }"
+        />
+
+        <div class="mt-6 rounded-xl border border-default bg-elevated p-6 space-y-5">
           <div>
             <h2 class="text-lg font-semibold text-highlighted mb-2">
               How to read CrUX site comparisons
