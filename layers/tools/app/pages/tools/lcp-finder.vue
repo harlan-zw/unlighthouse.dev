@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
-import { usePreferredReducedMotion } from '@vueuse/core'
+import type { RiplhPreviewResponse } from '~~/shared/riplh-preview'
+import { useClipboard, usePreferredReducedMotion } from '@vueuse/core'
+import { extractSrcFromSnippet } from '~~/shared/riplh-preview'
+import { createRunGate } from '~~/shared/run-gate'
 
 definePageMeta({
   breadcrumb: {
@@ -49,8 +52,12 @@ const { loading, error, result, startedAt, run: runBg } = useToolBackgroundReque
   title: 'LCP Finder',
   path: '/tools/lcp-finder',
 })
+const preview = ref<RiplhPreviewResponse | null>(null)
+const previewGate = createRunGate()
 const screenshotRef = ref<HTMLElement | null>(null)
 const loadingContainerRef = ref<HTMLElement | ComponentPublicInstance | null>(null)
+const toast = useToast()
+const { copy: copySnippet, copied: snippetCopied } = useClipboard({ copiedDuring: 2000 })
 
 const { showFloatingLoader } = useToolFloatingLoader(loading, loadingContainerRef)
 
@@ -300,6 +307,19 @@ function analyze() {
   if (!urlInput.value.trim() || loading.value)
     return
 
+  preview.value = null
+  const run = previewGate.begin()
+  $fetch<RiplhPreviewResponse>('/api/tools/riplh-preview', {
+    query: { url: urlInput.value, strategy: strategy.value },
+  })
+    .then((data) => {
+      if (!result.value && previewGate.isCurrent(run))
+        preview.value = data
+    })
+    .catch((err) => {
+      console.warn('[lcp-finder] Fast riplh preview failed; waiting on Lighthouse', err)
+    })
+
   runBg(
     () => $fetch<LcpResult>('/api/tools/lcp', {
       query: { url: urlInput.value, strategy: strategy.value },
@@ -308,6 +328,143 @@ function analyze() {
     () => trackUse(),
   )
 }
+
+const activeUrl = computed(() => result.value?.url || preview.value?.url || '')
+const activeFramework = computed(() => result.value?.framework ?? preview.value?.framework ?? null)
+
+const lcpImageSrc = computed(() => {
+  if (result.value) {
+    const fullEl = result.value.element
+    if (fullEl?.type !== 'image')
+      return null
+    const previewSrc = preview.value?.lcp.element?.type === 'image'
+      ? preview.value.lcp.element.src
+      : null
+    return extractSrcFromSnippet(fullEl.snippet) || previewSrc || null
+  }
+  const previewEl = preview.value?.lcp.element
+  if (previewEl?.type === 'image') {
+    return previewEl.src || extractSrcFromSnippet(previewEl.snippet) || null
+  }
+  return null
+})
+
+const preloadSnippet = computed(() => {
+  const src = lcpImageSrc.value
+  if (!src)
+    return null
+  const fw = activeFramework.value
+  if (fw === 'nuxt') {
+    return {
+      label: 'Nuxt preload snippet',
+      code: `<NuxtImg src="${src}" preload fetchpriority="high" />`,
+    }
+  }
+  if (fw === 'next') {
+    return {
+      label: 'Next.js priority image snippet',
+      code: `<Image src="${src}" priority width={1200} height={630} alt="" />`,
+    }
+  }
+  return {
+    label: 'HTML preload snippet',
+    code: `<link rel="preload" as="image" href="${src}" fetchpriority="high">`,
+  }
+})
+
+async function handleCopyPreloadSnippet() {
+  if (!preloadSnippet.value)
+    return
+  try {
+    await copySnippet(preloadSnippet.value.code)
+  }
+  catch (err) {
+    console.warn('[lcp-finder] Failed to copy preload snippet', err)
+    toast.add({
+      title: 'Could not copy snippet',
+      description: 'Select and copy the snippet manually.',
+      color: 'error',
+    })
+  }
+}
+
+function isTtfbPhase(id: string) {
+  return id === 'timeToFirstByte' || id === 'ttfb'
+}
+
+const nextToolLinks = [
+  {
+    id: 'ttfb-checker',
+    label: 'TTFB Checker',
+    to: '/tools/ttfb-checker',
+    icon: 'i-carbon-time',
+  },
+  {
+    id: 'cls',
+    label: 'CLS Debugger',
+    to: '/tools/cls-debugger',
+    icon: 'i-carbon-fit-to-screen',
+  },
+  {
+    id: 'inp',
+    label: 'INP Analyzer',
+    to: '/tools/inp-analyzer',
+    icon: 'i-carbon-touch-interaction',
+  },
+  {
+    id: 'pagespeed-insights',
+    label: 'PageSpeed Report',
+    to: '/tools/pagespeed-insights-performance',
+    icon: 'i-carbon-chart-bar',
+  },
+  {
+    id: 'page-size',
+    label: 'Page Size Checker',
+    to: '/tools/page-size',
+    icon: 'i-carbon-meter',
+  },
+]
+
+const reportMarkdown = computed(() => {
+  if (result.value) {
+    const lines = [
+      `# LCP Analysis: ${result.value.fetchedUrl}`,
+      '',
+      `- Strategy: ${result.value.strategy}`,
+      `- LCP: ${result.value.lcp.displayValue} (score ${Math.round(result.value.lcp.score)}/100)`,
+      ...(result.value.element
+        ? [`- Element: <${result.value.element.tagName}> (${result.value.element.type})`, `- Selector: ${result.value.element.selector || 'N/A'}`]
+        : []),
+    ]
+    if (result.value.phases.length) {
+      lines.push('', '## LCP Phases')
+      for (const phase of result.value.phases)
+        lines.push(`- ${phase.label}: ${formatMs(phase.duration)}`)
+    }
+    if (preloadSnippet.value)
+      lines.push('', `## ${preloadSnippet.value.label}`, '```html', preloadSnippet.value.code, '```')
+    return lines.join('\n')
+  }
+  if (preview.value) {
+    return [
+      `# LCP Fast Preview (riplh): ${preview.value.fetchedUrl}`,
+      '',
+      `- Strategy: ${preview.value.strategy}`,
+      ...(preview.value.lcp.displayValue
+        ? [`- Estimated LCP: ${preview.value.lcp.displayValue}`]
+        : []),
+      ...(preview.value.metrics.ttfb
+        ? [`- TTFB: ${preview.value.metrics.ttfb.displayValue}`]
+        : []),
+      ...(preview.value.lcp.element
+        ? [`- Candidate: <${preview.value.lcp.element.tagName}> (${preview.value.lcp.element.type})`]
+        : []),
+    ].join('\n')
+  }
+  return ''
+})
+
+const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
 
 // Calculate position on threshold bar (0-100%)
 const thresholdPosition = computed(() => {
@@ -334,6 +491,8 @@ interface LcpInsight {
   icon: string
   title: string
   description: string
+  linkTo?: { path: string, query: Record<string, string> }
+  linkLabel?: string
 }
 
 const insights = computed<LcpInsight[]>(() => {
@@ -348,11 +507,11 @@ const insights = computed<LcpInsight[]>(() => {
   const framework = result.value.framework
   const opportunities = result.value.opportunities || []
 
-  // Find the biggest bottleneck phase
-  const renderDelay = phases.find(p => p.id === 'renderDelay')?.duration || 0
-  const ttfb = phases.find(p => p.id === 'ttfb')?.duration || 0
-  const loadDelay = phases.find(p => p.id === 'loadDelay')?.duration || 0
-  const loadTime = phases.find(p => p.id === 'loadTime')?.duration || 0
+  // Find the biggest bottleneck phase (handles both Lighthouse subpart IDs and short IDs)
+  const renderDelay = phases.find(p => p.id === 'elementRenderDelay' || p.id === 'renderDelay')?.duration || 0
+  const ttfb = phases.find(p => p.id === 'timeToFirstByte' || p.id === 'ttfb')?.duration || 0
+  const loadDelay = phases.find(p => p.id === 'resourceLoadDelay' || p.id === 'loadDelay')?.duration || 0
+  const loadTime = phases.find(p => p.id === 'resourceLoadDuration' || p.id === 'loadTime')?.duration || 0
 
   // Check for JS-related opportunities
   const hasJsOpportunity = opportunities.some(o => o.id === 'unused-javascript' || o.id === 'render-blocking-resources')
@@ -364,7 +523,7 @@ const insights = computed<LcpInsight[]>(() => {
         type: 'positive',
         icon: 'i-carbon-checkmark-outline',
         title: 'Text LCP is optimal',
-        description: 'Text elements typically have the fastest LCP since they don\'t require external resources. Your page is well optimized.',
+        description: 'Text elements typically have the fastest LCP since they do not require external resources. Your page is well optimized.',
       })
     }
     else if (lcpScore >= 50) {
@@ -380,7 +539,7 @@ const insights = computed<LcpInsight[]>(() => {
         type: 'warning',
         icon: 'i-carbon-warning-alt',
         title: 'Text LCP is slow',
-        description: 'Despite being text (which is good), your LCP is delayed. Check if JavaScript is blocking the initial render or if custom fonts are causing delays.',
+        description: 'Despite being text, your LCP is delayed. Check if JavaScript is blocking the initial render or if custom fonts are causing delays.',
       })
     }
 
@@ -391,8 +550,8 @@ const insights = computed<LcpInsight[]>(() => {
         icon: 'i-carbon-time',
         title: `${formatMs(renderDelay)} render delay`,
         description: framework === 'nuxt'
-          ? 'For Nuxt: ensure you\'re using SSR (not SPA mode), add @nuxt/fonts module for automatic font optimization, and use font-display: optional for fastest text paint.'
-          : 'This is usually caused by render-blocking JavaScript (framework hydration), custom fonts loading, or CSS blocking paint. Consider font-display: optional and reducing JS bundle size.',
+          ? 'For Nuxt: ensure you use SSR, add @nuxt/fonts for automatic font optimization, and use font-display: optional for fastest text paint.'
+          : 'This is usually caused by render-blocking JavaScript, custom fonts loading, or CSS blocking paint. Consider font-display: optional and reducing JS bundle size.',
       })
     }
 
@@ -456,6 +615,11 @@ const insights = computed<LcpInsight[]>(() => {
       icon: 'i-carbon-bare-metal-server',
       title: `Slow server response (${formatMs(ttfb)})`,
       description: 'Time to First Byte is high. Consider server-side caching, a CDN, or optimizing your server response time.',
+      linkTo: {
+        path: '/tools/ttfb-checker',
+        query: { url: result.value.url },
+      },
+      linkLabel: 'Inspect TTFB',
     })
   }
 
@@ -500,6 +664,7 @@ const insights = computed<LcpInsight[]>(() => {
             <UButton
               type="submit"
               size="lg"
+              :loading="loading"
               :disabled="!urlInput.trim() || loading"
               color="primary"
               class="flex-1 sm:flex-none"
@@ -511,13 +676,189 @@ const insights = computed<LcpInsight[]>(() => {
         </form>
       </div>
 
-      <ToolLoadingPill v-if="loading" ref="loadingContainerRef" :message="loadingMessage" color="emerald" :started-at="startedAt" expected="Usually 10 to 30 seconds." background />
+      <ToolLoadingPill v-if="loading" ref="loadingContainerRef" :message="loadingMessage" color="emerald" :started-at="startedAt" expected="Fast preview in ~1s; full screenshot and audit in 10 to 30s." background />
 
       <!-- Error -->
       <ToolError :error="error" />
 
+      <!-- Stage 1 Fast riplh Preview -->
+      <div v-if="preview && !result" class="p-4 sm:p-6 space-y-6">
+        <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/8 p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sm font-medium text-emerald-800 dark:text-emerald-300">
+              <UIcon name="i-carbon-flash" class="size-4 shrink-0" aria-hidden="true" />
+              <span v-if="error">Showing fast SSR preview (riplh). Full Lighthouse audit failed, so screenshot and discovery checks are unavailable.</span>
+              <span v-else>Fast SSR preview (riplh). Waiting for Lighthouse screenshot, bounding box, and discovery checklist.</span>
+            </div>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+              Stage 1 preview
+            </span>
+          </div>
+          <p v-if="preview.needsBrowser.emptySpaShell" class="text-xs text-amber-700 dark:text-amber-400">
+            Empty SPA shell detected in initial HTML. Wait for the full Chrome audit for the rendered LCP element.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-4">
+            <div
+              v-if="preview.lcp.score !== null"
+              class="w-14 h-14 rounded-full flex items-center justify-center text-[#07080A] font-mono tabular-nums text-xl font-bold shrink-0"
+              :class="getScoreBg(preview.lcp.score)"
+            >
+              {{ Math.round(preview.lcp.score) }}
+            </div>
+            <div>
+              <div class="text-2xl font-bold font-mono tabular-nums" :class="preview.lcp.score !== null ? getScoreColor(preview.lcp.score) : 'text-highlighted'">
+                {{ preview.lcp.displayValue || 'Estimating...' }}
+              </div>
+              <div class="text-xs text-muted">
+                Estimated Largest Contentful Paint
+                <template v-if="preview.metrics.ttfb">
+                  · TTFB {{ preview.metrics.ttfb.displayValue }}
+                  <NuxtLink
+                    v-if="preview.metrics.ttfb.value > 600"
+                    :to="{ path: '/tools/ttfb-checker', query: { url: preview.url } }"
+                    class="text-primary hover:underline ml-1"
+                  >
+                    Inspect TTFB
+                  </NuxtLink>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <ToolActionBar
+            :markdown="reportMarkdown"
+            :json-data="exportPayload"
+            json-filename="lcp-preview.json"
+          />
+        </div>
+
+        <!-- Candidate Element -->
+        <div v-if="preview.lcp.element" class="p-4 rounded-xl border border-default bg-muted/40 space-y-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-1.5 py-0.5 text-[10px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 rounded">
+              {{ preview.lcp.element.type }}
+            </span>
+            <code class="text-xs text-muted">&lt;{{ preview.lcp.element.tagName }}&gt;</code>
+            <span class="text-xs text-muted">SSR LCP candidate</span>
+          </div>
+          <p class="text-sm font-mono text-default break-all line-clamp-3">
+            {{ preview.lcp.element.snippet }}
+          </p>
+          <code v-if="preview.lcp.element.selector" class="block text-[11px] text-primary truncate">
+            {{ preview.lcp.element.selector }}
+          </code>
+        </div>
+
+        <!-- Auto-generated Preload Snippet (Preview) -->
+        <div v-if="preloadSnippet" class="rounded-xl border border-emerald-500/30 bg-elevated p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sm font-semibold text-highlighted">
+              <UIcon name="i-carbon-code" class="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <span>{{ preloadSnippet.label }}</span>
+            </div>
+            <UButton
+              type="button"
+              size="xs"
+              color="neutral"
+              variant="soft"
+              class="cursor-pointer"
+              :icon="snippetCopied ? 'i-carbon-checkmark' : 'i-carbon-copy'"
+              @click="handleCopyPreloadSnippet"
+            >
+              {{ snippetCopied ? 'Copied' : 'Copy fix' }}
+            </UButton>
+          </div>
+          <pre class="p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-xs text-emerald-400 overflow-x-auto"><code>{{ preloadSnippet.code }}</code></pre>
+        </div>
+
+        <!-- Preview Phases -->
+        <div v-if="preview.lcp.phases.length" class="rounded-xl border border-default overflow-hidden">
+          <div class="px-4 py-3 bg-default border-b border-default flex items-center gap-2">
+            <UIcon name="i-carbon-time" class="w-4 h-4 text-primary" />
+            <span class="text-sm font-semibold">Estimated Time Breakdown</span>
+          </div>
+          <div class="p-4 space-y-2">
+            <div
+              v-for="(phase, idx) in preview.lcp.phases"
+              :key="phase.id"
+              class="flex items-center justify-between text-xs gap-2"
+            >
+              <div class="flex items-center gap-2">
+                <span
+                  :class="[idx === 0 ? 'bg-sky-500' : idx === 1 ? 'bg-amber-500' : idx === 2 ? 'bg-emerald-500' : 'bg-rose-500']"
+                  class="w-2.5 h-2.5 rounded-full"
+                />
+                <span class="text-muted">{{ phase.label }}</span>
+                <NuxtLink
+                  v-if="isTtfbPhase(phase.id) && phase.duration > 600"
+                  :to="{ path: '/tools/ttfb-checker', query: { url: preview.url } }"
+                  class="text-primary hover:underline font-medium"
+                >
+                  Inspect TTFB
+                </NuxtLink>
+              </div>
+              <span class="font-mono font-medium tabular-nums">{{ formatMs(phase.duration) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CrUX Field Data (queries submitted preview URL) -->
+        <ToolCruxFieldDataCard
+          metric="lcp"
+          :url="activeUrl"
+          :form-factor="strategy === 'mobile' ? 'PHONE' : 'DESKTOP'"
+        />
+
+        <!-- Preview Opportunities -->
+        <div v-if="preview.opportunities.length">
+          <div class="flex items-center gap-2 mb-3">
+            <UIcon name="i-carbon-idea" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
+            <span class="text-sm font-semibold">Early Opportunities</span>
+          </div>
+          <div class="space-y-2">
+            <div
+              v-for="opp in preview.opportunities"
+              :key="opp.id"
+              class="p-3 rounded-lg border border-default bg-muted/40"
+            >
+              <p class="text-sm font-medium text-highlighted">
+                {{ opp.title }}
+              </p>
+              <p v-if="opp.displayValue" class="text-xs text-muted mt-1">
+                {{ opp.displayValue }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <ToolNextLinks
+          :url="activeUrl"
+          :strategy="strategy"
+          current-tool-id="lcp"
+          :links="nextToolLinks"
+        />
+
+        <ToolCliCommand
+          :site="preview.fetchedUrl"
+          description="Audit LCP across every route on your site with one command."
+        />
+      </div>
+
       <!-- Results -->
-      <div v-if="result" class="p-4 sm:p-6">
+      <div v-if="result" class="p-4 sm:p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs font-mono text-muted truncate max-w-md">
+            {{ result.fetchedUrl }}
+          </div>
+          <ToolActionBar
+            :markdown="reportMarkdown"
+            :json-data="exportPayload"
+            json-filename="lcp-report.json"
+          />
+        </div>
         <!-- Hero: Screenshot + LCP Info side by side -->
         <div v-if="result.screenshot && result.element?.boundingRect" class="flex flex-col sm:flex-row gap-4 mb-6">
           <!-- Screenshot -->
@@ -594,7 +935,7 @@ const insights = computed<LcpInsight[]>(() => {
                   <code class="text-xs text-muted">&lt;{{ result.element.tagName }}&gt;</code>
                   <span
                     v-if="result.framework" class="px-1.5 py-0.5 text-[10px] font-medium rounded flex items-center gap-1" :class="{
-                      'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300': result.framework === 'nuxt',
+                      'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300': result.framework === 'nuxt',
                       'bg-muted text-default': result.framework === 'next',
                       'bg-amber-500/15 text-amber-700 dark:text-amber-300': result.framework === 'vite',
                     }"
@@ -618,30 +959,30 @@ const insights = computed<LcpInsight[]>(() => {
                 <div class="flex items-center gap-2 text-xs">
                   <UIcon
                     :name="result.discovery.eagerlyLoaded ? 'i-carbon-checkmark-outline' : 'i-carbon-close-outline'"
-                    :class="result.discovery.eagerlyLoaded ? 'text-green-500' : 'text-red-500'"
+                    :class="result.discovery.eagerlyLoaded ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'"
                     class="w-4 h-4"
                   />
-                  <span :class="result.discovery.eagerlyLoaded ? 'text-muted' : 'text-red-600 dark:text-red-400'">
+                  <span :class="result.discovery.eagerlyLoaded ? 'text-muted' : 'text-rose-700 dark:text-rose-400'">
                     {{ result.discovery.eagerlyLoaded ? 'Not lazy loaded' : 'Remove loading="lazy"' }}
                   </span>
                 </div>
                 <div class="flex items-center gap-2 text-xs">
                   <UIcon
                     :name="result.discovery.requestDiscoverable ? 'i-carbon-checkmark-outline' : 'i-carbon-close-outline'"
-                    :class="result.discovery.requestDiscoverable ? 'text-green-500' : 'text-red-500'"
+                    :class="result.discovery.requestDiscoverable ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'"
                     class="w-4 h-4"
                   />
-                  <span :class="result.discovery.requestDiscoverable ? 'text-muted' : 'text-red-600 dark:text-red-400'">
+                  <span :class="result.discovery.requestDiscoverable ? 'text-muted' : 'text-rose-700 dark:text-rose-400'">
                     {{ result.discovery.requestDiscoverable ? 'Discoverable in HTML' : 'Add preload' }}
                   </span>
                 </div>
                 <div class="flex items-center gap-2 text-xs">
                   <UIcon
                     :name="result.discovery.priorityHinted ? 'i-carbon-checkmark-outline' : 'i-carbon-close-outline'"
-                    :class="result.discovery.priorityHinted ? 'text-green-500' : 'text-orange-500'"
+                    :class="result.discovery.priorityHinted ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'"
                     class="w-4 h-4"
                   />
-                  <span :class="result.discovery.priorityHinted ? 'text-muted' : 'text-orange-600 dark:text-orange-400'">
+                  <span :class="result.discovery.priorityHinted ? 'text-muted' : 'text-amber-700 dark:text-amber-400'">
                     {{ result.discovery.priorityHinted ? 'Has fetchpriority="high"' : 'Add fetchpriority="high"' }}
                   </span>
                 </div>
@@ -650,8 +991,30 @@ const insights = computed<LcpInsight[]>(() => {
           </div>
         </div>
 
+        <!-- Auto-generated Preload Snippet -->
+        <div v-if="preloadSnippet" class="rounded-xl border border-emerald-500/30 bg-elevated p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sm font-semibold text-highlighted">
+              <UIcon name="i-carbon-code" class="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <span>{{ preloadSnippet.label }}</span>
+            </div>
+            <UButton
+              type="button"
+              size="xs"
+              color="neutral"
+              variant="soft"
+              class="cursor-pointer"
+              :icon="snippetCopied ? 'i-carbon-checkmark' : 'i-carbon-copy'"
+              @click="handleCopyPreloadSnippet"
+            >
+              {{ snippetCopied ? 'Copied' : 'Copy fix' }}
+            </UButton>
+          </div>
+          <pre class="p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-xs text-emerald-400 overflow-x-auto"><code>{{ preloadSnippet.code }}</code></pre>
+        </div>
+
         <!-- Insights Section -->
-        <div v-if="insights.length" class="mb-6">
+        <div v-if="insights.length">
           <div class="flex items-center gap-2 mb-3">
             <UIcon name="i-carbon-idea" class="w-4 h-4 text-primary" />
             <span class="text-sm font-semibold">Insights</span>
@@ -662,9 +1025,9 @@ const insights = computed<LcpInsight[]>(() => {
               :key="idx"
               class="p-3 rounded-lg border"
               :class="{
-                'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800': insight.type === 'positive',
-                'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800': insight.type === 'info',
-                'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800': insight.type === 'warning',
+                'bg-emerald-500/8 border-emerald-500/30': insight.type === 'positive',
+                'bg-sky-500/8 border-sky-500/30': insight.type === 'info',
+                'bg-amber-500/8 border-amber-500/30': insight.type === 'warning',
               }"
             >
               <div class="flex items-start gap-3">
@@ -672,18 +1035,18 @@ const insights = computed<LcpInsight[]>(() => {
                   :name="insight.icon"
                   class="w-5 h-5 shrink-0 mt-0.5"
                   :class="{
-                    'text-green-500': insight.type === 'positive',
-                    'text-blue-500': insight.type === 'info',
-                    'text-orange-500': insight.type === 'warning',
+                    'text-emerald-600 dark:text-emerald-400': insight.type === 'positive',
+                    'text-sky-600 dark:text-sky-400': insight.type === 'info',
+                    'text-amber-600 dark:text-amber-400': insight.type === 'warning',
                   }"
                 />
-                <div>
+                <div class="min-w-0 flex-1">
                   <p
                     class="text-sm font-medium"
                     :class="{
-                      'text-green-800 dark:text-green-200': insight.type === 'positive',
-                      'text-blue-800 dark:text-blue-200': insight.type === 'info',
-                      'text-orange-800 dark:text-orange-200': insight.type === 'warning',
+                      'text-emerald-800 dark:text-emerald-300': insight.type === 'positive',
+                      'text-sky-800 dark:text-sky-300': insight.type === 'info',
+                      'text-amber-800 dark:text-amber-300': insight.type === 'warning',
                     }"
                   >
                     {{ insight.title }}
@@ -691,6 +1054,14 @@ const insights = computed<LcpInsight[]>(() => {
                   <p class="text-xs text-muted mt-0.5">
                     {{ insight.description }}
                   </p>
+                  <NuxtLink
+                    v-if="insight.linkTo && insight.linkLabel"
+                    :to="insight.linkTo"
+                    class="inline-flex items-center gap-1 mt-1.5 text-xs font-medium text-primary hover:underline"
+                  >
+                    {{ insight.linkLabel }}
+                    <UIcon name="i-carbon-arrow-right" class="size-3.5" aria-hidden="true" />
+                  </NuxtLink>
                 </div>
               </div>
             </div>
@@ -698,10 +1069,10 @@ const insights = computed<LcpInsight[]>(() => {
         </div>
 
         <!-- CrUX Field Data -->
-        <div class="mb-6">
+        <div>
           <ToolCruxFieldDataCard
             metric="lcp"
-            :url="urlInput"
+            :url="activeUrl"
             :form-factor="strategy === 'mobile' ? 'PHONE' : 'DESKTOP'"
             :lab-value="result.lcp.value"
             :lab-display-value="result.lcp.displayValue"
@@ -719,9 +1090,9 @@ const insights = computed<LcpInsight[]>(() => {
               </div>
               <div class="relative">
                 <div class="flex h-3 rounded-full overflow-hidden shadow-inner">
-                  <div class="flex-[2.5] bg-gradient-to-r from-green-400 to-green-500" />
-                  <div class="flex-[1.5] bg-gradient-to-r from-orange-400 to-orange-500" />
-                  <div class="flex-[2] bg-gradient-to-r from-red-400 to-red-500" />
+                  <div class="flex-[2.5] bg-emerald-500" />
+                  <div class="flex-[1.5] bg-amber-500" />
+                  <div class="flex-[2] bg-rose-500" />
                 </div>
                 <!-- Position indicator -->
                 <div
@@ -730,23 +1101,23 @@ const insights = computed<LcpInsight[]>(() => {
                 >
                   <div class="flex flex-col items-center">
                     <div
-                      class="w-4 h-4 rounded-full border-2 border-white dark:border-gray-800 shadow-md flex items-center justify-center"
+                      class="w-4 h-4 rounded-full border-2 border-[var(--ui-bg)] shadow-md flex items-center justify-center"
                       :class="{
-                        'bg-green-500': result.lcp.score >= 90,
-                        'bg-orange-500': result.lcp.score >= 50 && result.lcp.score < 90,
-                        'bg-red-500': result.lcp.score < 50,
+                        'bg-emerald-500': result.lcp.score >= 90,
+                        'bg-amber-500': result.lcp.score >= 50 && result.lcp.score < 90,
+                        'bg-rose-500': result.lcp.score < 50,
                       }"
                     />
                     <div class="w-0.5 h-2 bg-accented" />
-                    <span class="text-[10px] font-bold tabular-nums mt-0.5">{{ result.lcp.displayValue }}</span>
+                    <span class="text-[10px] font-mono font-bold tabular-nums mt-0.5">{{ result.lcp.displayValue }}</span>
                   </div>
                 </div>
               </div>
-              <div class="flex justify-between mt-6 text-[10px] text-muted">
+              <div class="flex justify-between mt-6 text-[10px] font-mono text-muted">
                 <span>0s</span>
-                <span class="text-green-600 font-medium">≤2.5s Good</span>
-                <span class="text-orange-500">4.0s</span>
-                <span class="text-red-500">Poor</span>
+                <span class="text-emerald-700 dark:text-emerald-400 font-medium">≤2.5s Good</span>
+                <span class="text-amber-700 dark:text-amber-400">4.0s</span>
+                <span class="text-rose-700 dark:text-rose-400">Poor</span>
               </div>
             </div>
 
@@ -764,7 +1135,7 @@ const insights = computed<LcpInsight[]>(() => {
                   <div
                     v-for="(phase, idx) in result.phases"
                     :key="phase.id"
-                    :style="{ width: `${(phase.duration / result.lcp.value) * 100}%` }"
+                    :style="{ width: `${result.lcp.value > 0 ? (phase.duration / result.lcp.value) * 100 : 0}%` }"
                     :class="[
                       idx === 0 ? 'bg-sky-500' : idx === 1 ? 'bg-amber-500' : idx === 2 ? 'bg-emerald-500' : 'bg-rose-500',
                     ]"
@@ -776,7 +1147,7 @@ const insights = computed<LcpInsight[]>(() => {
                   <div
                     v-for="(phase, idx) in result.phases"
                     :key="phase.id"
-                    class="flex items-center justify-between text-xs"
+                    class="flex items-center justify-between text-xs gap-2"
                   >
                     <div class="flex items-center gap-2">
                       <span
@@ -786,8 +1157,15 @@ const insights = computed<LcpInsight[]>(() => {
                         class="w-2.5 h-2.5 rounded-full"
                       />
                       <span class="text-muted">{{ phase.label }}</span>
+                      <NuxtLink
+                        v-if="isTtfbPhase(phase.id) && phase.duration > 600"
+                        :to="{ path: '/tools/ttfb-checker', query: { url: result.url } }"
+                        class="text-primary hover:underline font-medium"
+                      >
+                        Check TTFB
+                      </NuxtLink>
                     </div>
-                    <span class="font-medium tabular-nums">{{ formatMs(phase.duration) }}</span>
+                    <span class="font-mono font-medium tabular-nums">{{ formatMs(phase.duration) }}</span>
                   </div>
                 </div>
               </div>
@@ -797,12 +1175,12 @@ const insights = computed<LcpInsight[]>(() => {
           <!-- Right: Opportunities -->
           <div>
             <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-carbon-idea" class="w-4 h-4 text-orange-500" />
+              <UIcon name="i-carbon-idea" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
               <span class="text-sm font-semibold">Opportunities</span>
             </div>
 
             <div v-if="result.opportunities.length === 0" class="text-center py-8 rounded-xl border border-default bg-muted/40">
-              <UIcon name="i-carbon-checkmark-outline" class="w-8 h-8 text-green-500 mx-auto mb-2" />
+              <UIcon name="i-carbon-checkmark-outline" class="w-8 h-8 text-emerald-600 dark:text-emerald-400 mx-auto mb-2" />
               <p class="text-sm text-muted">
                 No major opportunities found.
               </p>
@@ -819,14 +1197,14 @@ const insights = computed<LcpInsight[]>(() => {
                 :initial="{ opacity: 0, x: -10 }"
                 :animate="{ opacity: 1, x: 0 }"
                 :transition="{ duration: 0.2, delay: idx * 0.05 }"
-                class="p-3 rounded-lg border border-default hover:border-orange-300 dark:hover:border-orange-800 transition-colors"
+                class="p-3 rounded-lg border border-default hover:border-amber-500/40 transition-colors"
               >
                 <div class="flex items-start gap-3">
                   <div
                     v-if="opp.savings?.ms"
-                    class="shrink-0 px-2 py-1 rounded-md bg-orange-100 dark:bg-orange-900/30 border border-orange-200 dark:border-orange-800/50"
+                    class="shrink-0 px-2 py-1 rounded-md bg-amber-500/12 border border-amber-500/30"
                   >
-                    <span class="text-sm font-bold text-orange-700 dark:text-orange-300 tabular-nums">
+                    <span class="text-sm font-mono font-bold text-amber-700 dark:text-amber-300 tabular-nums">
                       -{{ formatMs(opp.savings.ms) }}
                     </span>
                   </div>
@@ -844,31 +1222,33 @@ const insights = computed<LcpInsight[]>(() => {
           </div>
         </div>
 
-        <!-- CTA Banner -->
-        <div class="mt-6 p-3 sm:p-4 rounded-xl bg-default border border-default">
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="text-center sm:text-left">
-              <p class="text-sm font-medium text-highlighted">
-                Want the full performance report?
-              </p>
-              <p class="text-xs text-muted">
-                See all Core Web Vitals and optimization opportunities
-              </p>
-            </div>
-            <UButton :to="`/tools/pagespeed-insights-performance?url=${encodeURIComponent(urlInput)}`" size="sm" class="w-full sm:w-auto">
-              View Full Report
-            </UButton>
-          </div>
-        </div>
+        <ToolNextLinks
+          :url="activeUrl"
+          :strategy="strategy"
+          current-tool-id="lcp"
+          :links="nextToolLinks"
+        />
 
-        <!-- Feedback -->
-        <ToolFeedback tool-id="lcp" :ready="!!result" :context="{ url: urlInput, strategy }" />
+        <ToolCliCommand
+          :site="result.fetchedUrl"
+          description="Check LCP across every route on your site locally or in CI."
+        />
       </div>
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-image" message="Enter a URL to find the LCP element" />
+
+      <!-- Feedback -->
+      <div v-if="result || preview || error" class="px-4 sm:px-6 pb-6">
+        <ToolFeedback
+          tool-id="lcp"
+          :ready="Boolean(result || preview)"
+          :has-error="Boolean(error)"
+          :context="{ url: activeUrl, strategy }"
+        />
+      </div>
+      <ToolEmptyState v-if="!result && !preview && !loading && !error" icon="i-carbon-image" message="Enter a URL to find the LCP element" />
     </ToolCard>
 
     <!-- Educational Content -->
-    <section v-if="!result" class="px-3 sm:px-6 lg:px-8">
+    <section v-if="!result && !preview" class="px-3 sm:px-6 lg:px-8">
       <div class="max-w-6xl mx-auto">
         <!-- LCP Phases Breakdown - Interactive Waterfall -->
         <div class="mb-12 relative overflow-hidden rounded-2xl bg-elevated border border-default">
@@ -1023,7 +1403,7 @@ const insights = computed<LcpInsight[]>(() => {
                         <!-- Phase indicator -->
                         <div
                           v-if="currentAnimationPhase && currentAnimationPhase !== 'complete'"
-                          class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#07080A]/80 text-[#F2EFE8]"
+                          class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#07080A]/80 text-[var(--ul-chalk)]"
                         >
                           {{ currentAnimationPhase === 'ttfb' ? 'Waiting...' : currentAnimationPhase === 'loadDelay' ? 'Discovering...' : currentAnimationPhase === 'loadDuration' ? 'Loading...' : 'Rendering...' }}
                         </div>
@@ -1063,7 +1443,7 @@ const insights = computed<LcpInsight[]>(() => {
 
                     <!-- Current phase label -->
                     <div class="absolute bottom-0 inset-x-0 bg-[#07080A]/90 px-2 py-1">
-                      <p class="text-[10px] text-center font-mono font-medium text-[#F2EFE8] truncate">
+                      <p class="text-[10px] text-center font-mono font-medium text-[var(--ul-chalk)] truncate">
                         {{ currentAnimationPhase === null ? 'Click Play to start'
                           : currentAnimationPhase === 'ttfb' ? 'Waiting for server...'
                             : currentAnimationPhase === 'loadDelay' ? 'Discovering LCP element...'
@@ -1221,7 +1601,7 @@ const insights = computed<LcpInsight[]>(() => {
       </div>
     </section>
 
-    <ToolFloatingLoader :show="showFloatingLoader" :message="loadingMessage" :started-at="startedAt" color="emerald" />
+    <ToolFloatingLoader :show="loading && showFloatingLoader" :message="loadingMessage" :started-at="startedAt" color="emerald" />
   </div>
 </template>
 
