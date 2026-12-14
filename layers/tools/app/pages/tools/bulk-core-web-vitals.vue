@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { BulkCwvMetric, BulkCwvResponse, BulkCwvRow } from '../../../server/api/tools/bulk-cwv.post'
+import { watchDebounced } from '@vueuse/core'
 import { serializeCsv } from '../../utils/csv'
+import { readToolQueryValue, replaceToolQuery } from '../../utils/tool-url'
 
 definePageMeta({
   breadcrumb: {
@@ -30,7 +32,7 @@ const faqs = [
 
 useToolSeo({
   title: 'Bulk Core Web Vitals Checker: CrUX Field Data for Up to 10 URLs',
-  description: 'Check Chrome UX Report (CrUX) LCP, INP, and CLS field data for up to 10 URLs. See URL versus origin scope and export CSV or JSON.',
+  description: 'Check Chrome UX Report (CrUX) LCP, INP, and CLS field data for up to 10 URLs. See field histograms, URL versus origin scope, and export CSV or JSON.',
   keywords: [
     'bulk core web vitals',
     'bulk core web vitals checker',
@@ -40,24 +42,64 @@ useToolSeo({
 })
 
 const { trackUse } = useToolTracking('bulk-core-web-vitals')
+const route = useRoute()
+const router = useRouter()
 
 const urlInput = ref('')
 const device = ref<'mobile' | 'desktop'>('mobile')
 const loading = ref(false)
+const startedAt = ref<number>()
 const error = ref<string | null>(null)
 const result = ref<BulkCwvResponse | null>(null)
 const sortColumn = ref<'url' | 'lcp' | 'inp' | 'cls'>('lcp')
 const sortDirection = ref<'asc' | 'desc'>('desc')
 
-const parsedCount = computed(() => {
-  const unique = new Set(
-    urlInput.value
-      .split(/\r?\n/)
-      .map(u => u.trim())
-      .filter(Boolean),
-  )
-  return Math.min(unique.size, 10)
+function parseUrlsList(raw: string): string[] {
+  return [
+    ...new Set(
+      raw
+        .split(/[\r\n,]+/)
+        .map(u => u.trim())
+        .filter(Boolean),
+    ),
+  ].slice(0, 10)
+}
+
+function syncQueryParam(key: string, value: string, defaultValue?: string) {
+  void replaceToolQuery(router, key, value, defaultValue).catch((err) => {
+    console.error('[bulk-core-web-vitals] Failed to sync query parameter', err)
+  })
+}
+
+onMounted(() => {
+  const deviceParam = readToolQueryValue(route.query.device)
+  if (deviceParam === 'desktop' || deviceParam === 'mobile')
+    device.value = deviceParam
+
+  const urlsParam = readToolQueryValue(route.query.urls)
+  if (urlsParam) {
+    const parsed = parseUrlsList(urlsParam)
+    if (parsed.length > 0) {
+      urlInput.value = parsed.join('\n')
+      void runCheck()
+    }
+  }
 })
+
+watchDebounced(
+  urlInput,
+  (val) => {
+    const list = parseUrlsList(val)
+    syncQueryParam('urls', list.join(','))
+  },
+  { debounce: 500 },
+)
+
+watch(device, (val) => {
+  syncQueryParam('device', val, 'mobile')
+})
+
+const parsedCount = computed(() => parseUrlsList(urlInput.value).length)
 
 const sortedRows = computed<BulkCwvRow[]>(() => {
   if (!result.value)
@@ -110,11 +152,7 @@ async function pasteFromClipboard() {
 }
 
 async function runCheck() {
-  const urls = urlInput.value
-    .split(/\r?\n/)
-    .map(u => u.trim())
-    .filter(Boolean)
-    .slice(0, 10)
+  const urls = parseUrlsList(urlInput.value)
 
   if (urls.length === 0) {
     error.value = 'Enter at least one URL.'
@@ -122,6 +160,7 @@ async function runCheck() {
   }
 
   loading.value = true
+  startedAt.value = Date.now()
   error.value = null
   try {
     const formFactor = device.value === 'desktop'
@@ -171,19 +210,15 @@ function formatHostPath(raw: string): string {
   return raw.replace(/^https?:\/\//, '').replace(/\/$/, '')
 }
 
-function downloadFile(content: string, filename: string, mimeType: string) {
-  const blob = new Blob([content], { type: mimeType })
-  const href = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = href
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(href)
+function histogramTitle(metric: BulkCwvMetric): string {
+  return `${metric.histogram.good}% good, ${metric.histogram.needsImprovement}% needs improvement, ${metric.histogram.poor}% poor`
 }
 
-function exportCsv() {
+const firstResultSite = computed(() => result.value?.results[0]?.url || parseUrlsList(urlInput.value)[0] || undefined)
+
+const csvContent = computed(() => {
   if (!result.value)
-    return
+    return ''
   const header = [
     'URL',
     'Scope',
@@ -194,10 +229,13 @@ function exportCsv() {
     'Measured Core Web Vitals metrics',
     'LCP p75 (ms)',
     'LCP Rating',
+    'LCP Good %',
     'INP p75 (ms)',
     'INP Rating',
+    'INP Good %',
     'CLS p75',
     'CLS Rating',
+    'CLS Good %',
   ]
   const rows = result.value.results.map(r => [
     r.url,
@@ -217,11 +255,17 @@ function exportCsv() {
     r.lcp
       ? ratingLabel(r.lcp.rating)
       : '',
+    r.lcp
+      ? String(r.lcp.histogram.good)
+      : '',
     r.inp
       ? String(r.inp.p75)
       : '',
     r.inp
       ? ratingLabel(r.inp.rating)
+      : '',
+    r.inp
+      ? String(r.inp.histogram.good)
       : '',
     r.cls
       ? String(r.cls.p75)
@@ -229,20 +273,47 @@ function exportCsv() {
     r.cls
       ? ratingLabel(r.cls.rating)
       : '',
+    r.cls
+      ? String(r.cls.histogram.good)
+      : '',
   ])
-  const csv = serializeCsv(header, rows)
-  downloadFile(csv, `bulk-core-web-vitals-${result.value.device}.csv`, 'text/csv;charset=utf-8')
-}
+  return serializeCsv(header, rows)
+})
 
-function exportJson() {
-  if (!result.value)
-    return
-  downloadFile(
-    JSON.stringify(result.value, null, 2),
-    `bulk-core-web-vitals-${result.value.device}.json`,
-    'application/json',
-  )
-}
+const markdownSummary = computed(() => {
+  const snapshot = result.value
+  if (!snapshot)
+    return ''
+  const lines = [
+    `### Bulk Core Web Vitals (${snapshot.device === 'desktop'
+      ? 'Desktop'
+      : 'Mobile'}, CrUX p75)`,
+    ...(snapshot.collectionPeriod
+      ? [`Collection period: ${snapshot.collectionPeriod.start} to ${snapshot.collectionPeriod.end}`]
+      : []),
+    '',
+    '| URL | Scope | Assessment | LCP | INP | CLS |',
+    '| --- | --- | --- | --- | --- | --- |',
+  ]
+  for (const row of snapshot.results) {
+    const scope = row.scope === 'url'
+      ? 'URL'
+      : row.scope === 'origin'
+        ? 'Origin'
+        : 'Unavailable'
+    const lcp = row.lcp
+      ? `${row.lcp.displayValue} (${row.lcp.histogram.good}% good)`
+      : 'Unavailable'
+    const inp = row.inp
+      ? `${row.inp.displayValue} (${row.inp.histogram.good}% good)`
+      : 'Unavailable'
+    const cls = row.cls
+      ? `${row.cls.displayValue} (${row.cls.histogram.good}% good)`
+      : 'Unavailable'
+    lines.push(`| ${formatHostPath(row.url)} | ${scope} | ${row.assessment._tag} | ${lcp} | ${inp} | ${cls} |`)
+  }
+  return lines.join('\n')
+})
 </script>
 
 <template>
@@ -268,7 +339,7 @@ function exportJson() {
                 variant="ghost"
                 color="neutral"
                 icon="i-carbon-paste"
-                class="min-h-11"
+                class="min-h-11 sm:min-h-8"
                 :disabled="loading"
                 @click="pasteFromClipboard"
               >
@@ -279,7 +350,7 @@ function exportJson() {
                 size="sm"
                 variant="ghost"
                 color="neutral"
-                class="min-h-11"
+                class="min-h-11 sm:min-h-8"
                 :disabled="loading"
                 @click="loadSampleUrls"
               >
@@ -320,18 +391,36 @@ function exportJson() {
         </form>
       </div>
 
+      <ToolLoadingPill
+        v-if="loading"
+        message="Checking CrUX field data..."
+        color="emerald"
+        :started-at="startedAt"
+        expected="Usually under 5 seconds."
+      />
+
       <ToolError :error="error" />
 
-      <div v-if="result" class="divide-y divide-default">
+      <div v-if="result && !loading" class="divide-y divide-default">
         <!-- Source + Summary Strip -->
         <div class="p-4 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-            <span class="font-mono">
-              Chrome UX Report (CrUX) · {{ result.device === 'desktop' ? 'Desktop' : 'Mobile' }} · p75 field data
-            </span>
-            <span v-if="result.collectionPeriod" class="font-mono tabular-nums">
-              {{ result.collectionPeriod.start }} to {{ result.collectionPeriod.end }}
-            </span>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+              <span class="font-mono">
+                Chrome UX Report (CrUX) · {{ result.device === 'desktop' ? 'Desktop' : 'Mobile' }} · p75 field data
+              </span>
+              <span v-if="result.collectionPeriod" class="font-mono tabular-nums">
+                · {{ result.collectionPeriod.start }} to {{ result.collectionPeriod.end }}
+              </span>
+            </div>
+            <ToolActionBar
+              :markdown="markdownSummary"
+              markdown-label="Copy Markdown table"
+              :json-data="result"
+              :json-filename="`bulk-core-web-vitals-${result.device}.json`"
+              :csv-content="csvContent"
+              :csv-filename="`bulk-core-web-vitals-${result.device}.csv`"
+            />
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -398,7 +487,7 @@ function exportJson() {
                 <th class="py-3 px-4">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 hover:text-highlighted min-h-8"
+                    class="inline-flex items-center gap-1 hover:text-highlighted min-h-8 cursor-pointer"
                     @click="toggleSort('url')"
                   >
                     URL &amp; Scope
@@ -415,7 +504,7 @@ function exportJson() {
                 <th class="py-3 px-4">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 hover:text-highlighted min-h-8"
+                    class="inline-flex items-center gap-1 hover:text-highlighted min-h-8 cursor-pointer"
                     @click="toggleSort('lcp')"
                   >
                     LCP p75
@@ -429,7 +518,7 @@ function exportJson() {
                 <th class="py-3 px-4">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 hover:text-highlighted min-h-8"
+                    class="inline-flex items-center gap-1 hover:text-highlighted min-h-8 cursor-pointer"
                     @click="toggleSort('inp')"
                   >
                     INP p75
@@ -443,7 +532,7 @@ function exportJson() {
                 <th class="py-3 px-4">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 hover:text-highlighted min-h-8"
+                    class="inline-flex items-center gap-1 hover:text-highlighted min-h-8 cursor-pointer"
                     @click="toggleSort('cls')"
                   >
                     CLS p75
@@ -491,6 +580,22 @@ function exportJson() {
                       {{ row.source.url }}
                     </span>
                   </div>
+                  <div v-if="!row.error" class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                    <NuxtLink
+                      :to="{ path: '/tools/cwv-history', query: { url: row.url, device: result.device } }"
+                      class="inline-flex items-center gap-0.5 font-medium text-muted hover:text-primary transition-colors"
+                    >
+                      25w trend
+                      <UIcon name="i-carbon-chart-bar" class="size-3" aria-hidden="true" />
+                    </NuxtLink>
+                    <NuxtLink
+                      :to="{ path: '/tools/cwv-checker', query: { url: row.url, strategy: result.device } }"
+                      class="inline-flex items-center gap-0.5 font-medium text-muted hover:text-primary transition-colors"
+                    >
+                      Lab check
+                      <UIcon name="i-carbon-arrow-right" class="size-3" aria-hidden="true" />
+                    </NuxtLink>
+                  </div>
                   <p v-if="row.error" class="mt-1 text-xs text-rose-700 dark:text-rose-400">
                     {{ row.error }}
                   </p>
@@ -522,68 +627,153 @@ function exportJson() {
                   </template>
                 </td>
 
+                <!-- LCP Cell -->
                 <td class="py-3.5 px-4 align-top whitespace-nowrap">
-                  <div v-if="row.lcp" class="space-y-1">
-                    <div class="font-mono font-semibold text-highlighted tabular-nums">
-                      {{ row.lcp.displayValue }}
+                  <div v-if="row.lcp" class="space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono font-semibold text-highlighted tabular-nums">
+                        {{ row.lcp.displayValue }}
+                      </span>
+                      <UBadge :color="ratingBadgeColor(row.lcp.rating)" variant="subtle" size="xs">
+                        {{ ratingLabel(row.lcp.rating) }}
+                      </UBadge>
                     </div>
-                    <UBadge :color="ratingBadgeColor(row.lcp.rating)" variant="subtle" size="xs">
-                      {{ ratingLabel(row.lcp.rating) }}
-                    </UBadge>
+                    <!-- Field histogram bar -->
+                    <div class="space-y-0.5" :title="histogramTitle(row.lcp)">
+                      <div class="h-1.5 w-28 rounded-full overflow-hidden flex bg-accented" role="img" :aria-label="`LCP field histogram: ${histogramTitle(row.lcp)}`">
+                        <div class="bg-emerald-500" :style="{ width: `${row.lcp.histogram.good}%` }" />
+                        <div class="bg-amber-500" :style="{ width: `${row.lcp.histogram.needsImprovement}%` }" />
+                        <div class="bg-rose-500" :style="{ width: `${row.lcp.histogram.poor}%` }" />
+                      </div>
+                      <div class="flex justify-between w-28 text-[10px] font-mono tabular-nums text-muted">
+                        <span>{{ row.lcp.histogram.good }}% good</span>
+                        <span v-if="row.lcp.histogram.poor > 0">{{ row.lcp.histogram.poor }}% poor</span>
+                      </div>
+                    </div>
+                    <NuxtLink
+                      v-if="!row.error"
+                      :to="{ path: '/tools/lcp-finder', query: { url: row.url, strategy: result.device } }"
+                      class="inline-flex items-center gap-0.5 text-[11px] font-medium transition-colors"
+                      :class="row.lcp.rating !== 'good' ? 'text-primary hover:underline' : 'text-muted hover:text-primary'"
+                    >
+                      {{ row.lcp.rating !== 'good' ? 'Debug LCP' : 'LCP Finder' }}
+                      <UIcon name="i-carbon-arrow-right" class="size-3" aria-hidden="true" />
+                    </NuxtLink>
                   </div>
-                  <span v-else class="font-mono text-xs text-dimmed">Unavailable</span>
+                  <div v-else class="space-y-1">
+                    <span class="font-mono text-xs text-dimmed block">Unavailable</span>
+                    <NuxtLink
+                      v-if="!row.error"
+                      :to="{ path: '/tools/lcp-finder', query: { url: row.url, strategy: result.device } }"
+                      class="inline-flex items-center gap-0.5 text-[11px] font-medium text-muted hover:text-primary transition-colors"
+                    >
+                      LCP Finder
+                      <UIcon name="i-carbon-arrow-right" class="size-3" aria-hidden="true" />
+                    </NuxtLink>
+                  </div>
                 </td>
 
+                <!-- INP Cell -->
                 <td class="py-3.5 px-4 align-top whitespace-nowrap">
-                  <div v-if="row.inp" class="space-y-1">
-                    <div class="font-mono font-semibold text-highlighted tabular-nums">
-                      {{ row.inp.displayValue }}
+                  <div v-if="row.inp" class="space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono font-semibold text-highlighted tabular-nums">
+                        {{ row.inp.displayValue }}
+                      </span>
+                      <UBadge :color="ratingBadgeColor(row.inp.rating)" variant="subtle" size="xs">
+                        {{ ratingLabel(row.inp.rating) }}
+                      </UBadge>
                     </div>
-                    <UBadge :color="ratingBadgeColor(row.inp.rating)" variant="subtle" size="xs">
-                      {{ ratingLabel(row.inp.rating) }}
-                    </UBadge>
+                    <div class="space-y-0.5" :title="histogramTitle(row.inp)">
+                      <div class="h-1.5 w-28 rounded-full overflow-hidden flex bg-accented" role="img" :aria-label="`INP field histogram: ${histogramTitle(row.inp)}`">
+                        <div class="bg-emerald-500" :style="{ width: `${row.inp.histogram.good}%` }" />
+                        <div class="bg-amber-500" :style="{ width: `${row.inp.histogram.needsImprovement}%` }" />
+                        <div class="bg-rose-500" :style="{ width: `${row.inp.histogram.poor}%` }" />
+                      </div>
+                      <div class="flex justify-between w-28 text-[10px] font-mono tabular-nums text-muted">
+                        <span>{{ row.inp.histogram.good }}% good</span>
+                        <span v-if="row.inp.histogram.poor > 0">{{ row.inp.histogram.poor }}% poor</span>
+                      </div>
+                    </div>
+                    <NuxtLink
+                      v-if="!row.error"
+                      :to="{ path: '/tools/inp-analyzer', query: { url: row.url, strategy: result.device } }"
+                      class="inline-flex items-center gap-0.5 text-[11px] font-medium transition-colors"
+                      :class="row.inp.rating !== 'good' ? 'text-primary hover:underline' : 'text-muted hover:text-primary'"
+                    >
+                      {{ row.inp.rating !== 'good' ? 'Debug INP' : 'INP Analyzer' }}
+                      <UIcon name="i-carbon-arrow-right" class="size-3" aria-hidden="true" />
+                    </NuxtLink>
                   </div>
-                  <span v-else class="font-mono text-xs text-dimmed">Unavailable</span>
+                  <div v-else class="space-y-1">
+                    <span class="font-mono text-xs text-dimmed block">Unavailable</span>
+                    <NuxtLink
+                      v-if="!row.error"
+                      :to="{ path: '/tools/inp-analyzer', query: { url: row.url, strategy: result.device } }"
+                      class="inline-flex items-center gap-0.5 text-[11px] font-medium text-muted hover:text-primary transition-colors"
+                    >
+                      INP Analyzer
+                      <UIcon name="i-carbon-arrow-right" class="size-3" aria-hidden="true" />
+                    </NuxtLink>
+                  </div>
                 </td>
 
+                <!-- CLS Cell -->
                 <td class="py-3.5 px-4 align-top whitespace-nowrap">
-                  <div v-if="row.cls" class="space-y-1">
-                    <div class="font-mono font-semibold text-highlighted tabular-nums">
-                      {{ row.cls.displayValue }}
+                  <div v-if="row.cls" class="space-y-1.5">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono font-semibold text-highlighted tabular-nums">
+                        {{ row.cls.displayValue }}
+                      </span>
+                      <UBadge :color="ratingBadgeColor(row.cls.rating)" variant="subtle" size="xs">
+                        {{ ratingLabel(row.cls.rating) }}
+                      </UBadge>
                     </div>
-                    <UBadge :color="ratingBadgeColor(row.cls.rating)" variant="subtle" size="xs">
-                      {{ ratingLabel(row.cls.rating) }}
-                    </UBadge>
+                    <div class="space-y-0.5" :title="histogramTitle(row.cls)">
+                      <div class="h-1.5 w-28 rounded-full overflow-hidden flex bg-accented" role="img" :aria-label="`CLS field histogram: ${histogramTitle(row.cls)}`">
+                        <div class="bg-emerald-500" :style="{ width: `${row.cls.histogram.good}%` }" />
+                        <div class="bg-amber-500" :style="{ width: `${row.cls.histogram.needsImprovement}%` }" />
+                        <div class="bg-rose-500" :style="{ width: `${row.cls.histogram.poor}%` }" />
+                      </div>
+                      <div class="flex justify-between w-28 text-[10px] font-mono tabular-nums text-muted">
+                        <span>{{ row.cls.histogram.good }}% good</span>
+                        <span v-if="row.cls.histogram.poor > 0">{{ row.cls.histogram.poor }}% poor</span>
+                      </div>
+                    </div>
+                    <NuxtLink
+                      v-if="!row.error"
+                      :to="{ path: '/tools/cls-debugger', query: { url: row.url, strategy: result.device } }"
+                      class="inline-flex items-center gap-0.5 text-[11px] font-medium transition-colors"
+                      :class="row.cls.rating !== 'good' ? 'text-primary hover:underline' : 'text-muted hover:text-primary'"
+                    >
+                      {{ row.cls.rating !== 'good' ? 'Debug CLS' : 'CLS Debugger' }}
+                      <UIcon name="i-carbon-arrow-right" class="size-3" aria-hidden="true" />
+                    </NuxtLink>
                   </div>
-                  <span v-else class="font-mono text-xs text-dimmed">Unavailable</span>
+                  <div v-else class="space-y-1">
+                    <span class="font-mono text-xs text-dimmed block">Unavailable</span>
+                    <NuxtLink
+                      v-if="!row.error"
+                      :to="{ path: '/tools/cls-debugger', query: { url: row.url, strategy: result.device } }"
+                      class="inline-flex items-center gap-0.5 text-[11px] font-medium text-muted hover:text-primary transition-colors"
+                    >
+                      CLS Debugger
+                      <UIcon name="i-carbon-arrow-right" class="size-3" aria-hidden="true" />
+                    </NuxtLink>
+                  </div>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <!-- Export actions -->
-        <div class="px-4 sm:px-6 py-3 bg-muted/40 flex flex-wrap items-center gap-2">
-          <UButton
-            size="sm"
-            variant="outline"
-            color="neutral"
-            icon="i-carbon-download"
-            class="min-h-11"
-            @click="exportCsv"
-          >
-            Export CSV
-          </UButton>
-          <UButton
-            size="sm"
-            variant="outline"
-            color="neutral"
-            icon="i-carbon-code"
-            class="min-h-11"
-            @click="exportJson"
-          >
-            Export JSON
-          </UButton>
+        <!-- CLI Command -->
+        <div class="p-4 sm:p-6">
+          <ToolCliCommand
+            :site="firstResultSite"
+            label="Audit every route without a 10-URL cap"
+            description="Unlighthouse discovers routes from your sitemap and runs Lighthouse on every page locally or in CI."
+          />
         </div>
       </div>
 
@@ -595,33 +785,23 @@ function exportJson() {
       />
     </ToolCard>
 
-    <section class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-5xl mx-auto">
-        <ToolFeedback tool-id="bulk-core-web-vitals" :ready="!!result" :context="{ device, urlCount: result?.summary.total ?? 0 }" />
-        <ToolFaq :faqs="faqs" color="emerald" />
-      </div>
-    </section>
-
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
       <div class="max-w-5xl mx-auto">
-        <div class="rounded-2xl bg-elevated border border-default p-6 sm:p-8">
-          <h2 class="text-xl font-bold text-highlighted mb-2">
-            Run site-wide Lighthouse lab audits without a 10-URL cap
-          </h2>
-          <p class="text-sm sm:text-base text-muted mb-5 max-w-2xl">
-            Unlighthouse discovers routes from your sitemap and crawls every page locally or in CI.
-          </p>
-          <div class="rounded-lg bg-[var(--ul-ink)] dark:bg-[var(--ul-obsidian)] border border-default p-4 mb-5 font-mono text-sm overflow-x-auto">
-            <span class="text-emerald-400 font-bold">$</span>
-            <span class="text-[var(--ul-chalk)]"> npx unlighthouse@beta</span>
-            <span class="text-amber-400"> --site</span>
-            <span class="text-sky-400"> example.com</span>
-          </div>
-          <div class="flex flex-wrap gap-3">
-            <UButton to="/v1/guide/getting-started/installation" color="neutral" size="lg" trailing-icon="i-carbon-arrow-right" class="min-h-11">
+        <ToolFeedback
+          tool-id="bulk-core-web-vitals"
+          :ready="!!result"
+          :has-error="Boolean(error)"
+          :context="{ device, urlCount: result?.summary.total ?? 0 }"
+        />
+
+        <ToolFaq :faqs="faqs" color="emerald" />
+
+        <div class="mt-10 text-center">
+          <div class="flex flex-wrap justify-center gap-3">
+            <UButton to="/v1/guide/getting-started/installation" color="neutral" size="md" trailing-icon="i-carbon-arrow-right" class="min-h-11 sm:min-h-9">
               Get started with Unlighthouse
             </UButton>
-            <UButton to="/learn-lighthouse/core-web-vitals" variant="outline" color="neutral" size="lg" class="min-h-11">
+            <UButton to="/learn-lighthouse/core-web-vitals" variant="outline" color="neutral" size="md" class="min-h-11 sm:min-h-9">
               Core Web Vitals guide
             </UButton>
           </div>

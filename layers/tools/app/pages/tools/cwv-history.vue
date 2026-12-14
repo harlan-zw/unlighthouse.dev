@@ -2,17 +2,20 @@
 import type { ComponentPublicInstance } from 'vue'
 import type { FieldSource } from '~~/shared/field-assessment'
 import type { CWVHistoryResponse } from '../../../server/api/tools/cwv-history.post'
+import type { CruxTrendSeries } from '../../components/ToolCruxTrendChart.vue'
+import type { ToolNextLinkItem } from '../../components/ToolNextLinks.vue'
 import type { CruxRating, MetricKey } from '../../utils/crux'
 import { assessFieldCoreWebVitals } from '~~/shared/field-assessment'
 import {
-  allMetrics,
   cwvMetrics,
   formatCruxMetricValue,
+  formatCruxRatingLabel,
   getCruxRatingIcon,
   getMetricRating,
   metricDefinitions,
   ratingColors,
 } from '../../utils/crux'
+import { serializeCsv } from '../../utils/csv'
 
 definePageMeta({
   breadcrumb: {
@@ -55,6 +58,7 @@ const { trackUse } = useToolTracking('cwv-history')
 const loadingMessage = 'Fetching 25 weeks of CrUX history...'
 
 type Mode = 'origin' | 'url'
+const cruxHistoryMetrics: MetricKey[] = ['lcp', 'cls', 'inp', 'fcp', 'ttfb']
 
 interface HistoryItem {
   date: string
@@ -104,7 +108,7 @@ const { syncParam } = useToolUrlSync(urlInput, {
   onReady: () => lookup(),
 })
 syncParam('mode', mode as Ref<string>, 'origin')
-syncParam('device', deviceToggle as unknown as Ref<string>, 'phone')
+syncParam('device', deviceToggle as unknown as Ref<string>, 'mobile')
 
 function lookup() {
   if (!urlInput.value.trim() || loading.value)
@@ -124,10 +128,15 @@ function lookup() {
   )
 }
 
+function tryOriginScope() {
+  mode.value = 'origin'
+  lookup()
+}
+
 const latestData = computed<HistoryItem | null>(() => {
   if (!result.value?.history?.length)
     return null
-  return (result.value.history.at(-1) as any) || null
+  return (result.value.history.at(-1) as unknown as HistoryItem) || null
 })
 
 const assessment = computed(() => assessFieldCoreWebVitals({
@@ -135,12 +144,15 @@ const assessment = computed(() => assessFieldCoreWebVitals({
   cls: latestData.value?.cls75,
   inp: latestData.value?.inp75,
 }))
+
 const fieldSource = computed<FieldSource | null>(() => {
   const snapshot = result.value
   const latest = latestData.value
   if (!snapshot || !latest)
     return null
-  const scope = snapshot.key?.url ? 'url' : snapshot.mode
+  const scope = snapshot.key?.url
+    ? 'url'
+    : snapshot.mode
   return {
     provider: 'CrUX',
     scope,
@@ -176,7 +188,6 @@ const currentMetrics = computed(() => {
       good: def.good,
       poor: def.poor,
       learnMoreUrl: def.learnMoreUrl,
-      toolUrl: (def as any).toolUrl,
     }
   })
 })
@@ -220,91 +231,180 @@ function getHistogram(metric: MetricKey): { good: number, needsImprovement: numb
   }
 }
 
-// Chart data
-const chartData = computed(() => {
-  if (!result.value?.history?.length)
-    return null
-
-  const history = result.value.history
+const trendSeries = computed<CruxTrendSeries[]>(() => {
+  const snapshot = result.value
+  if (!snapshot?.history?.length)
+    return []
   const metric = selectedMetric.value
-  const def = metricDefinitions[metric]
   const p75Key = `${metric}75` as keyof HistoryItem
-
-  const values = history.map(h => (h[p75Key] as number) || 0).filter(v => v > 0)
-  if (!values.length)
-    return null
-
-  const maxValue = Math.max(...values, def.poor * 1.2)
-  const minValue = 0
-
-  const points = history.map((h, i) => {
-    const val = (h[p75Key] as number) || 0
-    const x = (i / (history.length - 1)) * 100
-    const y = val > 0
-      ? 100 - ((val - minValue) / (maxValue - minValue)) * 100
+  const points = (snapshot.history as unknown as HistoryItem[]).map((item) => {
+    const raw = item[p75Key]
+    const value = typeof raw === 'number' && Number.isFinite(raw)
+      ? (metric === 'cls'
+          ? raw
+          : (raw > 0
+              ? raw
+              : null))
       : null
     return {
-      x,
-      y,
-      value: val,
-      date: h.date,
-      collectionEnd: h.collectionEnd,
+      date: item.date,
+      value,
     }
   })
+  return [
+    {
+      label: snapshot.url.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+      color: 'var(--ul-spark-cyan, #0EA5E9)',
+      points,
+    },
+  ]
+})
 
-  const goodY = 100 - ((def.good - minValue) / (maxValue - minValue)) * 100
-  const poorY = 100 - ((def.poor - minValue) / (maxValue - minValue)) * 100
+const selectedMetricDef = computed(() => metricDefinitions[selectedMetric.value])
 
+const trendExportFilename = computed(() => {
+  const host = (result.value?.url || 'site').replace(/^https?:\/\//, '').split('/')[0] || 'site'
+  return `cwv-history-${selectedMetric.value}-${host}-${deviceToggle.value}.csv`
+})
+
+const fullHistoryCsv = computed(() => {
+  const history = result.value?.history as unknown as HistoryItem[] | undefined
+  if (!history?.length)
+    return ''
+  const headers = [
+    'Date',
+    'Window Start',
+    'Window End',
+    'LCP p75 (ms)',
+    'CLS p75',
+    'INP p75 (ms)',
+    'FCP p75 (ms)',
+    'TTFB p75 (ms)',
+  ]
+  const rows = history.map(h => [
+    h.date,
+    h.collectionStart,
+    h.collectionEnd,
+    h.lcp75 !== undefined
+      ? String(h.lcp75)
+      : '',
+    h.cls75 !== undefined
+      ? String(h.cls75)
+      : '',
+    h.inp75 !== undefined
+      ? String(h.inp75)
+      : '',
+    h.fcp75 !== undefined
+      ? String(h.fcp75)
+      : '',
+    h.ttfb75 !== undefined
+      ? String(h.ttfb75)
+      : '',
+  ])
+  return serializeCsv(headers, rows)
+})
+
+const markdownSummary = computed(() => {
+  const snapshot = result.value
+  const latest = latestData.value
+  if (!snapshot || !latest)
+    return ''
+  const lines = [
+    `### CrUX 25-Week History: ${snapshot.url}`,
+    '',
+    `- **Scope**: ${snapshot.mode === 'url'
+      ? 'URL'
+      : 'Origin'} (${deviceToggle.value})`,
+    `- **Latest window**: ${latest.collectionStart} to ${latest.collectionEnd}`,
+    `- **Core Web Vitals assessment**: ${assessment.value._tag} (${assessment.value.goodMetricCount} of ${assessment.value.measuredMetricCount} good)`,
+    '',
+    '| Metric | Latest p75 | Rating |',
+    '| --- | --- | --- |',
+  ]
+  for (const key of cruxHistoryMetrics) {
+    const val = latest[`${key}75` as keyof HistoryItem] as number | undefined
+    const rating = val !== undefined
+      ? formatCruxRatingLabel(getMetricRating(key, val))
+      : 'Unavailable'
+    lines.push(`| ${metricDefinitions[key].abbr} | ${formatCruxMetricValue(key, val)} | ${rating} |`)
+  }
+  return lines.join('\n')
+})
+
+const cwvCheckerLink = computed(() => {
+  const target = (result.value?.url || urlInput.value).trim()
+  if (!target)
+    return '/tools/cwv-checker'
   return {
-    points,
-    goodY,
-    poorY,
-    maxValue,
-    minValue,
-    metric,
-    def,
+    path: '/tools/cwv-checker',
+    query: {
+      url: target,
+      strategy: deviceToggle.value === 'desktop'
+        ? 'desktop'
+        : 'mobile',
+    },
   }
 })
 
-const chartPath = computed(() => {
-  if (!chartData.value)
-    return ''
-  const validPoints = chartData.value.points.filter(p => p.y !== null)
-  if (validPoints.length < 2)
-    return ''
-  return validPoints.map((p, i) => `${i === 0
-    ? 'M'
-    : 'L'} ${p.x} ${p.y}`).join(' ')
+const compareLink = computed(() => {
+  const target = (result.value?.url || urlInput.value).trim()
+  if (!target)
+    return '/tools/cwv-compare'
+  return {
+    path: '/tools/cwv-compare',
+    query: {
+      sites: target,
+      ...(deviceToggle.value === 'desktop'
+        ? { device: 'desktop' }
+        : {}),
+    },
+  }
 })
 
-const chartAreaPath = computed(() => {
-  if (!chartData.value)
-    return ''
-  const validPoints = chartData.value.points.filter(p => p.y !== null)
-  if (validPoints.length < 2)
-    return ''
-  const linePath = validPoints.map((p, i) => `${i === 0
-    ? 'M'
-    : 'L'} ${p.x} ${p.y}`).join(' ')
-  const lastX = validPoints.at(-1)!.x
-  const firstX = validPoints[0]!.x
-  return `${linePath} L ${lastX} 100 L ${firstX} 100 Z`
-})
+const nextLinks: ToolNextLinkItem[] = [
+  {
+    id: 'cwv-checker',
+    label: 'Core Web Vitals Checker',
+    to: '/tools/cwv-checker',
+    icon: 'i-carbon-meter',
+  },
+  {
+    id: 'lcp-finder',
+    label: 'LCP Finder',
+    to: '/tools/lcp-finder',
+    icon: 'i-carbon-image',
+  },
+  {
+    id: 'cls-debugger',
+    label: 'CLS Debugger',
+    to: '/tools/cls-debugger',
+    icon: 'i-carbon-fit-to-screen',
+  },
+  {
+    id: 'inp-analyzer',
+    label: 'INP Analyzer',
+    to: '/tools/inp-analyzer',
+    icon: 'i-carbon-touch-interaction',
+  },
+  {
+    id: 'ttfb-checker',
+    label: 'TTFB Checker',
+    to: '/tools/ttfb-checker',
+    icon: 'i-carbon-time',
+  },
+]
 
 const nullRating = {
   bg: 'bg-muted/60',
   border: 'border-default',
   text: 'text-muted',
-  badge: 'bg-gray-500',
+  badge: 'bg-zinc-500',
 } as const
 
 function getRating(rating: CruxRating | null | undefined) {
-  return rating ? ratingColors[rating] : nullRating
-}
-
-function formatChartDate(date: string) {
-  const d = new Date(date)
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return rating
+    ? ratingColors[rating]
+    : nullRating
 }
 </script>
 
@@ -349,12 +449,13 @@ function formatChartDate(date: string) {
           </template>
         </UPopover>
       </template>
+
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-4" @submit.prevent="lookup">
           <UInput
             v-model="urlInput"
-            placeholder="Enter domain (e.g., example.com)"
+            placeholder="Enter domain or URL (e.g., example.com)"
             size="lg"
             class="w-full"
             icon="i-carbon-globe"
@@ -413,16 +514,16 @@ function formatChartDate(date: string) {
       <ToolError :error="error" />
 
       <!-- No Data State -->
-      <div v-if="result && !result.hasData" class="p-6 sm:p-8">
+      <div v-if="result && !result.hasData" class="p-6 sm:p-8 space-y-6">
         <div class="text-center max-w-md mx-auto">
           <UIcon name="i-carbon-warning-alt" class="w-8 h-8 text-amber-700 dark:text-amber-400 mx-auto mb-3" aria-hidden="true" />
           <h2 class="text-lg font-semibold text-highlighted mb-2">
-            No CrUX Data Available
+            Field Data Unavailable
           </h2>
           <p class="text-sm text-muted mb-4">
-            This {{ mode === 'origin' ? 'site' : 'page' }} doesn't have enough Chrome traffic to appear in the CrUX dataset.
+            This {{ mode === 'origin' ? 'origin' : 'URL' }} does not have enough eligible Chrome traffic to appear in the CrUX dataset.
           </p>
-          <div class="text-left bg-muted/60 rounded-xl p-4 mb-6">
+          <div class="text-left bg-muted/60 rounded-xl p-4 mb-5">
             <p class="text-xs font-medium text-default mb-2">
               Common reasons:
             </p>
@@ -433,51 +534,77 @@ function formatChartDate(date: string) {
               </li>
               <li class="flex items-start gap-2">
                 <UIcon name="i-carbon-subtract" class="w-3 h-3 mt-0.5 shrink-0" />
-                Low traffic volume
+                Low traffic volume for this specific URL
               </li>
               <li class="flex items-start gap-2">
                 <UIcon name="i-carbon-subtract" class="w-3 h-3 mt-0.5 shrink-0" />
-                Site blocks Chrome data collection
+                Site restricts Chrome telemetry collection
               </li>
             </ul>
           </div>
-          <div class="space-y-3">
-            <p class="text-xs font-medium text-default">
-              Get LAB data instead:
-            </p>
-            <div class="p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-xs text-emerald-400">
-              npx unlighthouse@beta --site {{ urlInput || 'example.com' }}
-            </div>
-            <div class="flex gap-2 justify-center">
-              <UButton
-                to="/tools/cwv-checker"
-                variant="outline"
-                size="sm"
-              >
-                Inspect lab metrics
-              </UButton>
-              <UButton
-                to="/guide/getting-started/installation"
-                color="primary"
-                size="sm"
-              >
-                Scan Full Site
-              </UButton>
-            </div>
+          <div class="flex flex-wrap gap-2 justify-center">
+            <UButton
+              v-if="mode === 'url'"
+              type="button"
+              color="primary"
+              size="sm"
+              class="min-h-11 sm:min-h-8 cursor-pointer"
+              @click="tryOriginScope"
+            >
+              Try Origin scope
+            </UButton>
+            <UButton
+              :to="cwvCheckerLink"
+              variant="outline"
+              size="sm"
+              class="min-h-11 sm:min-h-8"
+            >
+              Inspect lab metrics
+            </UButton>
           </div>
         </div>
+
+        <ToolCliCommand
+          :site="result.url || urlInput"
+          label="Run lab scans on every route"
+          description="Use Unlighthouse CLI to audit pages that do not have CrUX field traffic yet."
+        />
       </div>
 
       <!-- Results -->
       <div v-if="result?.hasData && latestData" class="p-4 sm:p-6 space-y-8">
+        <!-- Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <UButton
+              :to="compareLink"
+              size="xs"
+              color="neutral"
+              variant="soft"
+              icon="i-carbon-compare"
+              class="min-h-11 sm:min-h-8"
+            >
+              Compare with competitor
+            </UButton>
+          </div>
+          <ToolActionBar
+            :markdown="markdownSummary"
+            markdown-label="Copy Markdown"
+            :json-data="result"
+            json-filename="cwv-history.json"
+            :csv-content="fullHistoryCsv"
+            :csv-filename="`cwv-history-all-${deviceToggle}.csv`"
+          />
+        </div>
+
         <ToolFieldAssessment :assessment="assessment" :source="fieldSource" />
 
         <!-- CWV Metric Cards -->
         <div>
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-carbon-flash" class="w-5 h-5 text-sky-500" />
+            <UIcon name="i-carbon-flash" class="w-5 h-5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
             <h2 class="text-lg font-semibold text-highlighted">
-              Core Web Vitals (P75)
+              Core Web Vitals (p75)
             </h2>
           </div>
 
@@ -500,7 +627,7 @@ function formatChartDate(date: string) {
               <div class="text-xs font-medium text-muted mb-1">
                 {{ metric.abbr }}
               </div>
-              <div class="text-3xl font-bold mb-2" :class="getRating(metric.rating).text">
+              <div class="text-3xl font-bold font-mono tabular-nums mb-2" :class="getRating(metric.rating).text">
                 {{ metric.displayValue }}
               </div>
               <UIcon
@@ -513,7 +640,7 @@ function formatChartDate(date: string) {
                 {{ metric.rating ? formatCruxRatingLabel(metric.rating) : 'N/A' }}
               </div>
 
-              <!-- Distribution bar -->
+              <!-- Field histogram -->
               <div v-if="getHistogram(metric.key)" class="mt-3 h-2 rounded-full overflow-hidden flex">
                 <div
                   class="bg-emerald-500"
@@ -528,13 +655,13 @@ function formatChartDate(date: string) {
                   :style="{ width: `${getHistogram(metric.key)!.poor}%` }"
                 />
               </div>
-              <div v-if="getHistogram(metric.key)" class="mt-1 flex justify-between text-[9px] text-muted">
+              <div v-if="getHistogram(metric.key)" class="mt-1 flex justify-between text-[10px] font-mono tabular-nums text-muted">
                 <span>{{ getHistogram(metric.key)!.good }}% good</span>
                 <span>{{ getHistogram(metric.key)!.poor }}% poor</span>
               </div>
 
               <!-- Threshold info -->
-              <div class="text-[10px] text-muted mt-2">
+              <div class="text-[10px] text-muted mt-2 font-mono">
                 Good: ≤{{ metric.good }}{{ metric.key === 'cls' ? '' : 'ms' }}
               </div>
             </div>
@@ -542,17 +669,17 @@ function formatChartDate(date: string) {
         </div>
 
         <!-- Trend Chart -->
-        <div v-if="chartData">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div v-if="trendSeries.length > 0" class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="flex items-center gap-2">
-              <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-sky-500" />
+              <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
               <h2 class="text-lg font-semibold text-highlighted">
                 {{ result.history!.length }}-Week Trend
               </h2>
             </div>
             <div class="flex gap-1 overflow-x-auto pb-1 sm:pb-0 -mx-1 px-1">
               <button
-                v-for="m in allMetrics"
+                v-for="m in cruxHistoryMetrics"
                 :key="m"
                 type="button"
                 class="min-h-11 sm:min-h-8 px-2.5 rounded text-xs font-mono font-medium transition-colors whitespace-nowrap cursor-pointer"
@@ -566,100 +693,19 @@ function formatChartDate(date: string) {
             </div>
           </div>
 
-          <div class="relative bg-default rounded-xl p-3 sm:p-4 border border-default">
-            <!-- Y-axis labels -->
-            <div class="absolute left-1 sm:left-2 top-3 sm:top-4 bottom-10 sm:bottom-12 flex flex-col justify-between text-[9px] sm:text-[10px] text-muted font-mono">
-              <span>{{ selectedMetric === 'cls' ? chartData.maxValue.toFixed(2) : Math.round(chartData.maxValue) }}</span>
-              <span>{{ selectedMetric === 'cls' ? chartData.def.poor.toFixed(2) : chartData.def.poor }}</span>
-              <span>{{ selectedMetric === 'cls' ? chartData.def.good.toFixed(2) : chartData.def.good }}</span>
-              <span>0</span>
-            </div>
-
-            <!-- Chart -->
-            <div class="ml-8 sm:ml-10 mr-1 sm:mr-2">
-              <svg class="w-full h-48" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <!-- Good threshold zone -->
-                <rect x="0" :y="chartData.goodY" width="100" :height="100 - chartData.goodY" fill="rgb(16 185 129 / 0.1)" />
-
-                <!-- Needs improvement zone -->
-                <rect x="0" :y="chartData.poorY" width="100" :height="chartData.goodY - chartData.poorY" fill="rgb(245 158 11 / 0.1)" />
-
-                <!-- Poor zone -->
-                <rect x="0" y="0" width="100" :height="chartData.poorY" fill="rgb(239 68 68 / 0.05)" />
-
-                <!-- Good threshold line -->
-                <line x1="0" :y1="chartData.goodY" x2="100" :y2="chartData.goodY" stroke="rgb(16 185 129)" stroke-width="0.3" stroke-dasharray="2,2" />
-
-                <!-- Poor threshold line -->
-                <line x1="0" :y1="chartData.poorY" x2="100" :y2="chartData.poorY" stroke="rgb(239 68 68)" stroke-width="0.3" stroke-dasharray="2,2" />
-
-                <!-- Area fill -->
-                <path
-                  :d="chartAreaPath"
-                  fill="url(#chartGradient)"
-                  opacity="0.3"
-                />
-
-                <!-- Main line -->
-                <path
-                  :d="chartPath"
-                  fill="none"
-                  stroke="currentColor"
-                  class="text-sky-700 dark:text-sky-400"
-                  stroke-width="0.9"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-
-                <!-- Data points -->
-                <g v-for="(point, i) in chartData.points.filter(p => p.y !== null)" :key="i" class="text-sky-700 dark:text-sky-400">
-                  <circle
-                    :cx="point.x"
-                    :cy="point.y!"
-                    r="1"
-                    fill="currentColor"
-                  />
-                </g>
-
-                <!-- Gradient definition -->
-                <defs>
-                  <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1" class="text-sky-700 dark:text-sky-400">
-                    <stop offset="0%" stop-color="currentColor" stop-opacity="0.35" />
-                    <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
-                  </linearGradient>
-                </defs>
-              </svg>
-
-              <!-- X-axis labels -->
-              <div class="flex justify-between mt-2 text-[9px] sm:text-[10px] text-muted font-mono">
-                <span v-if="result.history?.length">{{ formatChartDate(result.history[0]?.date || '') }}</span>
-                <span v-if="result.history?.length && result.history.length > 10">{{ formatChartDate(result.history[Math.floor(result.history.length / 2)]?.date || '') }}</span>
-                <span v-if="result.history?.length">{{ formatChartDate(result.history[result.history.length - 1]?.date || '') }}</span>
-              </div>
-            </div>
-
-            <!-- Legend -->
-            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-4 text-xs">
-              <div class="flex items-center gap-1">
-                <div class="w-3 h-0.5 bg-emerald-500" />
-                <span class="text-muted">Good threshold</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <div class="w-3 h-0.5 bg-red-500" />
-                <span class="text-muted">Poor threshold</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <div class="w-3 h-0.5 bg-sky-700 dark:bg-sky-400" />
-                <span class="text-muted">P75 value</span>
-              </div>
-            </div>
-          </div>
+          <ToolCruxTrendChart
+            :series="trendSeries"
+            :unit="selectedMetric === 'cls' ? 'score' : 'ms'"
+            :thresholds="{ good: selectedMetricDef.good, poor: selectedMetricDef.poor }"
+            :metric-label="`${selectedMetricDef.abbr} (${selectedMetricDef.name})`"
+            :export-filename="trendExportFilename"
+          />
         </div>
 
         <!-- Supporting Metrics -->
         <div v-if="supportingMetrics.some(m => m.value !== undefined)">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-carbon-chemistry" class="w-5 h-5 text-muted" />
+            <UIcon name="i-carbon-chemistry" class="w-5 h-5 text-muted" aria-hidden="true" />
             <h2 class="text-lg font-semibold text-highlighted">
               Supporting Metrics
             </h2>
@@ -680,7 +726,7 @@ function formatChartDate(date: string) {
               <div class="text-xs font-medium text-muted mb-1">
                 {{ metric.abbr }}
               </div>
-              <div class="text-xl font-bold" :class="getRating(metric.rating).text">
+              <div class="text-xl font-bold font-mono tabular-nums" :class="getRating(metric.rating).text">
                 {{ metric.displayValue }}
               </div>
               <div class="text-[10px] text-muted mt-1">
@@ -690,78 +736,61 @@ function formatChartDate(date: string) {
           </div>
         </div>
 
-        <!-- Lab Data CTA -->
-        <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
-          <div class="flex items-start gap-3">
-            <UIcon name="i-carbon-chemistry" class="w-5 h-5 text-muted shrink-0 mt-0.5" aria-hidden="true" />
-            <div class="flex-1">
-              <h2 class="font-semibold text-highlighted">
-                Get Lab Data Too
-              </h2>
-              <p class="text-sm text-muted mt-1">
-                CrUX shows real users. Lighthouse shows controlled lab tests. Use both for the complete picture.
-              </p>
-              <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
-                npx unlighthouse@beta --site {{ result.url.replace(/^https?:\/\//, '').split('/')[0] }}
-              </div>
-              <div class="flex gap-2 mt-4">
-                <UButton
-                  :to="`/tools/cwv-checker?url=${encodeURIComponent(result.url)}`"
-                  variant="outline"
-                  size="sm"
-                >
-                  Run Lab Test
-                </UButton>
-                <UButton
-                  to="/guide/getting-started/installation"
-                  color="primary"
-                  size="sm"
-                >
-                  Scan Entire Site
-                </UButton>
-              </div>
-            </div>
-          </div>
-        </div>
+        <!-- Next Tool Links -->
+        <ToolNextLinks
+          current-tool-id="cwv-history"
+          :url="result.url"
+          :strategy="deviceToggle === 'desktop' ? 'desktop' : 'mobile'"
+          :links="nextLinks"
+        />
 
-        <!-- Feedback -->
-        <ToolFeedback tool-id="cwv-history" :ready="!!result" :context="{ url: urlInput, mode, formFactor }" />
+        <!-- CLI Command -->
+        <ToolCliCommand
+          :site="result.url"
+          label="Pair field trends with site-wide lab audits"
+          description="CrUX shows real Chrome users. Run Unlighthouse CLI to test every route in Lighthouse."
+        />
       </div>
 
       <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-chart-bar" message="Enter a domain to view CrUX history" hint="Tracks real Chrome user data over 25 weeks" />
     </ToolCard>
 
-    <!-- Related Resources -->
-    <section class="px-3 sm:px-6 lg:px-8 py-8">
-      <div class="max-w-4xl mx-auto text-center">
-        <h2 class="text-sm font-semibold text-highlighted mb-4">
-          Optimize Your Core Web Vitals
-        </h2>
-        <div class="flex flex-wrap justify-center gap-2">
-          <UButton to="/learn-lighthouse/core-web-vitals" variant="ghost" size="sm">
-            <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
-            Full Guide
-          </UButton>
-          <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
-            <UIcon name="i-carbon-image" class="w-4 h-4 mr-1" />
-            Fix LCP
-          </UButton>
-          <UButton to="/learn-lighthouse/cls" variant="ghost" size="sm">
-            <UIcon name="i-carbon-fit-to-screen" class="w-4 h-4 mr-1" />
-            Fix CLS
-          </UButton>
-          <UButton to="/learn-lighthouse/inp" variant="ghost" size="sm">
-            <UIcon name="i-carbon-touch-interaction" class="w-4 h-4 mr-1" />
-            Fix INP
-          </UButton>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ Section -->
+    <!-- Feedback, FAQ & Related Resources -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
       <div class="max-w-4xl mx-auto">
+        <ToolFeedback
+          tool-id="cwv-history"
+          :ready="!!result"
+          :has-error="Boolean(error)"
+          :context="{ url: urlInput, mode, formFactor }"
+        />
+
         <ToolFaq :faqs="faqs" color="sky" />
+
+        <!-- Related Resources -->
+        <div class="mt-12 text-center">
+          <h2 class="text-sm font-semibold text-highlighted mb-4">
+            Optimize Your Core Web Vitals
+          </h2>
+          <div class="flex flex-wrap justify-center gap-2">
+            <UButton to="/learn-lighthouse/core-web-vitals" variant="ghost" size="sm">
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
+              Full Guide
+            </UButton>
+            <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
+              <UIcon name="i-carbon-image" class="w-4 h-4 mr-1" />
+              Fix LCP
+            </UButton>
+            <UButton to="/learn-lighthouse/cls" variant="ghost" size="sm">
+              <UIcon name="i-carbon-fit-to-screen" class="w-4 h-4 mr-1" />
+              Fix CLS
+            </UButton>
+            <UButton to="/learn-lighthouse/inp" variant="ghost" size="sm">
+              <UIcon name="i-carbon-touch-interaction" class="w-4 h-4 mr-1" />
+              Fix INP
+            </UButton>
+          </div>
+        </div>
       </div>
     </section>
   </div>
