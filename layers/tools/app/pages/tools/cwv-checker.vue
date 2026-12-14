@@ -6,32 +6,36 @@ import type { PsiFieldData } from '../../../server/utils/web-vitals'
 definePageMeta({
   breadcrumb: {
     icon: 'i-heroicons-check-badge',
-    ariaLabel: 'Core Web Vitals Checker',
+    ariaLabel: 'Core Web Vitals Test & Checker',
   },
 })
 
 const faqs = [
   {
     question: 'What are Core Web Vitals?',
-    answer: 'Core Web Vitals are three metrics Google uses to measure user experience: LCP (loading speed), CLS (visual stability), and INP (interactivity). They are a confirmed ranking factor in Google Search.',
+    answer: 'Core Web Vitals are three user-experience metrics measured by Google: LCP (loading speed), CLS (visual stability), and INP (interactivity). They are distinct from the lab Lighthouse Performance score.',
   },
   {
-    question: 'What is a good Core Web Vitals score?',
-    answer: 'Good field values are LCP at most 2.5 seconds, CLS at most 0.1, and INP at most 200 milliseconds. The assessment uses eligible field p75 measurements. LCP and CLS are required. If INP is unavailable, those two metrics can still establish the assessment.',
+    question: 'What are the good Core Web Vitals thresholds?',
+    answer: 'Good field values are LCP at most 2.5 seconds, CLS at most 0.1, and INP at most 200 milliseconds. The Core Web Vitals assessment uses eligible field p75 measurements. LCP and CLS are required. If INP is unavailable, those two metrics can still establish the assessment.',
   },
   {
-    question: 'What\'s the difference between Lab and Field data?',
-    answer: 'Lab data is collected in a controlled environment (Lighthouse). Field data is from real users via the Chrome User Experience Report (CrUX). Field data is what Google uses for ranking, but lab data helps diagnose issues.',
+    question: 'What is the difference between lab data and field data?',
+    answer: 'Lab data comes from a controlled Lighthouse run on one test configuration. Field data comes from eligible real-user experiences in the Chrome UX Report (CrUX). Lab results diagnose issues, while field data determines the Core Web Vitals assessment.',
+  },
+  {
+    question: 'How do I test Core Web Vitals across my entire site?',
+    answer: 'Use this checker to test one URL at a time, or the Bulk PageSpeed Test for up to 10 URLs. To scan every route on a site automatically, run Unlighthouse CLI locally or in CI.',
   },
   {
     question: 'Do Core Web Vitals affect SEO?',
-    answer: 'Yes. Core Web Vitals are a confirmed Google ranking factor as part of page experience signals. Pages that pass CWV may have a ranking advantage over those that don\'t, especially for competitive queries.',
+    answer: 'Yes. Google uses Core Web Vitals as part of its page experience signals in Search. Good field performance improves user experience alongside relevant content.',
   },
 ]
 
 useToolSeo({
-  title: 'Core Web Vitals Test - Free CWV Checker',
-  description: 'Check available field Core Web Vitals and inspect Lighthouse lab results. View measurement sources and recommendations.',
+  title: 'Core Web Vitals Test & Checker: Field CrUX & Lab Audit',
+  description: 'Run a free Core Web Vitals test on any URL. Check CrUX field data and Lighthouse lab results for LCP, CLS, and INP, or scan whole sites via Unlighthouse CLI.',
   faqs,
 })
 
@@ -168,9 +172,9 @@ const cwvMetrics = computed(() => {
     <ToolFloatingLoader :show="loading && showFloatingLoader" :message="loadingMessage" :started-at="startedAt" color="emerald" />
 
     <ToolPageHero
-      title="Core Web Vitals"
-      accent="Test"
-      description="Check available field Core Web Vitals and inspect Lighthouse lab results."
+      title="Core Web Vitals Test &"
+      accent="Checker"
+      description="Check available Chrome UX Report (CrUX) field Core Web Vitals and Lighthouse lab results for any URL. Need site-wide coverage? Scan every route with Unlighthouse CLI."
       color="emerald"
     />
 
@@ -492,9 +496,15 @@ const cwvMetrics = computed(() => {
 
         <!-- Related Resources -->
         <div class="mt-10 text-center">
-          <h3 class="text-sm font-semibold text-highlighted mb-4">
+          <h2 class="text-sm font-semibold text-highlighted mb-4">
             Optimize Your Core Web Vitals
-          </h3>
+          </h2>
+          <p class="text-xs text-muted mb-4 max-w-xl mx-auto">
+            Need to test more than one page? Use the
+            <NuxtLink to="/tools/bulk-pagespeed" class="text-primary hover:underline font-medium">Bulk PageSpeed Test</NuxtLink>
+            for up to 10 URLs, or scan your full site with
+            <NuxtLink to="/guide/getting-started/installation" class="text-primary hover:underline font-medium">Unlighthouse CLI</NuxtLink>.
+          </p>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
               <UIcon name="i-heroicons-photo" class="w-4 h-4 mr-1" />

@@ -45,8 +45,8 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'Core Web Vitals History - Track Performance Over Time',
-  description: 'Free CrUX history viewer. Track 25 weeks of LCP, CLS, and INP trends from real Chrome users. Monitor Core Web Vitals changes over time.',
+  title: 'Core Web Vitals History: 25-Week CrUX Performance Trends',
+  description: 'Free CrUX history viewer. Track 25 weeks of LCP, CLS, and INP field trends from eligible Chrome users across origin or URL scope.',
   faqs,
 })
 
@@ -418,9 +418,9 @@ function formatChartDate(date: string) {
           <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
             <UIcon name="i-heroicons-exclamation-triangle" class="w-8 h-8 text-amber-500" />
           </div>
-          <h3 class="text-lg font-semibold text-highlighted mb-2">
+          <h2 class="text-lg font-semibold text-highlighted mb-2">
             No CrUX Data Available
-          </h3>
+          </h2>
           <p class="text-sm text-muted mb-4">
             This {{ mode === 'origin' ? 'site' : 'page' }} doesn't have enough Chrome traffic to appear in the CrUX dataset.
           </p>
@@ -478,9 +478,9 @@ function formatChartDate(date: string) {
         <div>
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-heroicons-bolt" class="w-5 h-5 text-sky-500" />
-            <h3 class="text-lg font-semibold text-highlighted">
+            <h2 class="text-lg font-semibold text-highlighted">
               Core Web Vitals (P75)
-            </h3>
+            </h2>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -548,9 +548,9 @@ function formatChartDate(date: string) {
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div class="flex items-center gap-2">
               <UIcon name="i-heroicons-chart-bar" class="w-5 h-5 text-sky-500" />
-              <h3 class="text-lg font-semibold text-highlighted">
+              <h2 class="text-lg font-semibold text-highlighted">
                 {{ result.history!.length }}-Week Trend
-              </h3>
+              </h2>
             </div>
             <div class="flex gap-1 overflow-x-auto pb-1 sm:pb-0 -mx-1 px-1">
               <button
@@ -661,9 +661,9 @@ function formatChartDate(date: string) {
         <div v-if="supportingMetrics.some(m => m.value !== undefined)">
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-heroicons-beaker" class="w-5 h-5 text-muted" />
-            <h3 class="text-lg font-semibold text-highlighted">
+            <h2 class="text-lg font-semibold text-highlighted">
               Supporting Metrics
-            </h3>
+            </h2>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -698,9 +698,9 @@ function formatChartDate(date: string) {
               <UIcon name="i-heroicons-beaker" class="w-6 h-6 text-primary" />
             </div>
             <div class="flex-1">
-              <h3 class="font-semibold text-highlighted">
+              <h2 class="font-semibold text-highlighted">
                 Get Lab Data Too
-              </h3>
+              </h2>
               <p class="text-sm text-muted mt-1">
                 CrUX shows real users. Lighthouse shows controlled lab tests. Use both for the complete picture.
               </p>
@@ -737,9 +737,9 @@ function formatChartDate(date: string) {
     <!-- Related Resources -->
     <section class="px-3 sm:px-6 lg:px-8 py-8">
       <div class="max-w-4xl mx-auto text-center">
-        <h3 class="text-sm font-semibold text-highlighted mb-4">
+        <h2 class="text-sm font-semibold text-highlighted mb-4">
           Optimize Your Core Web Vitals
-        </h3>
+        </h2>
         <div class="flex flex-wrap justify-center gap-2">
           <UButton to="/learn-lighthouse/core-web-vitals" variant="ghost" size="sm">
             <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />

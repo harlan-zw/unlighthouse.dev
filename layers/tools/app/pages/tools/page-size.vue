@@ -12,33 +12,33 @@ definePageMeta({
 const faqs = [
   {
     question: 'What is a good page size?',
-    answer: 'Under 1 MB total transfer size is excellent. 1-2 MB is acceptable for content-rich pages. 2-3 MB is heavy and will impact mobile users. Over 3 MB is considered poor — the median web page is around 2.5 MB on mobile, but that doesn\'t mean it\'s good. Aim to be in the bottom 25th percentile.',
+    answer: 'Under 1 MB total transfer size is lightweight. Between 1 and 2 MB is typical for media-rich pages, while 2 to 3 MB starts slowing down mobile connections. Over 3 MB is heavy, even though the median mobile web page sits around 2.5 MB.',
   },
   {
     question: 'How does page size affect performance?',
-    answer: 'Larger pages take longer to download (hurting LCP) and require more CPU to parse JavaScript (hurting TBT and INP). 50% of mobile sites take over 14s to become interactive, with a median mobile Total Blocking Time (TBT) of 1,916ms. Every 100 KB of JavaScript costs roughly 100ms of parse time on mid-range phones. Images are less CPU-expensive than JavaScript byte-for-byte.',
+    answer: 'Larger pages take longer to download (delaying LCP) and require more CPU time to parse JavaScript (increasing Total Blocking Time and INP). Every 100 KB of JavaScript adds significant main-thread parsing cost on mid-range phones, while images carry much less CPU cost per byte.',
   },
   {
     question: 'What is the average web page size in 2026?',
-    answer: 'According to HTTP Archive data, the median mobile page weighs about 2,559 KB (~2.5 MB), growing roughly 10% year-over-year. Desktop median is about 2,862 KB. At the 90th percentile, pages exceed 8 MB. JavaScript and images are the two largest contributors.',
+    answer: 'According to HTTP Archive data, the median mobile page weighs about 2,559 KB (~2.5 MB), growing roughly 10% year over year. Desktop median is about 2,862 KB. At the 90th percentile, pages exceed 8 MB, with JavaScript and images contributing the most.',
   },
   {
     question: 'Does page size affect SEO?',
-    answer: 'Indirectly, yes. Page size impacts Core Web Vitals (LCP, INP, CLS). While only 48% of mobile sites pass all CWVs and speed has a weak direct correlation to organic rank, a 1-second delay can lead to a 7% drop in conversions. Very large pages also affect crawl budget and have a larger carbon footprint — a median 2.5MB page correlates linearly with higher energy use in data transfer.',
+    answer: 'Indirectly, yes. Heavy assets hurt Core Web Vitals (LCP, INP, and CLS) and slow down crawlers on large sites. Trimming unused scripts and compressing images improves load times and responsiveness.',
   },
   {
     question: 'What is the difference between transfer size and uncompressed size?',
-    answer: 'Transfer size is the actual bytes sent over the network after gzip or brotli compression. Uncompressed size is the raw content before compression. Text-based resources (HTML, CSS, JS, JSON) typically compress 3-5x. Images are already compressed so transfer and uncompressed sizes are similar.',
+    answer: 'Transfer size is the actual bytes sent over the network after gzip or brotli compression. Uncompressed size is the raw content before compression. Text resources (HTML, CSS, JS, JSON) often compress 3 to 5x, while images are already compressed.',
   },
   {
     question: 'How do I reduce my page size?',
-    answer: 'Compress images with AVIF/WebP (30-50% savings over JPEG). Tree-shake and code-split JavaScript. Remove unused CSS. Enable brotli compression on your server. Lazy-load images below the fold. Audit third-party scripts — they often account for 30-50% of total page weight.',
+    answer: 'Compress images with AVIF or WebP, tree-shake and code-split JavaScript, remove unused CSS, enable brotli compression on your server, lazy-load below-the-fold images, and audit third-party scripts that often account for 30 to 50% of page weight.',
   },
 ]
 
 useToolSeo({
-  title: 'Page Size Checker - Test Page Weight & Resource Breakdown Free',
-  description: 'Free page size checker. Analyze total page weight, resource breakdown by type, third-party script weight, unused code, and compression efficiency. Compare against HTTP Archive percentiles.',
+  title: 'Page Size Checker: Test Page Weight & Resource Breakdown',
+  description: 'Free page size checker. Analyze total transfer weight, resource breakdown, third-party script weight, unused code, and HTTP Archive percentiles.',
   faqs,
 })
 
@@ -674,8 +674,13 @@ const visualResources = computed(() => {
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
-          <p class="text-sm text-muted mb-4">
+          <h2 class="text-sm font-semibold text-highlighted mb-2">
             Explore more performance tools
+          </h2>
+          <p class="text-xs text-muted mb-4 max-w-xl mx-auto">
+            Heavy JavaScript bundles do more than increase download size; parsing and executing unused code raises
+            <NuxtLink to="/glossary/tbt" class="text-primary hover:underline font-medium">Total Blocking Time</NuxtLink>
+            on mobile devices.
           </p>
           <div class="flex flex-wrap justify-center gap-3">
             <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-heroicons-chart-bar">
@@ -685,10 +690,13 @@ const visualResources = computed(() => {
               LCP Finder
             </UButton>
             <UButton to="/tools/har-viewer" variant="outline" size="sm" icon="i-heroicons-document-magnifying-glass">
-              HAR Viewer
+              HAR Analyzer
             </UButton>
             <UButton to="/tools/json-size" variant="outline" size="sm" icon="i-heroicons-code-bracket-square">
               JSON Size
+            </UButton>
+            <UButton to="/glossary/tbt" variant="outline" size="sm" icon="i-heroicons-book-open">
+              Total Blocking Time
             </UButton>
           </div>
         </div>

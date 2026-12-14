@@ -21,7 +21,7 @@ const faqs = [
   },
   {
     question: 'What is a good Lighthouse performance score?',
-    answer: 'A score of 90-100 is considered good (green), 50-89 needs improvement (orange), and 0-49 is poor (red). Focus on reaching 90+ but don\'t obsess over perfect 100—the last few points have diminishing returns and normal variance makes it impractical.',
+    answer: 'A Lighthouse Performance score of 90 to 100 is good (green), 50 to 89 needs improvement (orange), and 0 to 49 is poor (red). Aim for 90 or higher rather than chasing 100, where normal test variance makes small gains hard to hold.',
   },
   {
     question: 'Which metrics have the biggest impact on Lighthouse score?',
@@ -205,8 +205,8 @@ function fetchFromUrl() {
             >
               <p v-if="testedUrl && !fetchLoading" class="mt-2 flex items-center gap-1.5 text-xs text-muted pl-1">
                 <UIcon name="i-heroicons-check-circle-solid" class="w-3.5 h-3.5 text-green-500 shrink-0" />
-                Loaded from <span class="font-medium text-default truncate">{{ testedUrl }}</span>
-                <span class="text-dimmed">&mdash; adjust sliders to explore what-if scenarios</span>
+                Loaded from <span class="font-medium text-default truncate">{{ testedUrl }}</span>.
+                <span class="text-dimmed">Adjust sliders to explore what-if scenarios.</span>
               </p>
             </Transition>
           </div>
@@ -306,6 +306,51 @@ function fetchFromUrl() {
 
         <!-- FAQ -->
         <ToolFaq :faqs="faqs" color="emerald" />
+
+        <!-- Related Performance Tools -->
+        <section class="mt-14">
+          <h2 class="text-xl font-semibold text-highlighted mb-4">
+            Inspect Real Metrics and Network Traces
+          </h2>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <NuxtLink
+              to="/tools/cwv-checker"
+              class="p-4 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors block"
+            >
+              <span class="text-sm font-semibold text-highlighted">Core Web Vitals Test &amp; Checker</span>
+              <p class="text-xs text-muted mt-1 leading-relaxed">
+                Check Chrome UX Report (CrUX) field data alongside Lighthouse lab results for any live URL.
+              </p>
+            </NuxtLink>
+            <NuxtLink
+              to="/tools/lighthouse-report-viewer"
+              class="p-4 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors block"
+            >
+              <span class="text-sm font-semibold text-highlighted">Lighthouse Report Viewer</span>
+              <p class="text-xs text-muted mt-1 leading-relaxed">
+                Upload a saved Lighthouse JSON report to inspect category scores, Insights, and audit details.
+              </p>
+            </NuxtLink>
+            <NuxtLink
+              to="/tools/ttfb-checker"
+              class="p-4 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors block"
+            >
+              <span class="text-sm font-semibold text-highlighted">TTFB Test &amp; Checker</span>
+              <p class="text-xs text-muted mt-1 leading-relaxed">
+                Measure server response time with field p75 data, lab timings, and 25-week trends.
+              </p>
+            </NuxtLink>
+            <NuxtLink
+              to="/tools/har-viewer"
+              class="p-4 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors block"
+            >
+              <span class="text-sm font-semibold text-highlighted">HAR File Analyzer &amp; Viewer</span>
+              <p class="text-xs text-muted mt-1 leading-relaxed">
+                Debug slow requests, network waterfalls, and large payloads locally in your browser.
+              </p>
+            </NuxtLink>
+          </div>
+        </section>
 
         <!-- CTAs -->
         <div class="mt-16 sm:mt-24 p-6 sm:p-10 rounded-2xl bg-elevated border border-default text-center">

@@ -9,29 +9,29 @@ definePageMeta({
 const faqs = [
   {
     question: 'What is bulk PageSpeed testing?',
-    answer: 'Bulk PageSpeed testing lets you analyze multiple URLs simultaneously using the PageSpeed Insights API. Instead of testing pages one at a time, you can submit up to 10 URLs and get Lighthouse Performance scores and lab metrics for all pages at once.',
+    answer: 'Bulk PageSpeed testing audits multiple URLs in one batch through the PageSpeed Insights API. Submit up to 10 URLs at once to compare Lighthouse Performance scores and lab metrics side by side.',
   },
   {
     question: 'How do I use the PageSpeed Insights API for bulk testing?',
-    answer: 'The PageSpeed Insights API (pagespeedonline/v5/runpagespeed) accepts a URL parameter and returns Lighthouse results as JSON. This tool handles the API calls for you, but for programmatic access you can call the API directly with your own API key for higher rate limits.',
+    answer: 'The PageSpeed Insights API (pagespeedonline/v5/runpagespeed) accepts a URL and returns Lighthouse results as JSON. This tool runs those calls for up to 10 URLs at once. For scripted runs with higher limits, call the API directly with your own key.',
   },
   {
     question: 'Is there a limit to bulk PageSpeed testing?',
-    answer: 'This free tool allows testing up to 10 URLs at once. The PageSpeed Insights API has rate limits (400 requests per day for anonymous users, 25,000 with an API key). For scanning entire sites with hundreds of pages, use Unlighthouse CLI instead.',
+    answer: 'This browser tool tests up to 10 URLs per batch. The PageSpeed Insights API limits anonymous callers to 400 requests per day, or 25,000 requests per day with an API key. To scan unlimited pages across an entire site, run Unlighthouse CLI locally or in CI.',
   },
   {
     question: 'What metrics does bulk PageSpeed testing show?',
-    answer: 'Each URL gets a full Lighthouse audit including: Performance score (0-100), LCP, CLS, TBT, First Contentful Paint, Speed Index, and score-band counts. Results help identify which pages need optimization.',
+    answer: 'Each URL receives a Lighthouse lab audit showing the Lighthouse Performance score (0 to 100), LCP, CLS, TBT, FCP, Speed Index, and score-band counts. Export the full table to CSV or JSON.',
   },
   {
     question: 'When should I use bulk testing vs full site scanning?',
-    answer: 'Use bulk testing for quick checks of specific pages like landing pages, product pages, or comparing competitor URLs. For comprehensive site-wide analysis with all pages automatically discovered, use Unlighthouse CLI which crawls your sitemap and tests every page.',
+    answer: 'Use this bulk tool for quick checks on up to 10 key landing pages, product pages, or competitor URLs. For unlimited site-wide scans that crawl your sitemap and discover every route automatically, use Unlighthouse CLI.',
   },
 ]
 
 useToolSeo({
-  title: 'Bulk PageSpeed Test - Lighthouse Performance Scores',
-  description: 'Check Lighthouse Performance scores and lab metrics for up to 10 URLs. Compare page results and export measurements.',
+  title: 'Bulk PageSpeed Test: Check Up to 10 URLs at Once',
+  description: 'Test up to 10 URLs at once with PageSpeed Insights. Compare Lighthouse Performance scores and lab metrics, export CSV or JSON, or scan whole sites via CLI.',
   faqs,
 })
 
@@ -420,7 +420,7 @@ function exportJSON() {
     <ToolPageHero
       title="Bulk PageSpeed"
       accent="Test"
-      description="Test up to 10 URLs at once with Google's PageSpeed Insights API. Get Lighthouse performance scores, Core Web Vitals, and optimization insights."
+      description="Test up to 10 URLs at once with the PageSpeed Insights API. Compare Lighthouse Performance scores and lab metrics, or run unlimited site-wide scans with Unlighthouse CLI."
       color="amber"
     />
 
@@ -934,7 +934,7 @@ https://example.com/pricing"
               Try Unlighthouse v1
             </UButton>
             <UButton
-              to="/integrations/ci"
+              to="/v1/integrations/ci"
               size="lg"
               variant="outline"
               color="neutral"

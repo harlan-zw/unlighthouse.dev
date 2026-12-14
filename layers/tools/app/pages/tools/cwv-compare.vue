@@ -12,25 +12,29 @@ definePageMeta({
 const faqs = [
   {
     question: 'What data is being compared?',
-    answer: 'This tool compares real user performance data from the Chrome User Experience Report (CrUX). It shows P75 values—the experience of 75% of your users.',
+    answer: 'This tool compares eligible real-user field data from the Chrome UX Report (CrUX) over a 28-day rolling window. Each metric displays the 75th percentile (p75) value alongside its field histogram.',
   },
   {
     question: 'Why is there no data for a site?',
-    answer: 'Sites need sufficient Chrome traffic to appear in CrUX. New sites, low-traffic sites, or sites blocking data collection won\'t have field data available.',
+    answer: 'Sites need sufficient eligible Chrome traffic to appear in the Chrome UX Report (CrUX). New domains, low-traffic URLs, or sites that restrict telemetry will show Field data unavailable.',
+  },
+  {
+    question: 'What is the difference between URL field data and origin field data?',
+    answer: 'URL field data measures eligible Chrome experiences for one specific page. Origin field data aggregates eligible experiences across the entire origin. Because they measure different populations, compare origin to origin or URL to URL.',
   },
   {
     question: 'How is the winner determined?',
-    answer: 'For each metric, the site with the lowest (fastest/best) P75 value wins. Overall winner prioritizes the number of good Core Web Vitals metrics, then combined metric performance.',
+    answer: 'For each metric, the site with the lowest p75 metric value leads. The overall summary prioritizes the count of Good Core Web Vitals metrics (for example, 3 of 3), then combined metric values.',
   },
   {
     question: 'Can I share this comparison?',
-    answer: 'Yes! The URL updates as you compare sites. Copy and share the URL to show others the same comparison results.',
+    answer: 'Yes. The URL query parameters update as you enter sites and switch devices. Copy the URL to share the same comparison.',
   },
 ]
 
 useToolSeo({
-  title: 'Bulk Core Web Vitals Test - Compare CWV Across Sites',
-  description: 'Bulk test and compare Core Web Vitals across multiple websites. See how your LCP, CLS, and INP stack up against competitors with real Chrome user data.',
+  title: 'Core Web Vitals Compare: Benchmark Sites with CrUX Data',
+  description: 'Compare Chrome UX Report (CrUX) Core Web Vitals across 2 to 4 sites. Inspect p75 LCP, CLS, and INP values, field histograms, and 25-week trends.',
   faqs,
 })
 
@@ -834,16 +838,68 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
       />
     </ToolCard>
 
-    <!-- FAQ Section -->
+    <!-- Guidance & FAQ Section -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
       <div class="max-w-5xl mx-auto">
+        <div class="mt-4 rounded-xl border border-default bg-elevated p-6 space-y-5">
+          <div>
+            <h2 class="text-lg font-semibold text-highlighted mb-2">
+              Reading URL field data vs Origin field data in CrUX
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+              Every comparison pulls aggregated 28-day field data from the Chrome UX Report (CrUX) for eligible Chrome users. Check the source scope badge on each site card before drawing conclusions, because URL field data and origin field data describe different user populations.
+            </p>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-lg bg-muted/50 border border-default space-y-1.5">
+              <h3 class="text-sm font-semibold text-highlighted">
+                URL field data
+              </h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                Measures eligible real-user experiences for one exact page URL over the displayed collection period. Use URL comparisons when benchmarking equivalent landing pages, product templates, or checkout routes.
+              </p>
+            </div>
+            <div class="p-4 rounded-lg bg-muted/50 border border-default space-y-1.5">
+              <h3 class="text-sm font-semibold text-highlighted">
+                Origin field data
+              </h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                Aggregates eligible real-user experiences across every page under one scheme, host, and port. Origin data covers more visits and stays available when an individual URL has low traffic, but it reflects the whole origin rather than one tested page.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4 text-xs sm:text-sm text-muted leading-relaxed">
+            <div>
+              <h3 class="text-sm font-semibold text-highlighted mb-1">
+                Field histograms and p75 values
+              </h3>
+              <p>
+                Each metric bar shows the 75th percentile (p75) value, while the distribution bar underneath shows the field histogram: the percentage of eligible experiences rated good, needs improvement, and poor. Always review both when two sites have close p75 values.
+              </p>
+            </div>
+            <div>
+              <h3 class="text-sm font-semibold text-highlighted mb-1">
+                Core Web Vitals assessment vs lab diagnostics
+              </h3>
+              <p>
+                The Core Web Vitals assessment requires eligible field LCP and CLS measurements. Missing INP does not block an assessment when LCP and CLS are present. If a site has no field data, inspect lab metrics in the
+                <NuxtLink to="/tools/cwv-checker" class="text-primary hover:underline font-medium">Core Web Vitals Test &amp; Checker</NuxtLink>
+                or track long-term shifts in
+                <NuxtLink to="/tools/cwv-history" class="text-primary hover:underline font-medium">Core Web Vitals History</NuxtLink>.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <ToolFaq :faqs="faqs" color="amber" />
 
         <!-- Related Resources -->
         <div class="mt-10 text-center">
-          <h3 class="text-sm font-semibold text-highlighted mb-4">
+          <h2 class="text-sm font-semibold text-highlighted mb-4">
             Improve Your Core Web Vitals
-          </h3>
+          </h2>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
               <UIcon name="i-heroicons-photo" class="w-4 h-4 mr-1" />

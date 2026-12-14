@@ -28,8 +28,8 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'PageSpeed Insights - Full Performance Report',
-  description: 'Comprehensive PageSpeed Insights performance report with Core Web Vitals, resource analysis, third-party breakdown, and actionable recommendations.',
+  title: 'PageSpeed Insights Performance Report: Lab & Field Metrics',
+  description: 'Run a full PageSpeed Insights performance report with Lighthouse lab metrics, resource breakdown, third-party weight, and optimization insights.',
   faqs,
 })
 
@@ -809,16 +809,34 @@ const totalResourceSize = computed(() => {
 
         <!-- Feedback -->
         <ToolFeedback tool-id="pagespeed-insights" :ready="!!result" :context="{ url: urlInput, strategy }" />
+      </div>
+
+      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-chart-bar" message="Enter a URL to generate a full performance report" />
+    </ToolCard>
+
+    <!-- FAQ Section -->
+    <section class="px-3 sm:px-6 lg:px-8 pb-16">
+      <div class="max-w-4xl mx-auto">
+        <ToolFaq :faqs="faqs" color="blue" />
 
         <!-- Related Guides -->
         <div class="text-center mt-12">
-          <h3 class="text-sm font-semibold text-highlighted mb-4">
-            Related Guides
-          </h3>
+          <h2 class="text-sm font-semibold text-highlighted mb-2">
+            Related Performance Guides
+          </h2>
+          <p class="text-xs text-muted mb-4 max-w-xl mx-auto">
+            In Lighthouse lab audits,
+            <NuxtLink to="/glossary/tbt" class="text-primary hover:underline font-medium">Total Blocking Time</NuxtLink>
+            accounts for 30% of the Lighthouse Performance score, making long main-thread tasks the highest-leverage fix for slow mobile scores.
+          </p>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/learn-lighthouse/core-web-vitals" variant="ghost" size="sm">
               <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />
               Core Web Vitals Guide
+            </UButton>
+            <UButton to="/glossary/tbt" variant="ghost" size="sm">
+              <UIcon name="i-heroicons-clock" class="w-4 h-4 mr-1" />
+              Total Blocking Time
             </UButton>
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
               <UIcon name="i-heroicons-photo" class="w-4 h-4 mr-1" />
@@ -838,15 +856,6 @@ const totalResourceSize = computed(() => {
             </UButton>
           </div>
         </div>
-      </div>
-
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-chart-bar" message="Enter a URL to generate a full performance report" />
-    </ToolCard>
-
-    <!-- FAQ Section -->
-    <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto">
-        <ToolFaq :faqs="faqs" color="blue" />
       </div>
     </section>
   </div>

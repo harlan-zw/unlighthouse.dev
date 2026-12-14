@@ -10,7 +10,7 @@ export const toolCatalog = [
   },
   {
     id: 'cwv-check',
-    title: 'Core Web Vitals Checker',
+    title: 'Core Web Vitals Test & Checker',
     description: 'Check available field Core Web Vitals and inspect Lighthouse lab results.',
     icon: 'i-heroicons-check-badge',
     to: '/tools/cwv-checker',
@@ -28,8 +28,8 @@ export const toolCatalog = [
   },
   {
     id: 'ttfb-checker',
-    title: 'TTFB Checker',
-    description: 'Test Time to First Byte with real Chrome user data. Compare field vs lab TTFB and track server response trends.',
+    title: 'TTFB Test & Checker',
+    description: 'Test Time to First Byte with Chrome UX Report (CrUX) field data, Lighthouse lab results, and 25-week trends.',
     icon: 'i-heroicons-clock',
     to: '/tools/ttfb-checker',
     color: 'sky',
@@ -37,8 +37,8 @@ export const toolCatalog = [
   },
   {
     id: 'cwv-compare',
-    title: 'CWV Compare',
-    description: 'Compare Core Web Vitals across multiple websites. Benchmark your site against competitors with real Chrome user data.',
+    title: 'Core Web Vitals Compare',
+    description: 'Compare Core Web Vitals across 2 to 4 sites using Chrome UX Report (CrUX) field data.',
     icon: 'i-heroicons-scale',
     to: '/tools/cwv-compare',
     color: 'amber',
@@ -91,8 +91,8 @@ export const toolCatalog = [
   },
   {
     id: 'har-viewer',
-    title: 'HAR File Viewer',
-    description: 'Analyze HTTP Archive files with network waterfall, request timing, resource breakdown, and protocol distribution. Entirely client-side.',
+    title: 'HAR File Analyzer & Viewer',
+    description: 'Analyze HTTP Archive files with network waterfalls, request timing, resource breakdown, and protocol distribution. Runs in your browser.',
     icon: 'i-heroicons-document-magnifying-glass',
     to: '/tools/har-viewer',
     color: 'sky',
@@ -100,8 +100,8 @@ export const toolCatalog = [
   },
   {
     id: 'json-size',
-    title: 'JSON Size Analyzer',
-    description: 'Calculate JSON payload size with minification savings, gzip/brotli estimates, key contributions, and duplicate key analysis. Entirely client-side.',
+    title: 'JSON Size Analyzer & Calculator',
+    description: 'Measure raw and minified JSON bytes, rough gzip and brotli estimates, key contributions, and duplicate key overhead in your browser.',
     icon: 'i-heroicons-code-bracket-square',
     to: '/tools/json-size',
     color: 'emerald',

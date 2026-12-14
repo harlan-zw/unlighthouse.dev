@@ -70,9 +70,11 @@ watch(activeMegaMenu, (value) => {
   loadedMegaMenus.value = new Set([...loadedMegaMenus.value, value])
 })
 
-// Mount mega-menus once idle after hydration so opening one renders zero new rows.
+// Mount desktop mega-menus once idle after hydration so opening one renders zero new rows.
+// Skip on mobile viewports where the desktop menu is hidden.
 onNuxtReady(() => {
-  loadedMegaMenus.value = new Set(['learn', 'tools'])
+  if (typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches)
+    loadedMegaMenus.value = new Set(['learn', 'tools'])
 })
 
 function isMegaMenuLoaded(value: string) {
@@ -323,6 +325,9 @@ const mobileDocsGroups = computed(() => {
             </NuxtLink>
             <NuxtLink to="/glossary" class="ul-mobile-link">
               Glossary
+            </NuxtLink>
+            <NuxtLink to="/releases" class="ul-mobile-link">
+              Releases
             </NuxtLink>
           </nav>
 

@@ -2,7 +2,7 @@
 definePageMeta({
   breadcrumb: {
     icon: 'i-heroicons-code-bracket-square',
-    ariaLabel: 'JSON Size Analyzer',
+    ariaLabel: 'JSON Size Analyzer & Calculator',
   },
 })
 
@@ -38,8 +38,8 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'JSON Size Calculator: Raw, Minified, and Compressed Size',
-  description: 'Paste JSON to measure raw and minified bytes and estimate gzip and brotli size. See which keys, nesting, and duplicate keys add weight. Runs in your browser.',
+  title: 'JSON Size Analyzer & Calculator: Raw & Minified Bytes',
+  description: 'Paste JSON to calculate raw and minified byte size, estimate gzip and brotli ratios, and spot duplicate keys or deep nesting. Runs in your browser.',
   keywords: [
     'json size calculator',
     'json size',
@@ -97,7 +97,7 @@ watch(inputText, (text) => {
     trackUse()
   }
   catch {
-    error.value = 'Invalid JSON — check for trailing commas, single quotes, or syntax errors.'
+    error.value = 'Invalid JSON. Check for trailing commas, single quotes, or syntax errors.'
   }
 }, { immediate: true })
 
@@ -255,7 +255,7 @@ const keyBarColors = [
 
 <template>
   <div class="min-h-screen">
-    <ToolPageHero title="JSON Size" accent="Analyzer" description="Paste JSON to analyze size, minification savings, compression estimates, and key contributions. Entirely client-side." color="emerald" />
+    <ToolPageHero title="JSON Size Analyzer &" accent="Calculator" description="Measure raw and minified JSON bytes, rough gzip and brotli estimates, and per-key weight in your browser." color="emerald" />
 
     <ToolCard icon="i-heroicons-code-bracket-square" title="JSON Size Analysis" color="emerald" max-width="max-w-5xl">
       <div class="flex items-center justify-end gap-2 px-4 sm:px-6 py-2">

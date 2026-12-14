@@ -16,6 +16,7 @@ import {
   SUFFIXED_FETCH_FAILURE_MESSAGE_RE,
   VENDOR_FRAME_FETCH_FAILURE_DENY_RE,
 } from './shared/sentry.ts'
+import { BETA_DUPLICATE_SITEMAP_EXCLUDES } from './utils/docs-version.ts'
 
 // workerd installs its Node-compatible `console` as soon as anything in the
 // bundle imports `node:console` (undici, via node-fetch-native, does). That
@@ -222,6 +223,10 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     security: { renderTimeout: 60_000 },
   },
 
+  robots: {
+    disallow: ['/auth', '/admin'],
+  },
+
   sitemap: {
     zeroRuntime: true,
     exclude: [
@@ -231,6 +236,9 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       '/api-doc/glossary',
       '/admin',
       '/admin/**',
+      '/auth',
+      '/auth/**',
+      ...BETA_DUPLICATE_SITEMAP_EXCLUDES,
     ],
     xslColumns: [
       { label: 'URL', width: '100%' },
@@ -618,11 +626,13 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     '/learn-lighthouse/**': { prerender: true },
     '/tools': { prerender: true },
     '/tools/**': { prerender: true },
+    '/releases': { prerender: true },
 
-    // auth endpoints must not be cached or prerendered
+    // auth endpoints must not be cached, indexed, or prerendered
     '/auth/**': {
       prerender: false,
       cache: false,
+      robots: false,
       headers: { 'cache-control': 'no-store' },
     },
     // Nuxt Robots owns the robots rule. A raw `x-robots-tag` header here is

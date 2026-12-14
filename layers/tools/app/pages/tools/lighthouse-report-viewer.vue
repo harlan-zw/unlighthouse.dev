@@ -34,14 +34,18 @@ const faqs = [
     answer: 'Yes, this Lighthouse JSON viewer is completely free with no signup required. Your report data stays in your browser and is never uploaded to any server. Use it as often as you need for viewing and analyzing Lighthouse reports.',
   },
   {
+    question: 'How do I share a Lighthouse JSON report?',
+    answer: 'Save the audit as JSON from Chrome DevTools or Lighthouse CLI, then send the file or store it as a CI build artifact. Any teammate can drop the JSON into this viewer to inspect scores, Performance metrics, Insights, and audits without regenerating the HTML report.',
+  },
+  {
     question: 'How do I view a Lighthouse report online?',
-    answer: 'Use this free Lighthouse report viewer to view reports online. Upload a JSON file, paste JSON content, or load a sample report. The viewer displays all scores, Performance metrics, Lighthouse insights, and audit results in an interactive format—no installation required.',
+    answer: 'Upload a Lighthouse JSON file, paste JSON content, or load the sample report on this page. The viewer renders category scores, Performance metrics, Insights, and audit groups directly in your browser with no installation or server upload.',
   },
 ]
 
 useToolSeo({
-  title: 'Lighthouse Report Viewer - Analyze JSON Reports Online Free',
-  description: 'Free Lighthouse JSON viewer and report analyzer. Upload or paste Lighthouse JSON to view scores, Performance metrics, and audit details. Works with PageSpeed Insights API output and Chrome DevTools exports.',
+  title: 'Lighthouse Report Viewer: Inspect & Share JSON Reports',
+  description: 'Upload or paste a Lighthouse JSON report to inspect category scores, Performance metrics, Insights, and audits in your browser. Free with no uploads.',
   faqs,
 })
 
@@ -364,6 +368,39 @@ const categoryDisplayData = computed(() => {
       <div class="max-w-6xl mx-auto">
         <!-- Feedback -->
         <ToolFeedback tool-id="lighthouse-report-viewer" :ready="!!report" :context="{ hasReport: !!report }" />
+
+        <!-- Export, read, and share guide -->
+        <section class="mt-14 max-w-5xl mx-auto">
+          <h2 class="text-xl font-semibold text-highlighted mb-4">
+            How to export, read, and share a Lighthouse JSON report
+          </h2>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-xl bg-elevated border border-default space-y-2">
+              <h3 class="text-sm font-semibold text-highlighted">
+                1. Export the JSON
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">
+                In Chrome DevTools, run a Lighthouse audit and choose <strong>Save as JSON</strong> from the report menu. From the CLI, run <code class="font-mono text-xs text-default">npx lighthouse &lt;url&gt; --output=json --output-path=report.json</code>, or save raw PageSpeed Insights API JSON.
+              </p>
+            </div>
+            <div class="p-5 rounded-xl bg-elevated border border-default space-y-2">
+              <h3 class="text-sm font-semibold text-highlighted">
+                2. Read scores and audits
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Check category scores and Lighthouse lab results for FCP, LCP, TBT, CLS, and Speed Index. Expand <strong>Insights</strong> for estimated savings, then review <strong>Passed audits</strong>, <strong>Not applicable</strong>, and <strong>Additional items to manually check</strong> separately.
+              </p>
+            </div>
+            <div class="p-5 rounded-xl bg-elevated border border-default space-y-2">
+              <h3 class="text-sm font-semibold text-highlighted">
+                3. Share across your team
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Lighthouse JSON files are smaller than HTML exports and fit cleanly into pull requests and CI artifacts. Send the JSON file to teammates so they can open it locally in this viewer with zero server uploads.
+              </p>
+            </div>
+          </div>
+        </section>
 
         <!-- FAQ Section -->
         <ToolFaq :faqs="faqs" color="emerald" />

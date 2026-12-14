@@ -6,7 +6,7 @@ import { metricDefinitions } from '../../utils/crux'
 definePageMeta({
   breadcrumb: {
     icon: 'i-heroicons-clock',
-    ariaLabel: 'TTFB Checker',
+    ariaLabel: 'TTFB Test & Checker',
   },
 })
 
@@ -34,8 +34,8 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'TTFB Checker - Test Time to First Byte',
-  description: 'Free TTFB test tool. Check your server response time with real Chrome user data (CrUX). Compare field vs lab TTFB and track trends over time.',
+  title: 'TTFB Test & Checker: Field CrUX & Lab Server Response',
+  description: 'Run a free TTFB test on any domain or URL. Compare Chrome UX Report (CrUX) field p75 and Lighthouse server response time, and track 25-week trends.',
   faqs,
 })
 
@@ -163,9 +163,9 @@ function formatChartDate(date: string) {
     <ToolFloatingLoader :show="loading && showFloatingLoader" :message="loadingMessage" :started-at="startedAt" color="sky" />
 
     <ToolPageHero
-      title="TTFB"
+      title="TTFB Test &"
       accent="Checker"
-      description="Test Time to First Byte with real Chrome user data and lab measurements."
+      description="Measure Time to First Byte with Chrome UX Report (CrUX) field data, Lighthouse lab results, and 25-week trends."
       color="sky"
     />
 
@@ -360,7 +360,7 @@ function formatChartDate(date: string) {
                   Real users experience slower response times, likely due to geographic distance, network conditions, or server load.
                 </template>
                 <template v-else-if="result.lab.ttfb.value > result.field.ttfb.p75 * 1.2">
-                  Lab TTFB is higher than field data. This is unusual — your lab test location may be further from your servers than most users.
+                  Lab TTFB is higher than field data. This is unusual. Your lab test location may be further from your servers than most users.
                 </template>
                 <template v-else>
                   Field and lab TTFB are similar, indicating consistent server performance across different conditions.
@@ -518,9 +518,14 @@ function formatChartDate(date: string) {
 
         <!-- Related Resources -->
         <div class="mt-12 text-center">
-          <h3 class="text-sm font-semibold text-highlighted mb-4">
-            Learn More About Web Performance
-          </h3>
+          <h2 class="text-sm font-semibold text-highlighted mb-4">
+            Learn More About Time to First Byte
+          </h2>
+          <p class="text-xs text-muted mb-4 max-w-xl mx-auto">
+            Good field TTFB is 800 ms or less at the 75th percentile. Read the
+            <NuxtLink to="/glossary/ttfb" class="text-primary hover:underline font-medium">Time to First Byte (TTFB) glossary</NuxtLink>
+            for timing phases, thresholds, and server caching strategies.
+          </p>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
               <UIcon name="i-heroicons-photo" class="w-4 h-4 mr-1" />
