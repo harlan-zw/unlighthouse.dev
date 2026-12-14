@@ -1,9 +1,10 @@
 import { createError, defineEventHandler, getQuery } from 'h3'
 import { defineCachedHandler } from 'nitro/cache'
-import { trackToolRequest } from '#server/utils/analytics'
+import { getSessionId, trackToolRequest } from '#server/utils/analytics'
 import { detectFramework, extractScreenshot, fetchPSI } from '#server/utils/psi'
 import { checkFreeToolRateLimit } from '#server/utils/rate-limit'
 import { validateUrl } from '../../utils/url'
+import { parsePsiFieldData } from '../../utils/web-vitals'
 
 const TAG_RE = /^<(\w+)/
 
@@ -171,6 +172,50 @@ const cachedHandler = defineCachedHandler(async (event) => {
       const audit = audits[id]
       if (!audit || audit.score === 1 || audit.score === null)
         return null
+      const rawItems = (audit.details?.items || []) as Array<Record<string, unknown>>
+      const items = rawItems
+        .slice(0, 5)
+        .map((item) => {
+          const node = item.node as Record<string, unknown> | undefined
+          const url = typeof item.url === 'string'
+            ? item.url
+            : undefined
+          const totalBytes = typeof item.totalBytes === 'number'
+            ? Math.round(item.totalBytes)
+            : typeof item.transferSize === 'number'
+              ? Math.round(item.transferSize)
+              : undefined
+          const wastedBytes = typeof item.wastedBytes === 'number'
+            ? Math.round(item.wastedBytes)
+            : undefined
+          const wastedMs = typeof item.wastedMs === 'number'
+            ? Math.round(item.wastedMs)
+            : undefined
+          const snippet = typeof item.snippet === 'string'
+            ? item.snippet
+            : typeof node?.snippet === 'string'
+              ? node.snippet
+              : undefined
+          return {
+            ...(url
+              ? { url }
+              : {}),
+            ...(totalBytes !== undefined
+              ? { totalBytes }
+              : {}),
+            ...(wastedBytes !== undefined
+              ? { wastedBytes }
+              : {}),
+            ...(wastedMs !== undefined
+              ? { wastedMs }
+              : {}),
+            ...(snippet
+              ? { snippet }
+              : {}),
+          }
+        })
+        .filter(item => Object.keys(item).length > 0)
+
       return {
         id,
         title: audit.title,
@@ -185,6 +230,7 @@ const cachedHandler = defineCachedHandler(async (event) => {
               bytes: audit.details?.overallSavingsBytes || 0,
             }
           : null,
+        items,
       }
     })
     .filter(Boolean)
@@ -212,12 +258,15 @@ const cachedHandler = defineCachedHandler(async (event) => {
     data: item.data as string,
   }))
 
+  const field = parsePsiFieldData(results, url, strategy)
+
   return {
     url,
     fetchedUrl: results.lighthouseResult.finalDisplayedUrl || url,
     timestamp: Date.now(),
     strategy,
     framework: detectFramework(audits),
+    field,
     performanceScore: Math.round((results.lighthouseResult.categories.performance?.score || 0) * 100),
     metrics,
     lcp: {
@@ -255,5 +304,6 @@ const cachedHandler = defineCachedHandler(async (event) => {
 
 export default defineEventHandler(async (event) => {
   await checkFreeToolRateLimit(event)
+  getSessionId(event)
   return cachedHandler(event)
 })

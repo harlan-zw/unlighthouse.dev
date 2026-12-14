@@ -11,6 +11,9 @@ export const getQuery: Boundary = (...args) => fixtures.getQuery!(...args)
 export const readBody: Boundary = (...args) => fixtures.readBody!(...args)
 export const checkFreeToolRateLimit: Boundary = (...args) => fixtures.checkFreeToolRateLimit!(...args)
 export const fetchPSI: Boundary = (...args) => fixtures.fetchPSI!(...args)
+export const getSessionId: Boundary = (...args) => fixtures.getSessionId
+  ? fixtures.getSessionId(...args)
+  : 'fixture-session'
 export const trackToolRequest: Boundary = (...args) => fixtures.trackToolRequest!(...args)
 export const normalizeUrl: Boundary = (...args) => fixtures.normalizeUrl!(...args)
 export const validateUrl: Boundary = (...args) => fixtures.validateUrl!(...args)
