@@ -24,20 +24,29 @@ const learnCategories = [
       { label: 'Lighthouse CI', icon: 'i-carbon-flow', to: '/learn-lighthouse/lighthouse-ci' },
       { label: 'Playwright', icon: 'i-carbon-bot', to: '/learn-lighthouse/playwright' },
       { label: 'PageSpeed Insights API', icon: 'i-carbon-code', to: '/learn-lighthouse/pagespeed-insights-api' },
-      { label: 'PageSpeed Insights vs Lighthouse', icon: 'i-carbon-compare', to: '/learn-lighthouse/pagespeed-insights-vs-lighthouse' },
       { label: 'Bulk Testing', icon: 'i-carbon-grid', to: '/learn-lighthouse/bulk-lighthouse-testing' },
+    ],
+  },
+  {
+    label: 'Comparisons & Workflows',
+    items: [
+      { label: 'LHCI vs Unlighthouse', icon: 'i-carbon-compare', to: '/learn-lighthouse/lhci-vs-unlighthouse' },
+      { label: 'PSI vs Lighthouse', icon: 'i-carbon-compare', to: '/learn-lighthouse/pagespeed-insights-vs-lighthouse' },
+      { label: 'GTmetrix Alternatives', icon: 'i-carbon-arrows-horizontal', to: '/learn-lighthouse/gtmetrix-alternatives' },
+      { label: 'PSI Alternatives', icon: 'i-carbon-switcher', to: '/learn-lighthouse/pagespeed-insights-alternatives' },
+      { label: 'AI Agents & MCP', icon: 'i-carbon-bot', to: '/learn-lighthouse/ai-agent-lighthouse-mcp' },
     ],
   },
 ]
 </script>
 
 <template>
-  <div class="grid grid-cols-3 gap-0 p-0 min-w-[620px] max-w-[calc(100vw-2rem)]">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-0 p-0 min-w-[680px] lg:min-w-[840px] max-w-[calc(100vw-2rem)]">
     <div
       v-for="(category, catIdx) in learnCategories"
       :key="category.label"
       class="relative"
-      :class="catIdx < learnCategories.length - 1 ? 'border-r border-default' : ''"
+      :class="catIdx < learnCategories.length - 1 ? 'lg:border-r border-default' : ''"
     >
       <div class="px-4 pt-3.5 pb-1.5">
         <span class="text-xs font-semibold text-muted">
@@ -64,7 +73,7 @@ const learnCategories = [
       </div>
     </div>
 
-    <div class="col-span-3 border-t border-default bg-muted/40">
+    <div class="col-span-2 lg:col-span-4 border-t border-default bg-muted/40">
       <NuxtLink
         to="/learn-lighthouse"
         class="flex items-center justify-center gap-2 min-h-11 px-4 text-sm font-medium text-muted hover:text-highlighted transition-colors group focus-visible:outline-2 focus-visible:outline-primary"

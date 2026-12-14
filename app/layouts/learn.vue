@@ -36,8 +36,18 @@ const sectionConfig = {
       'lighthouse-ci',
       'playwright',
       'pagespeed-insights-api',
-      'pagespeed-insights-vs-lighthouse',
       'bulk-lighthouse-testing',
+    ],
+  },
+  'comparisons': {
+    label: 'Comparisons & Workflows',
+    icon: 'i-carbon-compare',
+    paths: [
+      'lhci-vs-unlighthouse',
+      'pagespeed-insights-vs-lighthouse',
+      'gtmetrix-alternatives',
+      'pagespeed-insights-alternatives',
+      'ai-agent-lighthouse-mcp',
     ],
   },
 } satisfies Record<string, { label: string, icon: string, paths: string[] }>
@@ -54,8 +64,12 @@ const itemConfig: Record<string, { icon: string, title: string }> = {
   'lighthouse-ci': { icon: 'i-carbon-play-outline', title: 'Lighthouse CI' },
   'playwright': { icon: 'i-carbon-bot', title: 'Playwright' },
   'pagespeed-insights-api': { icon: 'i-carbon-code', title: 'PageSpeed Insights API' },
-  'pagespeed-insights-vs-lighthouse': { icon: 'i-carbon-compare', title: 'PageSpeed Insights vs Lighthouse' },
   'bulk-lighthouse-testing': { icon: 'i-carbon-grid', title: 'Bulk Testing' },
+  'lhci-vs-unlighthouse': { icon: 'i-carbon-compare', title: 'LHCI vs Unlighthouse' },
+  'pagespeed-insights-vs-lighthouse': { icon: 'i-carbon-compare', title: 'PageSpeed Insights vs Lighthouse' },
+  'gtmetrix-alternatives': { icon: 'i-carbon-arrows-horizontal', title: 'GTmetrix Alternatives' },
+  'pagespeed-insights-alternatives': { icon: 'i-carbon-switcher', title: 'PageSpeed Insights Alternatives' },
+  'ai-agent-lighthouse-mcp': { icon: 'i-carbon-bot', title: 'AI Agents & MCP' },
 }
 
 function transformLearnNav(res: any): NavSection[] {
