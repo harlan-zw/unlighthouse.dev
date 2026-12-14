@@ -101,8 +101,12 @@ async function prefetchPublicHtml(rawUrl: string) {
     redirectChain.push(currentUrl.toString())
   }
 
-  if (!landed || !landed.response.ok)
+  if (!landed || !landed.response.ok) {
+    await landed?.response.body?.cancel().catch(() => {
+      // Cancel failure on an already-closed error stream is safe to ignore.
+    })
     throw createError({ statusCode: 502, message: 'The measured site did not load' })
+  }
 
   const contentType = landed.response.headers.get('content-type')
   if (contentType && !isHtmlContentType(contentType)) {
@@ -137,28 +141,41 @@ export async function runRiplhPreview(
   auditor?: RiplhAuditor,
 ): Promise<RiplhPreviewResponse> {
   const prefetched = await prefetchPublicHtml(url)
+  const ownsAuditor = !auditor
   const activeAuditor = auditor ?? createBatchRiplhAuditor()
 
-  const output = await activeAuditor.auditUrl(prefetched.finalUrl, {
-    prefetchedDocument: {
-      html: prefetched.html,
-      finalUrl: prefetched.finalUrl,
-      statusCode: prefetched.statusCode,
-      headers: prefetched.headers,
-      redirectChain: prefetched.redirectChain,
-      ttfbMs: prefetched.ttfbMs,
-    },
-    robotsTxt: null,
-    llmsTxt: null,
-    signal: AbortSignal.timeout(AUDIT_TIMEOUT_MS),
-    options: {
-      formFactor: strategy,
-      includeAgentic: false,
-      includeAxe: false,
-      includeSemantic: false,
-      onlyCategories: ['performance'],
-    },
-  })
+  try {
+    const output = await activeAuditor.auditUrl(prefetched.finalUrl, {
+      prefetchedDocument: {
+        html: prefetched.html,
+        finalUrl: prefetched.finalUrl,
+        statusCode: prefetched.statusCode,
+        headers: prefetched.headers,
+        redirectChain: prefetched.redirectChain,
+        ttfbMs: prefetched.ttfbMs,
+      },
+      robotsTxt: null,
+      llmsTxt: null,
+      signal: AbortSignal.timeout(AUDIT_TIMEOUT_MS),
+      options: {
+        formFactor: strategy,
+        includeAgentic: false,
+        includeAxe: false,
+        includeSemantic: false,
+        onlyCategories: ['performance'],
+      },
+    })
 
-  return extractRiplhPreview(output, url, strategy, prefetched.html)
+    return extractRiplhPreview(output, url, strategy, prefetched.html)
+  }
+  catch {
+    throw createError({ statusCode: 502, message: 'The measured site did not load' })
+  }
+  finally {
+    if (ownsAuditor) {
+      await activeAuditor.close().catch(() => {
+        // Closing a static auditor is best-effort cleanup.
+      })
+    }
+  }
 }

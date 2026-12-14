@@ -22,10 +22,12 @@ const normalizedOrigin = computed(() => {
     const parsed = new URL(/^https?:\/\//i.test(raw)
       ? raw
       : `https://${raw}`)
-    return parsed.origin
+    if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.origin !== 'null')
+      return parsed.origin
+    return 'https://example.com'
   }
   catch {
-    return raw
+    return 'https://example.com'
   }
 })
 
