@@ -105,17 +105,17 @@ To give the same agent live single-URL browser inspection via Google's official 
 | --- | --- | --- |
 | `--site <url>` | `-s` | Target site URL; resolves storage under `.unlighthouse/<hostname>/<key>/`. If omitted, auto-discovers the `.unlighthouse/` site directory with the most stored scans. |
 | `--root <path>` | `-r` | Project root where `unlighthouse.config.ts` and `.unlighthouse/` live (defaults to current working directory; relative paths escaping CWD are rejected). |
-| `--debug` | `-d` | Stream discovery, database, and storage diagnostics to `stderr`. |
+| `--debug` | `-d` | Stream discovery, database, and storage diagnostics to `stderr`, and include internal error details in MCP error responses. |
 
 ## Exposed MCP tools
 
-`unlighthouse-mcp` projects 24 tools from the Unlighthouse command registry (replacing `.` with `_`, so `scan.start` becomes `scan_start`). Destructive, live-session control, and streaming commands (`scan.cancel`, `scan.pause`, `scan.resume`, `scan.delete`, `sites.delete`, and eight others) are hidden from MCP.
+`unlighthouse-mcp` projects 25 tools from the Unlighthouse command registry (replacing `.` with `_`, so `scan.start` becomes `scan_start`). Destructive, live-session control, and streaming commands (`scan.cancel`, `scan.pause`, `scan.resume`, `scan.delete`, `sites.delete`, and eight others) are hidden from MCP.
 
 | Group | Tool names | Purpose |
 | --- | --- | --- |
 | **Scan** | `scan_start`, `scan_status`, `scan_summary`, `scan_results`, `scan_meta`, `scan_categories` | Trigger a scan, poll status, and read compact summaries or full results. |
 | **Route** | `route_get`, `route_audits`, `route_rescan` | Inspect one route's failing audits or re-audit it (with optional `auditor` or `layer`). |
-| **Pack** | `pack_list`, `pack_run` | Discover and run structured report packs without dumping raw Lighthouse JSON. |
+| **Pack** | `pack_list`, `pack_summaries`, `pack_run` | Discover, summarize, and run structured report packs without dumping raw Lighthouse JSON. |
 | **Compare** | `compare_run`, `compare_detail`, `compare_markdown`, `compare_findPrevious` | Diff two scans and generate Markdown regression summaries. |
 | **Query & Assert** | `query_routes`, `assert_evaluate` | Filter routes by metric thresholds or evaluate CI assertions against a scan. |
 | **History & Sites** | `history_list`, `history_prune`, `sites_list` | Inspect stored scan history or prune old runs (`dryRun: true` supported). |
@@ -126,7 +126,7 @@ To give the same agent live single-URL browser inspection via Google's official 
 Packs turn a full-site scan into focused, token-efficient reports for specific audit areas. Call `pack_list` to see every pack available in your project; built-in packs include:
 
 - `overview` and `insights`: High-level site health and Lighthouse 13 Insights rollups
-- `cwv` and `crux`: Lab loading and layout metrics (LCP, CLS, TBT) and Chrome UX Report (CrUX) field lookups
+- `cwv` and `crux`: Performance metrics (LCP, CLS, INP, FCP, TTFB, TBT, SI) and Chrome UX Report (CrUX) field lookups
 - `images` and `js-bundle`: Oversized media and JavaScript payload offenders
 - `a11y-quick-wins`, `seo-basics`, `best-practices`, and `agentic-browsing`: Category-focused issue lists
 
