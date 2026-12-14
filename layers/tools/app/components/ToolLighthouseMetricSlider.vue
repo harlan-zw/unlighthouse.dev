@@ -78,7 +78,7 @@ const thresholds = computed(() => {
         <span class="text-xs font-mono text-muted tabular-nums">{{ Math.round(metric.weight * 100) }}%</span>
         <span
           v-if="metric.isCWV"
-          class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary"
+          class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-(--ui-bg-control) border border-primary/30 text-primary"
         >
           Core Web Vital
         </span>

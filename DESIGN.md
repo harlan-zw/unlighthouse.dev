@@ -4,10 +4,11 @@ description: Gallery-grade optical instrument pairing Warm Chalk, Warm Obsidian,
 colors:
   primary: "#10B981"
   neutral: "#111316"
-  chalk: "#F2EFE8"
-  chalkCard: "#FAF8F4"
+  chalk: "#F7F6F2"
+  chalkCard: "#FCFBF9"
+  control: "#FFFFFF"
   obsidian: "#07080A"
-  panel: "#0D1016"
+  panel: "#0E1118"
   cyan: "#0EA5E9"
   amber: "#F59E0B"
   coral: "#F43F5E"
@@ -95,14 +96,14 @@ components:
 
 ## Two-Layer Split
 
-- **Layer 1 (Timeless Instrument, ~80% marketing / ~95% docs and tools):** Warm Chalk (`#F2EFE8`) and Warm Obsidian (`#07080A`) surfaces, Pitch Ink (`#111316`) primary actions, `Bricolage Grotesque` prose, `Fira Code` commands, and borderless pill navigation.
+- **Layer 1 (Timeless Instrument, ~80% marketing / ~95% docs and tools):** Light Warm Chalk (`#F7F6F2`) canvas, Warm Paper (`#FCFBF9`) cards, purest White (`#FFFFFF`) inputs and controls, Warm Obsidian (`#07080A`) dark surfaces, Pitch Ink (`#111316`) primary actions, `Bricolage Grotesque` prose, `Fira Code` commands, and borderless pill navigation.
 - **Layer 2 (1980s Chromatic Strobe World, ~20% marketing / ~5% app UI):** 85mm gallery studio photography of five overlapping translucent glass 4-point star prisms on pale travertine stone (`/brand/hero-stage.webp`), plus the vector `1F-A` Chromatic Spark Strobe SVG mark (`Logo.vue`).
 
 ## Color Decisions
 
 | Role | Value | Why |
 |------|-------|-----|
-| Light surface | Warm Chalk `#F2EFE8` | Matches the physical gallery bench with `16.3:1` contrast against Pitch Ink. |
+| Light surface | Warm Chalk `#F7F6F2` | Soft gallery paper canvas stepping up to `#FCFBF9` cards and `#FFFFFF` inputs/controls. |
 | Dark surface | Warm Obsidian `#07080A` | Deep tactile dark canvas avoiding sterile grey wash. |
 | Primary status | Signal Emerald `#10B981` | Passing Lighthouse 90-100 scores, active indicators, and focus accents. |
 | Optical spectrum | Cyan `#0EA5E9`, Emerald `#10B981`, Amber `#F59E0B`, Coral `#F43F5E` | Reserved strictly for the `1F-A` Chromatic Strobe mark, optical glass photography, and Lighthouse score states. |
@@ -128,7 +129,7 @@ components:
 ## Component Rules
 
 - Header stays borderless with left `<Logo />`, flat horizontal center navigation with active route indicators, right `44px` rounded-full pill controls (`Search /`, GitHub stars, zero-flash Carbon color mode toggle, `Try v1`), sticky positioning on content pages, and a focus-trapped Reka Dialog mobile drawer.
-- Cards use elevated Warm Chalk (`#FAF8F4`) or Panel Dark (`#0D1016`) surfaces with a single subtle border (`border-default`) and zero nested card chrome.
+- Cards use elevated Warm Paper (`#FCFBF9`) or Panel Dark (`#0E1118`) surfaces with a single subtle border (`border-default`) and zero nested card chrome; inputs, outline buttons, popovers, and active pills lift to `--ui-bg-control` (`#FFFFFF` light / `#141923` dark).
 - Tool pages and OG cards (`Docs.satori.vue`, `NuxtSeo.satori.vue`) stay strictly inside the optical spectrum (`#0EA5E9`, `#10B981`, `#F59E0B`, `#F43F5E`) with no violet, indigo, or teal regressions.
 - Mobile interactive targets stay at least `44x44px` with visible focus outlines.
 

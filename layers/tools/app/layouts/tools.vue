@@ -81,10 +81,10 @@ function isActiveTool(to: string): boolean {
                 <NuxtLink
                   :to="buildToolSidebarLocation(tool, route.query)"
                   :aria-current="isActiveTool(tool.to) ? 'page' : undefined"
-                  class="flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] leading-snug transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary"
+                  class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] leading-snug transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary"
                   :class="isActiveTool(tool.to)
-                    ? 'bg-primary/10 text-primary font-medium'
-                    : 'text-muted hover:text-highlighted hover:bg-elevated'"
+                    ? 'ul-sidebar-item-active'
+                    : 'text-muted hover:text-highlighted hover:bg-(--ui-bg-control)/70'"
                 >
                   <UIcon
                     :name="tool.icon"
@@ -136,10 +136,10 @@ function isActiveTool(to: string): boolean {
                   <NuxtLink
                     :to="buildToolSidebarLocation(tool, route.query)"
                     :aria-current="isActiveTool(tool.to) ? 'page' : undefined"
-                    class="flex items-center gap-2.5 min-h-11 px-3 rounded-md text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary"
+                    class="flex items-center gap-2.5 min-h-11 px-3 rounded-lg text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary"
                     :class="isActiveTool(tool.to)
-                      ? 'bg-primary/10 text-primary font-medium'
-                      : 'text-muted hover:text-highlighted hover:bg-elevated'"
+                      ? 'ul-sidebar-item-active'
+                      : 'text-muted hover:text-highlighted hover:bg-(--ui-bg-control)/70'"
                   >
                     <UIcon
                       :name="tool.icon"
