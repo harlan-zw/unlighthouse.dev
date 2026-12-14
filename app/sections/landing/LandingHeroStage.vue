@@ -350,11 +350,26 @@ async function tryStartWebGPUStage(
   }
   document.addEventListener('visibilitychange', onVisibilityChange)
 
-  function draw(now: number, dt: number, forceSnap: boolean) {
+  function draw(now: number, dt: number, forceSnap: boolean, initial = false): boolean {
     if (stageDisposed)
-      return
+      return false
     physics.step(now, dt, liveInput, forceSnap)
-    controller!.render(now, physics.snapshot)
+    try {
+      controller!.render(now, physics.snapshot)
+      return true
+    }
+    catch {
+      // WebGPU frame submission threw (e.g. lost swapchain or driver error); fall back cleanly.
+      if (initial) {
+        const teardown = cleanupScene
+        cleanupScene = null
+        teardown?.()
+      }
+      else {
+        activateFallback2D()
+      }
+      return false
+    }
   }
 
   function tick() {
@@ -364,7 +379,8 @@ async function tryStartWebGPUStage(
     const now = performance.now() * 0.001
     const dt = now - prevTime
     prevTime = now
-    draw(now, dt, false)
+    if (!draw(now, dt, false))
+      return
     scheduleNextFrame()
   }
 
@@ -401,7 +417,8 @@ async function tryStartWebGPUStage(
     requestStaticRedraw = null
   }
 
-  draw(performance.now() * 0.001, 0, true)
+  if (!draw(performance.now() * 0.001, 0, true, true))
+    return false
   webglFailed.value = false
   activeEngine.value = 'webgpu'
   canvasReady.value = true
@@ -1302,7 +1319,7 @@ onBeforeUnmount(() => {
   z-index: 2;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ul-optical-stage--ready {

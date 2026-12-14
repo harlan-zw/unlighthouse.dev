@@ -107,7 +107,9 @@ const subSectionLinks = computed(() => {
         <UPage :ui="{ left: 'lg:col-span-3 xl:col-span-2', center: 'col-span-5 lg:col-span-7 xl:col-span-8' }">
           <template #left>
             <UPageAside class="max-w-[300px] pt-8">
-              <DocsSidebarHeader />
+              <div class="ul-sidebar-card">
+                <DocsSidebarHeader />
+              </div>
             </UPageAside>
           </template>
           <div ref="contentRef" class="mx-auto pt-7">

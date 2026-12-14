@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { HeroPulseMode } from '~/sections/landing/LandingHeroStage.vue'
 import { usePreferredReducedMotion } from '@vueuse/core'
+import { highlightCode } from '~~/shared/rangi'
 import LandingAgentRack from '~/sections/landing/LandingAgentRack.vue'
 import LandingCiWorkbench from '~/sections/landing/LandingCiWorkbench.vue'
 import LandingEcosystemFooter from '~/sections/landing/LandingEcosystemFooter.vue'
@@ -84,7 +85,10 @@ function selectRuntime(id: RuntimeId) {
   heroPulseSeq.value += 1
 }
 
+const demoEager = ref(false)
+
 function jumpToDemo() {
+  demoEager.value = true
   if (import.meta.client) {
     document.getElementById('demo')?.scrollIntoView({
       behavior: reducedMotion.value === 'reduce'
@@ -98,14 +102,35 @@ function jumpToDemo() {
 type RuntimeId = 'cli' | 'ci' | 'mcp' | 'static'
 const activeRuntime = ref<RuntimeId>('cli')
 
-const runtimes: { id: RuntimeId, label: string, cmd: string }[] = [
-  { id: 'cli', label: 'CLI', cmd: 'npx unlighthouse@beta --site https://example.com' },
-  { id: 'ci', label: 'CI', cmd: 'npx -p unlighthouse@beta unlighthouse-ci --site https://example.com --budget 80' },
-  { id: 'mcp', label: 'MCP', cmd: 'claude mcp add unlighthouse -- npx -y -p unlighthouse@beta unlighthouse-mcp --site https://example.com' },
-  { id: 'static', label: 'Static report', cmd: 'npx -p unlighthouse@beta unlighthouse-ci --site https://example.com --build-static' },
+const runtimes: { id: RuntimeId, label: string, icon: string, cmd: string }[] = [
+  {
+    id: 'cli',
+    label: 'CLI',
+    icon: 'i-carbon-terminal',
+    cmd: 'npx unlighthouse@beta --site https://example.com',
+  },
+  {
+    id: 'ci',
+    label: 'CI',
+    icon: 'i-carbon-workflow-automation',
+    cmd: 'npx -p unlighthouse@beta unlighthouse-ci --site https://example.com --budget 80',
+  },
+  {
+    id: 'mcp',
+    label: 'MCP',
+    icon: 'i-simple-icons-modelcontextprotocol',
+    cmd: 'claude mcp add unlighthouse -- npx -y -p unlighthouse@beta unlighthouse-mcp --site https://example.com',
+  },
+  {
+    id: 'static',
+    label: 'Static report',
+    icon: 'i-carbon-report',
+    cmd: 'npx -p unlighthouse@beta unlighthouse-ci --site https://example.com --build-static',
+  },
 ]
 
 const currentCommand = computed(() => runtimes.find(r => r.id === activeRuntime.value)?.cmd ?? runtimes[0]!.cmd)
+const highlightedCurrentCommand = computed(() => highlightCode(currentCommand.value, 'bash'))
 const lastCopiedCommand = ref('')
 const copyFailed = ref(false)
 const commandTextRef = ref<HTMLElement | null>(null)
@@ -169,32 +194,24 @@ async function copyCurrentCommand() {
       @pointerleave="onHeroPointerLeave"
       @click="onHeroClick"
     >
-      <img
-        src="/brand/hero-stage.webp"
-        alt="Five overlapping translucent glass 4-point star prisms (obsidian, cyan, emerald, amber, coral) mounted on a matte-black rail over a pale travertine bench"
-        width="1344"
-        height="756"
-        fetchpriority="high"
-        class="ul-hero-photo ul-hero-photo--light"
-        :class="{ 'ul-hero-photo--hidden': heroStageMode !== 'pending' }"
-      >
-      <img
-        src="/brand/hero-stage-dark.webp"
-        alt=""
+      <!-- Basic architectural wall + bench + rail backdrop that 3D loads directly into -->
+      <div
+        class="ul-hero-backdrop"
+        :class="{ 'ul-hero-backdrop--hidden': heroStageMode === '2d' }"
         aria-hidden="true"
-        width="1344"
-        height="756"
-        fetchpriority="high"
-        class="ul-hero-photo ul-hero-photo--dark"
-        :class="{ 'ul-hero-photo--hidden': heroStageMode !== 'pending' }"
       >
+        <div class="ul-hero-backdrop-wall" />
+        <div class="ul-hero-backdrop-bench" />
+        <div class="ul-hero-backdrop-rail" />
+      </div>
       <ClientOnly>
         <LandingHeroFallback2D
+          v-if="heroStageMode === '2d'"
           :pointer-x="heroPointerX"
           :pointer-y="heroPointerY"
           :pointer-active="heroPointerActive"
           :pulse-seq="heroPulseSeq"
-          :active="heroStageMode === '2d'"
+          active
         />
         <LandingHeroStage
           :pointer-x="heroPointerX"
@@ -226,7 +243,7 @@ async function copyCurrentCommand() {
 
           <div class="ul-poster-aside">
             <p class="ul-poster-copy">
-              Scan every route with Google Lighthouse 13 or fast Rust static checks. Inspect scores, CI budgets, and regressions in one dashboard.
+              Scan every route with Google Lighthouse 13 or fast Rust static checks.
             </p>
             <div class="ul-poster-actions">
               <NuxtLink to="/v1/guide/getting-started/installation" class="ul-hero-pill-ink">
@@ -256,7 +273,8 @@ async function copyCurrentCommand() {
               :aria-pressed="activeRuntime === r.id"
               @click="selectRuntime(r.id)"
             >
-              {{ r.label }}
+              <UIcon :name="r.icon" class="ul-runtime-pill-icon" aria-hidden="true" />
+              <span>{{ r.label }}</span>
             </button>
           </div>
 
@@ -268,7 +286,8 @@ async function copyCurrentCommand() {
               @click="copyCurrentCommand"
             >
               <span class="text-[#34D399] font-bold shrink-0" aria-hidden="true">$</span>
-              <span ref="commandTextRef" class="truncate select-all">{{ currentCommand }}</span>
+              <!-- eslint-disable-next-line vue/no-v-html -->
+              <span ref="commandTextRef" class="truncate select-all [color-scheme:dark]" :class="highlightedCurrentCommand.className" v-html="highlightedCurrentCommand.html" />
               <span class="ul-cmd-copy">{{ isCurrentCommandCopied ? 'Copied' : 'Copy' }}</span>
             </button>
             <p v-if="copyFailed" role="status" class="text-xs font-mono text-[#A3A8B2] max-w-full break-all">
@@ -279,8 +298,8 @@ async function copyCurrentCommand() {
       </div>
     </section>
 
-    <!-- Band 1 (Warm Obsidian): 4-stage pipeline + machined report showcase -->
-    <LandingScanShowcase />
+    <!-- Band 1 (Warm Obsidian): Live unlighthouse.dev scan embed -->
+    <LandingScanShowcase :eager="demoEager" />
 
     <!-- Band 2 (Warm Chalk): CI budgets & PR regression workbench -->
     <LandingCiWorkbench />
@@ -305,36 +324,57 @@ async function copyCurrentCommand() {
   justify-content: space-between;
 }
 
-.ul-hero-photo {
+.ul-hero-backdrop {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
-  pointer-events: none;
   z-index: 0;
-  transition: opacity 0.4s ease;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.35s ease;
 }
 
-.ul-hero-photo--light {
-  opacity: 1;
-}
-
-.ul-hero-photo--dark {
+.ul-hero-backdrop--hidden {
   opacity: 0;
 }
 
-:global(.dark) .ul-hero-photo--light {
-  opacity: 0;
+.ul-hero-backdrop-wall {
+  position: absolute;
+  inset: 0 0 245px 0;
+  background: var(
+    --ul-backdrop-wall,
+    radial-gradient(62% 72% at 54% 24%, rgba(255, 252, 244, 0.72) 0%, rgba(244, 240, 232, 0.18) 54%, rgba(206, 200, 189, 0) 100%),
+    linear-gradient(180deg, #E2DED5 0%, #D7D2C8 68%, #C6C0B4 100%)
+  );
 }
 
-:global(.dark) .ul-hero-photo--dark {
-  opacity: 1;
+.ul-hero-backdrop-bench {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 67px;
+  height: 178px;
+  background: var(
+    --ul-backdrop-bench,
+    linear-gradient(180deg, #EDE9DF 0%, #E7E2D7 74%, #DDD6C8 92%, #CFC7B7 100%)
+  );
+  box-shadow: inset 0 1px 0 var(--ul-backdrop-bench-edge, rgba(255, 253, 248, 0.7));
 }
 
-.ul-hero-photo--hidden {
-  opacity: 0 !important;
+.ul-hero-backdrop-rail {
+  position: absolute;
+  left: 50%;
+  bottom: 192px;
+  width: min(500px, 46vw);
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: var(
+    --ul-backdrop-rail,
+    linear-gradient(180deg, #323640 0%, #15171C 45%, #0B0C10 100%)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 24px -6px var(--ul-backdrop-rail-shadow, rgba(17, 19, 22, 0.34));
 }
 
 .ul-hero-inner {
@@ -498,27 +538,61 @@ async function copyCurrentCommand() {
 }
 
 .ul-runtime-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   min-height: 44px;
-  padding: 6px 14px;
+  padding: 6px 15px 6px 13px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #A3A8B2;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #B4B9C3;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
+}
+
+.ul-runtime-pill-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  opacity: 0.78;
+  transition: opacity 0.15s ease, transform 0.14s ease;
 }
 
 .ul-runtime-pill:hover {
   color: #F2EFE8;
-  border-color: rgba(255, 255, 255, 0.25);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.ul-runtime-pill:hover .ul-runtime-pill-icon {
+  opacity: 1;
+}
+
+.ul-runtime-pill:active {
+  transform: translateY(0) scale(0.97);
 }
 
 .ul-runtime-pill--active {
-  background: #F2EFE8;
+  background: linear-gradient(180deg, #FAF8F4 0%, #ECE8DF 100%);
   color: #111316;
-  border-color: #F2EFE8;
+  border-color: #FAF8F4;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 #FFFFFF;
+}
+
+.ul-runtime-pill--active:hover {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F2EFE8 100%);
+  color: #111316;
+  border-color: #FFFFFF;
+}
+
+.ul-runtime-pill--active .ul-runtime-pill-icon {
+  opacity: 1;
 }
 
 .ul-runtime-pill:focus-visible {
