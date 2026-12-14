@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useClipboard } from '@vueuse/core'
+
 definePageMeta({
   breadcrumb: {
     icon: 'i-carbon-json',
@@ -12,12 +14,12 @@ const faqs = [
     answer: 'Raw size is measured in UTF-8 bytes using the Blob API. Minified size is computed by parsing the JSON and re-serializing with JSON.stringify (no whitespace). The difference between raw and minified is your savings from removing formatting.',
   },
   {
-    question: 'How accurate are the gzip and brotli estimates?',
-    answer: 'They are rough. The tool does not compress your JSON. It divides the minified size by fixed ratios: 4.5 for gzip and 5.1 for brotli. Real compressed size depends on how repetitive the data is and on the compression level your server uses. For an exact number, check the transferred size of the response in the DevTools Network panel.',
+    question: 'How accurate are the gzip and brotli numbers?',
+    answer: 'Gzip is measured directly in your browser using the native CompressionStream("gzip") API when supported, giving a real UTF-8 gzip byte count. Brotli is an estimate based on minified size divided by 5.1, since browsers do not expose a native Brotli compression stream.',
   },
   {
     question: 'Why should I optimize JSON size?',
-    answer: 'Large JSON payloads hurt performance in two ways: network transfer time and mobile CPU parsing. On mobile devices, native JSON.parse is highly optimized (V8 parses >10KB payloads 1.5x faster than JS literals), but main-thread execution time for massive payloads can block the UI. Additionally, REST API over-fetching often results in 30-50% of returned data being discarded by the client. Optimizing reduces mobile latency and CPU blocking.',
+    answer: 'Large JSON payloads hurt performance in two ways: network transfer time and mobile CPU parsing. On mobile devices, native JSON.parse is fast, but main-thread execution time for massive payloads can block the UI. REST API over-fetching often results in 30 to 50% of returned data being discarded by the client.',
   },
   {
     question: 'What does "duplicate key bytes" mean?',
@@ -25,21 +27,21 @@ const faqs = [
   },
   {
     question: 'Is my JSON data uploaded anywhere?',
-    answer: 'No. This tool runs entirely in your browser. Your JSON is never sent to any server. All parsing, analysis, and minification happen client-side using JavaScript.',
+    answer: 'No. This tool runs entirely in your browser. Your JSON is never sent to any server. All parsing, compression, analysis, and minification happen client-side.',
   },
   {
     question: 'Why does my JSON fail to parse?',
-    answer: 'Common issues include trailing commas (not valid JSON), single quotes instead of double quotes, unquoted keys, comments, or JavaScript expressions like undefined. Use a JSON validator to find the exact error location.',
+    answer: 'Common issues include trailing commas (not valid JSON), single quotes instead of double quotes, unquoted keys, comments, or JavaScript expressions like undefined. The error banner shows the exact JSON.parse message with line and column coordinates.',
   },
   {
     question: 'How can I reduce my JSON payload size?',
-    answer: 'Minify by removing whitespace. Use shorter key names for large arrays of objects. Remove null/empty fields. Enable gzip or brotli compression on your server. Consider binary formats like MessagePack or Protocol Buffers for very large payloads.',
+    answer: 'Minify by removing whitespace. Strip null and empty fields. Use shorter key names for large arrays of objects. Enable gzip or brotli compression on your server. Consider binary formats like MessagePack or Protocol Buffers for very large payloads.',
   },
 ]
 
 useToolSeo({
-  title: 'JSON Size Calculator: Raw, Minified, and Estimated Bytes',
-  description: 'Paste JSON to measure raw and minified UTF-8 bytes, rough fixed-ratio gzip and brotli estimates, key weight, and duplicate keys. Runs in your browser.',
+  title: 'JSON Size Calculator: Raw, Minified, Real Gzip, and Key Breakdown',
+  description: 'Paste or drop JSON to measure raw, minified, real browser gzip, estimated brotli, nested path weight, and strip-null savings in your browser.',
   keywords: [
     'json size calculator',
     'json size',
@@ -56,8 +58,14 @@ useToolSeo({
 })
 
 const { trackUse, resetUseTracking } = useToolTracking('json-size')
+const toast = useToast()
+const { copy: copyToClipboard } = useClipboard({ copiedDuring: 2000 })
 
 const inputText = ref('')
+const fileInput = ref<HTMLInputElement | null>(null)
+const isDragging = ref(false)
+const showStrippedOutput = ref(false)
+const copiedMinified = ref(false)
 
 const charCount = computed(() => inputText.value.length)
 
@@ -65,6 +73,21 @@ interface KeyContribution {
   key: string
   size: number
   percent: number
+}
+
+interface PathContribution {
+  path: string
+  size: number
+  percent: number
+  occurrences: number
+}
+
+interface StripPreview {
+  strippedText: string
+  strippedSize: number
+  savedBytes: number
+  savedPercent: number
+  removedFields: number
 }
 
 interface Analysis {
@@ -79,44 +102,214 @@ interface Analysis {
   maxDepth: number
   uniqueKeys: number
   duplicateKeyBytes: number
-  topLevelKeys: KeyContribution[]
+  breakdownTitle: string
+  breakdownItems: KeyContribution[]
+  nestedPaths: PathContribution[]
+  stripPreview: StripPreview
 }
 
-const error = ref('')
+const textEncoder = new TextEncoder()
 
-watch(inputText, (text) => {
-  const trimmed = text.trim()
-  if (!trimmed) {
-    error.value = ''
-    return
+function utf8ByteLength(value: string): number {
+  return textEncoder.encode(value).byteLength
+}
+
+function offsetToLineCol(text: string, offset: number): { line: number, column: number } {
+  const clamped = Math.max(0, Math.min(offset, text.length))
+  let line = 1
+  let lastNewline = -1
+  for (let i = 0; i < clamped; i++) {
+    if (text.charCodeAt(i) === 10) {
+      line++
+      lastNewline = i
+    }
   }
+  return { line, column: clamped - lastNewline }
+}
+
+function formatJsonParseError(text: string, err: unknown): string {
+  const rawMessage = err instanceof Error
+    ? err.message
+    : 'Invalid JSON syntax.'
+
+  // Already has line & column (e.g., Firefox or newer V8)
+  if (/line\s+\d+/i.test(rawMessage) && /column\s+\d+/i.test(rawMessage))
+    return `JSON.parse error: ${rawMessage}`
+
+  const posMatch = /position\s+(\d+)/i.exec(rawMessage)
+  if (posMatch) {
+    const pos = Number.parseInt(posMatch[1]!, 10)
+    if (Number.isFinite(pos)) {
+      const { line, column } = offsetToLineCol(text, pos)
+      return `JSON.parse error: ${rawMessage} (line ${line}, column ${column})`
+    }
+  }
+
+  return `JSON.parse error: ${rawMessage}`
+}
+
+function stripNullAndEmpty(value: unknown, stats: { removed: number }): unknown {
+  if (value === null || value === '') {
+    stats.removed++
+    return undefined
+  }
+  if (Array.isArray(value)) {
+    const cleaned: unknown[] = []
+    for (const item of value) {
+      const next = stripNullAndEmpty(item, stats)
+      if (next !== undefined)
+        cleaned.push(next)
+    }
+    if (cleaned.length === 0) {
+      stats.removed++
+      return undefined
+    }
+    return cleaned
+  }
+  if (typeof value === 'object') {
+    const out: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      const next = stripNullAndEmpty(v, stats)
+      if (next !== undefined)
+        out[k] = next
+    }
+    if (Object.keys(out).length === 0) {
+      stats.removed++
+      return undefined
+    }
+    return out
+  }
+  return value
+}
+
+function computeArraySchemaBreakdown(arr: unknown[], prefix: string): { title: string, items: KeyContribution[] } {
+  const fieldSizes = new Map<string, number>()
+  let objectCount = 0
+
+  for (const item of arr) {
+    if (item !== null && typeof item === 'object' && !Array.isArray(item)) {
+      objectCount++
+      for (const [k, v] of Object.entries(item as Record<string, unknown>)) {
+        const bytes = utf8ByteLength(JSON.stringify(k)) + 1 + utf8ByteLength(JSON.stringify(v))
+        fieldSizes.set(k, (fieldSizes.get(k) || 0) + bytes)
+      }
+    }
+  }
+
+  if (objectCount > 0 && fieldSizes.size > 0) {
+    const items: KeyContribution[] = Array.from(fieldSizes.entries()).map(([key, size]) => ({
+      key: `${prefix}[].${key}`,
+      size,
+      percent: 0,
+    }))
+    const total = items.reduce((s, item) => s + item.size, 0)
+    for (const item of items) {
+      item.percent = total > 0
+        ? (item.size / total) * 100
+        : 0
+    }
+    items.sort((a, b) => b.size - a.size)
+    return {
+      title: `Size by Element Field (${prefix}[], ${arr.length.toLocaleString()} items)`,
+      items: items.slice(0, 20),
+    }
+  }
+
+  // Fallback for arrays of primitives or nested arrays
+  const items: KeyContribution[] = arr.slice(0, 20).map((item, idx) => ({
+    key: `${prefix}[${idx}]`,
+    size: utf8ByteLength(JSON.stringify(item)),
+    percent: 0,
+  }))
+  const total = items.reduce((s, item) => s + item.size, 0)
+  for (const item of items) {
+    item.percent = total > 0
+      ? (item.size / total) * 100
+      : 0
+  }
+  items.sort((a, b) => b.size - a.size)
+  return {
+    title: `Size by Array Item (${prefix}, ${arr.length.toLocaleString()} items)`,
+    items,
+  }
+}
+
+function computeObjectBreakdown(obj: Record<string, unknown>, prefix = ''): { title: string, items: KeyContribution[] } {
+  const entries = Object.entries(obj)
+
+  // Unwrap single-key wrapper objects (e.g. { data: [...] } or { payload: { ... } })
+  if (entries.length === 1) {
+    const [onlyKey, onlyVal] = entries[0]!
+    const nextPrefix = prefix
+      ? `${prefix}.${onlyKey}`
+      : onlyKey
+    if (Array.isArray(onlyVal))
+      return computeArraySchemaBreakdown(onlyVal, nextPrefix)
+    if (onlyVal !== null && typeof onlyVal === 'object')
+      return computeObjectBreakdown(onlyVal as Record<string, unknown>, nextPrefix)
+  }
+
+  const items: KeyContribution[] = entries.map(([k, v]) => {
+    const keyJson = JSON.stringify({ [k]: v })
+    const size = Math.max(0, utf8ByteLength(keyJson) - 2)
+    return {
+      key: prefix
+        ? `${prefix}.${k}`
+        : k,
+      size,
+      percent: 0,
+    }
+  })
+  const total = items.reduce((s, item) => s + item.size, 0)
+  for (const item of items) {
+    item.percent = total > 0
+      ? (item.size / total) * 100
+      : 0
+  }
+  items.sort((a, b) => b.size - a.size)
+  return {
+    title: prefix
+      ? `Size by Key inside "${prefix}"`
+      : 'Size by Top-Level Key',
+    items: items.slice(0, 20),
+  }
+}
+
+const parseState = computed<{ parsed: unknown, error: string | null }>(() => {
+  const trimmed = inputText.value.trim()
+  if (!trimmed)
+    return { parsed: undefined, error: null }
 
   try {
-    JSON.parse(trimmed)
-    error.value = ''
+    return {
+      parsed: JSON.parse(trimmed),
+      error: null,
+    }
+  }
+  catch (err) {
+    return {
+      parsed: undefined,
+      error: formatJsonParseError(trimmed, err),
+    }
+  }
+})
+
+const parseError = computed(() => parseState.value.error)
+
+watch(parseState, (state) => {
+  if (state.parsed !== undefined && !state.error)
     trackUse()
-  }
-  catch {
-    error.value = 'Invalid JSON. Check for trailing commas, single quotes, or syntax errors.'
-  }
 }, { immediate: true })
 
 const analysis = computed<Analysis | null>(() => {
   const text = inputText.value.trim()
-  if (!text)
+  if (!text || parseState.value.error !== null || parseState.value.parsed === undefined)
     return null
 
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(text)
-  }
-  catch {
-    return null
-  }
-
-  const rawSize = new Blob([text]).size
+  const parsed = parseState.value.parsed
+  const rawSize = utf8ByteLength(text)
   const minifiedText = JSON.stringify(parsed)
-  const minifiedSize = new Blob([minifiedText]).size
+  const minifiedSize = utf8ByteLength(minifiedText)
   const savings = rawSize - minifiedSize
   const savingsPercent = rawSize > 0
     ? (savings / rawSize) * 100
@@ -124,54 +317,104 @@ const analysis = computed<Analysis | null>(() => {
   const gzipEstimate = Math.round(minifiedSize / 4.5)
   const brotliEstimate = Math.round(minifiedSize / 5.1)
 
-  // Key count & depth
+  // Key count, depth, and nested path weights
   let keyCount = 0
   let maxDepth = 0
   const allKeys = new Map<string, number>()
+  const pathWeights = new Map<string, { size: number, occurrences: number }>()
 
-  function walk(val: unknown, depth: number) {
+  function recordPath(path: string, value: unknown) {
+    if (!path)
+      return
+    const bytes = utf8ByteLength(JSON.stringify(value))
+    const existing = pathWeights.get(path)
+    if (existing) {
+      existing.size += bytes
+      existing.occurrences++
+    }
+    else {
+      pathWeights.set(path, { size: bytes, occurrences: 1 })
+    }
+  }
+
+  function walk(val: unknown, depth: number, currentPath: string) {
     if (depth > maxDepth)
       maxDepth = depth
     if (Array.isArray(val)) {
-      for (const item of val) walk(item, depth + 1)
+      const nextPath = currentPath
+        ? `${currentPath}[]`
+        : '[]'
+      for (const item of val)
+        walk(item, depth + 1, nextPath)
     }
     else if (val !== null && typeof val === 'object') {
       for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
         keyCount++
         allKeys.set(k, (allKeys.get(k) || 0) + 1)
-        walk(v, depth + 1)
+        const childPath = currentPath
+          ? `${currentPath}.${k}`
+          : k
+        // Record leaf values and nested container weights (cap depth tracking for speed)
+        const isLeaf = v === null || typeof v !== 'object'
+        if (isLeaf || depth <= 4)
+          recordPath(childPath, v)
+        if (!isLeaf)
+          walk(v, depth + 1, childPath)
       }
     }
   }
-  walk(parsed, 0)
+  walk(parsed, 0, '')
 
   const uniqueKeys = allKeys.size
 
-  // Duplicate key bytes: for keys appearing > 1 time, (count - 1) * (key bytes + 3 for "":)
   let duplicateKeyBytes = 0
   for (const [k, count] of allKeys) {
     if (count > 1) {
-      const keyBytes = new Blob([k]).size
-      duplicateKeyBytes += (count - 1) * (keyBytes + 3) // "key":
+      const keyBytes = utf8ByteLength(k)
+      duplicateKeyBytes += (count - 1) * (keyBytes + 3)
     }
   }
 
-  // Top-level key contributions
-  const topLevelKeys: KeyContribution[] = []
-  if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
-    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
-      const keyJson = JSON.stringify({ [k]: v })
-      const size = new Blob([keyJson]).size - 2 // subtract {}
-      topLevelKeys.push({ key: k, size, percent: 0 })
-    }
-    const total = topLevelKeys.reduce((s, k) => s + k.size, 0)
-    for (const k of topLevelKeys) {
-      k.percent = total > 0
-        ? (k.size / total) * 100
-        : 0
-    }
-    topLevelKeys.sort((a, b) => b.size - a.size)
+  // Primary breakdown (supports root array, single-key wrapper, or multi-key object)
+  let breakdownTitle = 'Size by Key'
+  let breakdownItems: KeyContribution[] = []
+  if (Array.isArray(parsed)) {
+    const res = computeArraySchemaBreakdown(parsed, 'root')
+    breakdownTitle = res.title
+    breakdownItems = res.items
   }
+  else if (parsed !== null && typeof parsed === 'object') {
+    const res = computeObjectBreakdown(parsed as Record<string, unknown>)
+    breakdownTitle = res.title
+    breakdownItems = res.items
+  }
+
+  // Nested path breakdown (top 12 heaviest paths)
+  const nestedPaths: PathContribution[] = Array.from(pathWeights.entries())
+    .map(([path, info]) => ({
+      path,
+      size: info.size,
+      percent: minifiedSize > 0
+        ? Math.min(100, (info.size / minifiedSize) * 100)
+        : 0,
+      occurrences: info.occurrences,
+    }))
+    .sort((a, b) => b.size - a.size)
+    .slice(0, 12)
+
+  // Strip null/empty preview
+  const stripStats = { removed: 0 }
+  const strippedRoot = stripNullAndEmpty(parsed, stripStats)
+  const strippedText = strippedRoot === undefined
+    ? (Array.isArray(parsed)
+        ? '[]'
+        : '{}')
+    : JSON.stringify(strippedRoot)
+  const strippedSize = utf8ByteLength(strippedText)
+  const savedBytes = Math.max(0, minifiedSize - strippedSize)
+  const savedPercent = minifiedSize > 0
+    ? (savedBytes / minifiedSize) * 100
+    : 0
 
   return {
     rawSize,
@@ -185,25 +428,158 @@ const analysis = computed<Analysis | null>(() => {
     maxDepth,
     uniqueKeys,
     duplicateKeyBytes,
-    topLevelKeys,
+    breakdownTitle,
+    breakdownItems,
+    nestedPaths,
+    stripPreview: {
+      strippedText,
+      strippedSize,
+      savedBytes,
+      savedPercent,
+      removedFields: stripStats.removed,
+    },
   }
+})
+
+// Real browser gzip measurement via CompressionStream('gzip')
+const realGzipBytes = ref<number | null>(null)
+const gzipMeasuring = ref(false)
+let gzipSeq = 0
+
+async function measureRealGzip(text: string): Promise<number | null> {
+  if (!import.meta.client || typeof CompressionStream === 'undefined')
+    return null
+  try {
+    const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))
+    const buffer = await new Response(stream).arrayBuffer()
+    return buffer.byteLength
+  }
+  catch {
+    return null
+  }
+}
+
+watch(
+  () => analysis.value?.minifiedText ?? null,
+  async (minified) => {
+    const seq = ++gzipSeq
+    if (!minified) {
+      realGzipBytes.value = null
+      gzipMeasuring.value = false
+      return
+    }
+    gzipMeasuring.value = true
+    const measured = await measureRealGzip(minified)
+    if (seq === gzipSeq) {
+      realGzipBytes.value = measured
+      gzipMeasuring.value = false
+    }
+  },
+  { immediate: true },
+)
+
+const displayGzipBytes = computed(() => {
+  if (!analysis.value)
+    return 0
+  return realGzipBytes.value ?? analysis.value.gzipEstimate
+})
+
+const isRealGzip = computed(() => realGzipBytes.value !== null)
+
+const activeOutputText = computed(() => {
+  if (!analysis.value)
+    return ''
+  return showStrippedOutput.value
+    ? analysis.value.stripPreview.strippedText
+    : analysis.value.minifiedText
+})
+
+const summaryMarkdown = computed(() => {
+  const a = analysis.value
+  if (!a)
+    return ''
+  const gzipLabel = isRealGzip.value
+    ? 'Real gzip'
+    : 'Estimated gzip'
+  return [
+    '## JSON Size Summary',
+    `- Raw size: ${formatBytes(a.rawSize)}`,
+    `- Minified: ${formatBytes(a.minifiedSize)} (${a.savingsPercent.toFixed(1)}% saved)`,
+    `- ${gzipLabel}: ${formatBytes(displayGzipBytes.value)}`,
+    `- Estimated brotli: ${formatBytes(a.brotliEstimate)}`,
+    `- Strip null/empty savings: ${formatBytes(a.stripPreview.savedBytes)} (${a.stripPreview.savedPercent.toFixed(1)}%)`,
+    `- Keys: ${a.keyCount.toLocaleString()} total, ${a.uniqueKeys.toLocaleString()} unique, max depth ${a.maxDepth}`,
+  ].join('\n')
 })
 
 function clearInput() {
   inputText.value = ''
-  error.value = ''
+  showStrippedOutput.value = false
   resetUseTracking()
 }
 
-const copied = ref(false)
-function copyMinified() {
-  if (!analysis.value)
+async function copyOutput() {
+  if (!activeOutputText.value)
     return
-  navigator.clipboard.writeText(analysis.value.minifiedText)
-  copied.value = true
-  setTimeout(() => {
-    copied.value = false
-  }, 2000)
+  try {
+    await copyToClipboard(activeOutputText.value)
+    copiedMinified.value = true
+    setTimeout(() => {
+      copiedMinified.value = false
+    }, 2000)
+  }
+  catch (err) {
+    console.warn('[json-size] Failed to copy output', err)
+    toast.add({
+      title: 'Could not copy JSON',
+      description: 'Clipboard access was blocked by the browser.',
+      color: 'error',
+    })
+  }
+}
+
+function downloadMinifiedJson() {
+  if (!import.meta.client || !analysis.value)
+    return
+  const content = activeOutputText.value
+  const filename = showStrippedOutput.value
+    ? 'stripped-minified.json'
+    : 'minified.json'
+  const blob = new Blob([content], { type: 'application/json;charset=utf-8' })
+  const objectUrl = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = objectUrl
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(objectUrl)
+}
+
+async function readJsonFile(file: File) {
+  try {
+    inputText.value = await file.text()
+  }
+  catch {
+    toast.add({
+      title: 'Could not read file',
+      description: 'Select a valid UTF-8 .json file and try again.',
+      color: 'error',
+    })
+  }
+}
+
+function handleDrop(e: DragEvent) {
+  isDragging.value = false
+  const file = e.dataTransfer?.files[0]
+  if (file)
+    void readJsonFile(file)
+}
+
+function handleFileSelect(e: Event) {
+  const target = e.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (file)
+    void readJsonFile(file)
+  target.value = ''
 }
 
 function loadSample() {
@@ -214,6 +590,8 @@ function loadSample() {
         name: 'Alice Johnson',
         email: 'alice@example.com',
         role: 'admin',
+        bio: '',
+        deletedAt: null,
         settings: { theme: 'dark', notifications: true, language: 'en' },
       },
       {
@@ -221,6 +599,8 @@ function loadSample() {
         name: 'Bob Smith',
         email: 'bob@example.com',
         role: 'editor',
+        bio: null,
+        deletedAt: null,
         settings: { theme: 'light', notifications: false, language: 'en' },
       },
       {
@@ -228,6 +608,8 @@ function loadSample() {
         name: 'Charlie Brown',
         email: 'charlie@example.com',
         role: 'viewer',
+        bio: 'Performance engineer',
+        deletedAt: null,
         settings: { theme: 'dark', notifications: true, language: 'fr' },
       },
     ],
@@ -236,6 +618,7 @@ function loadSample() {
       page: 1,
       perPage: 25,
       hasMore: false,
+      nextCursor: null,
     },
     apiVersion: '2.1.0',
   }, null, 2)
@@ -255,118 +638,154 @@ const keyBarColors = [
 
 <template>
   <div class="min-h-screen">
-    <ToolPageHero title="JSON Size" accent="Calculator" description="Measure raw and minified UTF-8 JSON bytes, rough fixed-ratio gzip and brotli estimates, and per-key weight in your browser." color="emerald" />
+    <ToolPageHero title="JSON Size" accent="Calculator" description="Measure raw and minified UTF-8 JSON bytes, real browser gzip compression, estimated brotli, nested path weight, and strip-null savings." color="emerald" />
 
     <ToolCard icon="i-carbon-json" title="JSON Size Analysis" color="emerald" max-width="max-w-5xl">
-      <div class="flex items-center justify-end gap-2 px-4 sm:px-6 py-2">
-        <span v-if="charCount > 0" class="px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full">
-          {{ charCount.toLocaleString() }} chars
-        </span>
-        <UButton v-if="inputText" variant="ghost" color="neutral" size="xs" @click="clearInput">
-          <UIcon name="i-carbon-close" class="w-4 h-4" />
-          <span class="hidden sm:inline">Clear</span>
-        </UButton>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2.5 border-b border-default">
+        <div class="flex items-center gap-2">
+          <input
+            ref="fileInput"
+            type="file"
+            accept=".json,application/json"
+            class="hidden"
+            @change="handleFileSelect"
+          >
+          <UButton
+            type="button"
+            variant="soft"
+            color="neutral"
+            size="xs"
+            icon="i-carbon-upload"
+            class="min-h-11 sm:min-h-8 cursor-pointer"
+            @click="fileInput?.click()"
+          >
+            Upload .json
+          </UButton>
+          <UButton
+            type="button"
+            variant="ghost"
+            color="neutral"
+            size="xs"
+            icon="i-carbon-chemistry"
+            class="min-h-11 sm:min-h-8 cursor-pointer"
+            @click="loadSample"
+          >
+            Load sample
+          </UButton>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span v-if="charCount > 0" class="px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full font-mono tabular-nums">
+            {{ charCount.toLocaleString() }} chars
+          </span>
+          <UButton v-if="inputText" variant="ghost" color="neutral" size="xs" class="min-h-11 sm:min-h-8" @click="clearInput">
+            <UIcon name="i-carbon-close" class="w-4 h-4" />
+            <span class="hidden sm:inline">Clear</span>
+          </UButton>
+        </div>
       </div>
 
-      <!-- Input Area -->
+      <!-- Input Area (supports drag-and-drop .json) -->
       <div class="p-4 sm:p-6">
-        <div class="relative">
+        <div
+          class="relative rounded-xl transition-all"
+          :class="isDragging ? 'ring-2 ring-emerald-500 bg-emerald-500/5' : ''"
+          @dragover.prevent="isDragging = true"
+          @dragleave.prevent="isDragging = false"
+          @drop.prevent="handleDrop"
+        >
           <textarea
             v-model="inputText"
-            placeholder="Paste your JSON here..."
+            placeholder="Paste JSON here, or drag and drop a .json file..."
             rows="8"
             spellcheck="false"
             class="w-full rounded-lg border border-default bg-default px-3 py-2.5 font-mono text-sm text-highlighted placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary resize-y"
           />
-          <div v-if="!inputText" class="absolute bottom-4 left-4">
-            <UButton variant="soft" size="sm" color="neutral" @click="loadSample">
-              <UIcon name="i-carbon-chemistry" class="w-4 h-4 mr-1" />
-              Load Sample
-            </UButton>
+          <div v-if="isDragging" class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-emerald-500/10 border-2 border-dashed border-emerald-500">
+            <span class="text-sm font-semibold text-emerald-700 dark:text-emerald-300">Drop .json file to inspect</span>
           </div>
         </div>
       </div>
 
-      <!-- Error -->
-      <UAlert
-        v-if="error && !analysis"
-        color="error"
-        variant="subtle"
-        icon="i-carbon-warning"
-        class="mx-4 sm:mx-6 mb-4"
-      >
-        <template #title>
-          {{ error }}
-        </template>
-      </UAlert>
+      <ToolError :error="parseError" />
 
       <!-- Analysis Results -->
       <div v-if="analysis" class="px-4 sm:px-6 pb-6 space-y-6">
+        <!-- Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-default">
+          <span class="text-xs text-muted">Export or copy summary</span>
+          <ToolActionBar
+            :markdown="summaryMarkdown"
+            markdown-label="Copy summary"
+          >
+            <UButton
+              type="button"
+              size="xs"
+              color="primary"
+              variant="soft"
+              icon="i-carbon-download"
+              class="cursor-pointer min-h-11 sm:min-h-8"
+              @click="downloadMinifiedJson"
+            >
+              Download minified .json
+            </UButton>
+          </ToolActionBar>
+        </div>
+
         <!-- Summary Stats Grid -->
-        <div
-          v-motion="{}"
-          :initial="{ opacity: 0, y: 20 }"
-          :animate="{ opacity: 1, y: 0 }"
-          :transition="{ duration: 0.3 }"
-        >
+        <div>
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-carbon-chart-bar" class="w-4 h-4 text-primary" />
             Size Summary
           </h2>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="p-3 rounded-lg bg-muted/60 text-center">
-              <p class="text-lg font-bold text-highlighted">
+              <p class="text-lg font-bold text-highlighted tabular-nums">
                 {{ formatBytes(analysis.rawSize) }}
               </p>
               <p class="text-xs text-muted">
-                Raw Size
+                Raw UTF-8
               </p>
             </div>
             <div class="p-3 rounded-lg bg-muted/60 text-center">
-              <p class="text-lg font-bold text-highlighted">
+              <p class="text-lg font-bold text-highlighted tabular-nums">
                 {{ formatBytes(analysis.minifiedSize) }}
               </p>
               <p class="text-xs text-muted">
                 Minified
               </p>
             </div>
-            <div class="p-3 rounded-lg bg-muted/60 text-center">
-              <p class="text-lg font-bold text-highlighted">
-                {{ formatBytes(analysis.gzipEstimate) }}
+            <div class="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-center">
+              <p class="text-lg font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                {{ gzipMeasuring && realGzipBytes === null ? '...' : formatBytes(displayGzipBytes) }}
               </p>
-              <p class="text-xs text-muted">
-                Gzip Est.
+              <p class="text-xs text-emerald-700 dark:text-emerald-400">
+                {{ isRealGzip ? 'Real gzip' : 'Estimated gzip' }}
               </p>
             </div>
             <div class="p-3 rounded-lg bg-muted/60 text-center">
-              <p class="text-lg font-bold text-highlighted">
+              <p class="text-lg font-bold text-highlighted tabular-nums">
                 {{ formatBytes(analysis.brotliEstimate) }}
               </p>
               <p class="text-xs text-muted">
-                Brotli Est.
+                Estimated brotli
               </p>
             </div>
           </div>
         </div>
 
         <!-- Savings + Structure -->
-        <div
-          v-motion="{}"
-          :initial="{ opacity: 0, y: 20 }"
-          :animate="{ opacity: 1, y: 0 }"
-          :transition="{ duration: 0.3, delay: 0.1 }"
-          class="grid grid-cols-2 sm:grid-cols-4 gap-3"
-        >
-          <div class="p-3 rounded-lg bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-center">
-            <p class="text-lg font-bold text-green-700 dark:text-green-400">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-center">
+            <p class="text-lg font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
               {{ analysis.savingsPercent.toFixed(1) }}%
             </p>
-            <p class="text-xs text-green-600 dark:text-green-500">
-              Savings
+            <p class="text-xs text-emerald-700 dark:text-emerald-400">
+              Minify Savings
             </p>
           </div>
           <div class="p-3 rounded-lg bg-muted/60 text-center">
-            <p class="text-lg font-bold text-highlighted">
+            <p class="text-lg font-bold text-highlighted tabular-nums">
               {{ analysis.maxDepth }}
             </p>
             <p class="text-xs text-muted">
@@ -374,7 +793,7 @@ const keyBarColors = [
             </p>
           </div>
           <div class="p-3 rounded-lg bg-muted/60 text-center">
-            <p class="text-lg font-bold text-highlighted">
+            <p class="text-lg font-bold text-highlighted tabular-nums">
               {{ analysis.keyCount.toLocaleString() }}
             </p>
             <p class="text-xs text-muted">
@@ -382,8 +801,8 @@ const keyBarColors = [
             </p>
           </div>
           <div class="p-3 rounded-lg bg-muted/60 text-center">
-            <p class="text-lg font-bold text-highlighted">
-              {{ analysis.uniqueKeys }}
+            <p class="text-lg font-bold text-highlighted tabular-nums">
+              {{ analysis.uniqueKeys.toLocaleString() }}
             </p>
             <p class="text-xs text-muted">
               Unique Keys
@@ -391,94 +810,160 @@ const keyBarColors = [
           </div>
         </div>
 
+        <!-- Strip Null / Empty Savings Preview -->
+        <div class="rounded-xl border border-default bg-default p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <UIcon name="i-carbon-clean" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span class="text-sm font-semibold text-highlighted">Strip null &amp; empty values preview</span>
+              <UBadge
+                :color="analysis.stripPreview.savedBytes > 0 ? 'success' : 'neutral'"
+                variant="subtle"
+                size="xs"
+                class="tabular-nums"
+              >
+                {{ analysis.stripPreview.savedBytes > 0
+                  ? `-${formatBytes(analysis.stripPreview.savedBytes)} (${analysis.stripPreview.savedPercent.toFixed(1)}%)`
+                  : 'No empty fields found' }}
+              </UBadge>
+            </div>
+            <p class="text-xs text-muted">
+              Removing <code class="font-mono text-default">null</code>, empty strings, and empty arrays or objects drops minified size from
+              <strong class="text-default font-mono">{{ formatBytes(analysis.minifiedSize) }}</strong> to
+              <strong class="text-default font-mono">{{ formatBytes(analysis.stripPreview.strippedSize) }}</strong>
+              ({{ analysis.stripPreview.removedFields }} {{ analysis.stripPreview.removedFields === 1 ? 'field' : 'fields' }} removed).
+            </p>
+          </div>
+
+          <USwitch
+            v-if="analysis.stripPreview.savedBytes > 0"
+            v-model="showStrippedOutput"
+            label="Use stripped output"
+            class="shrink-0"
+          />
+        </div>
+
         <!-- Duplicate key bytes -->
-        <div v-if="analysis.duplicateKeyBytes > 0" class="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+        <div v-if="analysis.duplicateKeyBytes > 0" class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30">
           <div class="flex items-center gap-2">
             <UIcon name="i-carbon-warning-alt" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <p class="text-sm text-amber-800 dark:text-amber-300">
-              <strong>{{ formatBytes(analysis.duplicateKeyBytes) }}</strong> wasted on duplicate key names across repeated objects
+              <strong>{{ formatBytes(analysis.duplicateKeyBytes) }}</strong> repeated across duplicate key names in arrays of objects.
             </p>
           </div>
         </div>
 
-        <!-- Top-Level Key Contributions -->
-        <div
-          v-if="analysis.topLevelKeys.length > 1"
-          v-motion="{}"
-          :initial="{ opacity: 0, y: 20 }"
-          :animate="{ opacity: 1, y: 0 }"
-          :transition="{ duration: 0.3, delay: 0.2 }"
-        >
+        <!-- Key / Root Array / Wrapper Breakdown -->
+        <div v-if="analysis.breakdownItems.length > 0">
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-carbon-chart-pie" class="w-4 h-4 text-primary" />
-            Size by Key
+            {{ analysis.breakdownTitle }}
           </h2>
 
           <!-- Stacked bar -->
-          <div class="h-4 rounded-full overflow-hidden flex mb-4">
+          <div class="h-4 rounded-full overflow-hidden flex mb-4 bg-muted">
             <div
-              v-for="(key, idx) in analysis.topLevelKeys"
-              :key="key.key"
+              v-for="(item, idx) in analysis.breakdownItems"
+              :key="item.key"
               :class="keyBarColors[idx % keyBarColors.length]"
-              :style="{ width: `${key.percent}%` }"
+              :style="{ width: `${item.percent}%` }"
               class="h-full"
-              :title="`${key.key}: ${formatBytes(key.size)}`"
+              :title="`${item.key}: ${formatBytes(item.size)}`"
             />
           </div>
 
           <!-- Key list -->
           <div class="space-y-2">
             <div
-              v-for="(key, idx) in analysis.topLevelKeys"
-              :key="key.key"
+              v-for="(item, idx) in analysis.breakdownItems"
+              :key="item.key"
               class="flex items-center gap-3 p-2 rounded-lg bg-muted/60"
             >
               <div class="w-2.5 h-2.5 rounded-full shrink-0" :class="keyBarColors[idx % keyBarColors.length]" />
               <div class="flex-1 min-w-0">
                 <p class="text-xs font-medium font-mono text-highlighted truncate">
-                  {{ key.key }}
+                  {{ item.key }}
                 </p>
                 <div class="flex items-center gap-2 mt-1">
                   <div class="flex-1 h-1.5 rounded-full bg-accented overflow-hidden">
                     <div
                       class="h-full rounded-full"
                       :class="keyBarColors[idx % keyBarColors.length]"
-                      :style="{ width: `${key.percent}%` }"
+                      :style="{ width: `${item.percent}%` }"
                     />
                   </div>
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <p class="text-xs font-bold text-highlighted">
-                  {{ formatBytes(key.size) }}
+                <p class="text-xs font-bold text-highlighted tabular-nums">
+                  {{ formatBytes(item.size) }}
                 </p>
-                <p class="text-[10px] text-muted">
-                  {{ key.percent.toFixed(1) }}%
+                <p class="text-[10px] text-muted tabular-nums">
+                  {{ item.percent.toFixed(1) }}%
                 </p>
               </div>
             </div>
           </div>
         </div>
 
+        <!-- Nested Path Breakdown -->
+        <div v-if="analysis.nestedPaths.length > 0">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
+            <UIcon name="i-carbon-tree-view" class="w-4 h-4 text-primary" />
+            Heaviest Nested Paths
+          </h2>
+          <div class="rounded-lg border border-default overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead class="bg-muted/60 text-muted">
+                <tr>
+                  <th class="text-left p-2.5 font-medium">
+                    JSON Path
+                  </th>
+                  <th class="text-right p-2.5 font-medium w-24">
+                    Count
+                  </th>
+                  <th class="text-right p-2.5 font-medium w-24">
+                    Weight
+                  </th>
+                  <th class="text-right p-2.5 font-medium w-24">
+                    Share
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-default/60">
+                <tr v-for="node in analysis.nestedPaths" :key="node.path" class="hover:bg-muted/40">
+                  <td class="p-2.5 font-mono text-highlighted break-all">
+                    {{ node.path }}
+                  </td>
+                  <td class="p-2.5 text-right font-mono text-muted tabular-nums">
+                    {{ node.occurrences.toLocaleString() }}
+                  </td>
+                  <td class="p-2.5 text-right font-mono text-highlighted tabular-nums">
+                    {{ formatBytes(node.size) }}
+                  </td>
+                  <td class="p-2.5 text-right font-mono text-muted tabular-nums">
+                    {{ node.percent.toFixed(1) }}%
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <!-- Minified Output -->
-        <div
-          v-motion="{}"
-          :initial="{ opacity: 0, y: 20 }"
-          :animate="{ opacity: 1, y: 0 }"
-          :transition="{ duration: 0.3, delay: 0.25 }"
-        >
+        <div>
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-semibold text-highlighted flex items-center gap-2">
               <UIcon name="i-carbon-code" class="w-4 h-4 text-primary" />
-              Minified Output
+              {{ showStrippedOutput ? 'Stripped & Minified Output' : 'Minified Output' }}
             </h2>
-            <UButton variant="soft" size="xs" color="primary" @click="copyMinified">
-              <UIcon :name="copied ? 'i-carbon-checkmark' : 'i-carbon-copy'" class="w-3.5 h-3.5 mr-1" />
-              {{ copied ? 'Copied' : 'Copy' }}
+            <UButton variant="soft" size="xs" color="primary" class="min-h-11 sm:min-h-8 cursor-pointer" @click="copyOutput">
+              <UIcon :name="copiedMinified ? 'i-carbon-checkmark' : 'i-carbon-copy'" class="w-3.5 h-3.5 mr-1" />
+              {{ copiedMinified ? 'Copied' : 'Copy' }}
             </UButton>
           </div>
           <div class="relative rounded-lg bg-muted/60 border border-default overflow-hidden">
-            <pre class="p-4 text-xs font-mono text-default overflow-x-auto max-h-48 whitespace-pre-wrap break-all">{{ analysis.minifiedText }}</pre>
+            <pre class="p-4 text-xs font-mono text-default overflow-x-auto max-h-48 whitespace-pre-wrap break-all">{{ activeOutputText }}</pre>
           </div>
         </div>
 
@@ -508,7 +993,12 @@ const keyBarColors = [
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-6xl mx-auto">
-        <ToolFeedback tool-id="json-size" :ready="!!analysis" :has-error="!!error" :context="{ hasAnalysis: !!analysis, hasError: !!error }" />
+        <ToolFeedback
+          tool-id="json-size"
+          :ready="!!analysis"
+          :has-error="Boolean(parseError)"
+          :context="{ hasAnalysis: !!analysis, hasError: Boolean(parseError) }"
+        />
         <ToolFaq :faqs="faqs" color="emerald" />
 
         <!-- Related Tools -->
