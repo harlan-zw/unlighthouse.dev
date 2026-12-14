@@ -38,7 +38,7 @@ function normalizeReleaseHeadings(markdown: string): string {
   // (never jumping straight to <h4>/<h5> such as changelogithub's "View changes on GitHub").
   let currentLevel = 2
   let inFence = false
-  return markdown.split('\n').map((line) => {
+  return markdown.split(/\r?\n/).map((line) => {
     if (/^\s*```/.test(line)) {
       inFence = !inFence
       return line

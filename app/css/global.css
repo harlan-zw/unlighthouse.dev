@@ -100,6 +100,10 @@
   --ui-text-muted: #A3A8B2;
   --ui-text-dimmed: #7D838F;
   --ui-primary: #34D399;
+  --ui-success: #34D399;
+  --ui-warning: #FBBF24;
+  --ui-error: #FB7185;
+  --ui-info: #38BDF8;
 }
 
 @layer base {

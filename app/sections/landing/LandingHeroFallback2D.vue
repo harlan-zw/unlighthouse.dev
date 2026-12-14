@@ -15,9 +15,7 @@ const {
   active?: boolean
 }>()
 
-const colorMode = useColorMode()
 const reducedMotion = usePreferredReducedMotion()
-const isDark = computed(() => colorMode.value === 'dark')
 const pulseActive = ref(false)
 let pulseTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -70,7 +68,6 @@ const stageVars = computed(() => {
     class="ul-fallback-stage"
     :class="{
       'ul-fallback-stage--active': active,
-      'ul-fallback-stage--dark': isDark,
       'ul-fallback-stage--pulse': pulseActive,
     }"
     :style="stageVars"
@@ -78,13 +75,22 @@ const stageVars = computed(() => {
   >
     <!-- Photoreal gallery studio base (Nano Banana dark companion in dark mode, daylight travertine in light mode) -->
     <img
-      :src="isDark ? '/brand/hero-stage-dark.webp' : '/brand/hero-stage.webp'"
+      src="/brand/hero-stage.webp"
       alt=""
       width="1344"
       height="756"
       fetchpriority="high"
       decoding="sync"
-      class="ul-fb-photo"
+      class="ul-fb-photo block dark:hidden"
+    >
+    <img
+      src="/brand/hero-stage-dark.webp"
+      alt=""
+      width="1344"
+      height="756"
+      fetchpriority="high"
+      decoding="sync"
+      class="ul-fb-photo hidden dark:block"
     >
 
     <!-- Dynamic cursor-steered diagonal gallery spotlight shaft -->
@@ -149,7 +155,7 @@ const stageVars = computed(() => {
   will-change: transform;
 }
 
-.ul-fallback-stage--dark .ul-fb-wall-shaft {
+:global(.dark) .ul-fb-wall-shaft {
   background: linear-gradient(
     90deg,
     rgba(196, 214, 245, 0) 0%,
@@ -180,7 +186,7 @@ const stageVars = computed(() => {
   will-change: transform;
 }
 
-.ul-fallback-stage--dark .ul-fb-caustics-group {
+:global(.dark) .ul-fb-caustics-group {
   mix-blend-mode: screen;
   opacity: 0.78;
 }
