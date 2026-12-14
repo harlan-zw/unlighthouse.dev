@@ -55,13 +55,14 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | --- | --- | --- | --- |
 | content/learn-lighthouse/1.core-web-vitals.md | /learn-lighthouse/core-web-vitals | Core web vitals guide | article reviewed |
 | content/learn-lighthouse/2.bulk-lighthouse-testing.md | /learn-lighthouse/bulk-lighthouse-testing | Bulk lighthouse testing & --maxRoutes config | sources needed |
-| content/learn-lighthouse/3.pagespeed-insights-vs-lighthouse.md | /learn-lighthouse/pagespeed-insights-vs-lighthouse | PageSpeed Insights vs Lighthouse: What's the difference? | article reviewed |
-| content/learn-lighthouse/accessibility/0.index.md | /learn-lighthouse/accessibility | Lighthouse Accessibility Audit Guide | sources needed |
+| content/learn-lighthouse/3.pagespeed-insights-vs-lighthouse.md | /learn-lighthouse/pagespeed-insights-vs-lighthouse | PageSpeed Insights vs Lighthouse: Key Differences & Why Scores Differ | refreshed (2026-12-14) |
+| content/learn-lighthouse/4.lighthouse-cli.md | /learn-lighthouse/lighthouse-cli | Lighthouse CLI: Install, Flags, and JSON/HTML Output | refreshed (2026-12-14) |
+| content/learn-lighthouse/accessibility/0.index.md | /learn-lighthouse/accessibility | Lighthouse Accessibility Audit: Scoring and All 16 Fixes | refreshed (2026-12-14) |
 | content/learn-lighthouse/accessibility/1.aria-hidden-focus.md | /learn-lighthouse/accessibility/aria-hidden-focus | Fix Focusable Elements Inside aria-hidden | sources needed |
 | content/learn-lighthouse/accessibility/10.html-has-lang.md | /learn-lighthouse/accessibility/html-has-lang | Fix Missing HTML Lang Attribute for Better Accessibility | sources needed |
 | content/learn-lighthouse/accessibility/11.image-alt.md | /learn-lighthouse/accessibility/image-alt | Fix Missing Image Alt Text for Better Accessibility | sources needed |
 | content/learn-lighthouse/accessibility/12.label.md | /learn-lighthouse/accessibility/label | Fix Form Labels for Better Accessibility | sources needed |
-| content/learn-lighthouse/accessibility/13.link-name.md | /learn-lighthouse/accessibility/link-name | Fix links without discernible names for better accessibility | sources needed |
+| content/learn-lighthouse/accessibility/13.link-name.md | /learn-lighthouse/accessibility/link-name | Fix links without discernible names for better accessibility | link repaired (2026-12-14) |
 | content/learn-lighthouse/accessibility/14.meta-viewport.md | /learn-lighthouse/accessibility/meta-viewport | Fix zooming and scaling disabled | sources needed |
 | content/learn-lighthouse/accessibility/15.tabindex.md | /learn-lighthouse/accessibility/tabindex | Fix tabindex values greater than zero for better accessibility | sources needed |
 | content/learn-lighthouse/accessibility/16.target-size.md | /learn-lighthouse/accessibility/target-size | Fix touch target size for better accessibility | sources needed |
@@ -102,7 +103,7 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/inp/5.third-party-scripts.md | /learn-lighthouse/inp/third-party-scripts | Fix Third-Party Script Impact on INP | sources needed |
 | content/learn-lighthouse/inp/6.event-handler-delays.md | /learn-lighthouse/inp/event-handler-delays | Fix Event Handler Delays for Better INP | sources needed |
 | content/learn-lighthouse/inp/7.hydration-issues.md | /learn-lighthouse/inp/hydration-issues | Fix Hydration Issues for Better INP | sources needed |
-| content/learn-lighthouse/lcp/0.index.md | /learn-lighthouse/lcp | Largest Contentful Paint (LCP): Good Scores, Fixes & Guide | article reviewed |
+| content/learn-lighthouse/lcp/0.index.md | /learn-lighthouse/lcp | Largest Contentful Paint (LCP): good score and how to fix it | article reviewed; child links expanded (2026-12-14) |
 | content/learn-lighthouse/lcp/1.slow-server-response.md | /learn-lighthouse/lcp/slow-server-response | Fix Slow Server Response (TTFB) for Better LCP | sources needed |
 | content/learn-lighthouse/lcp/10.total-byte-weight.md | /learn-lighthouse/lcp/total-byte-weight | Fix Enormous Network Payloads for Better LCP | sources needed |
 | content/learn-lighthouse/lcp/11.unminified-javascript.md | /learn-lighthouse/lcp/unminified-javascript | Fix Unminified JavaScript for Better LCP | sources needed |
@@ -111,20 +112,23 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/lcp/2.render-blocking-resources.md | /learn-lighthouse/lcp/render-blocking-resources | Eliminate Render-Blocking Resources: Lighthouse Audit Fix | sources needed |
 | content/learn-lighthouse/lcp/3.prioritize-lcp-image.md | /learn-lighthouse/lcp/prioritize-lcp-image | Preload & Prioritize Your LCP Image | sources needed |
 | content/learn-lighthouse/lcp/4.resource-load-delay.md | /learn-lighthouse/lcp/resource-load-delay | Fix Resource Load Delay for Better LCP | sources needed |
-| content/learn-lighthouse/lcp/5.client-side-rendering.md | /learn-lighthouse/lcp/client-side-rendering | Fix Client-Side Rendering for Better LCP | sources needed |
-| content/learn-lighthouse/lcp/6.lcp-lazy-loaded.md | /learn-lighthouse/lcp/lcp-lazy-loaded | Don't Lazy-Load Your LCP Image | sources needed |
+| content/learn-lighthouse/lcp/5.client-side-rendering.md | /learn-lighthouse/lcp/client-side-rendering | Fix Client-Side Rendering for Better LCP | internal links updated (2026-12-14) |
+| content/learn-lighthouse/lcp/6.lcp-lazy-loaded.md | /learn-lighthouse/lcp/lcp-lazy-loaded | Don't Lazy-Load Your LCP Image: How to Fix lcp-lazy-loaded | refreshed (2026-12-14) |
 | content/learn-lighthouse/lcp/7.large-images.md | /learn-lighthouse/lcp/large-images | Fix Large Images for Better LCP | sources needed |
 | content/learn-lighthouse/lcp/8.lazy-loading-above-fold.md | /learn-lighthouse/lcp/lazy-loading-above-fold | Fix Lazy-Loading Above the Fold for Better LCP | sources needed |
 | content/learn-lighthouse/lcp/9.redirects.md | /learn-lighthouse/lcp/redirects | Fix Page Redirects for Better LCP | sources needed |
-| content/learn-lighthouse/lhci-vs-unlighthouse.md | /learn-lighthouse/lhci-vs-unlighthouse | LHCI vs Unlighthouse: Which Lighthouse CI Tool Should You Use? | sources needed |
-| content/learn-lighthouse/lighthouse-ci/0.index.md | /learn-lighthouse/lighthouse-ci | Lighthouse CI (LHCI): Complete Guide to @lhci/cli in 2026 | sources needed |
+| content/learn-lighthouse/ai-agent-lighthouse-mcp.md | /learn-lighthouse/ai-agent-lighthouse-mcp | Site-Wide Lighthouse Audits with MCP and AI Agents | added (2026-12-14) |
+| content/learn-lighthouse/gtmetrix-alternatives.md | /learn-lighthouse/gtmetrix-alternatives | GTmetrix Alternatives: Open-Source, Bulk, and Waterfall Tools | added (2026-12-14) |
+| content/learn-lighthouse/lhci-vs-unlighthouse.md | /learn-lighthouse/lhci-vs-unlighthouse | LHCI vs Unlighthouse: Which Lighthouse CI Tool Should You Use? | indexed in nav (2026-12-14) |
+| content/learn-lighthouse/lighthouse-ci/0.index.md | /learn-lighthouse/lighthouse-ci | Lighthouse CI (@lhci/cli): Setup, Config, and GitHub Actions | refreshed (2026-12-14) |
 | content/learn-lighthouse/lighthouse-ci/1.github-actions.md | /learn-lighthouse/lighthouse-ci/github-actions | Lighthouse CI GitHub Actions: Setup Guide & Documentation | sources needed |
 | content/learn-lighthouse/lighthouse-ci/2.gitlab-ci.md | /learn-lighthouse/lighthouse-ci/gitlab-ci | Lighthouse CI with GitLab CI/CD: Setup Guide | sources needed |
 | content/learn-lighthouse/lighthouse-ci/3.configuration.md | /learn-lighthouse/lighthouse-ci/configuration | Lighthouse CI Configuration Reference | sources needed |
 | content/learn-lighthouse/lighthouse-ci/4.budgets.md | /learn-lighthouse/lighthouse-ci/budgets | Performance Budgets with Lighthouse CI: Assertions & budget.json | sources needed |
 | content/learn-lighthouse/lighthouse-ci/5.server.md | /learn-lighthouse/lighthouse-ci/server | LHCI Server: Self-Host Lighthouse CI Dashboard | sources needed |
 | content/learn-lighthouse/lighthouse-ci/6.troubleshooting.md | /learn-lighthouse/lighthouse-ci/troubleshooting | Lighthouse CI Troubleshooting Guide | sources needed |
-| content/learn-lighthouse/pagespeed-insights-api/0.index.md | /learn-lighthouse/pagespeed-insights-api | PageSpeed Insights API Guide | sources needed |
+| content/learn-lighthouse/pagespeed-insights-alternatives.md | /learn-lighthouse/pagespeed-insights-alternatives | PageSpeed Insights Alternatives: Bulk, Site-Wide, and CI Tools | added (2026-12-14) |
+| content/learn-lighthouse/pagespeed-insights-api/0.index.md | /learn-lighthouse/pagespeed-insights-api | PageSpeed Insights API Guide: Setup, Node.js Fetch & Rate Limits | refreshed (2026-12-14) |
 | content/learn-lighthouse/pagespeed-insights-api/1.get-api-key.md | /learn-lighthouse/pagespeed-insights-api/get-api-key | Get a PageSpeed Insights API Key | sources needed |
 | content/learn-lighthouse/pagespeed-insights-api/2.node-example.md | /learn-lighthouse/pagespeed-insights-api/node-example | PageSpeed Insights API Node.js Example (googleapis.com/pagespeedonline) | sources needed |
 | content/learn-lighthouse/pagespeed-insights-api/3.python-example.md | /learn-lighthouse/pagespeed-insights-api/python-example | PageSpeed Insights API Python Example (googleapis.com/pagespeedonline) | sources needed |
@@ -134,7 +138,7 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/playwright/1.authentication.md | /learn-lighthouse/playwright/authentication | Lighthouse on Authenticated Pages with Playwright | sources needed |
 | content/learn-lighthouse/playwright/2.ci-cd.md | /learn-lighthouse/playwright/ci-cd | Playwright Lighthouse in GitHub Actions | sources needed |
 | content/learn-lighthouse/playwright/3.troubleshooting.md | /learn-lighthouse/playwright/troubleshooting | Troubleshooting Playwright Lighthouse Integration | sources needed |
-| content/learn-lighthouse/seo/0.index.md | /learn-lighthouse/seo | Lighthouse SEO Audit: All 8 Checks Explained & How to Fix | sources needed |
+| content/learn-lighthouse/seo/0.index.md | /learn-lighthouse/seo | Lighthouse SEO Audits: Scored Checks and How to Fix Them | refreshed (2026-12-14) |
 | content/learn-lighthouse/seo/1.canonical.md | /learn-lighthouse/seo/canonical | Fix Invalid Canonical URL for Better SEO | sources needed |
 | content/learn-lighthouse/seo/2.crawlable-anchors.md | /learn-lighthouse/seo/crawlable-anchors | Fix Uncrawlable Links for Better SEO | sources needed |
 | content/learn-lighthouse/seo/3.hreflang.md | /learn-lighthouse/seo/hreflang | Fix Invalid hreflang Tags for Better International SEO | sources needed |
@@ -181,3 +185,20 @@ Root accepted both final articles after independent factual review, both humaniz
 Final article SHA256 file digests: CWV `c541735e924c3d73bd093c081055c5ecca6458aba885b21c70fe8910e8add938`; LCP `5a526aafc178933316eed0b5658302f6c2795f229855ec7bbc3c455d4a45eb6f`. Full lint, typecheck, 203 tests and final authenticated production build passed. Root verified both themes and desktop/mobile rendering, caption keyboard navigation, internal links, metadata and legacy LCP anchor.
 
 Public filenames, generated search, sitemap and both article HTML outputs exclude the new briefs and claim records. Local unknown-route 301 behavior remains a limitation, not a successful private 404 check. No publication or deployment has been verified. Batch [PR #117](https://github.com/harlan-zw/unlighthouse.dev/pull/117) targets pilot #111 in [stack #112](https://github.com/harlan-zw/unlighthouse.dev/pull/112), after foundation #110. Reviewed implementation Git revision: `d809189caf408c858c3d5084ca4af26c08ecb5e7`. Remote CI remains pending at this handoff; no further articles are authorized in this batch.
+
+## Learn refresh and comparison guides, 14 December 2026
+
+Branch `docs/learn-lighthouse-refresh-and-comparisons`.
+
+- Refreshed high-opportunity guides against `GLOSSARY.md`, `content/COPY.md`, and current Lighthouse 13 / `unlighthouse@beta` sources: `lcp/6.lcp-lazy-loaded.md`, `lighthouse-ci/0.index.md`, `4.lighthouse-cli.md`, `3.pagespeed-insights-vs-lighthouse.md` (preserving all September 2026 captures and claims), `seo/0.index.md`, `accessibility/0.index.md`, and `pagespeed-insights-api/0.index.md`.
+- Repaired links and child hub coverage in `accessibility/13.link-name.md`, `lcp/5.client-side-rendering.md`, and `lcp/0.index.md` (linking all 13 LCP child guides).
+- Published three comparison and workflow guides: `gtmetrix-alternatives.md`, `pagespeed-insights-alternatives.md`, and `ai-agent-lighthouse-mcp.md` (verified against `harlan-zw/unlighthouse` `origin/v1` `1.0.0-beta.6` MCP docs and `packages/mcp`).
+- Added the **Comparisons & Workflows** section across `app/layouts/learn.vue`, `app/components/LearnMenu.vue`, and `app/pages/learn-lighthouse/index.vue` so `lhci-vs-unlighthouse` and the three new guides are linked in navigation and the hub index.
+
+## Site-wide Brundlefly correctness pass, 14 December 2026
+
+Branch `docs/correctness-pass`.
+
+- Audited and repaired 99 files across `content/glossary/` (7 updated) and `content/learn-lighthouse/` (92 updated across root guides, `accessibility/`, `best-practices/`, `cls/`, `inp/`, `lcp/`, `lighthouse-ci/`, `pagespeed-insights-api/`, `playwright/`, and `seo/`) against `GLOSSARY.md`, `content/COPY.md`, `content/VERIFIED-CLAIMS.md`, installed `lighthouse@13.6.0` / `axe-core@4.14.0`, and `harlan-zw/unlighthouse` `0.x` and `v1` source.
+- Removed fabricated or unsupported claims (including "Engagement Reliability (ER)", unverified ranking weights, retired Unlighthouse Cloud references, removed Cloudflare Auto Minify and [Next.js](https://nextjs.org) `swcMinify`, and retired `web-vitals` / Lighthouse <13 audit patterns).
+- Repaired broken code, CLI, and config examples (including PSI API 100x field CLS scaling, Playwright `launchPersistentContext` auth sharing, `lighthouserc.cjs` exports and LHCI options, `web-vitals/attribution` imports, and broken `curl`/`grep`/`jq`/Nginx/Apache snippets).

@@ -3,17 +3,26 @@ import type { ToolId } from '../../shared/tool-catalog'
 import { getCookie, setCookie } from 'h3'
 import { toolLookups } from '../database/schema'
 import { getDB } from './db'
-import { runWithToolOutcome } from './tool-outcome'
+import { redactAnalyticsHost, runWithToolOutcome } from './tool-outcome'
 import { getWorkerEnv } from './worker-env'
 
 const SESSION_COOKIE = 'analytics-session'
 const SESSION_MAX_AGE = 60 * 60 * 24 * 365 // 1 year
 
 export function getSessionId(event: H3Event): string {
+  const cached = event.context?._analyticsSessionId
+  if (typeof cached === 'string' && cached.length > 0)
+    return cached
+
   const existing = getCookie(event, SESSION_COOKIE)
-  if (existing)
+  if (existing) {
+    if (event.context)
+      event.context._analyticsSessionId = existing
     return existing
+  }
   const id = crypto.randomUUID().substring(0, 8)
+  if (event.context)
+    event.context._analyticsSessionId = id
   setCookie(event, SESSION_COOKIE, id, {
     maxAge: SESSION_MAX_AGE,
     path: '/',
@@ -83,8 +92,6 @@ export function getTimeRangeFilter(range: string): { value: string, unit: string
   return intervals[range] || intervals['24h']!
 }
 
-const PROTOCOL_RE = /^https?:\/\//
-
 async function persistToolOutcome(
   event: H3Event,
   tool: ToolId,
@@ -95,9 +102,7 @@ async function persistToolOutcome(
   if (import.meta.dev)
     return
 
-  let domain = url.trim()
-  if (PROTOCOL_RE.test(domain))
-    domain = new URL(domain).hostname
+  const domain = redactAnalyticsHost(url)
 
   const session = await getUserSession(event).catch((error) => {
     console.warn('[tool-analytics] Unable to resolve user session', error)

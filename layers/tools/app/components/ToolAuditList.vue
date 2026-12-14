@@ -45,40 +45,40 @@ function getSavings(audit: LighthouseAudit): string | null {
 
 function getAuditColor(audit: LighthouseAudit): string {
   if (audit.scoreDisplayMode === 'error' || audit.errorMessage)
-    return 'bg-red-500'
+    return 'bg-rose-500'
   if (audit.scoreDisplayMode && !['numeric', 'binary', 'metricSavings'].includes(audit.scoreDisplayMode))
-    return 'bg-gray-400'
+    return 'bg-zinc-400'
   return getScoreBgClass(audit.score)
 }
 
 function getScoreIcon(audit: LighthouseAudit): string {
   if (audit.scoreDisplayMode === 'error' || audit.errorMessage)
-    return 'i-heroicons-exclamation-triangle'
+    return 'i-carbon-warning'
   if (audit.scoreDisplayMode && !['numeric', 'binary', 'metricSavings'].includes(audit.scoreDisplayMode))
-    return 'i-heroicons-information-circle'
+    return 'i-carbon-information'
   const rating = getScoreRating(audit.score)
   switch (rating) {
     case 'pass':
-      return 'i-heroicons-check-circle'
+      return 'i-carbon-checkmark'
     case 'average':
-      return 'i-heroicons-exclamation-circle'
+      return 'i-carbon-warning'
     case 'fail':
-      return 'i-heroicons-x-circle'
+      return 'i-carbon-close'
     default:
-      return 'i-heroicons-information-circle'
+      return 'i-carbon-information'
   }
 }
 </script>
 
 <template>
-  <div class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+  <div class="rounded-xl border border-default overflow-hidden">
     <!-- Header -->
-    <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-800">
+    <div class="px-4 py-3 bg-default border-b border-default">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <UIcon :name="icon" class="w-4 h-4 text-violet-500" />
-          <span class="text-sm font-semibold">{{ title }}</span>
-          <span class="px-1.5 py-0.5 text-[10px] font-medium bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-full">
+          <UIcon :name="icon" class="w-4 h-4 text-primary" />
+          <span class="text-sm font-semibold text-highlighted">{{ title }}</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full">
             {{ audits.length }}
           </span>
         </div>
@@ -86,16 +86,16 @@ function getScoreIcon(audit: LighthouseAudit): string {
     </div>
 
     <!-- Audits -->
-    <div v-if="audits.length" class="divide-y divide-gray-100 dark:divide-gray-800">
+    <div v-if="audits.length" class="divide-y divide-default">
       <div
         v-for="audit in displayedAudits"
         :key="audit.id"
-        class="bg-white dark:bg-gray-900"
+        class="bg-elevated"
       >
         <!-- Audit Header -->
         <button
           type="button"
-          class="w-full p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+          class="w-full p-3 text-left hover:bg-default/60 transition-colors"
           @click="toggleAudit(audit.id)"
         >
           <div class="flex items-start gap-3">
@@ -106,20 +106,20 @@ function getScoreIcon(audit: LighthouseAudit): string {
             >
               <UIcon
                 :name="getScoreIcon(audit)"
-                class="w-4 h-4 text-white"
+                class="w-3.5 h-3.5 text-[#07080A]"
               />
             </div>
 
             <!-- Content -->
             <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 {{ audit.title }}
               </p>
               <div class="flex items-center gap-2 mt-0.5">
-                <span v-if="audit.displayValue" class="text-xs text-gray-600 dark:text-gray-400">
+                <span v-if="audit.displayValue" class="text-xs text-muted">
                   {{ audit.displayValue }}
                 </span>
-                <span v-if="getSavings(audit)" class="text-xs text-orange-600 dark:text-orange-400 font-medium">
+                <span v-if="getSavings(audit)" class="text-xs text-amber-700 dark:text-amber-400 font-medium">
                   Estimated savings by metric: {{ getSavings(audit) }}
                 </span>
               </div>
@@ -127,8 +127,8 @@ function getScoreIcon(audit: LighthouseAudit): string {
 
             <!-- Expand icon -->
             <UIcon
-              name="i-heroicons-chevron-down"
-              class="w-4 h-4 text-gray-400 transition-transform shrink-0"
+              name="i-carbon-chevron-down"
+              class="w-4 h-4 text-muted transition-transform shrink-0"
               :class="{ 'rotate-180': expanded.has(audit.id) }"
             />
           </div>
@@ -141,13 +141,13 @@ function getScoreIcon(audit: LighthouseAudit): string {
         >
           <div class="ml-9 space-y-3">
             <!-- Description -->
-            <p v-if="audit.description" class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+            <p v-if="audit.description" class="text-xs text-muted leading-relaxed">
               {{ audit.description.split('[Learn more]')[0] }}
             </p>
-            <p v-if="audit.errorMessage" class="text-xs text-red-600 dark:text-red-400">
+            <p v-if="audit.errorMessage" class="text-xs text-rose-700 dark:text-rose-400">
               {{ audit.errorMessage }}
             </p>
-            <p v-if="audit.explanation" class="text-xs text-gray-600 dark:text-gray-400">
+            <p v-if="audit.explanation" class="text-xs text-muted">
               {{ audit.explanation }}
             </p>
 
@@ -158,11 +158,11 @@ function getScoreIcon(audit: LighthouseAudit): string {
             >
               <table class="w-full text-[10px] sm:text-xs">
                 <thead>
-                  <tr class="border-b border-gray-200 dark:border-gray-700">
+                  <tr class="border-b border-default">
                     <th
                       v-for="heading in (audit.details as any).headings?.slice(0, 3)"
                       :key="heading.key"
-                      class="text-left py-2 pr-2 sm:pr-4 font-medium text-gray-500"
+                      class="text-left py-2 pr-2 sm:pr-4 font-medium text-muted"
                     >
                       {{ heading.label || heading.text || heading.key }}
                     </th>
@@ -172,15 +172,15 @@ function getScoreIcon(audit: LighthouseAudit): string {
                   <tr
                     v-for="(item, idx) in (audit.details as any).items?.slice(0, 5)"
                     :key="idx"
-                    class="border-b border-gray-100 dark:border-gray-800"
+                    class="border-b border-default/60"
                   >
                     <td
                       v-for="heading in (audit.details as any).headings?.slice(0, 3)"
                       :key="heading.key"
-                      class="py-2 pr-2 sm:pr-4 text-gray-700 dark:text-gray-300 max-w-[120px] sm:max-w-[200px] truncate text-[10px] sm:text-xs"
+                      class="py-2 pr-2 sm:pr-4 text-toned max-w-[120px] sm:max-w-[200px] truncate text-[10px] sm:text-xs"
                     >
                       <template v-if="heading.key === 'url' || heading.key === 'node'">
-                        <span v-if="item.url" class="text-violet-600 dark:text-violet-400">
+                        <span v-if="item.url" class="text-primary">
                           {{ item.url?.split('/').pop() || item.url }}
                         </span>
                         <span v-else-if="item.node?.snippet" class="font-mono text-[10px]">
@@ -203,7 +203,7 @@ function getScoreIcon(audit: LighthouseAudit): string {
               </table>
               <p
                 v-if="(audit.details as any).items?.length > 5"
-                class="text-[10px] text-gray-500 mt-2"
+                class="text-[10px] text-dimmed mt-2"
               >
                 + {{ (audit.details as any).items.length - 5 }} more items
               </p>
@@ -214,9 +214,9 @@ function getScoreIcon(audit: LighthouseAudit): string {
               <div
                 v-for="(warning, idx) in audit.warnings"
                 :key="idx"
-                class="flex items-start gap-2 text-xs text-orange-600 dark:text-orange-400"
+                class="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-400"
               >
-                <UIcon name="i-heroicons-exclamation-triangle" class="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <UIcon name="i-carbon-warning" class="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>{{ warning }}</span>
               </div>
             </div>
@@ -227,17 +227,17 @@ function getScoreIcon(audit: LighthouseAudit): string {
 
     <!-- Empty state -->
     <div v-else class="p-6 text-center">
-      <UIcon name="i-heroicons-check-circle" class="w-8 h-8 text-green-500 mx-auto mb-2" />
-      <p class="text-sm text-gray-600 dark:text-gray-400">
+      <UIcon name="i-carbon-checkmark-outline" class="w-7 h-7 text-emerald-700 dark:text-emerald-400 mx-auto mb-2" />
+      <p class="text-sm text-muted">
         {{ emptyMessage || 'No items to display' }}
       </p>
     </div>
 
     <!-- Show more -->
-    <div v-if="audits.length > 5" class="px-4 py-2 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
+    <div v-if="audits.length > 5" class="px-4 py-1 border-t border-default bg-default">
       <button
         type="button"
-        class="text-xs text-violet-600 dark:text-violet-400 hover:underline"
+        class="inline-flex items-center min-h-11 sm:min-h-8 text-xs font-medium text-primary hover:underline cursor-pointer"
         @click="showAll = !showAll"
       >
         {{ showAll ? 'Show less' : `Show all ${audits.length} items` }}

@@ -22,20 +22,20 @@ const schema = z.object({
 })
 
 // Branches are explicit. A developer's package checkout must not select the docs version.
-function unlighthouseCollection(branch: '0.x' | 'v1', prefix: string) {
+function unlighthouseCollection(branch: '0.x' | 'main', prefix: string) {
   return defineCollection({
     schema,
     type: 'page',
     source: {
-      ...(process.env.NODE_ENV !== 'production' && branch === 'v1' && process.env.UNLIGHTHOUSE_BETA_DOCS_DIR
+      ...(process.env.NODE_ENV !== 'production' && branch === 'main' && process.env.UNLIGHTHOUSE_BETA_DOCS_DIR
         ? { cwd: process.env.UNLIGHTHOUSE_BETA_DOCS_DIR }
         : {
             repository: { url: 'https://github.com/harlan-zw/unlighthouse', branch },
           }),
-      include: process.env.NODE_ENV !== 'production' && branch === 'v1' && process.env.UNLIGHTHOUSE_BETA_DOCS_DIR
+      include: process.env.NODE_ENV !== 'production' && branch === 'main' && process.env.UNLIGHTHOUSE_BETA_DOCS_DIR
         ? '**/*.md'
         : 'docs/**/*.md',
-      exclude: branch === 'v1'
+      exclude: branch === 'main'
         ? [
             '**/glossary/**',
             '**/3.nuxt.md',
@@ -73,7 +73,7 @@ const learnLighthouse = defineCollection({
 export const content = defineContentConfig({
   collections: {
     root: unlighthouseCollection('0.x', '/'),
-    beta: unlighthouseCollection('v1', '/v1'),
+    beta: unlighthouseCollection('main', '/v1'),
     glossary,
     learnLighthouse,
     // blog,

@@ -49,6 +49,11 @@ const toolMetadata: Record<string, { name: string, icon: string }> = {
   'json-size': { name: 'JSON Size', icon: 'i-carbon-json' },
   'lighthouse-report-viewer': { name: 'Report Viewer', icon: 'i-carbon-report' },
   'lighthouse-score-calculator': { name: 'Performance Score Calculator', icon: 'i-carbon-calculator' },
+  'bulk-core-web-vitals': { name: 'Bulk Core Web Vitals', icon: 'i-carbon-grid' },
+  'redirect-checker': { name: 'Redirect Checker', icon: 'i-carbon-direction-fork' },
+  'http-status-checker': { name: 'HTTP Status Checker', icon: 'i-carbon-http' },
+  'basic-auth-generator': { name: 'Basic Auth Generator', icon: 'i-carbon-password' },
+  'http3-checker': { name: 'HTTP/3 Checker', icon: 'i-carbon-network-4' },
 }
 
 function getToolMeta(id: string) {
@@ -896,7 +901,7 @@ function toggleJourney(id: string) {
                     :class="{ 'rotate-90': expandedJourneys.has(journey.sessionId) }"
                   />
                   <code class="text-xs font-mono text-muted">{{ journey.sessionId.slice(0, 12) }}</code>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono bg-primary/10 text-primary">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono bg-(--ui-bg-control) border border-primary/30 text-primary">
                     {{ journey.toolCount }} tools
                   </span>
                   <div class="flex items-center gap-1.5 flex-1 min-w-0">

@@ -1,0 +1,296 @@
+<script setup lang="ts">
+import { highlightCode } from '~~/shared/rangi'
+
+interface CiPreset {
+  id: 'budgets' | 'cwv' | 'dual'
+  label: string
+  command: string
+  code: string
+}
+
+const presets: CiPreset[] = [
+  {
+    id: 'budgets',
+    label: 'Budgets',
+    command: 'pnpm exec unlighthouse-ci --site https://example.com --compare',
+    code: `import { defineUnlighthouseConfig } from 'unlighthouse/config'
+
+export default defineUnlighthouseConfig({
+  site: 'https://example.com',
+  scanner: {
+    perfConcurrency: 'serial',
+    exclude: ['/admin/*'],
+  },
+  ci: {
+    budget: {
+      performance: 80,
+      accessibility: 95,
+      seo: 95,
+    },
+  },
+})`,
+  },
+  {
+    id: 'cwv',
+    label: 'Metric ceilings',
+    command: 'pnpm exec unlighthouse-ci --site https://example.com --reporter json',
+    code: `import { defineUnlighthouseConfig } from 'unlighthouse/config'
+
+export default defineUnlighthouseConfig({
+  site: 'https://example.com',
+  ci: {
+    assertions: [
+      { type: 'minScore', category: 'performance', value: 0.9 },
+      { type: 'maxNumericValue', metric: 'lcp', value: 2500 },
+      { type: 'maxRegression', metric: 'performance', value: 0.05 },
+    ],
+  },
+})`,
+  },
+  {
+    id: 'dual',
+    label: 'Mobile + desktop',
+    command: 'pnpm exec unlighthouse-ci --site https://example.com --device mobile,desktop --build-static',
+    code: `import { defineUnlighthouseConfig } from 'unlighthouse/config'
+
+export default defineUnlighthouseConfig({
+  site: 'https://example.com',
+  scanner: {
+    device: 'mobile', // pass --device mobile,desktop in CLI for both
+    samples: 3,
+  },
+  retention: {
+    maxScansPerSite: 30,
+    keepCiBaselines: true,
+  },
+})`,
+  },
+]
+
+const activePresetId = ref<CiPreset['id']>('budgets')
+const activePreset = computed(() => presets.find(p => p.id === activePresetId.value) ?? presets[0]!)
+const highlightedCode = computed(() => highlightCode(activePreset.value.code, 'ts'))
+const highlightedCommand = computed(() => highlightCode(activePreset.value.command, 'bash'))
+
+const prState = ref<'blocked' | 'verified'>('blocked')
+const copyStatus = ref<'idle' | 'copied' | 'failed'>('idle')
+let copyTimer: ReturnType<typeof setTimeout> | undefined
+
+onBeforeUnmount(() => {
+  if (copyTimer)
+    clearTimeout(copyTimer)
+})
+
+watch(activePresetId, () => {
+  copyStatus.value = 'idle'
+})
+
+async function copyCiCommand() {
+  if (copyTimer)
+    clearTimeout(copyTimer)
+  try {
+    if (!import.meta.client || !navigator.clipboard?.writeText)
+      throw new Error('Clipboard unavailable')
+    await navigator.clipboard.writeText(activePreset.value.command)
+    copyStatus.value = 'copied'
+  }
+  catch {
+    copyStatus.value = 'failed'
+  }
+  copyTimer = setTimeout(() => {
+    copyStatus.value = 'idle'
+  }, 2000)
+}
+</script>
+
+<template>
+  <section class="bg-default px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+    <div class="max-w-7xl mx-auto">
+      <div class="max-w-2xl mb-8">
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-highlighted">
+          Fail pull requests when scores regress.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Left: Dark Obsidian config instrument inset on Warm Chalk -->
+        <div class="lg:col-span-6 rounded-2xl bg-[#0D1016] text-[#F2EFE8] border border-white/12 overflow-hidden flex flex-col justify-between shadow-[0_24px_56px_-18px_rgba(17,19,22,0.28)]">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#0A0C11] border-b border-white/10">
+              <div class="flex items-center gap-2 font-mono text-xs text-[#A3A8B2]">
+                <UIcon name="i-vscode-icons-file-type-typescript" class="size-3.5 shrink-0" aria-hidden="true" />
+                <span>unlighthouse.config.ts</span>
+              </div>
+              <div class="inline-flex rounded-lg bg-white/[0.05] p-0.5 border border-white/10" role="group" aria-label="Config presets">
+                <button
+                  v-for="preset in presets"
+                  :key="preset.id"
+                  type="button"
+                  :aria-pressed="activePresetId === preset.id"
+                  class="min-h-11 sm:min-h-9 px-2.5 py-1 rounded-md font-mono text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-400"
+                  :class="activePresetId === preset.id ? 'bg-[#F2EFE8] text-[#111316] font-semibold' : 'text-[#A3A8B2] hover:text-[#F2EFE8]'"
+                  @click="activePresetId = preset.id"
+                >
+                  {{ preset.label }}
+                </button>
+              </div>
+            </div>
+
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <pre class="p-5 font-mono text-xs sm:text-[13px] leading-relaxed text-[#F2EFE8]/92 overflow-x-auto [color-scheme:dark]"><code :class="highlightedCode.className" v-html="highlightedCode.html" /></pre>
+          </div>
+
+          <div class="px-4 py-2.5 bg-[#090B10] border-t border-white/10 flex items-center justify-between gap-3 [color-scheme:dark]">
+            <code class="font-mono text-xs text-[#A3A8B2] truncate">
+              <!-- eslint-disable-next-line vue/no-v-html -->
+              <span class="text-[#34D399] select-none">$ </span><span :class="highlightedCommand.className" v-html="highlightedCommand.html" />
+            </code>
+            <button
+              type="button"
+              class="shrink-0 min-h-11 sm:min-h-9 font-mono text-xs px-3 py-1 rounded-md bg-white/8 hover:bg-white/15 text-[#F2EFE8] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-400"
+              @click="copyCiCommand"
+            >
+              {{ copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Copy failed' : 'Copy' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Warm Chalk elevated PR comparison & exit status card -->
+        <div class="lg:col-span-6 rounded-2xl bg-elevated border border-default overflow-hidden flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-default">
+              <div class="flex items-center gap-2 font-mono text-xs">
+                <span
+                  class="size-2.5 rounded-full"
+                  :class="prState === 'blocked' ? 'bg-[#F43F5E]' : 'bg-[#10B981]'"
+                  aria-hidden="true"
+                />
+                <span class="font-semibold text-highlighted">
+                  {{ prState === 'blocked' ? 'CI check failed' : 'CI check passed' }}
+                </span>
+                <span class="text-muted">
+                  {{ prState === 'blocked' ? 'exit 1' : 'exit 0' }}
+                </span>
+              </div>
+
+              <div class="inline-flex rounded-lg bg-muted p-0.5 border border-default" role="group" aria-label="Pull request state">
+                <button
+                  type="button"
+                  :aria-pressed="prState === 'blocked'"
+                  class="min-h-11 sm:min-h-9 px-3 py-1 rounded-md font-mono text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+                  :class="prState === 'blocked' ? 'bg-elevated text-highlighted font-semibold shadow-xs' : 'text-muted hover:text-highlighted'"
+                  @click="prState = 'blocked'"
+                >
+                  Regressed
+                </button>
+                <button
+                  type="button"
+                  :aria-pressed="prState === 'verified'"
+                  class="min-h-11 sm:min-h-9 px-3 py-1 rounded-md font-mono text-xs transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+                  :class="prState === 'verified' ? 'bg-elevated text-highlighted font-semibold shadow-xs' : 'text-muted hover:text-highlighted'"
+                  @click="prState = 'verified'"
+                >
+                  Fixed
+                </button>
+              </div>
+            </div>
+
+            <!-- Real formatComparisonMarkdown table shape -->
+            <div class="p-5 space-y-5">
+              <div class="rounded-xl border border-default overflow-x-auto">
+                <table class="w-full text-left border-collapse font-mono text-xs">
+                  <thead>
+                    <tr class="border-b border-default bg-muted/60 text-muted">
+                      <th class="py-2.5 px-3 font-medium">
+                        Route
+                      </th>
+                      <th class="py-2.5 px-3 font-medium">
+                        Metric
+                      </th>
+                      <th class="py-2.5 px-3 font-medium text-right">
+                        Before
+                      </th>
+                      <th class="py-2.5 px-3 font-medium text-right">
+                        After
+                      </th>
+                      <th class="py-2.5 px-3 font-medium text-right">
+                        Delta
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-default tabular-nums">
+                    <tr>
+                      <td class="py-2.5 px-3 text-highlighted">
+                        /pricing (mobile)
+                      </td>
+                      <td class="py-2.5 px-3 text-muted">
+                        Performance
+                      </td>
+                      <td class="py-2.5 px-3 text-right text-muted">
+                        94
+                      </td>
+                      <td class="py-2.5 px-3 text-right font-semibold" :class="prState === 'blocked' ? 'text-error' : 'text-highlighted'">
+                        {{ prState === 'blocked' ? '74' : '95' }}
+                      </td>
+                      <td class="py-2.5 px-3 text-right font-semibold" :class="prState === 'blocked' ? 'text-error' : 'text-success'">
+                        {{ prState === 'blocked' ? '-20' : '+1' }}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 text-highlighted">
+                        /pricing (mobile)
+                      </td>
+                      <td class="py-2.5 px-3 text-muted">
+                        LCP
+                      </td>
+                      <td class="py-2.5 px-3 text-right text-muted">
+                        1840ms
+                      </td>
+                      <td class="py-2.5 px-3 text-right font-semibold" :class="prState === 'blocked' ? 'text-error' : 'text-highlighted'">
+                        {{ prState === 'blocked' ? '3180ms' : '1620ms' }}
+                      </td>
+                      <td class="py-2.5 px-3 text-right font-semibold" :class="prState === 'blocked' ? 'text-error' : 'text-success'">
+                        {{ prState === 'blocked' ? '+1340ms' : '-220ms' }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Real assertion stderr / fix diff (explicit border so dark mode never collapses) -->
+              <div v-if="prState === 'blocked'" class="rounded-xl bg-[#090B10] border border-white/12 text-[#F2EFE8] p-4 font-mono text-xs space-y-1.5 leading-relaxed">
+                <div class="text-[#FB7185]">
+                  ✖ /pricing scored 74 for performance. Required score: 80.
+                </div>
+                <div class="text-[#FB7185]">
+                  ✖ 1 assertion(s) failed: maxNumericValue lcp (expected 2500, got 3180)
+                </div>
+              </div>
+
+              <div v-else class="rounded-xl bg-[#090B10] border border-white/12 text-[#F2EFE8] p-4 font-mono text-xs space-y-1 leading-relaxed">
+                <div class="text-[#FB7185]">
+                  - &lt;img src="/pricing-hero.webp" loading="lazy"&gt;
+                </div>
+                <div class="text-[#34D399]">
+                  + &lt;img src="/pricing-hero.webp" fetchpriority="high"&gt;
+                </div>
+                <div class="pt-1.5 text-[#34D399]">
+                  ✔ 42 routes passed budgets and assertions
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-5 py-2.5 border-t border-default flex flex-wrap items-center justify-end text-xs">
+            <NuxtLink
+              to="/v1/integrations/ci"
+              class="min-h-11 sm:min-h-9 inline-flex items-center font-mono font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
+            >
+              CI &amp; GitHub Action docs →
+            </NuxtLink>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>

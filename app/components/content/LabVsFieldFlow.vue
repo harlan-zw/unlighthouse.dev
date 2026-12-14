@@ -1,78 +1,86 @@
 <script setup lang="ts">
 const labSteps = [
-  { title: 'Your Machine', desc: 'Chrome DevTools or CLI', icon: 'i-heroicons-computer-desktop' },
-  { title: 'Lighthouse', desc: 'Simulated or applied throttling', icon: 'i-simple-icons-lighthouse' },
+  { title: 'Your machine', desc: 'Chrome DevTools or CLI', icon: 'i-carbon-laptop' },
+  { title: 'Lighthouse', desc: 'Simulated or applied throttling', icon: 'i-carbon-meter' },
   {
-    title: 'Synthetic Score',
-    desc: 'Single controlled test',
-    badge: '1 page load',
-    icon: 'i-heroicons-chart-bar',
+    title: 'Lab report',
+    desc: 'Single controlled page load',
+    tag: '1 run',
+    icon: 'i-carbon-report',
   },
 ]
 
 const fieldSteps = [
-  { title: 'Real Chrome Users', desc: 'Diverse devices & networks', icon: 'i-heroicons-user-group' },
-  { title: 'CrUX Dataset', desc: '28-day rolling window, p75', icon: 'i-heroicons-circle-stack' },
+  { title: 'Chrome visitors', desc: 'Real devices and networks', icon: 'i-carbon-group' },
+  { title: 'CrUX dataset', desc: '28-day rolling window, p75', icon: 'i-carbon-data-base' },
   {
-    title: 'PSI Field Metrics',
-    desc: 'Real-world performance',
-    badge: '1000+ visits',
-    icon: 'i-heroicons-globe-alt',
+    title: 'PageSpeed Insights',
+    desc: 'Field metrics from real sessions',
+    tag: '28-day p75',
+    icon: 'i-carbon-earth',
   },
 ]
 </script>
 
 <template>
   <div class="my-6 not-prose">
-    <div class="rounded-xl border border-default overflow-hidden bg-elevated">
+    <div class="rounded-xl border border-default overflow-hidden bg-elevated divide-y divide-[var(--ui-border)]">
       <!-- Lab row -->
       <div class="p-4 sm:p-5">
-        <div class="flex items-center gap-2 mb-3">
-          <span class="text-xs font-semibold text-primary">Lab data</span>
-          <span class="text-xs text-dimmed">Lighthouse</span>
+        <div class="flex items-baseline justify-between gap-2 mb-3">
+          <span class="text-sm font-semibold text-highlighted">Lab data</span>
+          <span class="text-xs font-mono text-muted">Lighthouse</span>
         </div>
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-stretch gap-2 sm:gap-2.5">
           <template v-for="(step, i) in labSteps" :key="step.title">
-            <div class="flex-1 rounded-lg border border-[var(--ui-primary)]/20 bg-[var(--ui-primary)]/5 p-3 sm:p-4 min-w-0">
-              <div class="flex items-center gap-2 mb-1">
-                <UIcon :name="step.icon" class="text-primary shrink-0 size-4" />
-                <span class="font-semibold text-sm sm:text-base truncate">{{ step.title }}</span>
+            <div class="flex-1 rounded-lg border border-default bg-default p-3 sm:p-3.5 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex items-center gap-2 min-w-0">
+                  <UIcon :name="step.icon" class="text-muted shrink-0 size-4" aria-hidden="true" />
+                  <span class="font-semibold text-sm text-highlighted truncate">{{ step.title }}</span>
+                </div>
+                <span v-if="step.tag" class="text-xs font-mono text-muted px-1.5 py-0.5 rounded bg-elevated border border-default shrink-0">
+                  {{ step.tag }}
+                </span>
               </div>
-              <p class="text-xs text-dimmed hidden sm:block">
+              <p class="text-xs text-muted m-0">
                 {{ step.desc }}
               </p>
-              <UBadge v-if="step.badge" color="primary" variant="subtle" size="xs" class="mt-1.5">
-                {{ step.badge }}
-              </UBadge>
             </div>
-            <UIcon v-if="i < labSteps.length - 1" name="i-heroicons-arrow-right" class="text-primary shrink-0 size-4" />
+            <div v-if="i < labSteps.length - 1" class="flex items-center justify-center shrink-0 text-dimmed" aria-hidden="true">
+              <UIcon name="i-carbon-arrow-down" class="size-4 sm:hidden" />
+              <UIcon name="i-carbon-arrow-right" class="size-4 hidden sm:block" />
+            </div>
           </template>
         </div>
       </div>
 
-      <div class="h-px bg-[var(--ui-border)]" />
-
       <!-- Field row -->
       <div class="p-4 sm:p-5">
-        <div class="flex items-center gap-2 mb-3">
-          <span class="text-xs font-semibold text-success">Field data</span>
-          <span class="text-xs text-dimmed">CrUX / PSI</span>
+        <div class="flex items-baseline justify-between gap-2 mb-3">
+          <span class="text-sm font-semibold text-highlighted">Field data</span>
+          <span class="text-xs font-mono text-muted">Chrome User Experience Report (CrUX)</span>
         </div>
-        <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-stretch gap-2 sm:gap-2.5">
           <template v-for="(step, i) in fieldSteps" :key="step.title">
-            <div class="flex-1 rounded-lg border border-success/20 bg-success/5 p-3 sm:p-4 min-w-0">
-              <div class="flex items-center gap-2 mb-1">
-                <UIcon :name="step.icon" class="text-success shrink-0 size-4" />
-                <span class="font-semibold text-sm sm:text-base truncate">{{ step.title }}</span>
+            <div class="flex-1 rounded-lg border border-default bg-default p-3 sm:p-3.5 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex items-center gap-2 min-w-0">
+                  <UIcon :name="step.icon" class="text-muted shrink-0 size-4" aria-hidden="true" />
+                  <span class="font-semibold text-sm text-highlighted truncate">{{ step.title }}</span>
+                </div>
+                <span v-if="step.tag" class="text-xs font-mono text-highlighted px-1.5 py-0.5 rounded border border-default bg-elevated shrink-0">
+                  {{ step.tag }}
+                </span>
               </div>
-              <p class="text-xs text-dimmed hidden sm:block">
+              <p class="text-xs text-muted m-0">
                 {{ step.desc }}
               </p>
-              <UBadge v-if="step.badge" color="success" variant="subtle" size="xs" class="mt-1.5">
-                {{ step.badge }}
-              </UBadge>
             </div>
-            <UIcon v-if="i < fieldSteps.length - 1" name="i-heroicons-arrow-right" class="text-success shrink-0 size-4" />
+            <div v-if="i < fieldSteps.length - 1" class="flex items-center justify-center shrink-0 text-dimmed" aria-hidden="true">
+              <UIcon name="i-carbon-arrow-down" class="size-4 sm:hidden" />
+              <UIcon name="i-carbon-arrow-right" class="size-4 hidden sm:block" />
+            </div>
           </template>
         </div>
       </div>

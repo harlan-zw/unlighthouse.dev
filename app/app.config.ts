@@ -50,7 +50,7 @@ export default ({
         childList: '!grid-cols-5',
         childLink: 'flex flex-col items-center justify-start w-full gap-0.5',
         childLinkLabel: 'text-[10px] text-center text-muted',
-        childLinkIcon: 'size-6 !text-blue-300',
+        childLinkIcon: 'size-6 text-primary',
       },
       variants: {
         active: {
@@ -61,13 +61,102 @@ export default ({
       },
     },
     colors: {
-      primary: 'violet',
-      neutral: 'mauve',
-      pro: 'violet',
+      primary: 'emerald',
+      neutral: 'zinc',
+      pro: 'emerald',
     },
     separator: {
       slots: {
-        border: 'border-gray-200 dark:border-gray-800',
+        border: 'border-default',
+      },
+    },
+    input: {
+      variants: {
+        variant: {
+          outline: 'text-highlighted bg-(--ui-bg-control) ring ring-inset ring-accented',
+        },
+      },
+    },
+    textarea: {
+      variants: {
+        variant: {
+          outline: 'text-highlighted bg-(--ui-bg-control) ring ring-inset ring-accented',
+        },
+      },
+    },
+    select: {
+      slots: {
+        content: 'bg-(--ui-bg-control)',
+      },
+      variants: {
+        variant: {
+          outline: 'text-highlighted bg-(--ui-bg-control) ring ring-inset ring-accented hover:bg-elevated disabled:bg-(--ui-bg-control)',
+        },
+      },
+    },
+    selectMenu: {
+      slots: {
+        content: 'bg-(--ui-bg-control)',
+      },
+      variants: {
+        variant: {
+          outline: 'text-highlighted bg-(--ui-bg-control) ring ring-inset ring-accented hover:bg-elevated disabled:bg-(--ui-bg-control)',
+        },
+      },
+    },
+    inputMenu: {
+      slots: {
+        content: 'bg-(--ui-bg-control)',
+      },
+      variants: {
+        variant: {
+          outline: 'text-highlighted bg-(--ui-bg-control) ring ring-inset ring-accented',
+        },
+      },
+    },
+    inputNumber: {
+      variants: {
+        variant: {
+          outline: 'text-highlighted bg-(--ui-bg-control) ring ring-inset ring-accented',
+        },
+      },
+    },
+    button: {
+      compoundVariants: [
+        {
+          color: 'neutral',
+          variant: 'outline',
+          class: 'ring ring-inset ring-accented text-default bg-(--ui-bg-control) hover:bg-elevated active:bg-elevated disabled:bg-(--ui-bg-control) aria-disabled:bg-(--ui-bg-control) outline-inverted/25 focus-visible:outline-3 focus-visible:ring-inverted',
+        },
+      ],
+    },
+    card: {
+      variants: {
+        variant: {
+          outline: {
+            root: 'bg-elevated ring ring-default divide-y divide-default',
+          },
+        },
+      },
+    },
+    popover: {
+      slots: {
+        content: 'bg-(--ui-bg-control)',
+      },
+    },
+    dropdownMenu: {
+      slots: {
+        content: 'bg-(--ui-bg-control)',
+      },
+    },
+    modal: {
+      slots: {
+        content: 'bg-(--ui-bg-control)',
+      },
+    },
+    drawer: {
+      slots: {
+        content: 'bg-(--ui-bg-control)',
       },
     },
     contentNavigation: {
@@ -78,10 +167,11 @@ export default ({
       variants: {
         active: {
           true: {
-            link: 'text-toned after:-left-[1px] font-semibold rounded-[10px] after:rounded-[10px] after:w-full after:h-full after:absolute after:bottom-0 after:block after:bg-elevated/50 after:shadow-xs',
+            link: 'bg-(--ui-bg-control) dark:bg-white/[0.08] text-highlighted font-semibold rounded-[10px] ring-1 ring-accented/70 dark:ring-white/15 shadow-2xs',
+            linkLeadingIcon: 'text-primary',
           },
           false: {
-            link: 'text-toned',
+            link: 'text-toned hover:text-highlighted',
             linkLeadingIcon: 'text-dimmed',
           },
         },
@@ -98,6 +188,37 @@ export default ({
       ],
     },
     prose: {
+      pre: {
+        slots: {
+          base: 'group font-mono text-sm/6 border border-muted bg-elevated rounded-md px-4 py-3 whitespace-pre-wrap wrap-break-word overflow-x-auto outline-primary/25 focus-visible:outline-3 focus-visible:border-primary **:[.line]:block **:[.line.highlight]:-mx-4 **:[.line.highlight]:px-4 **:[.line.highlight]:bg-accented/50!',
+        },
+      },
+      callout: {
+        variants: {
+          color: {
+            primary: {
+              base: 'border border-primary/25 border-l-2 border-l-primary bg-(--ui-bg-control) text-primary-800 dark:text-primary-300 [&_a]:text-primary [&_a]:hover:border-primary [&_a]:focus-visible:border-transparent [&_a]:outline-primary/25 [&_a]:focus-visible:outline-3 [&_a]:focus-visible:has-[>code]:outline-0 [&_code]:text-primary-800 dark:[&_code]:text-primary-300 [&_code]:border-primary/25 [&_a]:[&>code]:outline-primary/25 [&_a]:hover:[&>code]:border-primary [&_a]:hover:[&>code]:text-primary [&_a]:focus-visible:[&>code]:border-primary [&_a]:focus-visible:[&>code]:text-primary [&>ul]:marker:text-primary/50',
+              externalIcon: 'text-primary-800 dark:text-primary-300',
+            },
+            success: {
+              base: 'border border-success/25 border-l-2 border-l-success bg-(--ui-bg-control) text-success-800 dark:text-success-300 [&_a]:text-success [&_a]:hover:border-success [&_a]:focus-visible:border-transparent [&_a]:outline-success/25 [&_a]:focus-visible:outline-3 [&_a]:focus-visible:has-[>code]:outline-0 [&_code]:text-success-800 dark:[&_code]:text-success-300 [&_code]:border-success/25 [&_a]:[&>code]:outline-success/25 [&_a]:hover:[&>code]:border-success [&_a]:hover:[&>code]:text-success [&_a]:focus-visible:[&>code]:border-success [&_a]:focus-visible:[&>code]:text-success [&>ul]:marker:text-success/50',
+              externalIcon: 'text-success-800 dark:text-success-300',
+            },
+            info: {
+              base: 'border border-info/25 border-l-2 border-l-info bg-(--ui-bg-control) text-info-800 dark:text-info-300 [&_a]:text-info [&_a]:hover:border-info [&_a]:focus-visible:border-transparent [&_a]:outline-info/25 [&_a]:focus-visible:outline-3 [&_a]:focus-visible:has-[>code]:outline-0 [&_code]:text-info-800 dark:[&_code]:text-info-300 [&_code]:border-info/25 [&_a]:[&>code]:outline-info/25 [&_a]:hover:[&>code]:border-info [&_a]:hover:[&>code]:text-info [&_a]:focus-visible:[&>code]:border-info [&_a]:focus-visible:[&>code]:text-info [&>ul]:marker:text-info/50',
+              externalIcon: 'text-info-800 dark:text-info-300',
+            },
+            warning: {
+              base: 'border border-warning/25 border-l-2 border-l-warning bg-(--ui-bg-control) text-warning-800 dark:text-warning-300 [&_a]:text-warning [&_a]:hover:border-warning [&_a]:focus-visible:border-transparent [&_a]:outline-warning/25 [&_a]:focus-visible:outline-3 [&_a]:focus-visible:has-[>code]:outline-0 [&_code]:text-warning-800 dark:[&_code]:text-warning-300 [&_code]:border-warning/25 [&_a]:[&>code]:outline-warning/25 [&_a]:hover:[&>code]:border-warning [&_a]:hover:[&>code]:text-warning [&_a]:focus-visible:[&>code]:border-warning [&_a]:focus-visible:[&>code]:text-warning [&>ul]:marker:text-warning/50',
+              externalIcon: 'text-warning-800 dark:text-warning-300',
+            },
+            error: {
+              base: 'border border-error/25 border-l-2 border-l-error bg-(--ui-bg-control) text-error-800 dark:text-error-300 [&_a]:text-error [&_a]:hover:border-error [&_a]:focus-visible:border-transparent [&_a]:outline-error/25 [&_a]:focus-visible:outline-3 [&_a]:focus-visible:has-[>code]:outline-0 [&_code]:text-error-800 dark:[&_code]:text-error-300 [&_code]:border-error/25 [&_a]:[&>code]:outline-error/25 [&_a]:hover:[&>code]:border-error [&_a]:hover:[&>code]:text-error [&_a]:focus-visible:[&>code]:border-error [&_a]:focus-visible:[&>code]:text-error [&>ul]:marker:text-error/50',
+              externalIcon: 'text-error-800 dark:text-error-300',
+            },
+          },
+        },
+      },
       codeIcon: {
         'robots.txt': 'vscode-icons:file-type-robots',
         'txt': 'vscode-icons:file-type-text',

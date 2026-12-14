@@ -3,22 +3,98 @@ import { createError } from 'h3'
 import { defineCachedFunction } from 'nitro/cache'
 import { useRuntimeConfig } from 'nuxt/server'
 import { $fetch } from 'ofetch'
-import { buildPsiRequestUrl, psiFailureErrorOptions } from '../../shared/psi-request'
+import { buildPsiRequestUrl, describePsiFailure, psiFailureErrorOptions } from '../../shared/psi-request'
+
+const NEGATIVE_CACHE_TTL_MS = 5 * 60 * 1000
+const NEGATIVE_CACHE_MAX_ENTRIES = 200
+
+interface NegativeCacheEntry {
+  expiresAt: number
+  errorOptions: ReturnType<typeof psiFailureErrorOptions>
+}
+
+const psiNegativeCache = new Map<string, NegativeCacheEntry>()
+
+function getNegativeCacheKey(url: string, strategy: 'mobile' | 'desktop'): string {
+  return `${strategy}:${url}`
+}
+
+function readNegativeCache(key: string): NegativeCacheEntry | null {
+  const entry = psiNegativeCache.get(key)
+  if (!entry)
+    return null
+  if (Date.now() >= entry.expiresAt) {
+    psiNegativeCache.delete(key)
+    return null
+  }
+  // Refresh insertion order for LRU eviction.
+  psiNegativeCache.delete(key)
+  psiNegativeCache.set(key, entry)
+  return entry
+}
+
+function writeNegativeCache(key: string, errorOptions: ReturnType<typeof psiFailureErrorOptions>): void {
+  const now = Date.now()
+  if (psiNegativeCache.has(key))
+    psiNegativeCache.delete(key)
+
+  while (psiNegativeCache.size >= NEGATIVE_CACHE_MAX_ENTRIES) {
+    const oldestKey = psiNegativeCache.keys().next().value
+    if (oldestKey === undefined)
+      break
+    psiNegativeCache.delete(oldestKey)
+  }
+
+  psiNegativeCache.set(key, {
+    expiresAt: now + NEGATIVE_CACHE_TTL_MS,
+    errorOptions,
+  })
+}
+
+function shouldNegativeCachePsiFailure(error: unknown): boolean {
+  const failure = describePsiFailure(error)
+  return failure.statusCode === 502
+    && (failure.upstreamStatus === 502 || failure.upstreamStatus === 504 || failure.upstreamStatus === null)
+}
+
+export function clearPsiNegativeCache(): void {
+  psiNegativeCache.clear()
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function parsePSIResponse(response: unknown): PSIResult {
+  const result = isRecord(response)
+    ? response.lighthouseResult
+    : undefined
+  if (!isRecord(result) || !isRecord(result.audits) || !isRecord(result.categories) || result.runtimeError) {
+    throw createError(psiFailureErrorOptions(undefined))
+  }
+
+  return response as PSIResult
+}
 
 const _fetchPSI = defineCachedFunction(async (url: string, strategy: 'mobile' | 'desktop', token: string) => {
-  const result = await $fetch<PSIResult | null>(buildPsiRequestUrl(url, strategy), {
+  const negativeKey = getNegativeCacheKey(url, strategy)
+  const cachedFailure = readNegativeCache(negativeKey)
+  if (cachedFailure)
+    throw createError(cachedFailure.errorOptions)
+
+  const response = await $fetch<unknown>(buildPsiRequestUrl(url, strategy), {
     retry: 0,
     timeout: 120_000, // 2 min - PSI can be slow
     headers: { 'X-Goog-Api-Key': token },
   }).catch((error) => {
     // ofetch puts the full request URL in its message, so never forward it.
-    throw createError(psiFailureErrorOptions(error))
+    const errorOptions = psiFailureErrorOptions(error)
+    if (shouldNegativeCachePsiFailure(error))
+      writeNegativeCache(negativeKey, errorOptions)
+    throw createError(errorOptions)
   })
-
-  if (!result?.lighthouseResult?.audits || !result.lighthouseResult.categories)
-    throw createError(psiFailureErrorOptions(undefined))
-
-  return result
+  psiNegativeCache.delete(negativeKey)
+  return parsePSIResponse(response)
 }, {
   // Leave time to store the result after the upstream deadline.
   maxResolveTime: 125,

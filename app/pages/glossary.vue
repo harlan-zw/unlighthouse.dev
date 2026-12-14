@@ -10,159 +10,175 @@ const { data: terms } = await useAsyncData('glossary-terms', () =>
 
 useSeoMeta({
   title: 'Web Performance Glossary',
-  description: 'Definitions and explanations of Core Web Vitals, Lighthouse metrics, and web performance terminology.',
+  description: 'Definitions and explanations of Core Web Vitals, Performance metrics, and Lighthouse terminology.',
 })
 
 defineOgImage('DocsSatori', {
   title: 'Web Performance Glossary',
-  description: 'Core Web Vitals & Lighthouse Metrics',
+  description: 'Core Web Vitals and Lighthouse Performance metrics',
   headline: 'Glossary',
 })
 
-const coreWebVitals = computed(() =>
-  terms.value?.filter(t => ['lcp', 'cls', 'inp'].includes(t.path?.split('/').pop() || '')) || [],
-)
+const slugOrder = [
+  'lcp',
+  'cls',
+  'inp',
+  'fcp',
+  'tbt',
+  'speed-index',
+  'ttfb',
+  'tti',
+] as const
 
-const lighthouseMetrics = computed(() =>
-  terms.value?.filter(t => ['fcp', 'tbt', 'speed-index'].includes(t.path?.split('/').pop() || '')) || [],
-)
+const metaBySlug: Record<string, { code: string, scope: string }> = {
+  'lcp': { code: 'LCP', scope: 'Core Web Vital · Field + Lab' },
+  'cls': { code: 'CLS', scope: 'Core Web Vital · Field + Lab' },
+  'inp': { code: 'INP', scope: 'Core Web Vital · Field' },
+  'fcp': { code: 'FCP', scope: 'Performance metric · Lab' },
+  'tbt': { code: 'TBT', scope: 'Performance metric · Lab' },
+  'speed-index': { code: 'SI', scope: 'Performance metric · Lab' },
+  'ttfb': { code: 'TTFB', scope: 'Diagnostic · Server' },
+  'tti': { code: 'TTI', scope: 'Deprecated' },
+}
 
-const diagnosticMetrics = computed(() =>
-  terms.value?.filter(t => t.path?.split('/').pop() === 'ttfb') || [],
-)
+const orderedTerms = computed(() => {
+  const list = terms.value || []
+  return [...list]
+    .sort((a, b) => {
+      const sa = a.path?.split('/').pop() || ''
+      const sb = b.path?.split('/').pop() || ''
+      const ia = slugOrder.indexOf(sa as any)
+      const ib = slugOrder.indexOf(sb as any)
+      return (ia === -1
+        ? 99
+        : ia) - (ib === -1
+        ? 99
+        : ib)
+    })
+    .map((term) => {
+      const slug = term.path?.split('/').pop() || ''
+      const meta = metaBySlug[slug]
+      const title = (term.navigation && typeof term.navigation === 'object' && 'title' in term.navigation)
+        ? String(term.navigation.title)
+        : term.title
+      return {
+        ...term,
+        slug,
+        displayTitle: title,
+        code: meta?.code || slug.toUpperCase(),
+        scope: meta?.scope || 'Metric',
+      }
+    })
+})
 
-const otherTerms = computed(() =>
-  terms.value?.filter(t => ['tti'].includes(t.path?.split('/').pop() || '')) || [],
-)
+const scanCmd = 'npx unlighthouse@beta --site https://example.com'
+const copyStatus = ref<'idle' | 'copied' | 'failed'>('idle')
+let copyTimer: ReturnType<typeof setTimeout> | undefined
+
+onBeforeUnmount(() => {
+  if (copyTimer)
+    clearTimeout(copyTimer)
+})
+
+async function copyCommand() {
+  if (copyTimer)
+    clearTimeout(copyTimer)
+  try {
+    if (!import.meta.client || !navigator.clipboard?.writeText)
+      throw new Error('Clipboard unavailable')
+    await navigator.clipboard.writeText(scanCmd)
+    copyStatus.value = 'copied'
+  }
+  catch {
+    copyStatus.value = 'failed'
+  }
+  copyTimer = setTimeout(() => {
+    copyStatus.value = 'idle'
+  }, 2000)
+}
 </script>
 
 <template>
-  <div class="container max-w-5xl mx-auto px-6 py-12 lg:py-16">
-    <header class="mb-12">
-      <h1 class="text-4xl lg:text-5xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-4">
-        Web Performance Glossary
-      </h1>
-      <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl">
-        Definitions and explanations of Core Web Vitals, Lighthouse metrics, and web performance terminology.
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+    <header class="mb-10">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-highlighted">
+          Web Performance Glossary
+        </h1>
+        <span class="font-mono text-xs text-muted tabular-nums">
+          {{ orderedTerms.length }} metrics
+        </span>
+      </div>
+      <p class="mt-3 text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
+        Definitions for Core Web Vitals, Lighthouse Performance score metrics, and server timing diagnostics.
       </p>
     </header>
 
-    <!-- Core Web Vitals -->
-    <section class="mb-12">
-      <h2 class="text-base font-semibold text-primary mb-2">
-        Core Web Vitals
-      </h2>
-      <p class="text-gray-600 dark:text-gray-400 mb-6">
-        LCP, INP, and CLS measure loading, responsiveness, and visual stability in field data.
-      </p>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <NuxtLink
-          v-for="term in coreWebVitals"
-          :key="term.path"
-          :to="term.path"
-          class="group p-5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-violet-400 dark:hover:border-violet-500 transition-colors"
-        >
-          <h3 class="font-semibold text-lg mb-2 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
-            {{ (term.navigation && typeof term.navigation === 'object' && 'title' in term.navigation) ? term.navigation.title : term.title }}
-          </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
-            {{ term.description }}
-          </p>
-        </NuxtLink>
-      </div>
+    <!-- Unified Ruled Optical Lexicon -->
+    <section aria-label="Glossary terms" class="mb-14">
+      <ul class="border-y border-default divide-y divide-default">
+        <li v-for="term in orderedTerms" :key="term.path">
+          <NuxtLink
+            :to="term.path"
+            class="group grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 py-5 px-4 sm:px-5 min-h-11 hover:bg-elevated/70 transition-colors items-baseline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+          >
+            <div class="sm:col-span-4 flex flex-wrap sm:flex-col items-baseline sm:items-start gap-2 sm:gap-1">
+              <span class="font-mono text-base font-bold text-highlighted group-hover:text-primary transition-colors">
+                {{ term.displayTitle }}
+              </span>
+              <span class="font-mono text-xs text-muted">
+                {{ term.scope }}
+              </span>
+            </div>
+
+            <p class="sm:col-span-7 text-sm sm:text-base text-muted leading-relaxed">
+              {{ term.description }}
+            </p>
+
+            <div class="hidden sm:flex sm:col-span-1 justify-end">
+              <UIcon
+                name="i-carbon-arrow-right"
+                class="size-4 text-muted group-hover:text-highlighted group-hover:translate-x-0.5 transition-all"
+                aria-hidden="true"
+              />
+            </div>
+          </NuxtLink>
+        </li>
+      </ul>
     </section>
 
-    <!-- Lighthouse Metrics -->
-    <section class="mb-12">
-      <h2 class="text-base font-semibold text-primary mb-2">
-        Lighthouse Performance Metrics
-      </h2>
-      <p class="text-gray-600 dark:text-gray-400 mb-6">
-        Additional metrics reported by Lighthouse that contribute to your performance score.
-      </p>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <NuxtLink
-          v-for="term in lighthouseMetrics"
-          :key="term.path"
-          :to="term.path"
-          class="group p-5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-violet-400 dark:hover:border-violet-500 transition-colors"
-        >
-          <h3 class="font-semibold text-lg mb-2 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
-            {{ (term.navigation && typeof term.navigation === 'object' && 'title' in term.navigation) ? term.navigation.title : term.title }}
-          </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
-            {{ term.description }}
-          </p>
-        </NuxtLink>
+    <!-- Real Copyable Warm Obsidian Command Bar -->
+    <section class="rounded-2xl bg-[#0D1016] text-[#F2EFE8] border border-white/12 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="space-y-1.5 max-w-lg">
+        <h2 class="text-xl font-bold text-[#F2EFE8]">
+          Measure these metrics across every route
+        </h2>
+        <p class="text-sm text-[#A3A8B2] leading-relaxed">
+          Run Unlighthouse locally to inspect every page in one dashboard.
+        </p>
       </div>
-    </section>
 
-    <!-- TTFB -->
-    <section v-if="diagnosticMetrics.length" class="mb-12">
-      <h2 class="text-base font-semibold text-primary mb-2">
-        TTFB
-      </h2>
-      <p class="text-gray-600 dark:text-gray-400 mb-6">
-        TTFB helps explain loading delays. It does not directly contribute to the Lighthouse Performance score.
-      </p>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <NuxtLink
-          v-for="term in diagnosticMetrics"
-          :key="term.path"
-          :to="term.path"
-          class="group p-5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-violet-400 dark:hover:border-violet-500 transition-colors"
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          class="inline-flex items-center gap-3 min-h-11 max-w-full px-4 py-2 rounded-full bg-[#07080A] text-[#F2EFE8] border border-white/15 font-mono text-xs sm:text-sm cursor-pointer hover:border-white/30 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-400"
+          @click="copyCommand"
         >
-          <h3 class="font-semibold text-lg mb-2 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
-            {{ (term.navigation && typeof term.navigation === 'object' && 'title' in term.navigation) ? term.navigation.title : term.title }}
-          </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
-            {{ term.description }}
-          </p>
-        </NuxtLink>
-      </div>
-    </section>
+          <span class="sr-only">Copy command: </span>
+          <span class="text-[#34D399] select-none" aria-hidden="true">$</span>
+          <span class="truncate">{{ scanCmd }}</span>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold">
+            {{ copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Failed' : 'Copy' }}
+          </span>
+        </button>
 
-    <!-- Deprecated -->
-    <section v-if="otherTerms?.length" class="mb-12">
-      <h2 class="text-base font-semibold text-muted mb-2">
-        Deprecated Metrics
-      </h2>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <NuxtLink
-          v-for="term in otherTerms"
-          :key="term.path"
-          :to="term.path"
-          class="group p-5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-gray-400 dark:hover:border-gray-600 transition-colors opacity-70"
+          to="/v1/guide/getting-started/installation"
+          class="inline-flex items-center justify-center gap-1.5 min-h-11 px-5 py-2 rounded-full bg-[#F2EFE8] text-[#111316] text-sm font-semibold hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-emerald-400"
         >
-          <h3 class="font-semibold text-lg mb-2 group-hover:text-gray-700 dark:group-hover:text-gray-300 transition-colors">
-            {{ (term.navigation && typeof term.navigation === 'object' && 'title' in term.navigation) ? term.navigation.title : term.title }}
-          </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
-            {{ term.description }}
-          </p>
+          <span>Try v1 beta</span>
+          <UIcon name="i-carbon-arrow-right" class="size-3.5" aria-hidden="true" />
         </NuxtLink>
-      </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="p-8 rounded-2xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
-      <h2 class="text-2xl font-bold mb-3">
-        Measure Your Site
-      </h2>
-      <p class="text-gray-600 dark:text-gray-400 mb-6 max-w-xl">
-        Use Unlighthouse to audit all these metrics across your entire website in a single scan.
-      </p>
-      <div class="flex flex-wrap items-center gap-4">
-        <div class="inline-flex items-center gap-2 bg-gray-900 dark:bg-black/50 rounded-lg px-4 py-2.5 font-mono text-sm border border-gray-800">
-          <span class="text-gray-500">$</span>
-          <span class="text-emerald-400">npx</span>
-          <span class="text-white">unlighthouse</span>
-          <span class="text-amber-400">--site</span>
-          <span class="text-gray-500">example.com</span>
-        </div>
-        <UButton to="/guide/getting-started/installation">
-          Get Started
-        </UButton>
       </div>
     </section>
   </div>

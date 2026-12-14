@@ -1,27 +1,41 @@
 ---
 name: Unlighthouse
-description: A focused developer tool interface with soft violet accents, dense technical content, and clear light and dark surfaces.
+description: Gallery-grade optical instrument pairing Warm Chalk, Warm Obsidian, and 1980s Chromatic Spark Strobe light optics.
 colors:
-  primary: "#7C3AED"
-  neutral: "#6F6A75"
-  success: "#10B981"
+  primary: "#10B981"
+  neutral: "#111316"
+  chalk: "#F7F6F2"
+  chalkCard: "#FCFBF9"
+  control: "#FFFFFF"
+  obsidian: "#07080A"
+  panel: "#0E1118"
+  cyan: "#0EA5E9"
+  amber: "#F59E0B"
+  coral: "#F43F5E"
 typography:
+  poster:
+    fontFamily: Anton
+    fontSize: 7rem
+    fontWeight: 400
+    lineHeight: "0.9"
   display:
-    fontFamily: Hubot Sans
+    fontFamily: Bricolage Grotesque
     fontSize: 3rem
-    fontWeight: 700
-    lineHeight: 1.1
+    fontWeight: 800
+    lineHeight: "1.1"
   body:
-    fontFamily: Nunito Sans
+    fontFamily: Bricolage Grotesque
     fontSize: 1rem
-    lineHeight: 1.5
+    lineHeight: "1.5"
   mono:
     fontFamily: Fira Code
     fontSize: 0.875rem
+    lineHeight: "1.5"
 rounded:
   sm: 0.5rem
   md: 0.75rem
   lg: 1rem
+  pill: 999px
 spacing:
   sm: 0.5rem
   md: 1rem
@@ -29,120 +43,105 @@ spacing:
   xl: 3rem
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "#FFFFFF"
-    rounded: "{rounded.md}"
+    backgroundColor: "{colors.neutral}"
+    textColor: "{colors.chalk}"
+    rounded: "{rounded.pill}"
     padding: 0.75rem
-  button-primary-hover:
-    backgroundColor: "#6D28D9"
+  button-secondary:
+    backgroundColor: "{colors.chalkCard}"
+    textColor: "{colors.neutral}"
+    rounded: "{rounded.pill}"
+    padding: 0.75rem
   card-default:
-    backgroundColor: "#FFFFFF"
+    backgroundColor: "{colors.chalkCard}"
     rounded: "{rounded.lg}"
     padding: 1.5rem
+  band-dark:
+    backgroundColor: "{colors.obsidian}"
+    textColor: "{colors.chalk}"
+  panel-dark:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.chalk}"
+    rounded: "{rounded.lg}"
+  badge-pass:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.obsidian}"
+    rounded: "{rounded.pill}"
+  badge-info:
+    backgroundColor: "{colors.cyan}"
+    textColor: "{colors.obsidian}"
+    rounded: "{rounded.pill}"
+  badge-warn:
+    backgroundColor: "{colors.amber}"
+    textColor: "{colors.obsidian}"
+    rounded: "{rounded.pill}"
+  badge-alert:
+    backgroundColor: "{colors.coral}"
+    textColor: "{colors.obsidian}"
+    rounded: "{rounded.pill}"
 ---
 
 # Design: Unlighthouse
 
-> This file records the existing design system so future work stays consistent. Front matter contains machine readable tokens. The sections below explain when and why to use them.
+> This file records the Unlighthouse design system. Front matter contains machine-readable tokens. The sections below explain when and why to use them.
 
 ## Aesthetic Direction
 
-- **Theme**: Soft violet devtool
+- **Theme**: Chromatic optical instrument (Warm Chalk & Obsidian)
 - **Mode**: Light and dark
-- **Vibe**: Technical, friendly, focused
-- **Influences**: Nuxt UI documentation, terminal interfaces, and the Unlighthouse report UI
-- **Design principle**: We prioritize readable technical information over decorative novelty.
-- **Personality of motion**: Quick and useful. Transitions finish within 200ms for routine navigation. Reduced motion removes spatial movement.
+- **Vibe**: Tactile, precise, kinetic
+- **Influences**: 1980s chromatic light strobes, Dieter Rams optical glass, and sibling `usecrab` / `pulldemon` gallery surfaces
+- **Design principle**: We prioritize immediate developer clarity and physical optical craft over decorative SaaS polish.
+- **Personality of motion**: Quick and useful. Transitions finish within 200ms for routine navigation. Reduced motion removes spatial movement and poster tilt.
+
+## Two-Layer Split
+
+- **Layer 1 (Timeless Instrument, ~80% marketing / ~95% docs and tools):** Light Warm Chalk (`#F7F6F2`) canvas, Warm Paper (`#FCFBF9`) cards, purest White (`#FFFFFF`) inputs and controls, Warm Obsidian (`#07080A`) dark surfaces, Pitch Ink (`#111316`) primary actions, `Bricolage Grotesque` prose, `Fira Code` commands, and borderless pill navigation.
+- **Layer 2 (1980s Chromatic Strobe World, ~20% marketing / ~5% app UI):** 85mm gallery studio photography of five overlapping translucent glass 4-point star prisms on pale travertine stone (`/brand/hero-stage.webp`), plus the vector `1F-A` Chromatic Spark Strobe SVG mark (`Logo.vue`).
 
 ## Color Decisions
 
 | Role | Value | Why |
 |------|-------|-----|
-| Primary | Violet 600 | Identifies calls to action and active navigation with AA contrast against white text. |
-| Neutral | Mauve | Adds a slight violet tint to technical gray surfaces. |
-| Success | Emerald 500 | Reserved for successful scans, passing checks, and positive metrics. |
-| Extended | Amber, red, blue | Used only for warning, error, and informational states. |
+| Light surface | Warm Chalk `#F7F6F2` | Soft gallery paper canvas stepping up to `#FCFBF9` cards and `#FFFFFF` inputs/controls. |
+| Dark surface | Warm Obsidian `#07080A` | Deep tactile dark canvas avoiding sterile grey wash. |
+| Primary status | Signal Emerald `#10B981` | Passing Lighthouse 90-100 scores, active indicators, and focus accents. |
+| Optical spectrum | Cyan `#0EA5E9`, Emerald `#10B981`, Amber `#F59E0B`, Coral `#F43F5E` | Reserved strictly for the `1F-A` Chromatic Strobe mark, optical glass photography, and Lighthouse score states. |
 
-- **Neutral tinting**: Nuxt UI mauve supplies the shared warm violet tint.
-- **60, 30, 10 split**: Neutral surfaces dominate, text and borders provide structure, violet marks actions and focus.
-
-### Contrast and Accessibility
-
-- **Body text contrast**: Default and muted text must meet WCAG AA on their assigned surfaces.
-- **Dark mode adjustments**: Dark surfaces use neutral 900 rather than pure black. Violet accents use the lighter 400 step.
-- **Known risks**: Muted neutral text, violet text on tinted surfaces, and icon only controls require browser checks.
+- **Neutral surfaces dominate**: Reserve chromatic spectrum hues for the logo, score bands, and hero photography. Never bring back purple gradients or violet tinting.
 
 ## Typography
 
 | Role | Font | Why |
 |------|------|-----|
-| Body (`--font-sans`) | Nunito Sans | Friendly shapes keep long documentation approachable. |
-| Display (`--font-display`) | Hubot Sans | Technical letterforms give headings a distinct developer tool voice. |
-| Mono (`--font-mono`) | Fira Code | Commands, paths, metrics, and code remain easy to scan. |
+| Poster (`--font-poster`) | Anton | Giant condensed uppercase hero statements matching `pulldemon` and `usecrab`. |
+| Display & Body (`--font-display`, `--font-sans`) | Bricolage Grotesque | Warm geometric letterforms for wordmark, headings, and documentation. |
+| Mono (`--font-mono`) | Fira Code | CLI commands, paths, metrics, and tabular telemetry. |
 
-- **Type system**: Responsive Tailwind scale with a 1rem body minimum.
-- **OpenType features**: Use tabular numbers for aligned metrics when available.
+- **Type system**: Responsive Tailwind scale with a `1rem` body minimum and `tabular-nums` for download and star counters.
 
-## Icons
+## Brand Mark & Icons
 
-- **Collection**: Carbon for interface controls, named brand collections for product logos
-- **Why**: Carbon matches the geometric display type and existing application shell.
-- **Color rule**: Interface icons inherit text color. Color is reserved for status meaning and branded logos.
-- **Product logo**: Use the v1 beta mark at `/logo.png` or its 32px favicon variant. Keep Lighthouse's own logo for Lighthouse.
+- **Product logo**: True vector `1F-A` Chromatic Spark Strobe in `app/components/Logo.vue` (`5` overlapping `multiply`/`screen` sparks at `>20px`; `3` bold sparks at `<=20px` and in `/favicon.svg`).
+- **Interface icons**: Carbon collection via `@nuxt/icon`. Interface icons inherit text color and never decorate plain nav labels.
+- **Keep Lighthouse separate**: Use Lighthouse's own mark only when referring directly to Google Lighthouse.
 
 ## Component Rules
 
-- Buttons use Nuxt UI variants. Primary actions use solid violet; secondary actions use neutral ghost or outline.
-- Cards use existing default, muted, or elevated surfaces with one border and no nested card decoration.
-- Radius follows the existing medium to large scale. Pills are limited to badges and compact status controls.
-- Inputs always have visible labels, a minimum 44px mobile target, and a visible focus ring.
-- Every icon only control has an accessible name.
-- Navigation landmarks have short unique names when more than one appears.
-
-## Spatial and Motion
-
-- **Spacing system**: 4px base grid, favoring 8, 12, 16, 24, 32, 48, and 64px.
-- **Spacing philosophy**: Documentation stays compact. Marketing sections gain wider vertical separation.
-- **Transition speed**: 150ms to 200ms with ease out for routine feedback.
-- **Animation style**: Small fades and short translations only when they clarify state changes.
-- **Reduced motion**: Remove transforms, blur, and nonessential animation when `prefers-reduced-motion: reduce` is active.
-
-## Responsive Strategy
-
-- **Approach**: Mobile first at 375px, then tablet at 768px and desktop at 1024px.
-- **Input method**: Interactive targets remain at least 44px on touch layouts. Hover styling supplements focus styling.
-- **Navigation adaptation**: Compact menu on mobile, horizontal product navigation on larger screens.
-
-## Voice and Tone
-
-- **Button labels**: Short verb phrases such as “Run audit”, “Open report”, and “Copy command”.
-- **Error style**: State what failed, why when known, and the next action.
-- **Empty states**: Explain what belongs in the space and provide one useful action.
+- Header stays borderless with left `<Logo />`, flat horizontal center navigation with active route indicators, right `44px` rounded-full pill controls (`Search /`, GitHub stars, zero-flash Carbon color mode toggle, `Try v1`), sticky positioning on content pages, and a focus-trapped Reka Dialog mobile drawer.
+- Cards use elevated Warm Paper (`#FCFBF9`) or Panel Dark (`#0E1118`) surfaces with a single subtle border (`border-default`) and zero nested card chrome; inputs, outline buttons, popovers, and active pills lift to `--ui-bg-control` (`#FFFFFF` light / `#141923` dark).
+- Tool pages and OG cards (`Docs.satori.vue`, `NuxtSeo.satori.vue`) stay strictly inside the optical spectrum (`#0EA5E9`, `#10B981`, `#F59E0B`, `#F43F5E`) with no violet, indigo, or teal regressions.
+- Mobile interactive targets stay at least `44x44px` with visible focus outlines.
 
 ## Avoid
 
-- Decorative sections without product or documentation value
-- New gradient meshes beyond the existing restrained background glow
-- Unlabelled icon buttons or hint only form labels
-- Low contrast muted text on tinted backgrounds
-- Positive `tabindex` values or visual ordering that differs from DOM order
-- Pure black page backgrounds
-- New color systems outside Nuxt UI semantic tokens
-- Long, elastic, or bouncing motion for routine actions
-
-## Custom Utilities
-
-| Class or token | What it does | When to use |
-|----------------|--------------|-------------|
-| `.gradient` | Places the existing soft violet background glow behind a page. | Sparse landing and release page backgrounds. |
-| `--container-width` | Caps the widest content shell at 90rem. | Shared layouts and large report surfaces. |
-| `--font-display` | Applies Hubot Sans to headings. | Page and section headings. |
+- Literal lighthouse tower clip-art or legacy violet gradients
+- Floating bordered header boxes or decorative icons beside top-level nav links
+- Low contrast muted text on tinted backgrounds or unlabelled icon controls
+- Fake stats, baked-in photo text, or long bouncing motion
 
 ## Design Decisions
 
-- The embedded report remains the homepage product proof. It loads near the viewport to protect initial performance.
-- Feature content may become contextual links, but its existing compact card rhythm stays.
-- Accessibility repairs use semantic HTML and Nuxt UI primitives without changing the visual hierarchy.
-- Opaque tool requests show stable operation copy and elapsed time. Percentages are reserved for measured progress.
-- Background capable tools explicitly permit navigation, preserve elapsed time, and notify completion globally.
-- Header menus open at once. Opening a menu is a critical interaction, so its panel and rows appear whole on the next frame. The menus wait 40ms on hover, against Reka's 200ms default, so a pointer that passes over the bar opens nothing. They mount when the page is idle after hydration, so opening one never renders its rows. The panel scale, the content slide, the size transition, and the row stagger are gone. Escape acts only on the open menu and returns focus to that menu's trigger.
+- The embedded report remains the homepage product proof, loading on demand (`#demo`) to protect initial LCP.
+- Header menus open on the next frame (`40ms` hover delay, pre-mounted after idle, Escape returns focus to the open menu's trigger).
+- Hero copy uses canonical product nouns from `GLOSSARY.md` (`Unlighthouse`, `Lighthouse`, `scan`, `CLI`, `CI`, `MCP`).

@@ -2,30 +2,163 @@
 @import '@nuxt/ui';
 
 @theme {
-  --font-sans: 'Nunito Sans', sans-serif;
-  --font-display: 'Hubot Sans', sans-serif;
+  --font-sans: 'Bricolage Grotesque', 'Nunito Sans', sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Hubot Sans', sans-serif;
+  --font-poster: 'Anton', 'Bricolage Grotesque', sans-serif;
   --font-mono: 'Fira Code', monospace;
 }
 
 :root {
   --container-width: 90rem;
+  --ui-header-height: 68px;
+  --ul-chalk: #F7F6F2;
+  --ul-chalk-card: #FCFBF9;
+  --ul-obsidian: #07080A;
+  --ul-panel: #0E1118;
+  --ul-ink: #111316;
+  --ul-fg: #111316;
+  --ul-fg-muted: rgba(17, 19, 22, 0.74);
+  --ul-spark-anchor: #111316;
+  --ul-spark-cyan: #0EA5E9;
+  --ul-spark-emerald: #10B981;
+  --ul-spark-amber: #F59E0B;
+  --ul-spark-coral: #F43F5E;
+  --ul-spark-blend: multiply;
+  --ul-pill-bg: rgba(255, 255, 255, 0.8);
+  --ul-pill-bg-hover: #FFFFFF;
+  --ul-pill-border: rgba(17, 19, 22, 0.18);
+  --ul-pill-border-hover: rgba(17, 19, 22, 0.42);
+  --ul-pill-ink-bg: #111316;
+  --ul-pill-ink-fg: #F7F6F2;
+  --ul-drawer-bg: #FFFFFF;
+  --ul-drawer-border: rgba(17, 19, 22, 0.14);
+  --ul-drawer-hover: rgba(17, 19, 22, 0.05);
+  --ul-hero-bg: #E4E1DA;
+  --ul-hero-photo-opacity: 1;
+  --ul-hero-scrim-opacity: 0;
+  --ul-strip-bg: rgba(247, 246, 242, 0.92);
+  --ul-strip-border: rgba(17, 19, 22, 0.12);
+  --ul-cmd-bg: #FFFFFF;
+  /* Light surface ladder: soft Warm Chalk canvas -> Warm Paper cards -> purest White controls */
+  --ui-bg: #F7F6F2;
+  --ui-bg-elevated: #FCFBF9;
+  --ui-bg-control: #FFFFFF;
+  --ui-bg-muted: #EFECE6;
+  --ui-bg-accented: #E6E2D9;
+  --ui-border: rgba(17, 19, 22, 0.11);
+  --ui-border-muted: rgba(17, 19, 22, 0.07);
+  --ui-border-accented: rgba(17, 19, 22, 0.2);
+  --ui-text: #1F2328;
+  --ui-text-highlighted: #111316;
+  --ui-text-toned: #373B42;
+  --ui-text-muted: #525760;
+  --ui-text-dimmed: #5C626B;
+  --ui-primary: #065F46;
+  --ui-success: #065F46;
+  --ui-warning: #92400E;
+  --ui-error: #BE123C;
+  --ui-info: #075985;
 }
 
-body {
-  -webkit-font-smoothing: antialiased;
+.dark {
+  --ul-fg: #F2EFE8;
+  --ul-fg-muted: rgba(242, 239, 232, 0.76);
+  --ul-spark-anchor: #F2EFE8;
+  --ul-spark-cyan: #38BDF8;
+  --ul-spark-emerald: #34D399;
+  --ul-spark-amber: #FBBF24;
+  --ul-spark-coral: #FB7185;
+  --ul-spark-blend: screen;
+  --ul-pill-bg: rgba(242, 239, 232, 0.08);
+  --ul-pill-bg-hover: rgba(242, 239, 232, 0.16);
+  --ul-pill-border: rgba(242, 239, 232, 0.2);
+  --ul-pill-border-hover: rgba(242, 239, 232, 0.38);
+  --ul-pill-ink-bg: #F2EFE8;
+  --ul-pill-ink-fg: #111316;
+  --ul-drawer-bg: #0D1016;
+  --ul-drawer-border: rgba(242, 239, 232, 0.16);
+  --ul-drawer-hover: rgba(242, 239, 232, 0.08);
+  --ul-hero-bg: #07080A;
+  --ul-backdrop-wall: radial-gradient(58% 68% at 52% 24%, rgba(56, 68, 92, 0.24) 0%, rgba(16, 20, 28, 0.12) 55%, rgba(7, 8, 10, 0) 100%), linear-gradient(180deg, #0D1017 0%, #090B10 68%, #06070A 100%);
+  --ul-backdrop-bench: linear-gradient(180deg, #272B33 0%, #181B22 62%, #11141A 90%, #090B0F 100%);
+  --ul-backdrop-bench-edge: rgba(255, 255, 255, 0.12);
+  --ul-backdrop-rail: linear-gradient(180deg, #232730 0%, #0D0F14 55%, #06070A 100%);
+  --ul-backdrop-rail-shadow: rgba(0, 0, 0, 0.72);
+  --ul-hero-photo-opacity: 0.45;
+  --ul-hero-scrim-opacity: 1;
+  --ul-strip-bg: rgba(7, 8, 10, 0.9);
+  --ul-strip-border: rgba(242, 239, 232, 0.14);
+  --ul-cmd-bg: #0D1016;
+  --ui-bg: #07080A;
+  --ui-bg-elevated: #0E1118;
+  --ui-bg-control: #141923;
+  --ui-bg-muted: #131720;
+  --ui-bg-accented: #1B202C;
+  --ui-border: rgba(242, 239, 232, 0.12);
+  --ui-border-muted: rgba(242, 239, 232, 0.08);
+  --ui-border-accented: rgba(242, 239, 232, 0.22);
+  --ui-text: #E6E2DA;
+  --ui-text-highlighted: #F2EFE8;
+  --ui-text-toned: #C5C8D0;
+  --ui-text-muted: #A3A8B2;
+  --ui-text-dimmed: #7D838F;
+  --ui-primary: #34D399;
+  --ui-success: #34D399;
+  --ui-warning: #FBBF24;
+  --ui-error: #FB7185;
+  --ui-info: #38BDF8;
 }
 
-p, h1, h2, h3, h4, h5, h6 {
-  overflow-wrap: break-word;
+@layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  p, h1, h2, h3, h4, h5, h6 {
+    overflow-wrap: break-word;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+    font-family: var(--font-display);
+  }
 }
 
-p {
-  text-wrap: pretty;
-}
+@layer components {
+  .ul-sidebar-card {
+    background-color: var(--ui-bg-elevated);
+    border: 1px solid var(--ui-border);
+    border-radius: 1rem;
+    padding: 0.75rem;
+    box-shadow: 0 1px 2px rgba(17, 19, 22, 0.04);
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  text-wrap: balance;
-  font-family: var(--font-display);
+  .dark .ul-sidebar-card {
+    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+  }
+
+  .ul-sidebar-section-active {
+    background-color: var(--ul-pill-ink-bg);
+    color: var(--ul-pill-ink-fg);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(17, 19, 22, 0.12);
+  }
+
+  .ul-sidebar-item-active {
+    background-color: var(--ui-bg-control);
+    color: var(--ui-text-highlighted);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(17, 19, 22, 0.05), inset 0 0 0 1px var(--ui-border-accented);
+  }
+
+  .dark .ul-sidebar-item-active {
+    background-color: rgba(242, 239, 232, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(242, 239, 232, 0.15);
+  }
 }
 
 #root, #__nuxt {
@@ -82,10 +215,10 @@ html.dark .shiki span {
 
 
 :root {
-  --scrollbar-track-light: #f1f1f1;
-  --scrollbar-thumb-light: #888;
-  --scrollbar-track-dark: #2c2c2c;
-  --scrollbar-thumb-dark: #555;
+  --scrollbar-track-light: #EFECE6;
+  --scrollbar-thumb-light: #A8A297;
+  --scrollbar-track-dark: #0D1016;
+  --scrollbar-thumb-dark: #2C3240;
 }
 
 html.light {
@@ -136,13 +269,13 @@ html.dark {
   height: 30vh;
   filter: blur(180px);
   z-index: -1;
-  background: radial-gradient(50% 50% at 50% 50%, var(--ui-color-primary-100) 0%, var(--ui-color-primary-300) 100%);
-  opacity: 0.75;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(16, 185, 129, 0.14) 0%, rgba(14, 165, 233, 0.08) 100%);
+  opacity: 0.45;
 }
 
 .dark .gradient {
-  background: radial-gradient(50% 50% at 50% 50%, var(--ui-color-primary-900) 0%, var(--ui-color-primary-800) 100%);
-  opacity: 0.1;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(16, 185, 129, 0.18) 0%, rgba(14, 165, 233, 0.1) 100%);
+  opacity: 0.18;
 }
 
 @keyframes slide-right {
@@ -173,4 +306,11 @@ html.dark {
 
 .pop {
   animation: pop 400ms cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-right,
+  .pop {
+    animation: none;
+  }
 }

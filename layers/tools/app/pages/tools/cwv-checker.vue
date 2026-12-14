@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
 import type { FieldAssessment } from '~~/shared/field-assessment'
+import type { RiplhPreviewResponse } from '~~/shared/riplh-preview'
 import type { PsiFieldData } from '../../../server/utils/web-vitals'
+import { createRunGate } from '~~/shared/run-gate'
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-check-badge',
+    icon: 'i-carbon-checkmark-outline',
     ariaLabel: 'Core Web Vitals Checker',
   },
 })
@@ -13,25 +15,29 @@ definePageMeta({
 const faqs = [
   {
     question: 'What are Core Web Vitals?',
-    answer: 'Core Web Vitals are three metrics Google uses to measure user experience: LCP (loading speed), CLS (visual stability), and INP (interactivity). They are a confirmed ranking factor in Google Search.',
+    answer: 'Core Web Vitals are three user-experience metrics measured by Google: LCP (loading speed), CLS (visual stability), and INP (interactivity). They are distinct from the lab Lighthouse Performance score.',
   },
   {
-    question: 'What is a good Core Web Vitals score?',
-    answer: 'Good field values are LCP at most 2.5 seconds, CLS at most 0.1, and INP at most 200 milliseconds. The assessment uses eligible field p75 measurements. LCP and CLS are required. If INP is unavailable, those two metrics can still establish the assessment.',
+    question: 'What are the good Core Web Vitals thresholds?',
+    answer: 'Good field values are LCP at most 2.5 seconds, CLS at most 0.1, and INP at most 200 milliseconds. The Core Web Vitals assessment uses eligible field p75 measurements. LCP and CLS are required. If INP is unavailable, those two metrics can still establish the assessment.',
   },
   {
-    question: 'What\'s the difference between Lab and Field data?',
-    answer: 'Lab data is collected in a controlled environment (Lighthouse). Field data is from real users via the Chrome User Experience Report (CrUX). Field data is what Google uses for ranking, but lab data helps diagnose issues.',
+    question: 'What is the difference between lab data and field data?',
+    answer: 'Lab data comes from a controlled Lighthouse run on one test configuration. Field data comes from eligible real-user experiences in the Chrome UX Report (CrUX). Lab results diagnose issues, while field data determines the Core Web Vitals assessment.',
+  },
+  {
+    question: 'How do I test Core Web Vitals across my entire site?',
+    answer: 'Use this checker to test one URL at a time, or the Bulk PageSpeed Test for up to 10 URLs. To scan every route on a site automatically, run Unlighthouse CLI locally or in CI.',
   },
   {
     question: 'Do Core Web Vitals affect SEO?',
-    answer: 'Yes. Core Web Vitals are a confirmed Google ranking factor as part of page experience signals. Pages that pass CWV may have a ranking advantage over those that don\'t, especially for competitive queries.',
+    answer: 'Google uses Core Web Vitals as part of its page experience signals in Search. Good results alone do not guarantee top rankings.',
   },
 ]
 
 useToolSeo({
-  title: 'Core Web Vitals Test - Free CWV Checker',
-  description: 'Check available field Core Web Vitals and inspect Lighthouse lab results. View measurement sources and recommendations.',
+  title: 'Core Web Vitals Checker: CrUX Field & Lighthouse Lab',
+  description: 'Check Chrome UX Report (CrUX) field LCP, CLS, and INP side by side with Lighthouse lab diagnostics for any URL. Scan full sites with Unlighthouse CLI.',
   faqs,
 })
 
@@ -79,6 +85,8 @@ const { loading, error, result, startedAt, run: runBg } = useToolBackgroundReque
   title: 'CWV Checker',
   path: '/tools/cwv-checker',
 })
+const preview = ref<RiplhPreviewResponse | null>(null)
+const previewGate = createRunGate()
 const loadingContainerRef = ref<HTMLElement | ComponentPublicInstance | null>(null)
 
 const { showFloatingLoader } = useToolFloatingLoader(loading, loadingContainerRef)
@@ -94,6 +102,19 @@ function analyze() {
   if (!urlInput.value.trim() || loading.value)
     return
 
+  preview.value = null
+  const run = previewGate.begin()
+  $fetch<RiplhPreviewResponse>('/api/tools/riplh-preview', {
+    query: { url: urlInput.value, strategy: strategy.value },
+  })
+    .then((data) => {
+      if (!result.value && previewGate.isCurrent(run))
+        preview.value = data
+    })
+    .catch((err) => {
+      console.warn('[cwv-checker] Fast riplh preview failed; waiting on Lighthouse', err)
+    })
+
   runBg(
     () => $fetch<CWVResult>('/api/tools/cwv-check', {
       query: { url: urlInput.value, strategy: strategy.value },
@@ -103,14 +124,64 @@ function analyze() {
   )
 }
 
-// Get the CWV metrics to display prominently
-const cwvMetrics = computed(() => {
+const activeUrl = computed(() => result.value?.url || preview.value?.url || '')
+
+const previewMetrics = computed(() => {
+  if (!preview.value)
+    return []
+  const items = [
+    {
+      key: 'lcp',
+      label: 'LCP',
+      fullLabel: 'Largest Contentful Paint',
+      metric: preview.value.metrics.lcp,
+    },
+    {
+      key: 'fcp',
+      label: 'FCP',
+      fullLabel: 'First Contentful Paint',
+      metric: preview.value.metrics.fcp,
+    },
+    {
+      key: 'ttfb',
+      label: 'TTFB',
+      fullLabel: 'Time to First Byte',
+      metric: preview.value.metrics.ttfb,
+    },
+  ]
+  return items.filter((item): item is typeof item & { metric: NonNullable<typeof item.metric> } => item.metric !== null)
+})
+
+interface CwvCardItem {
+  key: string
+  label: string
+  fullLabel: string
+  description: string
+  primaryValue: string
+  primaryRating: 'good' | 'needs-improvement' | 'poor' | 'unknown'
+  primarySource: 'field' | 'lab'
+  fieldValue?: string
+  fieldRating?: 'good' | 'needs-improvement' | 'poor' | 'unknown'
+  labLabel: string
+  labValue?: string
+  labRating?: 'good' | 'needs-improvement' | 'poor'
+  histogram?: { good: number, needsImprovement: number, poor: number }
+  isProxy?: boolean
+}
+
+function normalizeRating(rating: string | undefined): 'good' | 'needs-improvement' | 'poor' | 'unknown' {
+  if (rating === 'good' || rating === 'needs-improvement' || rating === 'poor')
+    return rating
+  return 'unknown'
+}
+
+// Get CWV cards showing Field and Lab side by side whenever both exist
+const cwvMetrics = computed<CwvCardItem[]>(() => {
   if (!result.value)
     return []
 
-  const metrics = []
+  const metrics: CwvCardItem[] = []
 
-  // LCP - prefer field, fall back to lab
   const lcpField = result.value.field?.lcp
   const lcpLab = result.value.lab.lcp
   if (lcpField || lcpLab) {
@@ -119,14 +190,18 @@ const cwvMetrics = computed(() => {
       label: 'LCP',
       fullLabel: 'Largest Contentful Paint',
       description: 'Loading',
-      value: lcpField?.displayValue || lcpLab?.displayValue || '',
-      rating: lcpField?.rating || lcpLab?.rating || 'poor',
-      source: lcpField ? 'field' : 'lab',
+      primaryValue: lcpField?.displayValue || lcpLab?.displayValue || '',
+      primaryRating: normalizeRating(lcpField?.rating || lcpLab?.rating),
+      primarySource: lcpField ? 'field' : 'lab',
+      fieldValue: lcpField?.displayValue,
+      fieldRating: lcpField?.rating,
+      labLabel: 'Lab LCP',
+      labValue: lcpLab?.displayValue,
+      labRating: lcpLab?.rating,
       histogram: lcpField?.histogram,
     })
   }
 
-  // CLS - prefer field, fall back to lab
   const clsField = result.value.field?.cls
   const clsLab = result.value.lab.cls
   if (clsField || clsLab) {
@@ -134,15 +209,19 @@ const cwvMetrics = computed(() => {
       key: 'cls',
       label: 'CLS',
       fullLabel: 'Cumulative Layout Shift',
-      description: clsField ? 'Raw PSI CLS value' : 'Visual Stability',
-      value: clsField?.displayValue || clsLab?.displayValue || '',
-      rating: clsField?.rating || clsLab?.rating || 'poor',
-      source: clsField ? 'field' : 'lab',
+      description: 'Visual stability',
+      primaryValue: clsField?.displayValue || clsLab?.displayValue || '',
+      primaryRating: normalizeRating(clsField?.rating || clsLab?.rating),
+      primarySource: clsField ? 'field' : 'lab',
+      fieldValue: clsField?.displayValue,
+      fieldRating: clsField?.rating,
+      labLabel: 'Lab CLS',
+      labValue: clsLab?.displayValue,
+      labRating: clsLab?.rating,
       histogram: clsField?.histogram,
     })
   }
 
-  // INP - field only (lab uses TBT as proxy)
   const inpField = result.value.field?.inp
   const tbtLab = result.value.lab.tbt
   if (inpField || tbtLab) {
@@ -151,9 +230,14 @@ const cwvMetrics = computed(() => {
       label: inpField ? 'INP' : 'TBT',
       fullLabel: inpField ? 'Interaction to Next Paint' : 'Total Blocking Time',
       description: 'Interactivity',
-      value: inpField?.displayValue || tbtLab?.displayValue || 'N/A',
-      rating: inpField?.rating || tbtLab?.rating || 'poor',
-      source: inpField ? 'field' : 'lab',
+      primaryValue: inpField?.displayValue || tbtLab?.displayValue || 'N/A',
+      primaryRating: normalizeRating(inpField?.rating || tbtLab?.rating),
+      primarySource: inpField ? 'field' : 'lab',
+      fieldValue: inpField?.displayValue,
+      fieldRating: inpField?.rating,
+      labLabel: 'Lab TBT',
+      labValue: tbtLab?.displayValue,
+      labRating: tbtLab?.rating,
       histogram: inpField?.histogram,
       isProxy: !inpField,
     })
@@ -161,6 +245,70 @@ const cwvMetrics = computed(() => {
 
   return metrics
 })
+
+const nextToolLinks = [
+  {
+    id: 'lcp',
+    label: 'LCP Element Finder',
+    to: '/tools/lcp-finder',
+    icon: 'i-carbon-image',
+  },
+  {
+    id: 'cls',
+    label: 'CLS Debugger',
+    to: '/tools/cls-debugger',
+    icon: 'i-carbon-fit-to-screen',
+  },
+  {
+    id: 'inp',
+    label: 'INP Analyzer',
+    to: '/tools/inp-analyzer',
+    icon: 'i-carbon-touch-interaction',
+  },
+  {
+    id: 'pagespeed-insights',
+    label: 'PageSpeed Report',
+    to: '/tools/pagespeed-insights-performance',
+    icon: 'i-carbon-chart-bar',
+  },
+  {
+    id: 'cwv-history',
+    label: 'CWV History',
+    to: '/tools/cwv-history',
+    icon: 'i-carbon-chart-line',
+  },
+]
+
+const reportMarkdown = computed(() => {
+  if (result.value) {
+    const lines = [
+      `# Core Web Vitals Report: ${result.value.fetchedUrl}`,
+      '',
+      `- Strategy: ${result.value.strategy}`,
+      `- Performance score: ${result.value.performanceScore}/100`,
+      ...cwvMetrics.value.map((m) => {
+        const parts: string[] = []
+        if (m.fieldValue)
+          parts.push(`Field ${m.fieldValue}`)
+        if (m.labValue)
+          parts.push(`${m.labLabel} ${m.labValue}`)
+        return `- ${m.label}: ${parts.join(' | ')}`
+      }),
+    ]
+    return lines.join('\n')
+  }
+  if (preview.value) {
+    return [
+      `# Core Web Vitals Fast Preview (riplh): ${preview.value.fetchedUrl}`,
+      '',
+      `- Strategy: ${preview.value.strategy}`,
+      ...previewMetrics.value.map(m => `- ${m.label}: ${m.metric.displayValue}`),
+    ].join('\n')
+  }
+  return ''
+})
+
+const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
 </script>
 
 <template>
@@ -169,21 +317,21 @@ const cwvMetrics = computed(() => {
 
     <ToolPageHero
       title="Core Web Vitals"
-      accent="Test"
-      description="Check available field Core Web Vitals and inspect Lighthouse lab results."
+      accent="Checker"
+      description="Check available Chrome UX Report (CrUX) field Core Web Vitals alongside Lighthouse lab results for any URL. For full-site coverage, run Unlighthouse CLI."
       color="emerald"
     />
 
-    <ToolCard icon="i-heroicons-check-badge" title="Core Web Vitals Assessment" color="emerald">
+    <ToolCard icon="i-carbon-checkmark-outline" title="Core Web Vitals assessment" color="emerald">
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"
             placeholder="Enter URL (e.g., example.com)"
             size="lg"
             class="flex-1"
-            icon="i-heroicons-globe-alt"
+            icon="i-carbon-globe"
             :disabled="loading"
           />
           <div class="flex gap-2 justify-between sm:justify-start">
@@ -191,31 +339,102 @@ const cwvMetrics = computed(() => {
             <UButton
               type="submit"
               size="lg"
+              color="primary"
+              :loading="loading"
               :disabled="!urlInput.trim() || loading"
-              class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium flex-1 sm:flex-none"
+              class="flex-1 sm:flex-none justify-center"
             >
               <span class="sm:hidden">Test</span>
-              <span class="hidden sm:inline">Run CWV Test</span>
+              <span class="hidden sm:inline">Check Core Web Vitals</span>
             </UButton>
           </div>
         </form>
       </div>
 
-      <ToolLoadingPill v-if="loading" ref="loadingContainerRef" :message="loadingMessage" color="emerald" :started-at="startedAt" expected="Usually 10 to 30 seconds." background />
+      <ToolLoadingPill v-if="loading" ref="loadingContainerRef" :message="loadingMessage" color="emerald" :started-at="startedAt" expected="Fast preview in ~1s; full CrUX and Lighthouse results in 10 to 30s." background />
 
       <!-- Error -->
       <ToolError :error="error" />
 
-      <!-- Results -->
+      <!-- Stage 1 Fast riplh Preview -->
+      <div v-if="preview && !result" class="p-4 sm:p-6 space-y-6">
+        <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/8 p-4 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-sm font-medium text-emerald-800 dark:text-emerald-300">
+              <UIcon name="i-carbon-flash" class="size-4 shrink-0" aria-hidden="true" />
+              <span v-if="error">Showing fast SSR preview (riplh). Full PageSpeed Insights audit failed, so CrUX assessment and filmstrip are unavailable.</span>
+              <span v-else>Fast SSR preview (riplh). Waiting for CrUX field assessment and full Lighthouse lab results.</span>
+            </div>
+            <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+              Stage 1 preview
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs font-mono text-muted truncate max-w-md">
+            {{ preview.fetchedUrl }}
+          </div>
+          <ToolActionBar
+            :markdown="reportMarkdown"
+            :json-data="exportPayload"
+            json-filename="cwv-preview.json"
+          />
+        </div>
+
+        <div v-if="previewMetrics.length" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div
+            v-for="item in previewMetrics"
+            :key="item.key"
+            class="p-4 rounded-xl border text-center"
+            :class="[ratingColors[item.metric.rating]?.bg || ratingColors.unknown.bg, ratingColors[item.metric.rating]?.border || ratingColors.unknown.border]"
+          >
+            <div class="text-xs font-medium text-muted mb-1">
+              {{ item.label }} (estimated)
+            </div>
+            <div class="text-2xl font-bold font-mono tabular-nums" :class="ratingColors[item.metric.rating]?.text || ratingColors.unknown.text">
+              {{ item.metric.displayValue }}
+            </div>
+            <div class="text-xs text-muted mt-1">
+              {{ item.fullLabel }}
+            </div>
+          </div>
+        </div>
+
+        <ToolNextLinks
+          :url="activeUrl"
+          :strategy="strategy"
+          current-tool-id="cwv-check"
+          :links="nextToolLinks"
+        />
+
+        <ToolCliCommand
+          :site="preview.fetchedUrl"
+          description="Check Core Web Vitals across every route on your site."
+        />
+      </div>
+
+      <!-- Full Results -->
       <div v-if="result" class="p-4 sm:p-6 space-y-8">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs font-mono text-muted truncate max-w-md">
+            {{ result.fetchedUrl }}
+          </div>
+          <ToolActionBar
+            :markdown="reportMarkdown"
+            :json-data="exportPayload"
+            json-filename="cwv-report.json"
+          />
+        </div>
+
         <ToolFieldAssessment :assessment="result.assessment" :source="result.field?.source" />
 
-        <!-- CWV Metric Cards -->
+        <!-- CWV Metric Cards (Field & Lab side by side) -->
         <div>
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-bolt" class="w-5 h-5 text-emerald-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-              Performance metrics
+            <UIcon name="i-carbon-flash" class="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+            <h3 class="text-lg font-semibold text-highlighted">
+              Core Web Vitals (Field vs Lab)
             </h3>
           </div>
 
@@ -227,50 +446,78 @@ const cwvMetrics = computed(() => {
               :initial="{ opacity: 0, y: 20 }"
               :animate="{ opacity: 1, y: 0 }"
               :transition="{ duration: 0.3, delay: idx * 0.1 }"
-              class="relative p-5 rounded-xl border-2 text-center"
-              :class="[ratingColors[metric.rating]?.bg || ratingColors.poor.bg, ratingColors[metric.rating]?.border || ratingColors.poor.border]"
+              class="relative p-5 rounded-xl border-2 text-center flex flex-col justify-between"
+              :class="[ratingColors[metric.primaryRating]?.bg || ratingColors.unknown.bg, ratingColors[metric.primaryRating]?.border || ratingColors.unknown.border]"
             >
               <!-- Source badge -->
               <span
-                class="absolute top-2 right-2 px-1.5 py-0.5 text-[9px] font-medium rounded"
-                :class="metric.source === 'field'
-                  ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-500'"
+                class="absolute top-2 right-2 px-1.5 py-0.5 text-[10px] font-mono font-medium rounded"
+                :class="metric.primarySource === 'field'
+                  ? 'bg-sky-500/15 text-sky-700 dark:text-sky-400'
+                  : 'bg-muted text-muted'"
               >
-                {{ metric.source === 'field' ? 'Field' : 'Lab' }}
+                {{ metric.primarySource === 'field' ? 'Field + Lab' : 'Lab only' }}
               </span>
 
-              <div class="text-xs font-medium text-muted mb-1">
-                {{ metric.label }}
-                <span v-if="metric.isProxy" class="text-[10px]">(proxy for INP)</span>
+              <div>
+                <div class="text-xs font-medium text-muted mb-1">
+                  {{ metric.label }}
+                  <span v-if="metric.isProxy" class="text-[10px]">(proxy for INP)</span>
+                </div>
+                <div class="text-3xl font-bold font-mono tabular-nums mb-2" :class="ratingColors[metric.primaryRating]?.text || ratingColors.unknown.text">
+                  {{ metric.primaryValue }}
+                </div>
+                <UIcon
+                  :name="getRatingIcon(metric.primaryRating)"
+                  class="w-7 h-7 mx-auto mb-1"
+                  :class="ratingColors[metric.primaryRating]?.text || ratingColors.unknown.text"
+                />
+                <div class="text-xs font-medium" :class="ratingColors[metric.primaryRating]?.text || ratingColors.unknown.text">
+                  {{ formatCruxRatingLabel(metric.primaryRating) }}
+                </div>
+                <div class="text-[11px] text-muted mt-1">
+                  {{ metric.description }}
+                </div>
               </div>
-              <div class="text-3xl font-bold mb-2" :class="ratingColors[metric.rating]?.text || ratingColors.poor.text">
-                {{ metric.value }}
-              </div>
-              <UIcon
-                :name="getRatingIcon(metric.rating)"
-                class="w-8 h-8 mx-auto mb-1"
-                :class="ratingColors[metric.rating]?.text || ratingColors.poor.text"
-              />
-              <div class="text-xs font-medium uppercase" :class="ratingColors[metric.rating]?.text || ratingColors.poor.text">
-                {{ metric.rating.replace('-', ' ') }}
-              </div>
-              <div class="text-[10px] text-gray-500 mt-2">
-                {{ metric.description }}
+
+              <!-- Side-by-side Field vs Lab comparison -->
+              <div v-if="metric.fieldValue && metric.labValue" class="mt-4 pt-3 border-t border-default grid grid-cols-2 gap-2 text-left">
+                <div class="p-2 rounded-lg bg-default/70">
+                  <div class="text-[10px] font-mono uppercase text-muted">
+                    Field (p75)
+                  </div>
+                  <div
+                    class="text-sm font-bold font-mono tabular-nums mt-0.5"
+                    :class="ratingColors[normalizeRating(metric.fieldRating)]?.text || 'text-highlighted'"
+                  >
+                    {{ metric.fieldValue }}
+                  </div>
+                </div>
+                <div class="p-2 rounded-lg bg-default/70">
+                  <div class="text-[10px] font-mono uppercase text-muted">
+                    {{ metric.labLabel }}
+                  </div>
+                  <div
+                    class="text-sm font-bold font-mono tabular-nums mt-0.5"
+                    :class="ratingColors[normalizeRating(metric.labRating)]?.text || 'text-highlighted'"
+                  >
+                    {{ metric.labValue }}
+                  </div>
+                </div>
               </div>
 
               <!-- Histogram shares for field data -->
               <div v-if="metric.histogram" class="mt-3 h-2 rounded-full overflow-hidden flex">
                 <div
-                  class="bg-green-400"
+                  class="bg-emerald-500"
                   :style="{ width: `${metric.histogram.good}%` }"
                 />
                 <div
-                  class="bg-orange-400"
+                  class="bg-amber-500"
                   :style="{ width: `${metric.histogram.needsImprovement}%` }"
                 />
                 <div
-                  class="bg-red-400"
+                  class="bg-rose-500"
                   :style="{ width: `${metric.histogram.poor}%` }"
                 />
               </div>
@@ -281,8 +528,8 @@ const cwvMetrics = computed(() => {
         <!-- Filmstrip Timeline -->
         <div v-if="result.filmstrip.length">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-film" class="w-5 h-5 text-blue-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <UIcon name="i-carbon-video" class="w-5 h-5 text-sky-600 dark:text-sky-400" />
+            <h3 class="text-lg font-semibold text-highlighted">
               Page Load Timeline
             </h3>
           </div>
@@ -293,7 +540,7 @@ const cwvMetrics = computed(() => {
                 :key="idx"
                 class="flex flex-col items-center"
               >
-                <div class="w-16 h-28 sm:w-20 sm:h-36 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800">
+                <div class="w-16 h-28 sm:w-20 sm:h-36 rounded-lg overflow-hidden border border-default bg-muted">
                   <img
                     :src="frame.data"
                     :alt="`Frame at ${frame.timing >= 1000 ? `${(frame.timing / 1000).toFixed(1)}s` : `${frame.timing}ms`}`"
@@ -302,7 +549,7 @@ const cwvMetrics = computed(() => {
                     class="w-full h-full object-cover object-top"
                   >
                 </div>
-                <span class="text-[9px] sm:text-[10px] font-medium text-gray-500 mt-1 tabular-nums">
+                <span class="text-[9px] sm:text-[10px] font-mono font-medium text-muted mt-1 tabular-nums">
                   {{ frame.timing >= 1000 ? `${(frame.timing / 1000).toFixed(1)}s` : `${frame.timing}ms` }}
                 </span>
               </div>
@@ -311,35 +558,34 @@ const cwvMetrics = computed(() => {
         </div>
 
         <!-- Lab Data Details -->
-        <div v-if="result.lab.fcp || result.lab.tbt || result.lab.si">
+        <div v-if="result.lab.fcp || result.lab.tbt || result.lab.si || result.lab.ttfb">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-beaker" class="w-5 h-5 text-violet-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-              Lighthouse lab results
+            <UIcon name="i-carbon-chemistry" class="w-5 h-5 text-primary" />
+            <h3 class="text-lg font-semibold text-highlighted">
+              Additional Lighthouse lab metrics
             </h3>
-            <span class="text-xs text-gray-500">(Lighthouse)</span>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div
               v-for="(metric, key) in { fcp: result.lab.fcp, tbt: result.lab.tbt, si: result.lab.si, ttfb: result.lab.ttfb }"
               :key="key"
-              class="p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30"
+              class="p-3 rounded-lg border border-default bg-muted/40"
             >
-              <div class="text-xs font-medium text-muted mb-1">
+              <div class="text-xs font-mono font-medium text-muted mb-1">
                 {{ key.toUpperCase() }}
               </div>
               <div
                 v-if="metric"
-                class="text-lg font-bold"
-                :class="ratingColors[metric.rating]?.text || ratingColors.poor.text"
+                class="text-lg font-bold font-mono tabular-nums"
+                :class="ratingColors[metric.rating]?.text || ratingColors.unknown.text"
               >
                 {{ metric.displayValue }}
               </div>
-              <div v-else class="text-lg font-bold text-gray-400">
+              <div v-else class="text-lg font-bold text-muted">
                 N/A
               </div>
-              <div class="text-[10px] text-gray-500 mt-1 truncate">
+              <div class="text-[10px] text-muted mt-1 truncate">
                 {{ metricDefinitions[key as keyof typeof metricDefinitions]?.name }}
               </div>
             </div>
@@ -349,12 +595,12 @@ const cwvMetrics = computed(() => {
         <!-- Screenshot -->
         <div v-if="result.screenshot">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-photo" class="w-5 h-5 text-indigo-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <UIcon name="i-carbon-image" class="w-5 h-5 text-sky-600 dark:text-sky-400" />
+            <h3 class="text-lg font-semibold text-highlighted">
               Page Screenshot
             </h3>
           </div>
-          <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 max-h-[400px] overflow-y-auto">
+          <div class="rounded-xl overflow-hidden border border-default bg-muted max-h-[400px] overflow-y-auto">
             <img
               :src="result.screenshot.data"
               alt="Page screenshot"
@@ -368,8 +614,8 @@ const cwvMetrics = computed(() => {
         <!-- Recommendations -->
         <div v-if="result.recommendations.length">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-light-bulb" class="w-5 h-5 text-amber-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <UIcon name="i-carbon-idea" class="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            <h3 class="text-lg font-semibold text-highlighted">
               Recommendations
             </h3>
           </div>
@@ -378,37 +624,37 @@ const cwvMetrics = computed(() => {
             <div
               v-for="rec in result.recommendations"
               :key="rec.metric"
-              class="p-4 rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/50 dark:bg-amber-900/10"
+              class="p-4 rounded-xl border border-amber-500/30 bg-amber-500/8"
             >
               <div class="flex items-start gap-3">
                 <span
-                  class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white"
-                  :class="ratingColors[result.lab[rec.metric as keyof typeof result.lab]?.rating || 'poor'].badge"
+                  class="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center font-mono text-xs font-bold text-[#07080A]"
+                  :class="ratingColors[result.lab[rec.metric as keyof typeof result.lab]?.rating || 'unknown'].badge"
                 >
                   {{ rec.metric.toUpperCase() }}
                 </span>
                 <div class="flex-1 min-w-0">
-                  <h4 class="font-medium text-gray-900 dark:text-white">
+                  <h4 class="font-medium text-highlighted">
                     {{ rec.title }}
                   </h4>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p class="text-sm text-muted mt-1">
                     {{ rec.description }}
                   </p>
-                  <div class="flex gap-2 mt-3">
+                  <div class="flex flex-wrap gap-2 mt-3">
                     <UButton
                       :to="rec.learnMoreUrl"
                       variant="outline"
                       size="xs"
-                      trailing-icon="i-heroicons-arrow-right"
+                      trailing-icon="i-carbon-arrow-right"
                     >
                       Learn more
                     </UButton>
                     <UButton
                       v-if="rec.toolUrl"
-                      :to="rec.toolUrl"
+                      :to="{ path: rec.toolUrl, query: { url: result.url, strategy: result.strategy } }"
                       variant="ghost"
                       size="xs"
-                      trailing-icon="i-heroicons-wrench-screwdriver"
+                      trailing-icon="i-carbon-tools"
                     >
                       Use tool
                     </UButton>
@@ -419,50 +665,21 @@ const cwvMetrics = computed(() => {
           </div>
         </div>
 
-        <!-- Upsell -->
-        <div class="p-4 sm:p-6 rounded-xl bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-900/20 dark:to-indigo-900/20 border border-violet-200 dark:border-violet-800">
-          <div class="flex items-start gap-4">
-            <div class="shrink-0 w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center">
-              <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-violet-600 dark:text-violet-400" />
-            </div>
-            <div class="flex-1">
-              <h3 class="font-semibold text-gray-900 dark:text-white">
-                This tests ONE page
-              </h3>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                Your site has hundreds of pages. Scan them all with Unlighthouse CLI:
-              </p>
-              <div class="mt-3 p-3 rounded-lg bg-gray-900 dark:bg-black font-mono text-sm text-emerald-400">
-                npx unlighthouse --site {{ result.fetchedUrl.replace(/^https?:\/\//, '').split('/')[0] }}
-              </div>
-              <div class="flex gap-2 mt-4">
-                <UButton
-                  to="/guide/getting-started/installation"
-                  color="primary"
-                  size="sm"
-                >
-                  Scan Entire Site (Free)
-                </UButton>
-                <UButton
-                  to="/integrations/ci"
-                  variant="outline"
-                  size="sm"
-                >
-                  Automate Audits in CI
-                </UButton>
-              </div>
-            </div>
-          </div>
-        </div>
+        <ToolNextLinks
+          :url="activeUrl"
+          :strategy="strategy"
+          current-tool-id="cwv-check"
+          :links="nextToolLinks"
+        />
 
         <!-- Google PSI Link -->
-        <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-          <div class="flex items-center justify-between">
+        <div class="p-4 rounded-xl bg-muted/60 border border-default">
+          <div class="flex items-center justify-between gap-3">
             <div>
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 View on Google PageSpeed Insights
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 See the full Lighthouse report
               </p>
             </div>
@@ -471,18 +688,30 @@ const cwvMetrics = computed(() => {
               target="_blank"
               variant="outline"
               size="sm"
-              trailing-icon="i-heroicons-arrow-top-right-on-square"
+              trailing-icon="i-carbon-launch"
             >
               Open
             </UButton>
           </div>
         </div>
 
-        <!-- Feedback -->
-        <ToolFeedback tool-id="cwv-check" :ready="!!result" :context="{ url: urlInput, strategy }" />
+        <ToolCliCommand
+          :site="result.fetchedUrl"
+          description="This report tests one URL. Scan every route on your site locally or in CI with Unlighthouse."
+        />
       </div>
 
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-check-badge" message="Enter a URL to check Core Web Vitals" />
+      <!-- Feedback -->
+      <div v-if="result || preview || error" class="px-4 sm:px-6 pb-6">
+        <ToolFeedback
+          tool-id="cwv-check"
+          :ready="Boolean(result || preview)"
+          :has-error="Boolean(error)"
+          :context="{ url: activeUrl, strategy }"
+        />
+      </div>
+
+      <ToolEmptyState v-if="!result && !preview && !loading && !error" icon="i-carbon-checkmark-outline" message="Enter a URL to check Core Web Vitals" />
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
@@ -491,24 +720,30 @@ const cwvMetrics = computed(() => {
 
         <!-- Related Resources -->
         <div class="mt-10 text-center">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">
+          <h2 class="text-sm font-semibold text-highlighted mb-4">
             Optimize Your Core Web Vitals
-          </h3>
+          </h2>
+          <p class="text-xs text-muted mb-4 max-w-xl mx-auto">
+            Need to test more than one page? Use the
+            <NuxtLink to="/tools/bulk-pagespeed" class="text-primary hover:underline font-medium">Bulk PageSpeed Test</NuxtLink>
+            for up to 10 URLs, or scan your full site with
+            <NuxtLink to="/guide/getting-started/installation" class="text-primary hover:underline font-medium">Unlighthouse CLI</NuxtLink>.
+          </p>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-photo" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-image" class="w-4 h-4 mr-1" />
               Fix LCP
             </UButton>
             <UButton to="/learn-lighthouse/cls" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-arrows-pointing-out" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-fit-to-screen" class="w-4 h-4 mr-1" />
               Fix CLS
             </UButton>
             <UButton to="/learn-lighthouse/inp" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-cursor-arrow-rays" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-touch-interaction" class="w-4 h-4 mr-1" />
               Fix INP
             </UButton>
             <UButton to="/learn-lighthouse/core-web-vitals" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               Full Guide
             </UButton>
           </div>

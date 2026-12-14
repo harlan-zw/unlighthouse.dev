@@ -2,7 +2,7 @@
 
 Stable documentation uses the package repository's `0.x` branch.
 Existing `/guide`, `/integrations`, and `/api-doc` URLs remain stable.
-Beta documentation uses the `v1` branch at `/v1`.
+Beta documentation uses the `main` branch at `/v1`.
 The version switch preserves matching pages and otherwise opens installation.
 
 Merge package PR #422 before merging the beta website change.

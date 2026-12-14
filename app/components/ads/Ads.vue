@@ -24,16 +24,17 @@ const { target: adRoot, isVisible: shouldLoadAd } = useVisibleWhenNearViewport({
 </template>
 
 <style>
-.dark #carbon-responsive {
+#carbon-responsive {
   --carbon-padding: 1em;
   --carbon-max-char: 20ch;
-  --carbon-bg-primary: var(--ui-bg);
+  --carbon-bg-primary: var(--ui-bg-elevated);
   --carbon-bg-secondary: var(--ui-bg-muted);
   --carbon-text-color: var(--ui-text);
 }
 
 #carbon-responsive .carbon-responsive-wrap {
   border-radius: var(--ui-radius);
+  border: 1px solid var(--ui-border);
   max-width: 100%;
 }
 </style>

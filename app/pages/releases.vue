@@ -3,9 +3,6 @@ import { formatTimeAgo } from '@vueuse/core'
 import { markdownPlugins } from '~~/shared/markdown'
 import contentComponents from '#comark-content/components'
 
-// Release bodies render outside a content collection, so `<Markdown>` gets no
-// component map and falls back to bare tags. Reuse the map `ContentRenderer`
-// uses for docs pages, so release notes get the same Nuxt UI prose components.
 const markdownComponents = Object.fromEntries(
   Object.entries(contentComponents as Record<string, { component: unknown }>)
     .map(([tag, entry]) => [tag, entry.component]),
@@ -13,7 +10,7 @@ const markdownComponents = Object.fromEntries(
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-home',
+    icon: 'i-carbon-home',
     ariaLabel: 'Home',
   },
 })
@@ -21,111 +18,126 @@ definePageMeta({
 useSeoMeta({
   title: 'Unlighthouse Release Notes and Changelog',
   description: 'Read the latest Unlighthouse release notes, improvements, fixes, and version history.',
+  ogImage: 'https://unlighthouse.dev/images/og-releases.png',
+  ogImageWidth: 1200,
+  ogImageHeight: 600,
+  ogImageAlt: 'Unlighthouse Releases',
+  twitterCard: 'summary_large_image',
+  twitterImage: 'https://unlighthouse.dev/images/og-releases.png',
 })
 
-const { data: releaseData } = await useFetch('/api/github/releases', {
+const { data: releaseData, error: releaseError } = await useFetch('/api/github/releases', {
   key: 'releases',
   query: {
     limit: 12,
   },
 })
 
-const releases = computed(() => releaseData.value?.releases.map(release => ({
-  name: release.name,
-  publishedAt: release.publishedAt || releaseData.value?.fetchedAt || '1970-01-01T00:00:00.000Z',
-  body: release.body || '',
-})) || [])
-
-const DOT_SPLIT_RE = /(\.)/g
-
-// credits https://github.com/antfu/releases.antfu.me/blob/main/app/components/TheItem.vue
-const HighlightedVersion = defineComponent({
-  props: {
-    version: {
-      type: String,
-      required: true,
-    },
-  },
-  setup(props) {
-    return () => {
-      const version = props.version
-      const parts = version.split(DOT_SPLIT_RE)
-
-      let highlightedIndex = -1
-      for (let i = parts.length - 1; i >= 0; i--) {
-        if (parts[i] !== '.') {
-          const num = +parts[i]!
-          if (!Number.isNaN(num) && num > 0) {
-            highlightedIndex = i
-            break
-          }
-        }
-      }
-
-      const mergedParts = [
-        parts.slice(0, highlightedIndex),
-        parts.slice(highlightedIndex).join(''),
-      ]
-
-      const colors = [
-        'text-rose-700 bg-rose-100 dark:text-rose-300 dark:bg-rose-700',
-        'text-green-700 bg-green-100 dark:text-green-300 dark:bg-green-700',
-        'text-purple-700 bg-purple-100 dark:text-purple-300 dark:bg-purple-700',
-        'text-teal-700 bg-teal-100  dark:text-teal-300 dark:bg-teal-700',
-      ]
-      const color = colors[Math.round(highlightedIndex / 2)] || colors[3]
-
-      return h('span', [
-        'v',
-        ...mergedParts.map((part, i) => {
-          if (i) {
-            return h('span', { class: `${color} font-bold px-1 rounded` }, part)
-          }
-          return part
-        }),
-      ])
+function normalizeReleaseHeadings(markdown: string): string {
+  // Releases render each tag as an <h2>. Keep embedded markdown headings sequential
+  // (never jumping straight to <h4>/<h5> such as changelogithub's "View changes on GitHub").
+  let currentLevel = 2
+  let inFence = false
+  return markdown.split(/\r?\n/).map((line) => {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence
+      return line
     }
-  },
-})
+    if (inFence)
+      return line
+    const match = line.match(/^(#{1,6})(\s+(?:\S.*)?)$/)
+    if (!match)
+      return line
+    const rawLevel = match[1]!.length
+    const targetLevel = Math.min(Math.max(rawLevel, 3), Math.min(currentLevel + 1, 4))
+    currentLevel = targetLevel
+    return `${'#'.repeat(targetLevel)}${match[2]}`
+  }).join('\n')
+}
+
+const releases = computed(() => Array.isArray(releaseData.value?.releases)
+  ? releaseData.value.releases.map(release => ({
+      name: release.name || 'release',
+      publishedAt: release.publishedAt || null,
+      body: normalizeReleaseHeadings(release.body || ''),
+    }))
+  : [])
+
+function formatIsoDate(iso: string) {
+  return iso.slice(0, 10)
+}
 </script>
 
 <template>
-  <div>
-    <div class="gradient" />
-    <section class="mb-10">
-      <UContainer>
-        <UPageHeader title="Unlighthouse Releases" description="See what has been shipping recently." />
-        <div v-if="releaseData?.fetchedAt" class="mt-3 dark:text-neutral-300 text-sm">
-          Last fetched:
-          {{ formatTimeAgo(new Date(releaseData.fetchedAt)) }}.
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+    <header class="mb-12 flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-default">
+      <div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-highlighted">
+          Releases
+        </h1>
+        <p v-if="releaseData?.fetchedAt" class="mt-2 font-mono text-xs text-muted">
+          Synced {{ formatTimeAgo(new Date(releaseData.fetchedAt)) }}
+        </p>
+      </div>
+
+      <a
+        href="https://github.com/harlan-zw/unlighthouse/releases"
+        target="_blank"
+        rel="noopener"
+        class="min-h-11 inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
+      >
+        <span>All releases on GitHub</span>
+        <UIcon name="i-carbon-launch" class="size-3.5" aria-hidden="true" />
+      </a>
+    </header>
+
+    <div v-if="releaseError" class="p-6 rounded-xl bg-error/10 border border-error/30 text-error text-sm">
+      Could not load release notes right now. View releases directly on
+      <a href="https://github.com/harlan-zw/unlighthouse/releases" target="_blank" rel="noopener" class="underline font-semibold">GitHub</a>.
+    </div>
+
+    <div v-else-if="releases.length === 0" class="p-8 rounded-xl bg-elevated border border-default text-center text-muted">
+      No releases available yet.
+    </div>
+
+    <ol v-else class="divide-y divide-default">
+      <li
+        v-for="(release, idx) in releases"
+        :key="release.name"
+        class="py-8 first:pt-0 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start"
+      >
+        <div class="lg:col-span-3 lg:sticky lg:top-24 flex flex-wrap lg:flex-col items-baseline gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="font-mono text-lg font-bold text-highlighted">
+              <a
+                :href="`https://github.com/harlan-zw/unlighthouse/releases/tag/${release.name}`"
+                target="_blank"
+                rel="noopener"
+                class="hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
+              >
+                {{ release.name }}
+              </a>
+            </h2>
+            <span
+              v-if="idx === 0"
+              class="px-2 py-0.5 rounded-full bg-inverted text-inverted font-mono text-[11px] font-semibold"
+            >
+              Latest
+            </span>
+          </div>
+          <time
+            v-if="release.publishedAt"
+            class="font-mono text-xs text-muted tabular-nums"
+            :datetime="release.publishedAt"
+          >
+            {{ formatIsoDate(release.publishedAt) }} · {{ formatTimeAgo(new Date(release.publishedAt)) }}
+          </time>
         </div>
-        <div class="mt-3 dark:text-neutral-300 text-sm">
-          Please use GitHub to check for realtime updates, this list is only updated every 24 hours.
+
+        <div class="lg:col-span-9 rounded-2xl bg-elevated border border-default p-6">
+          <Markdown :value="release.body" :plugins="markdownPlugins" :components="markdownComponents" />
         </div>
-      </UContainer>
-    </section>
-    <section class="mb-14">
-      <UContainer>
-        <ul class="space-y-5">
-          <li v-for="(release, key) in releases" :key="key" class="lg:grid grid-cols-12">
-            <div class="flex lg:block items-center gap-2 col-span-2 mb-2 lg:mb-0">
-              <time class="text-sm opacity-75" :datatime="new Date(release.publishedAt).toString()">{{ formatTimeAgo(new Date(release.publishedAt)) }}</time>
-            </div>
-            <UCard class="col-span-8">
-              <div class="text-2xl font-bold flex items-center gap-3">
-                <HighlightedVersion :version="release.name?.slice(1) || '1.0.0'" class="font-mono " />
-                <UBadge v-if="key === 0" size="lg" variant="outline" color="primary">
-                  Latest
-                </UBadge>
-              </div>
-              <Markdown :value="release.body" :plugins="markdownPlugins" :components="markdownComponents" />
-            </UCard>
-          </li>
-        </ul>
-        <div class="mt-10 text-center dark:text-neutral-300 text-sm">
-          Please check GitHub for releases further back.
-        </div>
-      </UContainer>
-    </section>
+      </li>
+    </ol>
   </div>
 </template>

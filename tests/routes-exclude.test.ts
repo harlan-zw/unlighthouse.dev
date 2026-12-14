@@ -106,3 +106,18 @@ test('serves beta documentation as static assets', async () => {
     assert.ok(!routes.exclude.includes('/v1/api-doc.html'))
   })
 })
+
+test('collapses static og-image assets into a single wildcard excluded from the worker', async () => {
+  await withRoutesFile({
+    version: 1,
+    include: ['/*'],
+    exclude: ['/_og/s/abc123.png', '/_og/s/def456.png', '/favicon.ico'],
+  }, async (dir) => {
+    await optimizeCloudflareRoutes(dir)
+    const routes = await readRoutes(dir)
+    assert.ok(routes.exclude.includes('/_og/s/*'))
+    assert.ok(!routes.exclude.includes('/_og/s/abc123.png'))
+    assert.ok(!routes.exclude.includes('/_og/s/def456.png'))
+    assert.ok(routes.exclude.includes('/favicon.ico'))
+  })
+})

@@ -14,6 +14,7 @@ const prerenderedPrefixes = [
   '/api-doc',
   '/integrations',
   '/v1',
+  '/_og/s',
 ]
 
 /**
@@ -21,7 +22,9 @@ const prerenderedPrefixes = [
  *
  * `/_og/d/*` is registered by nuxt-og-image even with `zeroRuntime`, and its
  * handler throws "Not supported in zeroRuntime mode." outside dev and
- * prerender. Excluding it turns stale crawler requests into 404s at the edge.
+ * prerender. `/_og/s/*` holds prerendered static OG images only; excluding it
+ * lets Cloudflare serve generated PNGs directly and return fast edge 404s for
+ * stale hashes without invoking the Worker.
  */
 const workerExcludedRoutes = [
   '/guide/*',
@@ -29,6 +32,7 @@ const workerExcludedRoutes = [
   '/integrations/*',
   '/v1/*',
   '/_og/d/*',
+  '/_og/s/*',
 ]
 
 /**

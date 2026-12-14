@@ -47,8 +47,27 @@ const METRIC_SHORT_NAMES: Record<string, string> = {
   'interactive': 'TTI',
 }
 
+const EMBEDDED_RASTER_IMAGE_RE = /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Z0-9+/=\s]+$/i
+
 function isRecord(value: unknown): value is Record<string, any> {
   return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+function parseSafeScreenshot(raw: unknown): ParsedLighthouseReport['screenshot'] {
+  if (!isRecord(raw) || !isRecord(raw.screenshot))
+    return null
+  const { data, width, height } = raw.screenshot
+  if (typeof data !== 'string' || !EMBEDDED_RASTER_IMAGE_RE.test(data.trim()))
+    return null
+  if (typeof width !== 'number' || !Number.isFinite(width) || width <= 0)
+    return null
+  if (typeof height !== 'number' || !Number.isFinite(height) || height <= 0)
+    return null
+  return {
+    data: data.trim(),
+    width,
+    height,
+  }
 }
 
 function getDevice(settings: LighthouseResult['configSettings'] | undefined): 'mobile' | 'desktop' {
@@ -218,39 +237,41 @@ export function parseLighthouseReport(input: string | object): ParseLighthouseRe
   if (!isRecord(raw))
     return { _tag: 'Err', reason: 'invalid-report', message: INVALID_REPORT_MESSAGE }
 
-  if (typeof raw.lighthouseVersion !== 'string' || !raw.lighthouseVersion || !isRecord(raw.categories))
+  const reportRaw: Record<string, any> = !raw.lighthouseVersion && isRecord(raw.lighthouseResult)
+    ? raw.lighthouseResult
+    : raw
+
+  if (typeof reportRaw.lighthouseVersion !== 'string' || !reportRaw.lighthouseVersion || !isRecord(reportRaw.categories))
     return { _tag: 'Err', reason: 'invalid-report', message: INVALID_REPORT_MESSAGE }
 
-  const result = raw as unknown as LighthouseResult
-  const categories = raw.categories as Record<string, any>
-  const audits = isRecord(raw.audits)
-    ? raw.audits as Record<string, LighthouseAudit>
+  const result = reportRaw as unknown as LighthouseResult
+  const categories = reportRaw.categories as Record<string, any>
+  const audits = isRecord(reportRaw.audits)
+    ? reportRaw.audits as Record<string, LighthouseAudit>
     : {}
   const performance = readCategory(categories, 'performance')
   const groups = getAuditsByType(audits, categories)
 
-  const parsedFetchTime = typeof raw.fetchTime === 'string'
-    ? new Date(raw.fetchTime)
+  const parsedFetchTime = typeof reportRaw.fetchTime === 'string'
+    ? new Date(reportRaw.fetchTime)
     : null
   const fetchTime = parsedFetchTime && !Number.isNaN(parsedFetchTime.getTime())
     ? parsedFetchTime
     : null
-  const screenshot = isRecord(raw.fullPageScreenshot) && isRecord(raw.fullPageScreenshot.screenshot)
-    ? raw.fullPageScreenshot.screenshot as ParsedLighthouseReport['screenshot']
-    : null
+  const screenshot = parseSafeScreenshot(reportRaw.fullPageScreenshot)
 
   return {
     _tag: 'Ok',
     report: {
       raw: result,
-      url: (typeof raw.finalUrl === 'string' && raw.finalUrl) || (typeof raw.requestedUrl === 'string'
-        ? raw.requestedUrl
+      url: (typeof reportRaw.finalUrl === 'string' && reportRaw.finalUrl) || (typeof reportRaw.requestedUrl === 'string'
+        ? reportRaw.requestedUrl
         : ''),
       fetchTime,
-      device: getDevice(isRecord(raw.configSettings)
-        ? raw.configSettings as LighthouseResult['configSettings']
+      device: getDevice(isRecord(reportRaw.configSettings)
+        ? reportRaw.configSettings as LighthouseResult['configSettings']
         : undefined),
-      version: raw.lighthouseVersion,
+      version: reportRaw.lighthouseVersion,
       categories: {
         performance,
         accessibility: readCategory(categories, 'accessibility'),

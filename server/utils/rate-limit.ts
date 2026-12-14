@@ -17,12 +17,12 @@ interface RateLimiter {
  */
 export interface RateLimitStore {
   /**
-   * Adds 1 to the counter and returns the new value.
+   * Adds `cost` (default 1) to the counter and returns the new value.
    *
-   * A counter whose window has passed restarts at 1 and takes the new
+   * A counter whose window has passed restarts at `cost` and takes the new
    * `expiresAt`, so a caller never inherits yesterday's total.
    */
-  incrementItem: (key: string, opts: { expiresAt: number }) => Promise<number>
+  incrementItem: (key: string, opts: { expiresAt: number, cost?: number }) => Promise<number>
 }
 
 /** The slice of D1 this store uses, so a test can supply a database of its own. */
@@ -37,23 +37,26 @@ export interface RateLimitDatabase {
 
 /** The one statement the store runs. SQLite applies it atomically. */
 const INCREMENT_SQL = `
-INSERT INTO rate_limits (key, count, expires_at) VALUES (?1, 1, ?2)
+INSERT INTO rate_limits (key, count, expires_at) VALUES (?1, ?4, ?2)
 ON CONFLICT(key) DO UPDATE SET
-  count = CASE WHEN rate_limits.expires_at <= ?3 THEN 1 ELSE rate_limits.count + 1 END,
+  count = CASE WHEN rate_limits.expires_at <= ?3 THEN ?4 ELSE rate_limits.count + ?4 END,
   expires_at = CASE WHEN rate_limits.expires_at <= ?3 THEN ?2 ELSE rate_limits.expires_at END
 RETURNING count
 `
 
 const FREE_TOOL_DAILY_LIMIT = 50
 export const FEEDBACK_DAILY_LIMIT = 10
+export const CRUX_IP_DAILY_LOOKUP_LIMIT = 100
+export const CRUX_SHARED_DAILY_LOOKUP_LIMIT = 4_000
 
 export function createRateLimitStore(
   db: RateLimitDatabase,
   now: () => number = () => Math.floor(Date.now() / 1000),
 ): RateLimitStore {
   return {
-    incrementItem: async (key, { expiresAt }) => {
-      const count = await db.prepare(INCREMENT_SQL).bind(key, expiresAt, now()).first<number>('count')
+    incrementItem: async (key, { expiresAt, cost = 1 }) => {
+      const increment = Math.max(1, Math.trunc(cost))
+      const count = await db.prepare(INCREMENT_SQL).bind(key, expiresAt, now(), increment).first<number>('count')
       if (count === null)
         throw new Error('Rate limit counter returned no row')
       return count
@@ -123,12 +126,12 @@ const COUNT_RETRY_DELAYS_MS = [25, 75]
  *
  * Returns null once the counter is judged unreachable.
  */
-async function countRequest(store: RateLimitStore, key: string): Promise<number | null> {
+async function countRequest(store: RateLimitStore, key: string, cost = 1): Promise<number | null> {
   const expiresAt = getEndOfDayTimestamp()
 
   for (let attempt = 0; ; attempt++) {
     try {
-      return await store.incrementItem(key, { expiresAt })
+      return await store.incrementItem(key, { expiresAt, cost })
     }
     catch (error) {
       if (!isTransientD1Error(error)) {
@@ -157,15 +160,17 @@ async function enforceDailyLimit(event: H3Event, options: {
   key: string
   limit: number
   message: string
+  cost?: number
+  setHeaders?: boolean
 }): Promise<void> {
-  const { store, key, limit, message } = options
+  const { store, key, limit, message, cost = 1, setHeaders = true } = options
 
   if (!store) {
     console.warn('[rate-limit] No database binding; the daily limit is not enforced')
     return
   }
 
-  const count = await countRequest(store, key)
+  const count = await countRequest(store, key, cost)
 
   // A counter that cannot be reached leaves the limit unenforced for this
   // request. That is the safer failure: a broken counter must not turn into a
@@ -185,10 +190,12 @@ async function enforceDailyLimit(event: H3Event, options: {
     })
   }
 
-  setResponseHeaders(event, {
-    'X-RateLimit-Limit': String(limit),
-    'X-RateLimit-Remaining': String(limit - count),
-  })
+  if (setHeaders) {
+    setResponseHeaders(event, {
+      'X-RateLimit-Limit': String(limit),
+      'X-RateLimit-Remaining': String(limit - count),
+    })
+  }
 }
 
 export async function checkFreeToolRateLimit(event: H3Event, store: RateLimitStore | null = requestRateLimitStore(event)) {
@@ -234,5 +241,38 @@ export async function checkFeedbackRateLimit(event: H3Event, store: RateLimitSto
     key: `ratelimit:feedback:ip:${getRequestIp(event)}`,
     limit: FEEDBACK_DAILY_LIMIT,
     message: `Daily limit of ${FEEDBACK_DAILY_LIMIT} feedback submissions exceeded. Resets at midnight UTC.`,
+  })
+}
+
+/**
+ * Charge upstream CrUX API lookups against both a per-IP daily budget and a
+ * shared site-wide daily budget so bulk requests (including origin fallbacks)
+ * cannot exhaust the shared Google CrUX quota.
+ */
+export async function checkCruxLookupBudget(
+  event: H3Event,
+  cost = 1,
+  store: RateLimitStore | null = requestRateLimitStore(event),
+) {
+  if (import.meta.dev)
+    return
+
+  const ip = getRequestIp(event)
+  await enforceDailyLimit(event, {
+    store,
+    key: `ratelimit:crux:ip:${ip}`,
+    limit: CRUX_IP_DAILY_LOOKUP_LIMIT,
+    cost,
+    setHeaders: false,
+    message: `Daily limit of ${CRUX_IP_DAILY_LOOKUP_LIMIT} CrUX lookups exceeded. Resets at midnight UTC.`,
+  })
+
+  await enforceDailyLimit(event, {
+    store,
+    key: 'ratelimit:crux:shared',
+    limit: CRUX_SHARED_DAILY_LOOKUP_LIMIT,
+    cost,
+    setHeaders: false,
+    message: 'Shared daily CrUX lookup quota reached. Try again after midnight UTC or run Unlighthouse locally.',
   })
 }

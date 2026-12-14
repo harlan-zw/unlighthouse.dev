@@ -10,8 +10,13 @@ export const contentRangiTheme: ShjThemePair = {
   light: {
     ...githubLight,
     name: 'unlighthouse-github-light-aa',
-    // Default github-light comment grey fails AA on white.
-    tokens: { ...githubLight.tokens, cmnt: '#57606a' },
+    // Default github-light comment, function, and keyword shades fail WCAG AA on warm chalk.
+    tokens: {
+      ...githubLight.tokens,
+      cmnt: '#57606a',
+      func: '#6639ba',
+      kwd: '#b31d28',
+    },
   },
   dark: githubDark,
 }

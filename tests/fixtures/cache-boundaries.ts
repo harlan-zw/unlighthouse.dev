@@ -1,8 +1,4 @@
-export const state = {
-  delay: 0,
-  psiCalls: 0,
-  psiResult: { lighthouseResult: { audits: {}, categories: { performance: { score: 1 } } } } as unknown,
-}
+export const state = { delay: 0, psiCalls: 0, psiResponse: undefined as unknown, psiError: undefined as unknown }
 export const logger = { warn: () => {} }
 const runtimeConfig = () => ({ googleApiToken: 'fixture-only' })
 export { runtimeConfig as useRuntimeConfig }
@@ -10,10 +6,17 @@ export async function $fetch() {
   state.psiCalls++
   if (state.delay)
     await new Promise(resolve => setTimeout(resolve, state.delay))
-  return state.psiResult
+  if (state.psiError !== undefined)
+    throw state.psiError
+  if (state.psiResponse !== undefined)
+    return state.psiResponse
+  return { lighthouseResult: { audits: {}, categories: { performance: { score: 1 } } } }
 }
 export async function publicFetch() {
   return new Response('<html></html>', { headers: { 'content-type': 'text/html' } })
+}
+export function getSessionId() {
+  return 'fixture-session'
 }
 export async function trackToolRequest(_event: unknown, _metadata: unknown, work: () => Promise<unknown>) {
   return work()

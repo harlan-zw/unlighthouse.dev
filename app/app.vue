@@ -9,17 +9,19 @@ const ContentSearch = defineAsyncComponent(() => import('@nuxt/ui/components/con
 
 const appConfig = useAppConfig()
 const route = useRoute()
+const colorMode = useColorMode()
 
 useHead({
-  style: [
-    { innerHTML: `:root { --ui-primary: #1d293d; } .dark { --ui-primary: oklch(0.809 0.105 251.813); }`, id: 'nuxt-ui-black-as-primary', tagPriority: -2 },
-  ],
   htmlAttrs: {
     lang: 'en',
   },
   meta: [
-    { name: 'theme-color', content: '#a684ff', media: '(prefers-color-scheme: light)' },
-    { name: 'theme-color', content: '#5d0ec0', media: '(prefers-color-scheme: dark)' },
+    {
+      name: 'theme-color',
+      content: computed(() => colorMode.value === 'dark'
+        ? '#07080A'
+        : '#F2EFE8'),
+    },
     { name: 'color-scheme', content: 'light dark' },
   ],
 })
@@ -149,7 +151,7 @@ const shouldMountToolBackgroundIndicator = computed(() =>
 
 <template>
   <UApp :toaster="appConfig.toaster" :tooltip="{ delayDuration: 0 }">
-    <NuxtLoadingIndicator color="#FFF" />
+    <NuxtLoadingIndicator color="#10B981" />
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-md focus:bg-default focus:px-4 focus:py-3 focus:text-highlighted focus:ring-2 focus:ring-primary"
@@ -176,13 +178,13 @@ const shouldMountToolBackgroundIndicator = computed(() =>
         :links="[{
                    label: 'llms.txt',
                    to: '/llms.txt',
-                   icon: 'i-noto-sparkles',
+                   icon: 'i-carbon-document',
                    target: '_blank',
                  },
                  {
                    label: 'llms-full.txt',
                    to: '/llms-full.txt',
-                   icon: 'i-noto-sparkles',
+                   icon: 'i-carbon-document-multiple-01',
                    target: '_blank',
                  }]"
       />
@@ -204,10 +206,14 @@ body::before {
   left: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.07;
+  opacity: 0.035;
   z-index: 10;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
   background-size: 100px 100px;
+}
+
+.dark body::before {
+  opacity: 0.02;
 }
 </style>

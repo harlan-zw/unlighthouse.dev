@@ -12,43 +12,41 @@ const shifts = ref<ShiftEvent[]>([])
 const shiftIdCounter = ref(0)
 const protectedMode = ref(false)
 
-// Shift scenarios
 const scenarios = [
   {
     id: 'ad',
-    label: 'Late Ad',
-    icon: '📢',
+    label: 'Late ad slot',
+    icon: 'i-carbon-advertisement',
     impact: 0.25,
     distance: 0.6,
-    description: 'Ad banner loads after content, pushing everything down',
+    description: 'Ad banner loads after content and pushes the article down',
   },
   {
     id: 'image',
-    label: 'Image Load',
-    icon: '🖼️',
+    label: 'Unsized image',
+    icon: 'i-carbon-image',
     impact: 0.15,
     distance: 0.5,
-    description: 'Image without width/height expands when loaded',
+    description: 'Image without width or height expands when loaded',
   },
   {
     id: 'font',
-    label: 'Font Swap',
-    icon: '🔤',
+    label: 'Font swap',
+    icon: 'i-carbon-text-font',
     impact: 0.08,
     distance: 0.3,
-    description: 'Web font loads and changes text size',
+    description: 'Web font loads and changes text width',
   },
   {
     id: 'dynamic',
-    label: 'Banner',
-    icon: '📝',
+    label: 'Injected banner',
+    icon: 'i-carbon-notification',
     impact: 0.12,
     distance: 0.4,
-    description: 'Cookie consent or promo injected at top',
+    description: 'Consent or promo bar inserts at the top of the page',
   },
 ]
 
-// Active shift elements state
 const activeShifts = ref<Record<string, boolean>>({
   ad: false,
   image: false,
@@ -62,23 +60,23 @@ const totalCls = computed(() =>
 
 const rating = computed(() => {
   if (totalCls.value <= 0.1)
-    return { label: 'Good', color: 'success' }
+    return { label: 'Good', color: 'success' as const }
   if (totalCls.value <= 0.25)
-    return { label: 'Needs Improvement', color: 'warning' }
-  return { label: 'Poor', color: 'error' }
+    return { label: 'Needs improvement', color: 'warning' as const }
+  return { label: 'Poor', color: 'error' as const }
 })
 
 const currentExplanation = computed(() => {
   if (protectedMode.value) {
-    return 'Protected mode: All elements have reserved space. Trigger shifts to see how placeholders prevent movement.'
+    return 'Protected mode: every slot reserves its dimensions. Trigger events to verify that surrounding content stays still.'
   }
   if (shifts.value.length === 0) {
-    return 'Click a shift trigger to see how unexpected layout changes affect CLS score.'
+    return 'Trigger a layout event to see how unexpected movement adds to the simulated CLS score.'
   }
   const lastShift = shifts.value.at(-1)
   if (!lastShift)
     return ''
-  return `${lastShift.icon} ${lastShift.type}: Moved ${(lastShift.distance * 100).toFixed(0)}% of viewport, affecting ${(lastShift.impact * 100).toFixed(0)}% of visible area.`
+  return `${lastShift.type}: moved ${(lastShift.distance * 100).toFixed(0)}% of the viewport, affecting ${(lastShift.impact * 100).toFixed(0)}% of visible area.`
 })
 
 function triggerShift(scenario: typeof scenarios[0]) {
@@ -87,7 +85,6 @@ function triggerShift(scenario: typeof scenarios[0]) {
 
   activeShifts.value[scenario.id] = true
 
-  // In protected mode, show element but don't add to CLS
   if (protectedMode.value)
     return
 
@@ -120,46 +117,46 @@ function toggleProtectedMode() {
 
 <template>
   <ClientOnly>
-    <div class="not-prose">
-      <div class="flex items-center justify-between mb-1">
+    <div class="not-prose my-6">
+      <div class="flex items-center justify-between gap-3 mb-1 flex-wrap">
         <div class="flex items-center gap-2">
-          <h3 class="font-semibold">
-            CLS Demo
+          <h3 class="font-semibold text-highlighted">
+            CLS simulation
           </h3>
           <UBadge v-if="protectedMode" color="success" variant="subtle" size="xs">
-            Protected
+            Reserved space
           </UBadge>
         </div>
         <div class="flex items-center gap-2">
-          <span class="font-mono text-xl font-bold tabular-nums">{{ totalCls.toFixed(3) }}</span>
-          <UBadge :color="(rating.color as any)" variant="subtle" size="sm">
+          <span class="font-mono text-xl font-bold tabular-nums text-highlighted">{{ totalCls.toFixed(3) }}</span>
+          <UBadge :color="rating.color" variant="subtle" size="sm">
             {{ rating.label }}
           </UBadge>
         </div>
       </div>
       <p class="text-sm text-muted mb-3">
-        Experience how layout shifts frustrate users. Each shift adds to cumulative score based on area affected × distance moved.
+        Conceptual simulation with illustrative impact and distance values. Each shift adds impact fraction × distance fraction.
       </p>
 
       <div class="rounded-xl border border-default bg-elevated overflow-hidden">
         <div class="grid lg:grid-cols-5 gap-0">
           <!-- Browser simulation -->
           <div class="lg:col-span-3 p-4 border-b lg:border-b-0 lg:border-r border-default">
-            <DemoBrowser url="news.example.com/article">
-              <!-- contain: layout prevents demo shifts from affecting page CLS -->
+            <DemoBrowser url="news.example.com/article" label="Illustrative">
               <div class="p-4 min-h-[220px] relative" style="contain: layout;">
                 <!-- Dynamic banner injection point -->
                 <Transition
-                  enter-active-class="transition-all duration-500 ease-out"
+                  enter-active-class="transition-all duration-500 ease-out motion-reduce:transition-none"
                   enter-from-class="opacity-0 -translate-y-2 max-h-0"
                   enter-to-class="opacity-100 translate-y-0 max-h-12"
                 >
                   <div
                     v-if="activeShifts.dynamic"
-                    class="mb-3 p-2 rounded border border-dashed flex items-center justify-center text-xs"
-                    :class="protectedMode ? 'border-default bg-accented' : 'border-warning/50 bg-warning/10 text-warning'"
+                    class="mb-3 p-2 rounded border border-dashed flex items-center justify-center gap-1.5 text-xs"
+                    :class="protectedMode ? 'border-default bg-accented text-muted' : 'border-warning/60 bg-warning/10 text-warning'"
                   >
-                    {{ protectedMode ? '📝 Banner (reserved space)' : '📝 Cookie consent banner appeared!' }}
+                    <UIcon name="i-carbon-notification" class="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>{{ protectedMode ? 'Banner (reserved space)' : 'Consent banner inserted' }}</span>
                   </div>
                 </Transition>
                 <div
@@ -175,28 +172,29 @@ function toggleProtectedMode() {
 
                 <!-- Ad injection point -->
                 <Transition
-                  enter-active-class="transition-all duration-500 ease-out"
+                  enter-active-class="transition-all duration-500 ease-out motion-reduce:transition-none"
                   enter-from-class="opacity-0 max-h-0"
                   enter-to-class="opacity-100 max-h-20"
                 >
                   <div
                     v-if="activeShifts.ad"
-                    class="mb-3 h-16 rounded border border-dashed flex items-center justify-center text-xs"
-                    :class="protectedMode ? 'border-default bg-accented' : 'border-error/50 bg-error/10 text-error'"
+                    class="mb-3 h-16 rounded border border-dashed flex items-center justify-center gap-1.5 text-xs"
+                    :class="protectedMode ? 'border-default bg-accented text-muted' : 'border-error/60 bg-error/10 text-error'"
                   >
-                    {{ protectedMode ? '📢 Ad (reserved space)' : '📢 Advertisement loaded late!' }}
+                    <UIcon name="i-carbon-advertisement" class="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>{{ protectedMode ? 'Ad slot (reserved space)' : 'Ad loaded late' }}</span>
                   </div>
                 </Transition>
                 <div
                   v-if="protectedMode && !activeShifts.ad"
                   class="mb-3 h-16 rounded border border-dashed border-default flex items-center justify-center text-xs text-muted"
                 >
-                  Reserved for ad
+                  Reserved for ad slot
                 </div>
 
                 <!-- Text content with font shift -->
                 <div
-                  class="space-y-1.5 mb-4 transition-all duration-300"
+                  class="space-y-1.5 mb-4 transition-all duration-300 motion-reduce:transition-none"
                   :class="activeShifts.font && !protectedMode ? 'tracking-wide' : ''"
                 >
                   <div class="h-3 bg-[var(--ui-text-muted)]/30 rounded w-full" />
@@ -207,19 +205,20 @@ function toggleProtectedMode() {
 
                 <!-- Image with/without dimensions -->
                 <div
-                  class="rounded transition-all duration-500 flex items-center justify-center text-xs"
+                  class="rounded transition-all duration-500 motion-reduce:transition-none flex items-center justify-center gap-1.5 text-xs"
                   :class="[
                     protectedMode || activeShifts.image ? 'h-20' : 'h-6',
                     activeShifts.image
                       ? protectedMode
-                        ? 'border border-dashed border-default bg-accented'
-                        : 'border border-dashed border-info/50 bg-info/10 text-info'
+                        ? 'border border-dashed border-default bg-accented text-muted'
+                        : 'border border-dashed border-info/60 bg-info/10 text-info'
                       : 'bg-accented text-muted',
                   ]"
                 >
-                  <span v-if="activeShifts.image">
-                    {{ protectedMode ? '🖼️ Image (dimensions set)' : '🖼️ Image expanded!' }}
-                  </span>
+                  <template v-if="activeShifts.image">
+                    <UIcon name="i-carbon-image" class="size-3.5 shrink-0" aria-hidden="true" />
+                    <span>{{ protectedMode ? 'Image (dimensions set)' : 'Image expanded' }}</span>
+                  </template>
                   <span v-else-if="protectedMode">Reserved for image</span>
                   <span v-else>Loading image...</span>
                 </div>
@@ -227,49 +226,51 @@ function toggleProtectedMode() {
                 <!-- Font loaded indicator -->
                 <div
                   v-if="activeShifts.font"
-                  class="absolute bottom-2 right-2 px-2 py-1 rounded text-xs"
-                  :class="protectedMode ? 'bg-accented text-muted' : 'bg-primary/10 text-primary'"
+                  class="absolute bottom-2 right-2 px-2 py-1 rounded text-xs inline-flex items-center gap-1"
+                  :class="protectedMode ? 'bg-accented text-muted' : 'border border-warning/40 bg-elevated text-warning font-medium'"
                 >
-                  🔤 {{ protectedMode ? 'Font (fallback sized)' : 'Font swapped!' }}
+                  <UIcon name="i-carbon-text-font" class="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>{{ protectedMode ? 'Font (metrics matched)' : 'Font swapped' }}</span>
                 </div>
               </div>
             </DemoBrowser>
 
             <!-- Explanation -->
             <div class="mt-3 p-3 bg-default rounded-lg border border-default">
-              <div class="flex items-start gap-2">
-                <span class="text-sm">{{ currentExplanation }}</span>
-              </div>
+              <p class="text-sm text-default m-0">
+                {{ currentExplanation }}
+              </p>
             </div>
           </div>
 
           <!-- Controls -->
           <div class="lg:col-span-2 p-4 flex flex-col">
-            <div class="text-xs text-muted mb-2">
-              Trigger layout shifts:
+            <div class="text-xs font-medium text-muted mb-2">
+              Trigger layout events
             </div>
 
             <div class="space-y-2 mb-4">
               <button
                 v-for="scenario in scenarios"
                 :key="scenario.id"
-                class="w-full flex items-center gap-3 p-2 rounded-lg border transition-all text-left"
+                type="button"
+                class="w-full flex items-start gap-2.5 p-2.5 rounded-lg border transition-colors text-left cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 :class="[
                   activeShifts[scenario.id]
-                    ? 'border-default bg-accented opacity-60'
-                    : 'border-default hover:border-primary hover:bg-default',
+                    ? 'border-default bg-default opacity-60'
+                    : 'border-default bg-default hover:border-primary',
                 ]"
                 :disabled="activeShifts[scenario.id]"
                 @click="triggerShift(scenario)"
               >
-                <span class="text-lg">{{ scenario.icon }}</span>
+                <UIcon :name="scenario.icon" class="size-4 text-muted shrink-0 mt-0.5" aria-hidden="true" />
                 <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between">
-                    <span class="text-sm font-medium">{{ scenario.label }}</span>
-                    <span v-if="!protectedMode" class="text-xs font-mono text-error">+{{ (scenario.impact * scenario.distance).toFixed(3) }}</span>
-                    <span v-else class="text-xs text-success">Protected</span>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-medium text-highlighted">{{ scenario.label }}</span>
+                    <span v-if="!protectedMode" class="text-xs font-mono tabular-nums text-error">+{{ (scenario.impact * scenario.distance).toFixed(3) }}</span>
+                    <span v-else class="text-xs font-mono text-success">0.000</span>
                   </div>
-                  <div class="text-xs text-muted truncate">
+                  <div class="text-xs text-muted mt-0.5">
                     {{ scenario.description }}
                   </div>
                 </div>
@@ -278,17 +279,20 @@ function toggleProtectedMode() {
 
             <!-- Shift log -->
             <div v-if="shifts.length > 0" class="mb-4">
-              <div class="text-xs text-muted mb-2">
-                Shift log:
+              <div class="text-xs font-medium text-muted mb-2">
+                Shift log
               </div>
               <div class="space-y-1 max-h-24 overflow-y-auto">
                 <div
                   v-for="shift in [...shifts].reverse()"
                   :key="shift.id"
-                  class="flex items-center justify-between text-xs p-2 rounded bg-default"
+                  class="flex items-center justify-between text-xs p-2 rounded bg-default border border-default"
                 >
-                  <span>{{ shift.icon }} {{ shift.type }}</span>
-                  <span class="font-mono text-muted">
+                  <span class="inline-flex items-center gap-1.5 text-highlighted">
+                    <UIcon :name="shift.icon" class="size-3.5 text-muted shrink-0" aria-hidden="true" />
+                    {{ shift.type }}
+                  </span>
+                  <span class="font-mono tabular-nums text-muted">
                     {{ shift.impact.toFixed(2) }} × {{ shift.distance.toFixed(2) }} = <span class="text-error">{{ shift.score.toFixed(4) }}</span>
                   </span>
                 </div>
@@ -298,37 +302,44 @@ function toggleProtectedMode() {
             <div class="flex-1" />
 
             <!-- Formula -->
-            <div class="p-2 bg-default rounded-lg text-xs mb-4">
+            <div class="p-2.5 bg-default border border-default rounded-lg text-xs mb-3">
               <span class="text-muted">Formula:</span>
-              <code class="ml-1">CLS = impact × distance</code>
+              <code class="ml-1.5 font-mono text-highlighted">CLS = impact × distance</code>
             </div>
 
             <!-- Actions -->
             <div class="flex gap-2">
-              <UButton
-                :color="protectedMode ? 'success' : 'neutral'"
-                :variant="protectedMode ? 'soft' : 'outline'"
-                class="flex-1"
+              <button
+                type="button"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-10 px-3 rounded-lg border text-sm font-medium transition-colors cursor-pointer"
+                :class="protectedMode
+                  ? 'border-success/50 bg-success/10 text-success'
+                  : 'border-default bg-default text-highlighted hover:border-primary'"
                 @click="toggleProtectedMode"
               >
-                {{ protectedMode ? '🛡️ Protection On' : '🛡️ Enable Protection' }}
-              </UButton>
-              <UButton variant="outline" color="neutral" @click="reset">
+                <UIcon name="i-carbon-security" class="size-4 shrink-0" aria-hidden="true" />
+                <span>{{ protectedMode ? 'Reserved space on' : 'Reserve space' }}</span>
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center justify-center min-h-10 px-3.5 rounded-lg border border-default bg-default text-sm font-medium text-muted hover:text-highlighted transition-colors cursor-pointer"
+                @click="reset"
+              >
                 Reset
-              </UButton>
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Footer -->
-        <div class="px-4 py-3 bg-default border-t border-default flex items-center justify-between text-xs">
+        <div class="px-4 py-3 bg-default border-t border-default flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="text-muted">
-            <strong class="text-default">Fix:</strong> Set width/height on images, reserve space for ads and dynamic content.
+            <strong class="text-highlighted">Fix:</strong> Set width and height on images, and reserve space for ads and dynamic banners.
           </span>
-          <div class="flex items-center gap-3 text-muted">
+          <div class="flex items-center gap-3 font-mono tabular-nums text-muted">
             <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-success" /> ≤0.1</span>
-            <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-warning" /> 0.1-0.25</span>
-            <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-error" /> >0.25</span>
+            <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-warning" /> 0.1 to 0.25</span>
+            <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-error" /> &gt;0.25</span>
           </div>
         </div>
       </div>
@@ -336,9 +347,9 @@ function toggleProtectedMode() {
 
     <template #fallback>
       <div class="rounded-xl border border-default bg-elevated h-96 flex items-center justify-center">
-        <div class="flex items-center gap-2 text-muted">
-          <div class="size-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-          <span>Loading demo...</span>
+        <div class="flex items-center gap-2 text-muted text-sm">
+          <div class="size-4 border-2 border-current border-t-transparent rounded-full animate-spin motion-reduce:animate-none" />
+          <span>Loading simulation...</span>
         </div>
       </div>
     </template>

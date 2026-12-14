@@ -5,7 +5,7 @@ const { source } = defineProps<{ source: FieldSource }>()
 </script>
 
 <template>
-  <div class="space-y-1 text-xs text-gray-500 dark:text-gray-400">
+  <div class="space-y-1 text-xs text-muted">
     <p class="font-medium">
       {{ source.scope === 'url' ? 'URL field data' : 'Origin field data' }} · Chrome UX Report · {{ source.device === 'all' ? 'All devices' : source.device }}
     </p>

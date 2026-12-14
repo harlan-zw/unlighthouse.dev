@@ -21,13 +21,13 @@ export interface MetricDefinition {
   description: string
 }
 
-// Metric colors - violet brand with shade variations
+// Metric colors - optical spectrum palette
 const METRIC_COLORS: Record<MetricId, string> = {
-  FCP: '#8b5cf6', // violet-500
-  SI: '#a78bfa', // violet-400
-  LCP: '#7c3aed', // violet-600
-  TBT: '#6d28d9', // violet-700
-  CLS: '#c4b5fd', // violet-300
+  FCP: '#0EA5E9', // sky-500
+  SI: '#38BDF8', // sky-400
+  LCP: '#10B981', // emerald-500
+  TBT: '#F59E0B', // amber-500
+  CLS: '#F43F5E', // rose-500
 }
 
 // Lighthouse v10+ mobile scoring curves

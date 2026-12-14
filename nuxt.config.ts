@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { defineNuxtConfig } from 'nuxt/config'
 import { resolve } from 'pathe'
+import { prepareAgentSkillResources } from './build/agent-skill-resources.ts'
 import { gray, logger } from './logger.ts'
 import { CLOUDFLARE_REQUIRED_SECRETS } from './shared/cloudflare.ts'
 import { disableEntryDynamicPrefetch } from './shared/deferred-prefetch.ts'
@@ -16,6 +17,7 @@ import {
   SUFFIXED_FETCH_FAILURE_MESSAGE_RE,
   VENDOR_FRAME_FETCH_FAILURE_DENY_RE,
 } from './shared/sentry.ts'
+import { BETA_DUPLICATE_SITEMAP_EXCLUDES } from './utils/docs-version.ts'
 
 // workerd installs its Node-compatible `console` as soon as anything in the
 // bundle imports `node:console` (undici, via node-fetch-native, does). That
@@ -30,6 +32,19 @@ import {
 // Wrapped in an IIFE: a bare `var` at chunk scope collides with Terser's own
 // minified bindings and fails the build.
 const workerdConsoleTaskFix = `;(function(){try{var c=globalThis.console;if(c&&typeof c.createTask==="function"&&!c.__ctProbed){c.__ctProbed=1;try{c.createTask("probe")}catch(e){c.createTask=void 0}}}catch(e){}})();`
+
+// nuxt-ai-ready registers its own route rules for the agent skill artifact
+// routes. Its default Cache-Control carries `s-maxage`, and Cloudflare
+// disables stale serving while `s-maxage` is present. The host entries below
+// reuse the module's exact header key, so defu precedence in
+// `extendRouteRules` keeps this value over the module's.
+const AGENT_SKILL_CACHE_CONTROL = 'public, max-age=3600, stale-while-revalidate=86400'
+const AGENT_SKILL_CACHE_ROUTES = [
+  '/SKILL.md',
+  '/skills/unlighthouse/SKILL.md',
+  '/.well-known/agent-skills/unlighthouse/SKILL.md',
+  '/.well-known/agent-skills/index.json',
+] as const
 
 export default defineNuxtConfig({
   extends: ['./layers/tools', './layers/admin'],
@@ -194,6 +209,27 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     // '@nuxtjs/mcp-toolkit',
     'nuxt-auth-utils',
     async (_, nuxt) => {
+      const resources = await prepareAgentSkillResources({
+        sourceDir: resolve(nuxt.options.rootDir, 'skills/unlighthouse'),
+        // Nuxt clears buildDir before Nitro copies public assets.
+        outputDir: resolve(nuxt.options.rootDir, 'node_modules/.cache/unlighthouse/agent-skill-resources'),
+      })
+      nuxt.options.nitro.publicAssets ||= []
+      nuxt.options.nitro.publicAssets.push(...resources.publicAssets)
+      nuxt.options.routeRules ||= {}
+      for (const route of resources.routes) {
+        const existing = nuxt.options.routeRules[route]
+        nuxt.options.routeRules[route] = {
+          ...existing,
+          headers: {
+            ...existing?.headers,
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': AGENT_SKILL_CACHE_CONTROL,
+          },
+        }
+      }
+    },
+    async (_, nuxt) => {
       nuxt.hooks.hook('nitro:init', (nitro) => {
         nitro.hooks.hook('compiled', async (_nitro) => {
           const sizes = await optimizeCloudflareRoutes(nitro.options.output.publicDir)
@@ -222,6 +258,10 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     security: { renderTimeout: 60_000 },
   },
 
+  robots: {
+    disallow: ['/auth', '/admin'],
+  },
+
   sitemap: {
     zeroRuntime: true,
     exclude: [
@@ -231,6 +271,9 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       '/api-doc/glossary',
       '/admin',
       '/admin/**',
+      '/auth',
+      '/auth/**',
+      ...BETA_DUPLICATE_SITEMAP_EXCLUDES,
     ],
     xslColumns: [
       { label: 'URL', width: '100%' },
@@ -320,6 +363,8 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     googleApiToken: '', // NUXT_GOOGLE_API_TOKEN (PageSpeed Insights)
     cloudflareAccountId: '', // NUXT_CLOUDFLARE_ACCOUNT_ID
     cloudflareAnalyticsApiToken: '', // NUXT_CLOUDFLARE_ANALYTICS_API_TOKEN
+    feedbackNotifyTo: 'harlan@harlanzw.com',
+    feedbackNotifyFrom: 'feedback@inbox.harlanzw.com',
     public: {
       // moduleDeps: pkgJson.dependencies,
       // version: pkgJson.version,
@@ -340,6 +385,8 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     },
     processCSSVariables: true,
     families: [
+      { name: 'Anton', global: true },
+      { name: 'Bricolage Grotesque', global: true },
       { name: 'Hubot Sans', stretch: '75% 125%', global: true },
       { name: 'Nunito Sans' },
     ],
@@ -361,10 +408,11 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     plugins: [
       resolve('./server/plugins/escape-inline-payload.ts'),
     ],
-    // The rate limit cleanup rides the same 5 minute cron the ai-ready
-    // runtime sync uses; nuxt-ai-ready appends its task to this array.
+    // Rate limit cleanup and feedback operator alert retries ride the same
+    // 5 minute cron the ai-ready runtime sync uses; nuxt-ai-ready appends its
+    // task to this array.
     scheduledTasks: {
-      '*/5 * * * *': ['rate-limits:cleanup', 'ai-ready:indexes'],
+      '*/5 * * * *': ['rate-limits:cleanup', 'feedback:operator-alerts', 'ai-ready:indexes'],
     },
     preset: 'cloudflare-module',
     cloudflare: {
@@ -405,6 +453,9 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
         ],
         d1_databases: [
           { binding: 'DB', database_name: 'unlighthouse', database_id: '5274d98a-9e23-4a78-b9af-46444ec20b2a' },
+        ],
+        send_email: [
+          { name: 'EMAIL' },
         ],
         analytics_engine_datasets: [
           { binding: 'TOOL_ANALYTICS', dataset: 'unlighthouse_tool_usage' },
@@ -448,6 +499,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
         '/llms.txt',
         '/auth/github',
         '/auth',
+        '/releases',
         '/api/admin/*',
         '/admin/*',
         '/api/debug',
@@ -616,11 +668,14 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     '/learn-lighthouse/**': { prerender: true },
     '/tools': { prerender: true },
     '/tools/**': { prerender: true },
+    // Live SSR feed backed by cached /api/github/releases; static OG image lives at /images/og-releases.png.
+    '/releases': { prerender: false },
 
-    // auth endpoints must not be cached or prerendered
+    // auth endpoints must not be cached, indexed, or prerendered
     '/auth/**': {
       prerender: false,
       cache: false,
+      robots: false,
       headers: { 'cache-control': 'no-store' },
     },
     // Nuxt Robots owns the robots rule. A raw `x-robots-tag` header here is
@@ -639,6 +694,14 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       headers: { 'cache-control': 'no-store' },
     },
     '/api/debug/**': { prerender: false },
+    ...Object.fromEntries(AGENT_SKILL_CACHE_ROUTES.map(
+      route => [
+        route,
+        {
+          headers: { 'Cache-Control': AGENT_SKILL_CACHE_CONTROL },
+        },
+      ],
+    )),
   },
 
   css: [
@@ -722,6 +785,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
         separator: '·',
       },
       link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         {
           rel: 'icon',
@@ -739,7 +803,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
         { rel: 'manifest', href: '/site.webmanifest' },
       ],
       bodyAttrs: {
-        class: 'antialiased font-sans text-neutral-700 dark:text-neutral-200 bg-white dark:bg-neutral-900',
+        class: 'antialiased font-sans text-default bg-default',
       },
     },
   },

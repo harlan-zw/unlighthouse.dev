@@ -94,11 +94,15 @@ for (const tool of tools) {
 }
 
 test('versioned last-commit lookups honor file and branch cold and warm', async () => {
-  for (const branch of ['v1', '0.x']) {
+  for (const branch of ['main', '0.x']) {
     for (let repeat = 0; repeat < 2; repeat++) {
       const result = await json(lastCommit, event(`/api/github/last-file-commit?file=guide&branch=${branch}`))
       assert.equal(result.message, `guide.md:${branch}`)
     }
+  }
+  for (let repeat = 0; repeat < 2; repeat++) {
+    const result = await json(lastCommit, event('/api/github/last-file-commit?file=guide&branch=v1'))
+    assert.equal(result.message, 'guide.md:main')
   }
 })
 
@@ -148,21 +152,28 @@ for (const tool of tools) {
 }
 
 test('an incomplete PageSpeed result returns 502 and leaves the URL retryable', async (t) => {
-  const validResult = state.psiResult
+  const validResult = {
+    lighthouseResult: {
+      audits: {},
+      categories: {
+        performance: { score: 1 },
+      },
+    },
+  }
   t.after(() => {
-    state.psiResult = validResult
+    state.psiResponse = undefined
   })
   const request = event('/raw')
   const url = 'https://example.com/incomplete'
   const before = state.psiCalls
 
-  state.psiResult = { loadingExperience: {} }
+  state.psiResponse = { loadingExperience: {} }
   await assert.rejects(fetchPSI(request, url), {
     statusCode: 502,
     message: /^PageSpeed Insights did not return a result/,
   })
 
-  state.psiResult = validResult
+  state.psiResponse = validResult
   assert.deepEqual(await fetchPSI(request, url), validResult)
   assert.equal(state.psiCalls - before, 2)
 })

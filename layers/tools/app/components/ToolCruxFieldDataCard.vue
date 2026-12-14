@@ -21,31 +21,24 @@ const metricDef = computed(() => metricDefinitions[props.metric])
 
 const ratingStyles = {
   'good': {
-    text: 'text-emerald-600 dark:text-emerald-400',
-    bg: 'bg-emerald-50 dark:bg-emerald-900/20',
-    border: 'border-emerald-200 dark:border-emerald-700/50',
-    badge: 'bg-emerald-500',
-    glow: 'shadow-emerald-500/10',
+    text: 'text-emerald-700 dark:text-emerald-400',
+    bg: 'bg-emerald-500/8',
+    border: 'border-emerald-500/30',
   },
   'needs-improvement': {
-    text: 'text-amber-600 dark:text-amber-400',
-    bg: 'bg-amber-50 dark:bg-amber-900/20',
-    border: 'border-amber-200 dark:border-amber-700/50',
-    badge: 'bg-amber-500',
-    glow: 'shadow-amber-500/10',
+    text: 'text-amber-700 dark:text-amber-400',
+    bg: 'bg-amber-500/8',
+    border: 'border-amber-500/30',
   },
   'poor': {
-    text: 'text-red-600 dark:text-red-400',
-    bg: 'bg-red-50 dark:bg-red-900/20',
-    border: 'border-red-200 dark:border-red-700/50',
-    badge: 'bg-red-500',
-    glow: 'shadow-red-500/10',
+    text: 'text-rose-700 dark:text-rose-400',
+    bg: 'bg-rose-500/8',
+    border: 'border-rose-500/30',
   },
 }
 
 const styles = computed(() => data.value ? ratingStyles[data.value.rating] : null)
 
-// Lab vs field comparison
 const comparison = computed(() => {
   if (!data.value || props.labValue === undefined)
     return null
@@ -53,7 +46,6 @@ const comparison = computed(() => {
   const fieldP75 = data.value.p75
   const lab = props.labValue
 
-  // For CLS, values are small decimals
   const threshold = props.metric === 'cls'
     ? 0.02
     : lab * 0.15
@@ -61,24 +53,24 @@ const comparison = computed(() => {
   if (fieldP75 > lab + threshold) {
     return {
       type: 'worse' as const,
-      icon: 'i-heroicons-arrow-trending-up',
+      icon: 'i-carbon-arrow-up-right',
       text: 'Field worse than lab',
-      color: 'text-amber-500',
+      color: 'text-amber-700 dark:text-amber-400',
     }
   }
   if (fieldP75 < lab - threshold) {
     return {
       type: 'better' as const,
-      icon: 'i-heroicons-arrow-trending-down',
+      icon: 'i-carbon-arrow-down-right',
       text: 'Field better than lab',
-      color: 'text-emerald-500',
+      color: 'text-emerald-700 dark:text-emerald-400',
     }
   }
   return {
     type: 'similar' as const,
-    icon: 'i-heroicons-minus',
+    icon: 'i-carbon-subtract',
     text: 'Field matches lab',
-    color: 'text-gray-400',
+    color: 'text-muted',
   }
 })
 
@@ -110,7 +102,6 @@ async function fetchData() {
     })
 }
 
-// Auto-fetch when URL changes
 watch(() => props.url, (newUrl) => {
   if (newUrl) {
     data.value = null
@@ -129,17 +120,17 @@ watch(() => props.formFactor, () => {
 
 <template>
   <div
-    class="relative rounded-xl border overflow-hidden transition-all duration-300"
+    class="relative rounded-xl border overflow-hidden transition-colors duration-200"
     :class="[
-      styles ? [styles.bg, styles.border, styles.glow, 'shadow-lg'] : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700',
+      styles ? [styles.bg, styles.border] : 'bg-default border-default',
     ]"
   >
     <!-- Header -->
     <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-inherit">
-      <div class="text-sm font-semibold text-gray-900 dark:text-white min-w-0 truncate">
+      <div class="text-sm font-semibold text-highlighted min-w-0 truncate">
         {{ data?.source.scope === 'origin' ? 'Origin field data' : 'URL field data' }}
       </div>
-      <div v-if="data" class="text-[10px] text-gray-400 dark:text-gray-500 shrink-0">
+      <div v-if="data" class="text-xs font-mono text-muted shrink-0">
         {{ data.collectionEnd }}
       </div>
     </div>
@@ -148,24 +139,24 @@ watch(() => props.formFactor, () => {
     <div class="p-4">
       <!-- Loading state -->
       <div v-if="loading" role="status" aria-live="polite" aria-busy="true" class="flex items-center justify-center py-6">
-        <div class="flex items-center gap-2 text-sm text-gray-500">
-          <UIcon name="i-heroicons-arrow-path" class="w-4 h-4 animate-spin motion-reduce:animate-none" />
+        <div class="flex items-center gap-2 text-sm text-muted">
+          <UIcon name="i-carbon-renew" class="size-4 animate-spin motion-reduce:animate-none" />
           <span>Fetching field data...</span>
         </div>
       </div>
 
       <!-- Error/No data state -->
       <div v-else-if="error || (!data && hasAttempted)" class="py-4 text-center">
-        <UIcon name="i-heroicons-chart-bar" class="w-8 h-8 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">
+        <UIcon name="i-carbon-chart-bar" class="size-7 text-muted mx-auto mb-2" aria-hidden="true" />
+        <p class="text-sm text-muted mb-2">
           Field data unavailable
         </p>
         <NuxtLink
           :to="`/tools/cwv-history?url=${encodeURIComponent(url)}`"
-          class="text-xs text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
+          class="text-xs text-primary hover:underline inline-flex items-center gap-1"
         >
           Try origin-level data
-          <UIcon name="i-heroicons-arrow-right" class="w-3 h-3" />
+          <UIcon name="i-carbon-arrow-right" class="size-3.5" aria-hidden="true" />
         </NuxtLink>
       </div>
 
@@ -177,22 +168,22 @@ watch(() => props.formFactor, () => {
           <div>
             <div class="flex items-baseline gap-2">
               <span
-                class="text-3xl font-bold tabular-nums tracking-tight"
+                class="text-3xl font-bold font-mono tabular-nums tracking-tight"
                 :class="styles?.text"
               >
                 {{ data.displayValue }}
               </span>
-              <span class="text-xs text-gray-400 dark:text-gray-500 font-medium">P75</span>
+              <span class="text-xs font-mono text-muted font-medium">P75</span>
             </div>
             <div
-              class="mt-1 text-xs font-medium capitalize"
+              class="mt-1 text-xs font-medium"
               :class="styles?.text"
             >
-              {{ data.rating.replace('-', ' ') }}
+              {{ formatCruxRatingLabel(data.rating) }}
             </div>
           </div>
 
-          <!-- Lab comparison badge -->
+          <!-- Lab comparison -->
           <div
             v-if="comparison && labDisplayValue"
             class="flex flex-col items-end gap-1"
@@ -200,14 +191,14 @@ watch(() => props.formFactor, () => {
             <div class="text-xs text-muted">
               Lab
             </div>
-            <div class="text-sm font-semibold text-gray-600 dark:text-gray-300 tabular-nums">
+            <div class="text-sm font-semibold font-mono text-highlighted tabular-nums">
               {{ labDisplayValue }}
             </div>
             <div
-              class="flex items-center gap-1 text-[10px]"
+              class="flex items-center gap-1 text-xs"
               :class="comparison.color"
             >
-              <UIcon :name="comparison.icon" class="w-3 h-3" />
+              <UIcon :name="comparison.icon" class="size-3.5" aria-hidden="true" />
               <span>{{ comparison.text }}</span>
             </div>
           </div>
@@ -215,21 +206,21 @@ watch(() => props.formFactor, () => {
 
         <!-- Histogram bar -->
         <div class="space-y-1.5">
-          <div class="h-2.5 rounded-full overflow-hidden flex bg-gray-200 dark:bg-gray-700">
+          <div class="h-2.5 rounded-full overflow-hidden flex bg-muted">
             <div
-              class="bg-emerald-400 dark:bg-emerald-500 transition-all duration-500"
+              class="bg-emerald-500 transition-all duration-300 motion-reduce:transition-none"
               :style="{ width: `${data.histogram.good}%` }"
             />
             <div
-              class="bg-amber-400 dark:bg-amber-500 transition-all duration-500"
+              class="bg-amber-500 transition-all duration-300 motion-reduce:transition-none"
               :style="{ width: `${data.histogram.needsImprovement}%` }"
             />
             <div
-              class="bg-red-400 dark:bg-red-500 transition-all duration-500"
+              class="bg-rose-500 transition-all duration-300 motion-reduce:transition-none"
               :style="{ width: `${data.histogram.poor}%` }"
             />
           </div>
-          <div class="flex justify-between text-[10px] text-gray-500 dark:text-gray-400 tabular-nums">
+          <div class="flex justify-between gap-2 text-xs text-muted tabular-nums flex-wrap">
             <span>{{ data.histogram.good }}% good</span>
             <span>{{ data.histogram.needsImprovement }}% needs improvement</span>
             <span>{{ data.histogram.poor }}% poor</span>
@@ -237,28 +228,28 @@ watch(() => props.formFactor, () => {
         </div>
 
         <!-- Threshold info -->
-        <div class="pt-2 border-t border-gray-200/50 dark:border-gray-700/50">
-          <div class="flex items-center justify-between text-[10px] text-gray-400 dark:text-gray-500">
-            <span>
+        <div class="pt-2.5 border-t border-default">
+          <div class="flex items-center justify-between gap-2 text-xs text-muted flex-wrap">
+            <span class="font-mono tabular-nums">
               Good: {{ metricDef.good }}{{ metric === 'cls' ? '' : 'ms' }}
               &middot;
               Poor: {{ metricDef.poor }}{{ metric === 'cls' ? '' : 'ms' }}
             </span>
             <NuxtLink
               :to="`/tools/cwv-history?url=${encodeURIComponent(url)}`"
-              class="text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-0.5"
+              class="text-primary hover:underline inline-flex items-center gap-1"
             >
               25-week history
-              <UIcon name="i-heroicons-arrow-right" class="w-3 h-3" />
+              <UIcon name="i-carbon-arrow-right" class="size-3.5" aria-hidden="true" />
             </NuxtLink>
           </div>
         </div>
       </div>
 
-      <!-- Initial state (before any fetch) -->
+      <!-- Initial state -->
       <div v-else class="py-6 text-center">
-        <UIcon name="i-heroicons-chart-bar" class="w-8 h-8 text-gray-300 dark:text-gray-600 mx-auto mb-2" />
-        <p class="text-sm text-gray-500 dark:text-gray-400">
+        <UIcon name="i-carbon-chart-bar" class="size-7 text-muted mx-auto mb-2" aria-hidden="true" />
+        <p class="text-sm text-muted">
           Enter a URL to see field data
         </p>
       </div>

@@ -16,17 +16,25 @@ export default defineTask<{ indexReady: boolean }>({
   },
   async run(event) {
     const { DB } = (event.context as IndexTaskContext).cloudflare?.env ?? {}
-    if (!DB)
-      return { result: { indexReady: false } }
+    if (!DB) {
+      return {
+        result: { indexReady: false },
+      }
+    }
 
     const { results } = await DB.prepare('PRAGMA index_list("ai_ready_pages")').all<{ name: string }>()
     // Nuxt AI Ready creates the table with unique indexes during initialization.
-    if (!results.length)
-      return { result: { indexReady: false } }
+    if (!results.length) {
+      return {
+        result: { indexReady: false },
+      }
+    }
 
     if (!results.some(index => index.name === pendingRouteIndex)) {
       await DB.prepare(`CREATE INDEX IF NOT EXISTS ${pendingRouteIndex} ON ai_ready_pages(indexed, is_error, route)`).run()
     }
-    return { result: { indexReady: true } }
+    return {
+      result: { indexReady: true },
+    }
   },
 })

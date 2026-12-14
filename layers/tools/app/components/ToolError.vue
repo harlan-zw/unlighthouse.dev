@@ -9,7 +9,7 @@ defineProps<{
     v-if="error"
     color="error"
     variant="subtle"
-    icon="i-heroicons-exclamation-circle"
+    icon="i-carbon-warning"
     class="mx-4 sm:mx-6 my-4"
   >
     <template #title>

@@ -4,6 +4,22 @@ export interface ToolRequestOutcome {
   errorCode: string | null
 }
 
+const ANALYTICS_PROTOCOL_RE = /^https?:\/\//i
+
+/** Redact a URL or host string down to its lowercased hostname for analytics storage. */
+export function redactAnalyticsHost(url: string): string {
+  const trimmed = url.trim()
+  if (ANALYTICS_PROTOCOL_RE.test(trimmed)) {
+    try {
+      return new URL(trimmed).hostname.toLowerCase()
+    }
+    catch {
+      return trimmed.toLowerCase()
+    }
+  }
+  return trimmed.toLowerCase()
+}
+
 type ToolResult<T>
   = | { _tag: 'Ok', value: T }
     | { _tag: 'Err', error: unknown }
