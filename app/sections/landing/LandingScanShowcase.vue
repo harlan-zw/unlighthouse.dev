@@ -4,11 +4,11 @@ const props = defineProps<{
 }>()
 
 const DEMO_URL = 'https://demo.unlighthouse.dev/'
-const TOTAL_ROUTES = 176
-const DURATION_SEC = '18.9s'
-const PERFORMANCE_AVG = 94
-const CHROME_COUNT = 3
-const RIPLH_COUNT = 173
+const TOTAL_ROUTES = 182
+const DURATION_SEC = '32.6s'
+const PERFORMANCE_AVG = 97
+const CHROME_COUNT = 4
+const RIPLH_COUNT = 178
 
 useHead({
   link: [
@@ -76,7 +76,7 @@ onBeforeUnmount(() => {
         <div class="flex flex-wrap items-center gap-5 font-mono text-xs text-[#A3A8B2]">
           <span class="tabular-nums text-[#F2EFE8]">{{ TOTAL_ROUTES }} routes</span>
           <span class="tabular-nums text-[#F2EFE8]">{{ DURATION_SEC }}</span>
-          <span class="tabular-nums text-[#34D399]">Perf {{ PERFORMANCE_AVG }}</span>
+          <span class="tabular-nums text-[#34D399]">Avg {{ PERFORMANCE_AVG }}</span>
           <NuxtLink
             :to="DEMO_URL"
             external

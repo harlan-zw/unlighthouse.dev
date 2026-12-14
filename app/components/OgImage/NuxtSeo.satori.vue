@@ -20,7 +20,7 @@ withDefaults(defineProps<{
       height: '600px',
       padding: '44px 60px',
       boxSizing: 'border-box',
-      backgroundColor: colorMode === 'light' ? '#F2EFE8' : '#07080A',
+      backgroundColor: colorMode === 'light' ? '#F7F6F2' : '#07080A',
       color: colorMode === 'light' ? '#111316' : '#F2EFE8',
       fontFamily: 'Bricolage Grotesque, sans-serif',
     }"

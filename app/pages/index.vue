@@ -468,7 +468,7 @@ async function copyCurrentCommand() {
   padding: 12px 24px;
   border-radius: 999px;
   background: var(--ul-pill-ink-bg, #111316);
-  color: var(--ul-pill-ink-fg, #F2EFE8);
+  color: var(--ul-pill-ink-fg, #F7F6F2);
   border: 1px solid var(--ul-pill-ink-bg, #111316);
   font-size: 14px;
   font-weight: 600;
@@ -580,16 +580,16 @@ async function copyCurrentCommand() {
 }
 
 .ul-runtime-pill--active {
-  background: linear-gradient(180deg, #FAF8F4 0%, #ECE8DF 100%);
+  background-color: #FFFFFF;
   color: #111316;
-  border-color: #FAF8F4;
-  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.55), inset 0 1px 0 #FFFFFF;
+  border-color: #FFFFFF;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.55);
 }
 
 .ul-runtime-pill--active:hover {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F2EFE8 100%);
+  background-color: #F7F6F2;
   color: #111316;
-  border-color: #FFFFFF;
+  border-color: #F7F6F2;
 }
 
 .ul-runtime-pill--active .ul-runtime-pill-icon {
