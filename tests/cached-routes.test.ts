@@ -94,11 +94,15 @@ for (const tool of tools) {
 }
 
 test('versioned last-commit lookups honor file and branch cold and warm', async () => {
-  for (const branch of ['v1', '0.x']) {
+  for (const branch of ['main', '0.x']) {
     for (let repeat = 0; repeat < 2; repeat++) {
       const result = await json(lastCommit, event(`/api/github/last-file-commit?file=guide&branch=${branch}`))
       assert.equal(result.message, `guide.md:${branch}`)
     }
+  }
+  for (let repeat = 0; repeat < 2; repeat++) {
+    const result = await json(lastCommit, event('/api/github/last-file-commit?file=guide&branch=v1'))
+    assert.equal(result.message, 'guide.md:main')
   }
 })
 
