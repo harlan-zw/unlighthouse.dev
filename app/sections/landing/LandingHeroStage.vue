@@ -247,7 +247,11 @@ async function initStage() {
     return
   }
 
-  await startWebGLStage(container, () => disposedBeforeMount)
+  // Scene setup can still throw (shader compile, texture upload); fall back to the splash.
+  await startWebGLStage(container, () => disposedBeforeMount).catch(() => {
+    if (!disposedBeforeMount)
+      activateFallback2D()
+  })
 }
 
 function activateFallback2D() {
@@ -1319,11 +1323,18 @@ onBeforeUnmount(() => {
   z-index: 2;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: blur(10px) brightness(1.08);
+  transform: scale(1.03);
+  transition:
+    opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ul-optical-stage--ready {
   opacity: 1;
+  filter: none;
+  transform: none;
 }
 
 .ul-optical-stage :deep(.ul-stage-canvas) {
@@ -1334,7 +1345,9 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .ul-optical-stage {
-    transition: none;
+    filter: none;
+    transform: none;
+    transition: opacity 0.3s ease;
   }
 }
 </style>

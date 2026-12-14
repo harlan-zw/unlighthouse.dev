@@ -87,8 +87,6 @@
   --ul-backdrop-wall: radial-gradient(58% 68% at 52% 24%, rgba(56, 68, 92, 0.24) 0%, rgba(16, 20, 28, 0.12) 55%, rgba(7, 8, 10, 0) 100%), linear-gradient(180deg, #0D1017 0%, #090B10 68%, #06070A 100%);
   --ul-backdrop-bench: linear-gradient(180deg, #272B33 0%, #181B22 62%, #11141A 90%, #090B0F 100%);
   --ul-backdrop-bench-edge: rgba(255, 255, 255, 0.12);
-  --ul-backdrop-rail: linear-gradient(180deg, #232730 0%, #0D0F14 55%, #06070A 100%);
-  --ul-backdrop-rail-shadow: rgba(0, 0, 0, 0.72);
   --ul-hero-photo-opacity: 0.45;
   --ul-hero-scrim-opacity: 1;
   --ul-fb-shaft-bg: linear-gradient(90deg, rgba(196, 214, 245, 0) 0%, rgba(196, 214, 245, 0.16) 48%, rgba(196, 214, 245, 0) 100%);
