@@ -28,24 +28,24 @@ const fieldSteps = [
       <!-- Lab row -->
       <div class="p-4 sm:p-5">
         <div class="flex items-center gap-2 mb-3">
-          <span class="text-xs font-semibold text-primary">Lab data</span>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-400">Lab data</span>
           <span class="text-xs text-dimmed">Lighthouse</span>
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
           <template v-for="(step, i) in labSteps" :key="step.title">
-            <div class="flex-1 rounded-lg border border-[var(--ui-primary)]/20 bg-[var(--ui-primary)]/5 p-3 sm:p-4 min-w-0">
+            <div class="flex-1 rounded-lg border border-sky-500/25 bg-sky-500/5 p-3 sm:p-4 min-w-0">
               <div class="flex items-center gap-2 mb-1">
-                <UIcon :name="step.icon" class="text-primary shrink-0 size-4" />
-                <span class="font-semibold text-sm sm:text-base truncate">{{ step.title }}</span>
+                <UIcon :name="step.icon" class="text-sky-700 dark:text-sky-400 shrink-0 size-4" />
+                <span class="font-semibold text-sm sm:text-base text-highlighted truncate">{{ step.title }}</span>
               </div>
-              <p class="text-xs text-dimmed hidden sm:block">
+              <p class="text-xs text-muted hidden sm:block">
                 {{ step.desc }}
               </p>
-              <UBadge v-if="step.badge" color="primary" variant="subtle" size="xs" class="mt-1.5">
+              <UBadge v-if="step.badge" color="info" variant="subtle" size="xs" class="mt-1.5">
                 {{ step.badge }}
               </UBadge>
             </div>
-            <UIcon v-if="i < labSteps.length - 1" name="i-heroicons-arrow-right" class="text-primary shrink-0 size-4" />
+            <UIcon v-if="i < labSteps.length - 1" name="i-heroicons-arrow-right" class="text-sky-600 dark:text-sky-400 shrink-0 size-4" />
           </template>
         </div>
       </div>
@@ -55,24 +55,24 @@ const fieldSteps = [
       <!-- Field row -->
       <div class="p-4 sm:p-5">
         <div class="flex items-center gap-2 mb-3">
-          <span class="text-xs font-semibold text-success">Field data</span>
+          <span class="font-mono text-xs font-semibold uppercase tracking-wider text-primary">Field data</span>
           <span class="text-xs text-dimmed">CrUX / PSI</span>
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
           <template v-for="(step, i) in fieldSteps" :key="step.title">
-            <div class="flex-1 rounded-lg border border-success/20 bg-success/5 p-3 sm:p-4 min-w-0">
+            <div class="flex-1 rounded-lg border border-emerald-500/25 bg-emerald-500/5 p-3 sm:p-4 min-w-0">
               <div class="flex items-center gap-2 mb-1">
-                <UIcon :name="step.icon" class="text-success shrink-0 size-4" />
-                <span class="font-semibold text-sm sm:text-base truncate">{{ step.title }}</span>
+                <UIcon :name="step.icon" class="text-primary shrink-0 size-4" />
+                <span class="font-semibold text-sm sm:text-base text-highlighted truncate">{{ step.title }}</span>
               </div>
-              <p class="text-xs text-dimmed hidden sm:block">
+              <p class="text-xs text-muted hidden sm:block">
                 {{ step.desc }}
               </p>
-              <UBadge v-if="step.badge" color="success" variant="subtle" size="xs" class="mt-1.5">
+              <UBadge v-if="step.badge" color="primary" variant="subtle" size="xs" class="mt-1.5">
                 {{ step.badge }}
               </UBadge>
             </div>
-            <UIcon v-if="i < fieldSteps.length - 1" name="i-heroicons-arrow-right" class="text-success shrink-0 size-4" />
+            <UIcon v-if="i < fieldSteps.length - 1" name="i-heroicons-arrow-right" class="text-primary shrink-0 size-4" />
           </template>
         </div>
       </div>

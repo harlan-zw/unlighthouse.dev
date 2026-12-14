@@ -300,7 +300,8 @@ const insights = computed<ToolInsight[]>(() => {
               type="submit"
               size="lg"
               :disabled="!urlInput.trim() || loading"
-              class="bg-cyan-600 hover:bg-cyan-500 text-white font-medium flex-1 sm:flex-none"
+              color="primary"
+              class="flex-1 sm:flex-none"
             >
               <span class="sm:hidden">Find Shifts</span>
               <span class="hidden sm:inline">Find Layout Shifts</span>

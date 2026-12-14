@@ -94,6 +94,12 @@ function onMenuEscape(event: KeyboardEvent, value: string): void {
 const route = useRoute()
 const isHomepage = computed(() => route.path === '/')
 
+function isNavActive(value: string, to: string): boolean {
+  if (value === 'get-started')
+    return /^\/(?:v1\/)?(?:guide|integrations|api-doc)(?:\/|$)/.test(route.path)
+  return route.path === to || route.path.startsWith(`${to}/`)
+}
+
 watch(() => route.fullPath, () => {
   mobileMenuOpen.value = false
   activeMegaMenu.value = ''
@@ -174,6 +180,7 @@ const mobileDocsGroups = computed(() => {
                   :to="item.to"
                   :data-menu-trigger="item.value"
                   class="ul-nav-link"
+                  :class="{ 'ul-nav-link--active': isNavActive(item.value, item.to) }"
                 >
                   <span>{{ item.label }}</span>
                   <UIcon name="i-carbon-chevron-down" class="size-3.5 opacity-60 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
@@ -192,7 +199,7 @@ const mobileDocsGroups = computed(() => {
               v-else
               :to="item.to"
               class="ul-nav-link"
-              :class="{ 'ul-nav-link--active': route.path.startsWith(item.to) }"
+              :class="{ 'ul-nav-link--active': isNavActive(item.value, item.to) }"
             >
               {{ item.label }}
             </NuxtLink>

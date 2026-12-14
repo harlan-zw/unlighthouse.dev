@@ -254,7 +254,7 @@ function getRating(ms: number) {
                 >
                   <div class="flex flex-col items-center gap-2">
                     <div class="size-8 border-2 border-default border-t-blue-500 rounded-full animate-spin" />
-                    <span class="text-xs text-blue-500 font-medium">Waiting for server...</span>
+                    <span class="text-xs text-sky-700 dark:text-sky-400 font-medium">Waiting for server...</span>
                   </div>
                 </div>
 

@@ -228,7 +228,8 @@ const totalResourceSize = computed(() => {
               type="submit"
               size="lg"
               :disabled="!urlInput.trim() || loading"
-              class="bg-blue-600 hover:bg-blue-500 text-white font-medium flex-1 sm:flex-none"
+              color="primary"
+              class="flex-1 sm:flex-none"
             >
               <span class="sm:hidden">Analyze</span>
               <span class="hidden sm:inline">Run Full Analysis</span>
@@ -783,8 +784,8 @@ const totalResourceSize = computed(() => {
               <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                 Your site has hundreds of pages. Scan them all with Unlighthouse CLI:
               </p>
-              <div class="mt-3 p-3 rounded-lg bg-gray-900 dark:bg-black font-mono text-sm text-emerald-400">
-                npx unlighthouse --site {{ result.fetchedUrl.replace(/^https?:\/\//, '').split('/')[0] }}
+              <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
+                npx unlighthouse@beta --site {{ result.fetchedUrl.replace(/^https?:\/\//, '').split('/')[0] }}
               </div>
               <div class="flex gap-2 mt-4">
                 <UButton

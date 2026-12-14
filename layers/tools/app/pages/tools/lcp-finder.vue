@@ -489,7 +489,8 @@ const insights = computed<LcpInsight[]>(() => {
               type="submit"
               size="lg"
               :disabled="!urlInput.trim() || loading"
-              class="bg-emerald-700 hover:bg-emerald-600 text-white font-medium flex-1 sm:flex-none"
+              color="primary"
+              class="flex-1 sm:flex-none"
             >
               <span class="sm:hidden">Find LCP</span>
               <span class="hidden sm:inline">Find LCP Element</span>

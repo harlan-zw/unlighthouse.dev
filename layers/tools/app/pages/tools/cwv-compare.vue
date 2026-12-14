@@ -847,8 +847,8 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                     <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                       Compare performance across all pages on each site with Unlighthouse CLI:
                     </p>
-                    <div class="mt-3 p-3 rounded-lg bg-gray-900 dark:bg-black font-mono text-sm text-emerald-400">
-                      npx unlighthouse --site {{ urls.filter(u => u.trim())[0] || 'example.com' }}
+                    <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
+                      npx unlighthouse@beta --site {{ urls.filter(u => u.trim())[0] || 'example.com' }}
                     </div>
                     <div class="flex gap-2 mt-4">
                       <UButton

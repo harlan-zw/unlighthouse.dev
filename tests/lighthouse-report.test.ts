@@ -356,3 +356,32 @@ test('does not call a future explicit mode or a missing-mode error passed', () =
   assert.deepEqual(result.report.informativeAudits.map(audit => audit.id), ['future'])
   assert.equal(result.report.errorAudits[0]?.errorMessage, 'Audit could not run')
 })
+
+test('accepts embedded raster report screenshots and drops external or SVG URLs', () => {
+  const validDataUrl = 'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA='
+  const valid = parseLighthouseReport(lighthouseReport({
+    fullPageScreenshot: {
+      screenshot: { data: validDataUrl, width: 412, height: 823 },
+    },
+  }))
+  assert.equal(valid._tag, 'Ok')
+  if (valid._tag === 'Ok') {
+    assert.deepEqual(valid.report.screenshot, { data: validDataUrl, width: 412, height: 823 })
+  }
+
+  for (const unsafeUrl of [
+    'https://attacker.example/pixel.png',
+    '//attacker.example/pixel.png',
+    'data:image/svg+xml;base64,PHN2Zy8+',
+    'javascript:alert(1)',
+  ]) {
+    const res = parseLighthouseReport(lighthouseReport({
+      fullPageScreenshot: {
+        screenshot: { data: unsafeUrl, width: 412, height: 823 },
+      },
+    }))
+    assert.equal(res._tag, 'Ok')
+    if (res._tag === 'Ok')
+      assert.equal(res.report.screenshot, null, `expected ${unsafeUrl} to be dropped`)
+  }
+})

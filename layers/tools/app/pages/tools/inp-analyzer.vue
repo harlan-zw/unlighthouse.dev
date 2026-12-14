@@ -287,7 +287,7 @@ const insights = computed<ToolInsight[]>(() => {
 
     <ToolCard icon="i-heroicons-cursor-arrow-rays" title="INP Analysis" color="cyan" max-width="max-w-5xl">
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"
@@ -303,7 +303,8 @@ const insights = computed<ToolInsight[]>(() => {
               type="submit"
               size="lg"
               :disabled="!urlInput.trim() || loading"
-              class="bg-cyan-600 hover:bg-cyan-500 text-white font-medium flex-1 sm:flex-none"
+              color="primary"
+              class="flex-1 sm:flex-none"
             >
               <span class="sm:hidden">Analyze</span>
               <span class="hidden sm:inline">Analyze Interactivity</span>

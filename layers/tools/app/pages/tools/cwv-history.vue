@@ -350,13 +350,13 @@ function formatChartDate(date: string) {
         </UPopover>
       </template>
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-4" @submit.prevent="lookup">
           <UInput
             v-model="urlInput"
             placeholder="Enter domain (e.g., example.com)"
             size="lg"
-            class="flex-1"
+            class="w-full"
             icon="i-heroicons-globe-alt"
             :disabled="loading"
           />
@@ -364,12 +364,12 @@ function formatChartDate(date: string) {
           <div class="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center sm:justify-between">
             <!-- Mode toggle -->
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Scope:</span>
-              <div class="inline-flex rounded-lg border border-gray-200 dark:border-gray-700 p-0.5 bg-gray-100 dark:bg-gray-800">
+              <span class="text-xs text-muted font-medium">Scope:</span>
+              <div class="inline-flex rounded-lg border border-default p-0.5 bg-muted">
                 <button
                   type="button"
                   class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                  :class="[mode === 'origin' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300']"
+                  :class="[mode === 'origin' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'origin'"
                 >
@@ -378,7 +378,7 @@ function formatChartDate(date: string) {
                 <button
                   type="button"
                   class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                  :class="[mode === 'url' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300']"
+                  :class="[mode === 'url' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'url'"
                 >
@@ -398,7 +398,8 @@ function formatChartDate(date: string) {
               size="lg"
               :disabled="!urlInput.trim() || loading"
               :loading="loading"
-              class="w-full sm:w-auto bg-sky-700 hover:bg-sky-600 text-white font-medium"
+              color="primary"
+              class="w-full sm:w-auto"
             >
               Look Up History
             </UButton>
@@ -446,8 +447,8 @@ function formatChartDate(date: string) {
             <p class="text-xs font-medium text-gray-700 dark:text-gray-300">
               Get LAB data instead:
             </p>
-            <div class="p-3 rounded-lg bg-gray-900 dark:bg-black font-mono text-xs text-emerald-400">
-              npx unlighthouse --site {{ urlInput || 'example.com' }}
+            <div class="p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-xs text-emerald-400">
+              npx unlighthouse@beta --site {{ urlInput || 'example.com' }}
             </div>
             <div class="flex gap-2 justify-center">
               <UButton
@@ -566,7 +567,7 @@ function formatChartDate(date: string) {
             </div>
           </div>
 
-          <div class="relative bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 sm:p-4 border border-gray-200 dark:border-gray-700">
+          <div class="relative bg-default rounded-xl p-3 sm:p-4 border border-default">
             <!-- Y-axis labels -->
             <div class="absolute left-1 sm:left-2 top-3 sm:top-4 bottom-10 sm:bottom-12 flex flex-col justify-between text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 font-mono">
               <span>{{ selectedMetric === 'cls' ? chartData.maxValue.toFixed(2) : Math.round(chartData.maxValue) }}</span>
@@ -703,8 +704,8 @@ function formatChartDate(date: string) {
               <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                 CrUX shows real users. Lighthouse shows controlled lab tests. Use both for the complete picture.
               </p>
-              <div class="mt-3 p-3 rounded-lg bg-gray-900 dark:bg-black font-mono text-sm text-emerald-400">
-                npx unlighthouse --site {{ result.url.replace(/^https?:\/\//, '').split('/')[0] }}
+              <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
+                npx unlighthouse@beta --site {{ result.url.replace(/^https?:\/\//, '').split('/')[0] }}
               </div>
               <div class="flex gap-2 mt-4">
                 <UButton

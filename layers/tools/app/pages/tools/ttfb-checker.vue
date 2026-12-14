@@ -215,7 +215,8 @@ function formatChartDate(date: string) {
               size="lg"
               :disabled="!urlInput.trim() || loading"
               :loading="loading"
-              class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white font-medium"
+              color="primary"
+              class="w-full sm:w-auto"
             >
               Check TTFB
             </UButton>
@@ -480,8 +481,8 @@ function formatChartDate(date: string) {
               <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                 Your site has hundreds of pages. Scan them all with Unlighthouse CLI:
               </p>
-              <div class="mt-3 p-3 rounded-lg bg-gray-900 dark:bg-black font-mono text-sm text-emerald-400">
-                npx unlighthouse --site {{ urlInput || 'example.com' }}
+              <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
+                npx unlighthouse@beta --site {{ urlInput || 'example.com' }}
               </div>
               <div class="flex gap-2 mt-4">
                 <UButton

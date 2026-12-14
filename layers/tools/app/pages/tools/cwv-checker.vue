@@ -176,7 +176,7 @@ const cwvMetrics = computed(() => {
 
     <ToolCard icon="i-heroicons-check-badge" title="Core Web Vitals Assessment" color="emerald">
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"
@@ -432,8 +432,8 @@ const cwvMetrics = computed(() => {
               <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                 Your site has hundreds of pages. Scan them all with Unlighthouse CLI:
               </p>
-              <div class="mt-3 p-3 rounded-lg bg-gray-900 dark:bg-black font-mono text-sm text-emerald-400">
-                npx unlighthouse --site {{ result.fetchedUrl.replace(/^https?:\/\//, '').split('/')[0] }}
+              <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
+                npx unlighthouse@beta --site {{ result.fetchedUrl.replace(/^https?:\/\//, '').split('/')[0] }}
               </div>
               <div class="flex gap-2 mt-4">
                 <UButton
