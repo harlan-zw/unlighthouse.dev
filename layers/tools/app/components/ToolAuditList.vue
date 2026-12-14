@@ -45,27 +45,27 @@ function getSavings(audit: LighthouseAudit): string | null {
 
 function getAuditColor(audit: LighthouseAudit): string {
   if (audit.scoreDisplayMode === 'error' || audit.errorMessage)
-    return 'bg-red-500'
+    return 'bg-rose-500'
   if (audit.scoreDisplayMode && !['numeric', 'binary', 'metricSavings'].includes(audit.scoreDisplayMode))
-    return 'bg-gray-400'
+    return 'bg-zinc-400'
   return getScoreBgClass(audit.score)
 }
 
 function getScoreIcon(audit: LighthouseAudit): string {
   if (audit.scoreDisplayMode === 'error' || audit.errorMessage)
-    return 'i-heroicons-exclamation-triangle'
+    return 'i-carbon-warning'
   if (audit.scoreDisplayMode && !['numeric', 'binary', 'metricSavings'].includes(audit.scoreDisplayMode))
-    return 'i-heroicons-information-circle'
+    return 'i-carbon-information'
   const rating = getScoreRating(audit.score)
   switch (rating) {
     case 'pass':
-      return 'i-heroicons-check-circle'
+      return 'i-carbon-checkmark'
     case 'average':
-      return 'i-heroicons-exclamation-circle'
+      return 'i-carbon-warning'
     case 'fail':
-      return 'i-heroicons-x-circle'
+      return 'i-carbon-close'
     default:
-      return 'i-heroicons-information-circle'
+      return 'i-carbon-information'
   }
 }
 </script>
@@ -106,7 +106,7 @@ function getScoreIcon(audit: LighthouseAudit): string {
             >
               <UIcon
                 :name="getScoreIcon(audit)"
-                class="w-4 h-4 text-white"
+                class="w-3.5 h-3.5 text-[#07080A]"
               />
             </div>
 
@@ -127,8 +127,8 @@ function getScoreIcon(audit: LighthouseAudit): string {
 
             <!-- Expand icon -->
             <UIcon
-              name="i-heroicons-chevron-down"
-              class="w-4 h-4 text-dimmed transition-transform shrink-0"
+              name="i-carbon-chevron-down"
+              class="w-4 h-4 text-muted transition-transform shrink-0"
               :class="{ 'rotate-180': expanded.has(audit.id) }"
             />
           </div>
@@ -216,7 +216,7 @@ function getScoreIcon(audit: LighthouseAudit): string {
                 :key="idx"
                 class="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-400"
               >
-                <UIcon name="i-heroicons-exclamation-triangle" class="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <UIcon name="i-carbon-warning" class="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>{{ warning }}</span>
               </div>
             </div>
@@ -227,17 +227,17 @@ function getScoreIcon(audit: LighthouseAudit): string {
 
     <!-- Empty state -->
     <div v-else class="p-6 text-center">
-      <UIcon name="i-heroicons-check-circle" class="w-8 h-8 text-emerald-500 mx-auto mb-2" />
+      <UIcon name="i-carbon-checkmark-outline" class="w-7 h-7 text-emerald-700 dark:text-emerald-400 mx-auto mb-2" />
       <p class="text-sm text-muted">
         {{ emptyMessage || 'No items to display' }}
       </p>
     </div>
 
     <!-- Show more -->
-    <div v-if="audits.length > 5" class="px-4 py-2 border-t border-default bg-default">
+    <div v-if="audits.length > 5" class="px-4 py-1 border-t border-default bg-default">
       <button
         type="button"
-        class="text-xs text-primary hover:underline"
+        class="inline-flex items-center min-h-11 sm:min-h-8 text-xs font-medium text-primary hover:underline cursor-pointer"
         @click="showAll = !showAll"
       >
         {{ showAll ? 'Show less' : `Show all ${audits.length} items` }}

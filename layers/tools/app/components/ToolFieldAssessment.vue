@@ -24,7 +24,7 @@ const state = computed(() => assessment._tag === 'Passed'
     <p class="text-sm text-muted">
       Good Core Web Vitals metrics: {{ assessment.goodMetricCount }} of {{ assessment.measuredMetricCount }} measured.
     </p>
-    <p v-if="assessment.missingMetrics.length" class="text-xs text-dimmed">
+    <p v-if="assessment.missingMetrics.length" class="text-xs text-muted">
       Missing field measurements: {{ assessment.missingMetrics.map(metric => metric.toUpperCase()).join(', ') }}.
     </p>
     <ToolFieldSource v-if="source" :source="source" />

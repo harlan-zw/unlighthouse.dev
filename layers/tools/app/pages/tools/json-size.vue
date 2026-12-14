@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-code-bracket-square',
+    icon: 'i-carbon-json',
     ariaLabel: 'JSON Size Analyzer & Calculator',
   },
 })
@@ -243,13 +243,13 @@ function loadSample() {
 
 const keyBarColors = [
   'bg-emerald-500',
-  'bg-cyan-500',
-  'bg-blue-500',
   'bg-sky-500',
-  'bg-rose-500',
-  'bg-pink-500',
   'bg-amber-500',
-  'bg-green-500',
+  'bg-rose-500',
+  'bg-emerald-600',
+  'bg-sky-600',
+  'bg-amber-600',
+  'bg-rose-600',
 ]
 </script>
 
@@ -257,13 +257,13 @@ const keyBarColors = [
   <div class="min-h-screen">
     <ToolPageHero title="JSON Size Analyzer &" accent="Calculator" description="Measure raw and minified JSON bytes, rough gzip and brotli estimates, and per-key weight in your browser." color="emerald" />
 
-    <ToolCard icon="i-heroicons-code-bracket-square" title="JSON Size Analysis" color="emerald" max-width="max-w-5xl">
+    <ToolCard icon="i-carbon-json" title="JSON Size Analysis" color="emerald" max-width="max-w-5xl">
       <div class="flex items-center justify-end gap-2 px-4 sm:px-6 py-2">
         <span v-if="charCount > 0" class="px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full">
           {{ charCount.toLocaleString() }} chars
         </span>
         <UButton v-if="inputText" variant="ghost" color="neutral" size="xs" @click="clearInput">
-          <UIcon name="i-heroicons-x-mark" class="w-4 h-4" />
+          <UIcon name="i-carbon-close" class="w-4 h-4" />
           <span class="hidden sm:inline">Clear</span>
         </UButton>
       </div>
@@ -271,16 +271,16 @@ const keyBarColors = [
       <!-- Input Area -->
       <div class="p-4 sm:p-6">
         <div class="relative">
-          <UTextarea
+          <textarea
             v-model="inputText"
             placeholder="Paste your JSON here..."
-            :rows="8"
+            rows="8"
             spellcheck="false"
-            :ui="{ root: 'w-full', base: 'font-mono text-sm resize-y' }"
+            class="w-full rounded-lg border border-default bg-default px-3 py-2.5 font-mono text-sm text-highlighted placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary resize-y"
           />
           <div v-if="!inputText" class="absolute bottom-4 left-4">
             <UButton variant="soft" size="sm" color="neutral" @click="loadSample">
-              <UIcon name="i-heroicons-beaker" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-chemistry" class="w-4 h-4 mr-1" />
               Load Sample
             </UButton>
           </div>
@@ -292,7 +292,7 @@ const keyBarColors = [
         v-if="error && !analysis"
         color="error"
         variant="subtle"
-        icon="i-heroicons-exclamation-circle"
+        icon="i-carbon-warning"
         class="mx-4 sm:mx-6 mb-4"
       >
         <template #title>
@@ -310,7 +310,7 @@ const keyBarColors = [
           :transition="{ duration: 0.3 }"
         >
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-primary" />
+            <UIcon name="i-carbon-chart-bar" class="w-4 h-4 text-primary" />
             Size Summary
           </h2>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -394,7 +394,7 @@ const keyBarColors = [
         <!-- Duplicate key bytes -->
         <div v-if="analysis.duplicateKeyBytes > 0" class="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
           <div class="flex items-center gap-2">
-            <UIcon name="i-heroicons-exclamation-triangle" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            <UIcon name="i-carbon-warning-alt" class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <p class="text-sm text-amber-800 dark:text-amber-300">
               <strong>{{ formatBytes(analysis.duplicateKeyBytes) }}</strong> wasted on duplicate key names across repeated objects
             </p>
@@ -410,7 +410,7 @@ const keyBarColors = [
           :transition="{ duration: 0.3, delay: 0.2 }"
         >
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-primary" />
+            <UIcon name="i-carbon-chart-pie" class="w-4 h-4 text-primary" />
             Size by Key
           </h2>
 
@@ -469,11 +469,11 @@ const keyBarColors = [
         >
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-semibold text-highlighted flex items-center gap-2">
-              <UIcon name="i-heroicons-code-bracket" class="w-4 h-4 text-primary" />
+              <UIcon name="i-carbon-code" class="w-4 h-4 text-primary" />
               Minified Output
             </h2>
             <UButton variant="soft" size="xs" color="primary" @click="copyMinified">
-              <UIcon :name="copied ? 'i-heroicons-check' : 'i-heroicons-clipboard-document'" class="w-3.5 h-3.5 mr-1" />
+              <UIcon :name="copied ? 'i-carbon-checkmark' : 'i-carbon-copy'" class="w-3.5 h-3.5 mr-1" />
               {{ copied ? 'Copied' : 'Copy' }}
             </UButton>
           </div>
@@ -509,7 +509,7 @@ const keyBarColors = [
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-6xl mx-auto">
         <ToolFeedback tool-id="json-size" :ready="!!analysis" :context="{ hasAnalysis: !!analysis }" />
-        <ToolFaq :faqs="faqs" color="cyan" />
+        <ToolFaq :faqs="faqs" color="emerald" />
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
@@ -517,13 +517,13 @@ const keyBarColors = [
             Explore more performance tools
           </p>
           <div class="flex flex-wrap justify-center gap-3">
-            <UButton to="/tools/har-viewer" variant="outline" size="sm" icon="i-heroicons-document-magnifying-glass">
+            <UButton to="/tools/har-viewer" variant="outline" size="sm" icon="i-carbon-search">
               HAR Viewer
             </UButton>
-            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-heroicons-chart-bar">
+            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-carbon-chart-bar">
               PageSpeed Insights
             </UButton>
-            <UButton to="/tools/lighthouse-report-viewer" variant="outline" size="sm" icon="i-heroicons-document-chart-bar">
+            <UButton to="/tools/lighthouse-report-viewer" variant="outline" size="sm" icon="i-carbon-document-view">
               Lighthouse Viewer
             </UButton>
           </div>

@@ -23,7 +23,7 @@ const { elapsedLabel } = useToolElapsed(() => props.startedAt)
       :class="[toolLoadingPillClasses(color).bg, toolLoadingPillClasses(color).border]"
     >
       <UIcon
-        name="i-heroicons-arrow-path"
+        name="i-carbon-renew"
         class="size-4 shrink-0 animate-spin motion-reduce:animate-none"
         :class="toolLoadingPillClasses(color).icon"
       />

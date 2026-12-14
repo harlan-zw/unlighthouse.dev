@@ -5,7 +5,7 @@ import { useToolLighthouseCalculator } from '../../composables/useToolLighthouse
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-calculator',
+    icon: 'i-carbon-calculator',
     ariaLabel: 'Lighthouse Performance Score Calculator',
   },
 })
@@ -21,7 +21,7 @@ const faqs = [
   },
   {
     question: 'What is a good Lighthouse performance score?',
-    answer: 'A Lighthouse Performance score of 90 to 100 is good (green), 50 to 89 needs improvement (orange), and 0 to 49 is poor (red). Aim for 90 or higher rather than chasing 100, where normal test variance makes small gains hard to hold.',
+    answer: 'A Lighthouse Performance score of 90 to 100 is good (emerald), 50 to 89 needs improvement (amber), and 0 to 49 is poor (rose). Aim for 90+ rather than chasing 100, since normal lab variance makes the last few points noisy.',
   },
   {
     question: 'Which metrics have the biggest impact on Lighthouse score?',
@@ -29,7 +29,7 @@ const faqs = [
   },
   {
     question: 'Why is my PageSpeed Insights score different from Chrome DevTools?',
-    answer: 'PageSpeed Insights tests from Google\'s servers with a simulated mobile device, while Chrome DevTools uses your local machine and network. PSI also shows field data from real Chrome users (CrUX) which reflects actual user experience and may differ significantly from lab results.',
+    answer: 'PageSpeed Insights (PSI) tests from Google\'s servers with a simulated mobile device, while Chrome DevTools uses your local machine and network. PSI also shows field data from real Chrome users (CrUX), which reflects actual visitor experience and can differ from lab results.',
   },
 ]
 
@@ -169,7 +169,7 @@ function fetchFromUrl() {
           <!-- URL test -->
           <div class="p-4 sm:p-6 bg-elevated rounded-xl sm:rounded-2xl border border-default shadow-xs">
             <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-              <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-primary" />
+              <UIcon name="i-carbon-globe" class="w-4 h-4 text-primary" />
               Import from PageSpeed Insights
             </h2>
             <form class="flex flex-col sm:flex-row gap-3" @submit.prevent="fetchFromUrl">
@@ -178,7 +178,7 @@ function fetchFromUrl() {
                 placeholder="Enter URL to fetch real metrics..."
                 size="lg"
                 class="flex-1"
-                icon="i-heroicons-link"
+                icon="i-carbon-link"
                 :disabled="fetchLoading"
               />
               <UButton
@@ -204,9 +204,9 @@ function fetchFromUrl() {
               enter-to-class="opacity-100 translate-y-0"
             >
               <p v-if="testedUrl && !fetchLoading" class="mt-2 flex items-center gap-1.5 text-xs text-muted pl-1">
-                <UIcon name="i-heroicons-check-circle-solid" class="w-3.5 h-3.5 text-green-500 shrink-0" />
+                <UIcon name="i-carbon-checkmark-filled" class="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 Loaded from <span class="font-medium text-default truncate">{{ testedUrl }}</span>.
-                <span class="text-dimmed">Adjust sliders to explore what-if scenarios.</span>
+                <span class="text-muted">Adjust sliders to explore scenarios.</span>
               </p>
             </Transition>
           </div>
@@ -215,33 +215,12 @@ function fetchFromUrl() {
             <!-- Device toggle header -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-3 border-b border-default">
               <div class="flex items-center gap-2">
-                <UIcon name="i-heroicons-device-phone-mobile" class="w-4 h-4 text-primary" />
+                <UIcon name="i-carbon-mobile" class="w-4 h-4 text-primary" />
                 <span class="text-sm font-semibold text-highlighted">Lighthouse v13 Scoring</span>
               </div>
               <div class="flex items-center gap-2">
-                <div class="inline-flex rounded-md border border-default overflow-hidden">
-                  <UButton
-                    :color="device === 'mobile' ? 'primary' : 'neutral'"
-                    :variant="device === 'mobile' ? 'solid' : 'ghost'"
-                    size="xs"
-                    :ui="{ base: 'rounded-none' }"
-                    @click="device = 'mobile'"
-                  >
-                    <UIcon name="i-heroicons-device-phone-mobile" class="w-3.5 h-3.5 mr-1" />
-                    Mobile
-                  </UButton>
-                  <UButton
-                    :color="device === 'desktop' ? 'primary' : 'neutral'"
-                    :variant="device === 'desktop' ? 'solid' : 'ghost'"
-                    size="xs"
-                    :ui="{ base: 'rounded-none' }"
-                    @click="device = 'desktop'"
-                  >
-                    <UIcon name="i-heroicons-computer-desktop" class="w-3.5 h-3.5 mr-1" />
-                    Desktop
-                  </UButton>
-                </div>
-                <UButton variant="ghost" color="neutral" size="xs" @click="reset()">
+                <ToolDeviceToggle v-model="device" show-labels />
+                <UButton variant="ghost" color="neutral" size="sm" @click="reset()">
                   Reset
                 </UButton>
               </div>

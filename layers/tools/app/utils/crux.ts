@@ -1,4 +1,4 @@
-// CWV thresholds from web.dev
+// Core Web Vitals thresholds from web.dev
 export const metricDefinitions = {
   lcp: {
     name: 'Largest Contentful Paint',
@@ -92,6 +92,16 @@ export function getMetricRating(metric: MetricKey, value: number): CruxRating {
   return 'poor'
 }
 
+export function formatCruxRatingLabel(rating: string | undefined): string {
+  if (rating === 'good')
+    return 'Good'
+  if (rating === 'needs-improvement')
+    return 'Needs improvement'
+  if (rating === 'poor')
+    return 'Poor'
+  return 'Unknown'
+}
+
 export function formatCruxMetricValue(metric: MetricKey, value: number | undefined): string {
   if (value === undefined || value === null)
     return '-'
@@ -105,11 +115,11 @@ export function formatCruxMetricValue(metric: MetricKey, value: number | undefin
 export function getCruxRatingColor(rating: CruxRating): string {
   switch (rating) {
     case 'good':
-      return 'text-green-500'
+      return 'text-emerald-700 dark:text-emerald-400'
     case 'needs-improvement':
-      return 'text-amber-500'
+      return 'text-amber-700 dark:text-amber-400'
     case 'poor':
-      return 'text-red-500'
+      return 'text-rose-700 dark:text-rose-400'
     default:
       return 'text-muted'
   }
@@ -118,26 +128,26 @@ export function getCruxRatingColor(rating: CruxRating): string {
 export function getCruxRatingBgColor(rating: CruxRating): string {
   switch (rating) {
     case 'good':
-      return 'bg-green-500'
+      return 'bg-emerald-500'
     case 'needs-improvement':
       return 'bg-amber-500'
     case 'poor':
-      return 'bg-red-500'
+      return 'bg-rose-500'
     default:
-      return 'bg-gray-500'
+      return 'bg-zinc-500'
   }
 }
 
 export function getCruxRatingIcon(rating: CruxRating): string {
   switch (rating) {
     case 'good':
-      return 'i-heroicons-check-circle'
+      return 'i-carbon-checkmark-outline'
     case 'needs-improvement':
-      return 'i-heroicons-exclamation-triangle'
+      return 'i-carbon-warning'
     case 'poor':
-      return 'i-heroicons-x-circle'
+      return 'i-carbon-close-outline'
     default:
-      return 'i-heroicons-question-mark-circle'
+      return 'i-carbon-help'
   }
 }
 
@@ -153,84 +163,84 @@ export const ratingColors = {
     bg: 'bg-muted/60',
     border: 'border-default',
     text: 'text-muted',
-    badge: 'bg-gray-400',
+    badge: 'bg-zinc-400',
   },
   'good': {
-    bg: 'bg-green-50 dark:bg-green-900/20',
-    border: 'border-green-200 dark:border-green-800',
-    text: 'text-green-600 dark:text-green-400',
-    badge: 'bg-green-500',
+    bg: 'bg-emerald-500/8',
+    border: 'border-emerald-500/30',
+    text: 'text-emerald-700 dark:text-emerald-400',
+    badge: 'bg-emerald-500',
   },
   'needs-improvement': {
-    bg: 'bg-orange-50 dark:bg-orange-900/20',
-    border: 'border-orange-200 dark:border-orange-800',
-    text: 'text-orange-600 dark:text-orange-400',
-    badge: 'bg-orange-500',
+    bg: 'bg-amber-500/8',
+    border: 'border-amber-500/30',
+    text: 'text-amber-700 dark:text-amber-400',
+    badge: 'bg-amber-500',
   },
   'poor': {
-    bg: 'bg-red-50 dark:bg-red-900/20',
-    border: 'border-red-200 dark:border-red-800',
-    text: 'text-red-600 dark:text-red-400',
-    badge: 'bg-red-500',
+    bg: 'bg-rose-500/8',
+    border: 'border-rose-500/30',
+    text: 'text-rose-700 dark:text-rose-400',
+    badge: 'bg-rose-500',
   },
 } as const
 
 export function getRatingIcon(rating: string) {
   if (rating === 'good')
-    return 'i-heroicons-check-circle-solid'
+    return 'i-carbon-checkmark-filled'
   if (rating === 'needs-improvement')
-    return 'i-heroicons-exclamation-circle-solid'
+    return 'i-carbon-warning-filled'
   if (rating === 'unknown')
-    return 'i-heroicons-question-mark-circle'
-  return 'i-heroicons-x-circle-solid'
+    return 'i-carbon-help'
+  return 'i-carbon-close-filled'
 }
 
 export function getScoreColor(score: number | null) {
   if (score === null)
-    return 'text-dimmed'
+    return 'text-muted'
   if (score >= 90)
-    return 'text-green-500'
+    return 'text-emerald-700 dark:text-emerald-400'
   if (score >= 50)
-    return 'text-orange-500'
-  return 'text-red-500'
+    return 'text-amber-700 dark:text-amber-400'
+  return 'text-rose-700 dark:text-rose-400'
 }
 
 export function getScoreBg(score: number | null) {
   if (score === null)
     return 'bg-accented'
   if (score >= 90)
-    return 'bg-green-500'
+    return 'bg-emerald-500'
   if (score >= 50)
-    return 'bg-orange-500'
-  return 'bg-red-500'
+    return 'bg-amber-500'
+  return 'bg-rose-500'
 }
 
 export function getScoreRing(score: number | null) {
   if (score === null)
-    return 'ring-gray-200 dark:ring-gray-700'
+    return 'ring-zinc-300 dark:ring-zinc-700'
   if (score >= 90)
-    return 'ring-green-500/30'
+    return 'ring-emerald-500/30'
   if (score >= 50)
-    return 'ring-orange-500/30'
-  return 'ring-red-500/30'
+    return 'ring-amber-500/30'
+  return 'ring-rose-500/30'
 }
 
 export function getRatingColor(rating: string | undefined) {
   if (!rating)
-    return 'text-dimmed'
+    return 'text-muted'
   if (rating === 'good')
-    return 'text-green-500'
+    return 'text-emerald-700 dark:text-emerald-400'
   if (rating === 'needs-improvement')
-    return 'text-orange-500'
-  return 'text-red-500'
+    return 'text-amber-700 dark:text-amber-400'
+  return 'text-rose-700 dark:text-rose-400'
 }
 
 export function getRatingDot(rating: string | undefined) {
   if (!rating)
-    return 'bg-gray-400'
+    return 'bg-zinc-400'
   if (rating === 'good')
-    return 'bg-green-500'
+    return 'bg-emerald-500'
   if (rating === 'needs-improvement')
-    return 'bg-orange-500'
-  return 'bg-red-500'
+    return 'bg-amber-500'
+  return 'bg-rose-500'
 }

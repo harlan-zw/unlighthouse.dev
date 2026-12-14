@@ -5,7 +5,7 @@ import { metricDefinitions } from '../../utils/crux'
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-clock',
+    icon: 'i-carbon-time',
     ariaLabel: 'TTFB Test & Checker',
   },
 })
@@ -169,7 +169,7 @@ function formatChartDate(date: string) {
       color="sky"
     />
 
-    <ToolCard icon="i-heroicons-clock" title="Time to First Byte" color="sky">
+    <ToolCard icon="i-carbon-time" title="Time to First Byte" color="sky">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-4" @submit.prevent="lookup">
@@ -178,7 +178,7 @@ function formatChartDate(date: string) {
             placeholder="Enter domain (e.g., example.com)"
             size="lg"
             class="flex-1"
-            icon="i-heroicons-globe-alt"
+            icon="i-carbon-globe"
             :disabled="loading"
           />
 
@@ -189,8 +189,8 @@ function formatChartDate(date: string) {
               <div class="inline-flex rounded-lg border border-default p-0.5 bg-muted">
                 <button
                   type="button"
-                  class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                  :class="[mode === 'origin' ? 'bg-elevated text-highlighted shadow-sm' : 'text-muted hover:text-highlighted']"
+                  class="min-h-11 sm:min-h-8 px-3 rounded-md text-xs font-medium transition-colors cursor-pointer"
+                  :class="[mode === 'origin' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'origin'"
                 >
@@ -198,8 +198,8 @@ function formatChartDate(date: string) {
                 </button>
                 <button
                   type="button"
-                  class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                  :class="[mode === 'url' ? 'bg-elevated text-highlighted shadow-sm' : 'text-muted hover:text-highlighted']"
+                  class="min-h-11 sm:min-h-8 px-3 rounded-md text-xs font-medium transition-colors cursor-pointer"
+                  :class="[mode === 'url' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'url'"
                 >
@@ -232,9 +232,7 @@ function formatChartDate(date: string) {
       <!-- No Data State -->
       <div v-if="result && !result.hasFieldData && !result.lab" class="p-6 sm:p-8">
         <div class="text-center max-w-md mx-auto">
-          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-            <UIcon name="i-heroicons-exclamation-triangle" class="w-8 h-8 text-amber-500" />
-          </div>
+          <UIcon name="i-carbon-warning-alt" class="w-8 h-8 text-amber-700 dark:text-amber-400 mx-auto mb-3" aria-hidden="true" />
           <h3 class="text-lg font-semibold text-highlighted mb-2">
             No TTFB Data Available
           </h3>
@@ -247,7 +245,7 @@ function formatChartDate(date: string) {
               variant="outline"
               size="sm"
             >
-              Try CWV Checker
+              Try Core Web Vitals Checker
             </UButton>
           </div>
         </div>
@@ -269,7 +267,7 @@ function formatChartDate(date: string) {
               : 'bg-muted/60 border-default'"
           >
             <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-heroicons-users" class="w-4 h-4 text-blue-500" />
+              <UIcon name="i-carbon-group" class="w-4 h-4 text-blue-500" />
               <span class="text-xs font-semibold text-muted">Field data (CrUX)</span>
             </div>
 
@@ -311,7 +309,7 @@ function formatChartDate(date: string) {
             class="p-5 rounded-xl border-2 bg-sky-500/10 border-sky-500/25"
           >
             <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-heroicons-beaker" class="w-4 h-4 text-sky-500" />
+              <UIcon name="i-carbon-chemistry" class="w-4 h-4 text-sky-500" />
               <span class="text-xs font-semibold text-muted">Lab data (Lighthouse)</span>
             </div>
 
@@ -349,7 +347,7 @@ function formatChartDate(date: string) {
         <!-- Comparison Insight -->
         <div v-if="result.field && result.lab" class="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
           <div class="flex items-start gap-3">
-            <UIcon name="i-heroicons-light-bulb" class="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
+            <UIcon name="i-carbon-idea" class="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
             <div>
               <p class="text-sm font-medium text-highlighted">
                 Field vs Lab Comparison
@@ -360,7 +358,7 @@ function formatChartDate(date: string) {
                   Real users experience slower response times, likely due to geographic distance, network conditions, or server load.
                 </template>
                 <template v-else-if="result.lab.ttfb.value > result.field.ttfb.p75 * 1.2">
-                  Lab TTFB is higher than field data. This is unusual. Your lab test location may be further from your servers than most users.
+                  Lab TTFB is higher than field data. Your lab test location may be further from your servers than most visitors.
                 </template>
                 <template v-else>
                   Field and lab TTFB are similar, indicating consistent server performance across different conditions.
@@ -373,7 +371,7 @@ function formatChartDate(date: string) {
         <!-- TTFB Trend Chart -->
         <div v-if="chartData">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-chart-bar" class="w-5 h-5 text-sky-500" />
+            <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-sky-500" />
             <h3 class="text-lg font-semibold text-highlighted">
               {{ result.history!.length }}-Week TTFB Trend
             </h3>
@@ -470,10 +468,8 @@ function formatChartDate(date: string) {
 
         <!-- Upsell -->
         <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
-          <div class="flex items-start gap-4">
-            <div class="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-              <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-primary" />
-            </div>
+          <div class="flex items-start gap-3">
+            <UIcon name="i-carbon-search" class="w-5 h-5 text-muted shrink-0 mt-0.5" aria-hidden="true" />
             <div class="flex-1">
               <h3 class="font-semibold text-highlighted">
                 This tests ONE page
@@ -508,7 +504,7 @@ function formatChartDate(date: string) {
         <ToolFeedback tool-id="ttfb-checker" :ready="!!result" :context="{ url: urlInput, mode, formFactor }" />
       </div>
 
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-clock" message="Enter a domain to check TTFB" />
+      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-time" message="Enter a domain to check TTFB" />
     </ToolCard>
 
     <!-- FAQ Section -->
@@ -528,15 +524,15 @@ function formatChartDate(date: string) {
           </p>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-photo" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-image" class="w-4 h-4 mr-1" />
               LCP Guide
             </UButton>
             <UButton to="/learn-lighthouse/core-web-vitals" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               Core Web Vitals
             </UButton>
             <UButton to="/glossary/ttfb" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-book-open" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               TTFB Glossary
             </UButton>
           </div>

@@ -16,7 +16,7 @@ import {
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-chart-bar',
+    icon: 'i-carbon-chart-bar',
     ariaLabel: 'Core Web Vitals History',
   },
 })
@@ -319,7 +319,7 @@ function formatChartDate(date: string) {
       color="sky"
     />
 
-    <ToolCard icon="i-heroicons-chart-bar" title="CrUX Historical Data" color="sky">
+    <ToolCard icon="i-carbon-chart-bar" title="CrUX Historical Data" color="sky">
       <template #header-extra>
         <UPopover>
           <button
@@ -327,7 +327,7 @@ function formatChartDate(date: string) {
             class="inline-flex items-center justify-center min-w-11 min-h-11 -my-3 rounded-full text-muted hover:text-highlighted hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             aria-label="About Chrome UX Report field data"
           >
-            <UIcon name="i-heroicons-question-mark-circle" class="w-4 h-4" />
+            <UIcon name="i-carbon-help" class="w-4 h-4" />
           </button>
           <template #content>
             <div class="p-4 max-w-xs space-y-2.5 text-xs text-muted">
@@ -357,7 +357,7 @@ function formatChartDate(date: string) {
             placeholder="Enter domain (e.g., example.com)"
             size="lg"
             class="w-full"
-            icon="i-heroicons-globe-alt"
+            icon="i-carbon-globe"
             :disabled="loading"
           />
 
@@ -368,7 +368,7 @@ function formatChartDate(date: string) {
               <div class="inline-flex rounded-lg border border-default p-0.5 bg-muted">
                 <button
                   type="button"
-                  class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
+                  class="min-h-11 sm:min-h-8 px-3 rounded-md text-xs font-medium transition-colors cursor-pointer"
                   :class="[mode === 'origin' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'origin'"
@@ -377,7 +377,7 @@ function formatChartDate(date: string) {
                 </button>
                 <button
                   type="button"
-                  class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
+                  class="min-h-11 sm:min-h-8 px-3 rounded-md text-xs font-medium transition-colors cursor-pointer"
                   :class="[mode === 'url' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'url'"
@@ -415,9 +415,7 @@ function formatChartDate(date: string) {
       <!-- No Data State -->
       <div v-if="result && !result.hasData" class="p-6 sm:p-8">
         <div class="text-center max-w-md mx-auto">
-          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-            <UIcon name="i-heroicons-exclamation-triangle" class="w-8 h-8 text-amber-500" />
-          </div>
+          <UIcon name="i-carbon-warning-alt" class="w-8 h-8 text-amber-700 dark:text-amber-400 mx-auto mb-3" aria-hidden="true" />
           <h2 class="text-lg font-semibold text-highlighted mb-2">
             No CrUX Data Available
           </h2>
@@ -430,15 +428,15 @@ function formatChartDate(date: string) {
             </p>
             <ul class="text-xs text-muted space-y-1">
               <li class="flex items-start gap-2">
-                <UIcon name="i-heroicons-minus" class="w-3 h-3 mt-0.5 shrink-0" />
+                <UIcon name="i-carbon-subtract" class="w-3 h-3 mt-0.5 shrink-0" />
                 New website (less than 28 days old)
               </li>
               <li class="flex items-start gap-2">
-                <UIcon name="i-heroicons-minus" class="w-3 h-3 mt-0.5 shrink-0" />
+                <UIcon name="i-carbon-subtract" class="w-3 h-3 mt-0.5 shrink-0" />
                 Low traffic volume
               </li>
               <li class="flex items-start gap-2">
-                <UIcon name="i-heroicons-minus" class="w-3 h-3 mt-0.5 shrink-0" />
+                <UIcon name="i-carbon-subtract" class="w-3 h-3 mt-0.5 shrink-0" />
                 Site blocks Chrome data collection
               </li>
             </ul>
@@ -477,7 +475,7 @@ function formatChartDate(date: string) {
         <!-- CWV Metric Cards -->
         <div>
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-bolt" class="w-5 h-5 text-sky-500" />
+            <UIcon name="i-carbon-flash" class="w-5 h-5 text-sky-500" />
             <h2 class="text-lg font-semibold text-highlighted">
               Core Web Vitals (P75)
             </h2>
@@ -511,22 +509,22 @@ function formatChartDate(date: string) {
                 class="w-6 h-6 mx-auto mb-1"
                 :class="getRating(metric.rating).text"
               />
-              <div class="text-xs font-medium uppercase" :class="getRating(metric.rating).text">
-                {{ metric.rating?.replace('-', ' ') || 'N/A' }}
+              <div class="text-xs font-medium" :class="getRating(metric.rating).text">
+                {{ metric.rating ? formatCruxRatingLabel(metric.rating) : 'N/A' }}
               </div>
 
               <!-- Distribution bar -->
               <div v-if="getHistogram(metric.key)" class="mt-3 h-2 rounded-full overflow-hidden flex">
                 <div
-                  class="bg-emerald-400"
+                  class="bg-emerald-500"
                   :style="{ width: `${getHistogram(metric.key)!.good}%` }"
                 />
                 <div
-                  class="bg-amber-400"
+                  class="bg-amber-500"
                   :style="{ width: `${getHistogram(metric.key)!.needsImprovement}%` }"
                 />
                 <div
-                  class="bg-red-400"
+                  class="bg-rose-500"
                   :style="{ width: `${getHistogram(metric.key)!.poor}%` }"
                 />
               </div>
@@ -547,7 +545,7 @@ function formatChartDate(date: string) {
         <div v-if="chartData">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div class="flex items-center gap-2">
-              <UIcon name="i-heroicons-chart-bar" class="w-5 h-5 text-sky-500" />
+              <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-sky-500" />
               <h2 class="text-lg font-semibold text-highlighted">
                 {{ result.history!.length }}-Week Trend
               </h2>
@@ -556,7 +554,8 @@ function formatChartDate(date: string) {
               <button
                 v-for="m in allMetrics"
                 :key="m"
-                class="px-2 py-1 rounded text-xs font-medium transition-colors whitespace-nowrap"
+                type="button"
+                class="min-h-11 sm:min-h-8 px-2.5 rounded text-xs font-mono font-medium transition-colors whitespace-nowrap cursor-pointer"
                 :class="selectedMetric === m
                   ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
                   : 'text-muted hover:text-highlighted hover:bg-muted'"
@@ -660,7 +659,7 @@ function formatChartDate(date: string) {
         <!-- Supporting Metrics -->
         <div v-if="supportingMetrics.some(m => m.value !== undefined)">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-beaker" class="w-5 h-5 text-muted" />
+            <UIcon name="i-carbon-chemistry" class="w-5 h-5 text-muted" />
             <h2 class="text-lg font-semibold text-highlighted">
               Supporting Metrics
             </h2>
@@ -693,10 +692,8 @@ function formatChartDate(date: string) {
 
         <!-- Lab Data CTA -->
         <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
-          <div class="flex items-start gap-4">
-            <div class="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-              <UIcon name="i-heroicons-beaker" class="w-6 h-6 text-primary" />
-            </div>
+          <div class="flex items-start gap-3">
+            <UIcon name="i-carbon-chemistry" class="w-5 h-5 text-muted shrink-0 mt-0.5" aria-hidden="true" />
             <div class="flex-1">
               <h2 class="font-semibold text-highlighted">
                 Get Lab Data Too
@@ -731,7 +728,7 @@ function formatChartDate(date: string) {
         <ToolFeedback tool-id="cwv-history" :ready="!!result" :context="{ url: urlInput, mode, formFactor }" />
       </div>
 
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-chart-bar" message="Enter a domain to view CrUX history" hint="Tracks real Chrome user data over 25 weeks" />
+      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-chart-bar" message="Enter a domain to view CrUX history" hint="Tracks real Chrome user data over 25 weeks" />
     </ToolCard>
 
     <!-- Related Resources -->
@@ -742,19 +739,19 @@ function formatChartDate(date: string) {
         </h2>
         <div class="flex flex-wrap justify-center gap-2">
           <UButton to="/learn-lighthouse/core-web-vitals" variant="ghost" size="sm">
-            <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />
+            <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
             Full Guide
           </UButton>
           <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
-            <UIcon name="i-heroicons-photo" class="w-4 h-4 mr-1" />
+            <UIcon name="i-carbon-image" class="w-4 h-4 mr-1" />
             Fix LCP
           </UButton>
           <UButton to="/learn-lighthouse/cls" variant="ghost" size="sm">
-            <UIcon name="i-heroicons-arrows-pointing-out" class="w-4 h-4 mr-1" />
+            <UIcon name="i-carbon-fit-to-screen" class="w-4 h-4 mr-1" />
             Fix CLS
           </UButton>
           <UButton to="/learn-lighthouse/inp" variant="ghost" size="sm">
-            <UIcon name="i-heroicons-cursor-arrow-rays" class="w-4 h-4 mr-1" />
+            <UIcon name="i-carbon-touch-interaction" class="w-4 h-4 mr-1" />
             Fix INP
           </UButton>
         </div>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-squares-2x2',
+    icon: 'i-carbon-grid',
     ariaLabel: 'Bulk PageSpeed Test',
   },
 })
@@ -424,28 +424,28 @@ function exportJSON() {
       color="amber"
     />
 
-    <ToolCard icon="i-heroicons-squares-2x2" title="Bulk PageSpeed Test" color="amber" max-width="max-w-5xl">
+    <ToolCard icon="i-carbon-grid" title="Bulk PageSpeed Test" color="amber" max-width="max-w-5xl">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
         <div class="space-y-4">
           <div>
             <label for="bulk-pagespeed-urls" class="block text-sm font-medium text-default mb-2">
-              Enter URLs <span class="text-dimmed">(one per line, max 10)</span>
+              Enter URLs <span class="text-muted">(one per line, max 10)</span>
             </label>
-            <UTextarea
+            <textarea
               id="bulk-pagespeed-urls"
               v-model="urlInput"
               name="urls"
-              :rows="10"
+              rows="10"
               placeholder="https://example.com
 https://example.com/about
 https://example.com/products
 https://example.com/contact
 https://example.com/blog
 https://example.com/pricing"
-              :ui="{ root: 'w-full', base: 'font-mono text-sm min-h-[200px]' }"
+              spellcheck="false"
               :disabled="loading"
-              autoresize
+              class="w-full min-h-[200px] rounded-lg border border-default bg-default px-3 py-2.5 font-mono text-sm text-highlighted placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary resize-y disabled:opacity-60"
             />
             <div class="mt-2 flex items-center justify-between">
               <span class="text-xs text-muted">
@@ -453,20 +453,20 @@ https://example.com/pricing"
               </span>
               <div class="flex gap-2">
                 <UButton
-                  size="xs"
+                  size="sm"
                   variant="ghost"
                   color="neutral"
-                  icon="i-heroicons-clipboard-document"
+                  icon="i-carbon-copy"
                   :disabled="loading"
                   @click="pasteFromClipboard"
                 >
                   Paste
                 </UButton>
                 <UButton
-                  size="xs"
+                  size="sm"
                   variant="ghost"
                   color="neutral"
-                  icon="i-heroicons-x-mark"
+                  icon="i-carbon-close"
                   :disabled="loading || !urlInput"
                   @click="urlInput = ''"
                 >
@@ -490,7 +490,7 @@ https://example.com/pricing"
               class="w-full sm:w-auto"
               @click="runTest()"
             >
-              <UIcon name="i-heroicons-bolt" class="w-4 h-4" />
+              <UIcon name="i-carbon-flash" class="w-4 h-4" />
               Run Bulk Test
             </UButton>
           </div>
@@ -553,7 +553,7 @@ https://example.com/pricing"
         v-if="error"
         color="error"
         variant="subtle"
-        icon="i-heroicons-exclamation-circle"
+        icon="i-carbon-warning"
         class="mx-4 sm:mx-6 my-4"
         :title="error"
       />
@@ -621,7 +621,7 @@ https://example.com/pricing"
                       URL
                       <UIcon
                         v-if="sortColumn === 'url'"
-                        :name="sortDirection === 'asc' ? 'i-heroicons-chevron-up' : 'i-heroicons-chevron-down'"
+                        :name="sortDirection === 'asc' ? 'i-carbon-chevron-up' : 'i-carbon-chevron-down'"
                         class="w-3 h-3"
                       />
                     </div>
@@ -634,7 +634,7 @@ https://example.com/pricing"
                       Perf
                       <UIcon
                         v-if="sortColumn === 'performance'"
-                        :name="sortDirection === 'asc' ? 'i-heroicons-chevron-up' : 'i-heroicons-chevron-down'"
+                        :name="sortDirection === 'asc' ? 'i-carbon-chevron-up' : 'i-carbon-chevron-down'"
                         class="w-3 h-3"
                       />
                     </div>
@@ -647,7 +647,7 @@ https://example.com/pricing"
                       LCP
                       <UIcon
                         v-if="sortColumn === 'lcp'"
-                        :name="sortDirection === 'asc' ? 'i-heroicons-chevron-up' : 'i-heroicons-chevron-down'"
+                        :name="sortDirection === 'asc' ? 'i-carbon-chevron-up' : 'i-carbon-chevron-down'"
                         class="w-3 h-3"
                       />
                     </div>
@@ -660,7 +660,7 @@ https://example.com/pricing"
                       CLS
                       <UIcon
                         v-if="sortColumn === 'cls'"
-                        :name="sortDirection === 'asc' ? 'i-heroicons-chevron-up' : 'i-heroicons-chevron-down'"
+                        :name="sortDirection === 'asc' ? 'i-carbon-chevron-up' : 'i-carbon-chevron-down'"
                         class="w-3 h-3"
                       />
                     </div>
@@ -673,7 +673,7 @@ https://example.com/pricing"
                       FCP
                       <UIcon
                         v-if="sortColumn === 'fcp'"
-                        :name="sortDirection === 'asc' ? 'i-heroicons-chevron-up' : 'i-heroicons-chevron-down'"
+                        :name="sortDirection === 'asc' ? 'i-carbon-chevron-up' : 'i-carbon-chevron-down'"
                         class="w-3 h-3"
                       />
                     </div>
@@ -686,7 +686,7 @@ https://example.com/pricing"
                       TBT
                       <UIcon
                         v-if="sortColumn === 'tbt'"
-                        :name="sortDirection === 'asc' ? 'i-heroicons-chevron-up' : 'i-heroicons-chevron-down'"
+                        :name="sortDirection === 'asc' ? 'i-carbon-chevron-up' : 'i-carbon-chevron-down'"
                         class="w-3 h-3"
                       />
                     </div>
@@ -727,7 +727,7 @@ https://example.com/pricing"
                   <td class="px-3 py-3 text-center">
                     <div
                       v-if="result.status === 'success' && result.performance !== null"
-                      class="inline-flex items-center justify-center w-10 h-10 rounded-full font-bold text-white text-sm"
+                      class="inline-flex items-center justify-center w-10 h-10 rounded-full font-mono tabular-nums font-bold text-[#07080A] text-sm"
                       :class="getScoreBg(result.performance)"
                     >
                       {{ result.performance }}
@@ -736,7 +736,7 @@ https://example.com/pricing"
                       v-else-if="result.status === 'processing'"
                       class="inline-flex items-center justify-center w-10 h-10 rounded-full border-2 border-amber-300 dark:border-amber-700"
                     >
-                      <UIcon name="i-heroicons-arrow-path" class="w-5 h-5 text-amber-500 animate-spin motion-reduce:animate-none" />
+                      <UIcon name="i-carbon-renew" class="w-5 h-5 text-amber-500 animate-spin motion-reduce:animate-none" />
                     </div>
                     <span v-else class="text-dimmed">—</span>
                   </td>
@@ -790,20 +790,20 @@ https://example.com/pricing"
                       v-else-if="result.status === 'processing'"
                       class="inline-flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400"
                     >
-                      <UIcon name="i-heroicons-arrow-path" class="w-4 h-4 animate-spin motion-reduce:animate-none" />
+                      <UIcon name="i-carbon-renew" class="w-4 h-4 animate-spin motion-reduce:animate-none" />
                       Testing
                     </span>
                     <!-- Success -->
                     <UIcon
                       v-else-if="result.status === 'success'"
-                      name="i-heroicons-check-circle"
+                      name="i-carbon-checkmark-outline"
                       class="w-5 h-5 text-green-500"
                     />
                     <!-- Error -->
                     <UTooltip v-else :text="result.error || 'Failed'">
                       <span class="inline-flex items-center gap-1 text-xs text-red-600 dark:text-red-400">
                         <UIcon
-                          name="i-heroicons-x-circle"
+                          name="i-carbon-close-outline"
                           class="w-4 h-4"
                         />
                         Failed
@@ -821,7 +821,7 @@ https://example.com/pricing"
               size="sm"
               variant="outline"
               color="neutral"
-              icon="i-heroicons-document-arrow-down"
+              icon="i-carbon-document-download"
               @click="exportCSV"
             >
               Export CSV
@@ -830,7 +830,7 @@ https://example.com/pricing"
               size="sm"
               variant="outline"
               color="neutral"
-              icon="i-heroicons-code-bracket"
+              icon="i-carbon-code"
               @click="exportJSON"
             >
               Export JSON
@@ -839,7 +839,7 @@ https://example.com/pricing"
               size="sm"
               variant="outline"
               color="neutral"
-              icon="i-heroicons-arrow-path"
+              icon="i-carbon-renew"
               @click="runTest()"
             >
               Re-test
@@ -849,7 +849,7 @@ https://example.com/pricing"
               size="sm"
               variant="soft"
               color="error"
-              icon="i-heroicons-arrow-path"
+              icon="i-carbon-renew"
               :disabled="loading"
               @click="retryFailed"
             >
@@ -864,7 +864,7 @@ https://example.com/pricing"
         </div>
       </div>
 
-      <ToolEmptyState v-if="!results.length && !loading && !error" icon="i-heroicons-squares-2x2" message="Enter URLs to run a bulk PageSpeed test" hint="Test up to 10 URLs at once" />
+      <ToolEmptyState v-if="!results.length && !loading && !error" icon="i-carbon-grid" message="Enter URLs to run a bulk PageSpeed test" hint="Test up to 10 URLs at once" />
     </ToolCard>
 
     <!-- FAQ Section -->
@@ -879,19 +879,19 @@ https://example.com/pricing"
           </h3>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               Fix LCP Issues
             </UButton>
             <UButton to="/learn-lighthouse/cls" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               Fix CLS Issues
             </UButton>
             <UButton to="/learn-lighthouse/bulk-lighthouse-testing" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-book-open" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               Bulk Testing Guide
             </UButton>
             <UButton to="/glossary/speed-index" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-clock" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-time" class="w-4 h-4 mr-1" />
               Understand Speed Index
             </UButton>
           </div>
@@ -903,10 +903,8 @@ https://example.com/pricing"
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
       <div class="max-w-4xl mx-auto">
         <div class="rounded-2xl bg-elevated border border-default p-6 md:p-8">
-          <div class="flex items-center gap-2 mb-4">
-            <div class="p-2 rounded-lg bg-primary/10 text-primary">
-              <UIcon name="i-heroicons-rocket-launch" class="w-5 h-5" />
-            </div>
+          <div class="flex items-center gap-2.5 mb-4">
+            <UIcon name="i-carbon-rocket" class="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
             <h3 class="text-xl font-bold text-highlighted">
               Need to scan your entire site?
             </h3>
@@ -940,7 +938,7 @@ https://example.com/pricing"
               color="neutral"
               class="w-full sm:w-auto justify-center"
             >
-              <UIcon name="i-heroicons-cloud" class="w-4 h-4" />
+              <UIcon name="i-carbon-cloud" class="w-4 h-4" />
               Automate Audits in CI
             </UButton>
           </div>
