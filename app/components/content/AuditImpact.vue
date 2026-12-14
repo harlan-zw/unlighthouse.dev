@@ -80,7 +80,7 @@ const thresholdScale = computed(() => {
           <span class="font-mono text-sm font-semibold text-highlighted">{{ config.abbr }}</span>
           <span class="text-sm text-muted">{{ config.name }}</span>
           <UTooltip v-if="config.isCWV" text="Core Web Vital measured from real visitor sessions">
-            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary cursor-help">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-inverted text-inverted cursor-help">
               Core Web Vital
             </span>
           </UTooltip>

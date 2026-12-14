@@ -271,9 +271,9 @@ onUnmounted(() => {
                   <div class="space-y-3">
                     <div class="h-5 bg-[var(--ui-text-highlighted)] rounded w-1/3 animate-pulse motion-reduce:animate-none" />
                     <div class="h-3 bg-[var(--ui-text-muted)]/30 rounded w-2/3" />
-                    <div class="h-20 bg-primary/10 border border-dashed border-primary/50 rounded flex items-center justify-center gap-1.5">
+                    <div class="h-20 bg-elevated border border-dashed border-accented rounded flex items-center justify-center gap-1.5">
                       <UIcon name="i-carbon-search" class="size-3.5 text-primary" aria-hidden="true" />
-                      <span class="text-xs text-primary font-medium">Discovering LCP element...</span>
+                      <span class="text-xs text-highlighted font-medium">Discovering LCP element...</span>
                     </div>
                   </div>
                 </div>

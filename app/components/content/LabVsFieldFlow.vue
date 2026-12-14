@@ -69,7 +69,7 @@ const fieldSteps = [
                   <UIcon :name="step.icon" class="text-muted shrink-0 size-4" aria-hidden="true" />
                   <span class="font-semibold text-sm text-highlighted truncate">{{ step.title }}</span>
                 </div>
-                <span v-if="step.tag" class="text-xs font-mono text-primary px-1.5 py-0.5 rounded bg-primary/10 shrink-0">
+                <span v-if="step.tag" class="text-xs font-mono text-highlighted px-1.5 py-0.5 rounded border border-default bg-elevated shrink-0">
                   {{ step.tag }}
                 </span>
               </div>
