@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     question: 'Why do my Lighthouse scores vary between runs?',
-    answer: 'Lighthouse scores can vary 5-10 points between runs due to: network conditions, server response time variations, third-party script loading, background processes on your device, and variability in JavaScript execution. Run multiple tests and use the median score for accuracy.',
+    answer: 'Lighthouse scores can vary 5 to 10 points between runs due to network conditions, server response latency, third-party scripts, background processes, and JavaScript execution variance. Run multiple tests and compare the median.',
   },
   {
     question: 'What is a good Lighthouse performance score?',
@@ -29,7 +29,7 @@ const faqs = [
   },
   {
     question: 'Why is my PageSpeed Insights score different from Chrome DevTools?',
-    answer: 'PageSpeed Insights (PSI) tests from Google\'s servers with a simulated mobile device, while Chrome DevTools uses your local machine and network. PSI also shows field data from real Chrome users (CrUX), which reflects actual visitor experience and can differ from lab results.',
+    answer: 'PageSpeed Insights (PSI) runs Lighthouse on Google\'s servers with a simulated mobile device, while Chrome DevTools uses your local machine and network. PSI can also show Chrome UX Report (CrUX) field data from eligible Chrome users, which reflects field experience and can differ from lab results.',
   },
 ]
 
@@ -296,7 +296,7 @@ function fetchFromUrl() {
               to="/tools/cwv-checker"
               class="p-4 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors block"
             >
-              <span class="text-sm font-semibold text-highlighted">Core Web Vitals Test &amp; Checker</span>
+              <span class="text-sm font-semibold text-highlighted">Core Web Vitals Checker</span>
               <p class="text-xs text-muted mt-1 leading-relaxed">
                 Check Chrome UX Report (CrUX) field data alongside Lighthouse lab results for any live URL.
               </p>
@@ -314,7 +314,7 @@ function fetchFromUrl() {
               to="/tools/ttfb-checker"
               class="p-4 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors block"
             >
-              <span class="text-sm font-semibold text-highlighted">TTFB Test &amp; Checker</span>
+              <span class="text-sm font-semibold text-highlighted">TTFB Checker</span>
               <p class="text-xs text-muted mt-1 leading-relaxed">
                 Measure server response time with field p75 data, lab timings, and 25-week trends.
               </p>
@@ -323,7 +323,7 @@ function fetchFromUrl() {
               to="/tools/har-viewer"
               class="p-4 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors block"
             >
-              <span class="text-sm font-semibold text-highlighted">HAR File Analyzer &amp; Viewer</span>
+              <span class="text-sm font-semibold text-highlighted">HAR File Viewer</span>
               <p class="text-xs text-muted mt-1 leading-relaxed">
                 Debug slow requests, network waterfalls, and large payloads locally in your browser.
               </p>

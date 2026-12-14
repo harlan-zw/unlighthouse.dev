@@ -109,6 +109,21 @@ test('parses a report into scores a reader can act on', () => {
   assert.deepEqual(result.report.passedAudits.map(audit => audit.id), ['uses-long-cache-ttl'])
 })
 
+test('unwraps lighthouseResult from raw PageSpeed Insights API responses', () => {
+  const result = parseLighthouseReport(JSON.stringify({
+    id: 'https://example.com/',
+    lighthouseResult: lighthouseReport(),
+  }))
+
+  assert.equal(result._tag, 'Ok')
+  if (result._tag !== 'Ok')
+    return
+
+  assert.equal(result.report.version, '12.2.1')
+  assert.equal(result.report.url, 'https://example.com/')
+  assert.equal(result.report.categories.performance?.score, 0.42)
+})
+
 test('reads a report that carries no audits or configSettings', () => {
   const result = parseLighthouseReport(JSON.stringify({
     lighthouseVersion: '12.2.1',

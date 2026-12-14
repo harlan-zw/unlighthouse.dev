@@ -458,6 +458,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
         '/llms.txt',
         '/auth/github',
         '/auth',
+        '/releases',
         '/api/admin/*',
         '/admin/*',
         '/api/debug',
@@ -626,7 +627,8 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     '/learn-lighthouse/**': { prerender: true },
     '/tools': { prerender: true },
     '/tools/**': { prerender: true },
-    '/releases': { prerender: true },
+    // Live SSR feed backed by cached /api/github/releases; static OG image lives at /images/og-releases.png.
+    '/releases': { prerender: false },
 
     // auth endpoints must not be cached, indexed, or prerendered
     '/auth/**': {

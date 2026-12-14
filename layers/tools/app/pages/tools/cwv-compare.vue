@@ -12,19 +12,19 @@ definePageMeta({
 const faqs = [
   {
     question: 'What data is being compared?',
-    answer: 'This tool compares eligible real-user field data from the Chrome UX Report (CrUX) over a 28-day rolling window. Each metric displays the 75th percentile (p75) value alongside its field histogram.',
+    answer: 'This tool compares Origin field data from the Chrome UX Report (CrUX) over a 28-day rolling window for eligible Chrome users. Each metric shows the 75th percentile (p75) value alongside its field histogram.',
   },
   {
     question: 'Why is there no data for a site?',
-    answer: 'Sites need sufficient eligible Chrome traffic to appear in the Chrome UX Report (CrUX). New domains, low-traffic URLs, or sites that restrict telemetry will show Field data unavailable.',
+    answer: 'Origins need sufficient eligible Chrome traffic over the 28-day window to appear in the Chrome UX Report (CrUX). New domains, low-traffic origins, or sites that restrict telemetry show Field data unavailable.',
   },
   {
-    question: 'What is the difference between URL field data and origin field data?',
-    answer: 'URL field data measures eligible Chrome experiences for one specific page. Origin field data aggregates eligible experiences across the entire origin. Because they measure different populations, compare origin to origin or URL to URL.',
+    question: 'Why does this tool compare origin field data instead of URL field data?',
+    answer: 'Origin field data aggregates eligible Chrome visits across every page under one scheme, host, and port. URL field data measures one exact page and often falls back to origin data when a page has low traffic. Comparing origins keeps every site in the table on the same scope.',
   },
   {
-    question: 'How is the winner determined?',
-    answer: 'For each metric, the site with the lowest p75 metric value leads. The overall summary prioritizes the count of Good Core Web Vitals metrics (for example, 3 of 3), then combined metric values.',
+    question: 'How is the leader determined?',
+    answer: 'For each metric, the origin with the lowest p75 metric value leads. The overall summary prioritizes the count of Good Core Web Vitals metrics (for example, 3 of 3), then combined metric values.',
   },
   {
     question: 'Can I share this comparison?',
@@ -34,7 +34,7 @@ const faqs = [
 
 useToolSeo({
   title: 'Core Web Vitals Compare: Benchmark Sites with CrUX Data',
-  description: 'Compare Chrome UX Report (CrUX) Core Web Vitals across 2 to 4 sites. Inspect p75 LCP, CLS, and INP values, field histograms, and 25-week trends.',
+  description: 'Compare Chrome UX Report (CrUX) origin field data across 2 to 4 sites. Inspect p75 LCP, CLS, and INP values, field histograms, and 25-week trends.',
   faqs,
 })
 
@@ -288,7 +288,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
     <ToolPageHero
       title="Core Web Vitals"
       accent="Compare"
-      description="Compare Chrome UX Report (CrUX) field metrics across up to four sites."
+      description="Compare Chrome UX Report (CrUX) origin field data across up to four sites."
       color="amber"
     />
 
@@ -826,28 +826,28 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
         <div class="mt-4 rounded-xl border border-default bg-elevated p-6 space-y-5">
           <div>
             <h2 class="text-lg font-semibold text-highlighted mb-2">
-              Reading URL field data vs Origin field data in CrUX
+              How to read CrUX site comparisons
             </h2>
             <p class="text-sm text-muted leading-relaxed">
-              Every comparison pulls aggregated 28-day field data from the Chrome UX Report (CrUX) for eligible Chrome users. Check the source scope badge on each site card before drawing conclusions, because URL field data and origin field data describe different user populations.
+              This tool queries Origin field data from the Chrome UX Report (CrUX) over a 28-day rolling window for eligible Chrome users. Even if you paste a specific page URL, every site is queried at the origin level so comparisons share the same scope.
             </p>
           </div>
 
           <div class="grid md:grid-cols-2 gap-4">
             <div class="p-4 rounded-lg bg-muted/50 border border-default space-y-1.5">
               <h3 class="text-sm font-semibold text-highlighted">
-                URL field data
+                Origin field data vs URL field data
               </h3>
               <p class="text-xs sm:text-sm text-muted leading-relaxed">
-                Measures eligible real-user experiences for one exact page URL over the displayed collection period. Use URL comparisons when benchmarking equivalent landing pages, product templates, or checkout routes.
+                Origin field data aggregates eligible Chrome visits across every page under one scheme, host, and port. URL field data measures one exact page. In page-level tools, a low-traffic URL falls back to Origin field data when CrUX lacks enough URL samples. Querying origins here prevents mismatched URL vs origin comparisons.
               </p>
             </div>
             <div class="p-4 rounded-lg bg-muted/50 border border-default space-y-1.5">
               <h3 class="text-sm font-semibold text-highlighted">
-                Origin field data
+                p75 value vs field histogram
               </h3>
               <p class="text-xs sm:text-sm text-muted leading-relaxed">
-                Aggregates eligible real-user experiences across every page under one scheme, host, and port. Origin data covers more visits and stays available when an individual URL has low traffic, but it reflects the whole origin rather than one tested page.
+                The 75th percentile (p75) is the value 75% of eligible experiences meet or beat. The field histogram underneath shows the exact percentage in good, needs improvement, and poor buckets. Check both when two sites have close p75 values, because poor-bucket tails can still differ widely.
               </p>
             </div>
           </div>
@@ -855,20 +855,19 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
           <div class="grid md:grid-cols-2 gap-4 text-xs sm:text-sm text-muted leading-relaxed">
             <div>
               <h3 class="text-sm font-semibold text-highlighted mb-1">
-                Field histograms and p75 values
+                When CrUX shows Field data unavailable
               </h3>
               <p>
-                Each metric bar shows the 75th percentile (p75) value, while the distribution bar underneath shows the field histogram: the percentage of eligible experiences rated good, needs improvement, and poor. Always review both when two sites have close p75 values.
+                CrUX requires enough eligible Chrome traffic during the 28-day collection window. New sites, low-traffic origins, or gated apps show Field data unavailable. When field data is missing, inspect lab metrics in the
+                <NuxtLink to="/tools/cwv-checker" class="text-primary hover:underline font-medium">Core Web Vitals Checker</NuxtLink>.
               </p>
             </div>
             <div>
               <h3 class="text-sm font-semibold text-highlighted mb-1">
-                Core Web Vitals assessment vs lab diagnostics
+                Core Web Vitals assessment vs metric count
               </h3>
               <p>
-                The Core Web Vitals assessment requires eligible field LCP and CLS measurements. Missing INP does not block an assessment when LCP and CLS are present. If a site has no field data, inspect lab metrics in the
-                <NuxtLink to="/tools/cwv-checker" class="text-primary hover:underline font-medium">Core Web Vitals Test &amp; Checker</NuxtLink>
-                or track long-term shifts in
+                The Core Web Vitals assessment requires eligible field LCP and CLS measurements. Missing INP does not block the assessment when LCP and CLS are present. The Good Core Web Vitals metrics count (such as 3 of 3) is separate from the assessment. Track single-URL or origin trends in
                 <NuxtLink to="/tools/cwv-history" class="text-primary hover:underline font-medium">Core Web Vitals History</NuxtLink>.
               </p>
             </div>

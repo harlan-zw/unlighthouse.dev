@@ -38,7 +38,7 @@ const faqs = [
 
 useToolSeo({
   title: 'Page Size Checker: Test Page Weight & Resource Breakdown',
-  description: 'Free page size checker. Analyze total transfer weight, resource breakdown, third-party script weight, unused code, and HTTP Archive percentiles.',
+  description: 'Check total transfer weight, resource breakdown, third-party script weight, unused code, and HTTP Archive percentiles for any URL.',
   faqs,
 })
 
@@ -680,7 +680,7 @@ const visualResources = computed(() => {
               LCP Finder
             </UButton>
             <UButton to="/tools/har-viewer" variant="outline" size="sm" icon="i-carbon-search">
-              HAR Analyzer
+              HAR Viewer
             </UButton>
             <UButton to="/tools/json-size" variant="outline" size="sm" icon="i-carbon-json">
               JSON Size

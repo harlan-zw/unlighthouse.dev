@@ -6,7 +6,7 @@ import type { PsiFieldData } from '../../../server/utils/web-vitals'
 definePageMeta({
   breadcrumb: {
     icon: 'i-carbon-checkmark-outline',
-    ariaLabel: 'Core Web Vitals Test & Checker',
+    ariaLabel: 'Core Web Vitals Checker',
   },
 })
 
@@ -34,8 +34,8 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'Core Web Vitals Test & Checker: Field CrUX & Lab Audit',
-  description: 'Run a free Core Web Vitals test on any URL. Check CrUX field LCP, CLS, and INP alongside Lighthouse lab diagnostics. Scan whole sites with Unlighthouse CLI.',
+  title: 'Core Web Vitals Checker: CrUX Field & Lighthouse Lab',
+  description: 'Check Chrome UX Report (CrUX) field LCP, CLS, and INP alongside Lighthouse lab diagnostics for any URL. Scan full sites with Unlighthouse CLI.',
   faqs,
 })
 
@@ -172,9 +172,9 @@ const cwvMetrics = computed(() => {
     <ToolFloatingLoader :show="loading && showFloatingLoader" :message="loadingMessage" :started-at="startedAt" color="emerald" />
 
     <ToolPageHero
-      title="Core Web Vitals Test &"
+      title="Core Web Vitals"
       accent="Checker"
-      description="Check available Chrome UX Report (CrUX) field Core Web Vitals and Lighthouse lab results for any URL. Need site-wide coverage? Scan every route with Unlighthouse CLI."
+      description="Check available Chrome UX Report (CrUX) field Core Web Vitals and Lighthouse lab results for any URL. For full-site coverage, run Unlighthouse CLI."
       color="emerald"
     />
 

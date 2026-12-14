@@ -10,7 +10,7 @@ const navToolLabels: Partial<Record<typeof toolCatalog[number]['id'], string>> =
   'lighthouse-report-viewer': 'Report Viewer',
   'lcp': 'LCP Finder',
   'pagespeed-insights': 'PSI Performance',
-  'har-viewer': 'HAR Analyzer',
+  'har-viewer': 'HAR Viewer',
   'json-size': 'JSON Size',
   'page-size': 'Page Size',
 }

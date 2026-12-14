@@ -68,7 +68,7 @@ export async function fetchGitHubStars(options: FetchGitHubStarsOptions = {}): P
 }
 
 export function isValidStarsPayload(payload: GitHubStarsPayload | undefined): payload is GitHubStarsPayload {
-  return Boolean(payload && typeof payload.stars === 'number' && payload.stars > 0)
+  return Boolean(payload && typeof payload.stars === 'number' && Number.isFinite(payload.stars) && payload.stars > 0)
 }
 
 const getCachedStars = defineCachedFunction(async (_event: H3Event): Promise<GitHubStarsPayload> => {

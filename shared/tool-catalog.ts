@@ -2,7 +2,7 @@ export const toolCatalog = [
   {
     id: 'bulk-pagespeed',
     title: 'Bulk PageSpeed Test',
-    description: 'Test up to 10 URLs at once with PageSpeed Insights. Get performance scores for multiple pages in one batch.',
+    description: 'Test up to 10 URLs at once via the PageSpeed Insights API. Compare Lighthouse Performance scores and lab metrics in one batch.',
     icon: 'i-heroicons-squares-2x2',
     to: '/tools/bulk-pagespeed',
     color: 'amber',
@@ -10,8 +10,8 @@ export const toolCatalog = [
   },
   {
     id: 'cwv-check',
-    title: 'Core Web Vitals Test & Checker',
-    description: 'Check available field Core Web Vitals and inspect Lighthouse lab results.',
+    title: 'Core Web Vitals Checker',
+    description: 'Check available Chrome UX Report (CrUX) field Core Web Vitals and inspect Lighthouse lab results.',
     icon: 'i-heroicons-check-badge',
     to: '/tools/cwv-checker',
     color: 'emerald',
@@ -20,7 +20,7 @@ export const toolCatalog = [
   {
     id: 'cwv-history',
     title: 'Core Web Vitals History',
-    description: 'Track real user performance over 25 weeks. See how your LCP, CLS, and INP trends change over time with CrUX data.',
+    description: 'Track 25 weeks of Chrome UX Report (CrUX) field trends for LCP, CLS, and INP.',
     icon: 'i-heroicons-chart-bar',
     to: '/tools/cwv-history',
     color: 'sky',
@@ -28,8 +28,8 @@ export const toolCatalog = [
   },
   {
     id: 'ttfb-checker',
-    title: 'TTFB Test & Checker',
-    description: 'Test Time to First Byte with Chrome UX Report (CrUX) field data, Lighthouse lab results, and 25-week trends.',
+    title: 'TTFB Checker',
+    description: 'Measure Time to First Byte with Chrome UX Report (CrUX) field data, Lighthouse lab server response time, and 25-week trends.',
     icon: 'i-heroicons-clock',
     to: '/tools/ttfb-checker',
     color: 'sky',
@@ -38,7 +38,7 @@ export const toolCatalog = [
   {
     id: 'cwv-compare',
     title: 'Core Web Vitals Compare',
-    description: 'Compare Core Web Vitals across 2 to 4 sites using Chrome UX Report (CrUX) field data.',
+    description: 'Compare Chrome UX Report (CrUX) origin field data across 2 to 4 sites.',
     icon: 'i-heroicons-scale',
     to: '/tools/cwv-compare',
     color: 'amber',
@@ -56,7 +56,7 @@ export const toolCatalog = [
   {
     id: 'lighthouse-score-calculator',
     title: 'Lighthouse Performance Score Calculator',
-    description: 'Calculate your performance score interactively. Adjust metrics to see how they impact your overall Lighthouse score.',
+    description: 'Enter FCP, Speed Index, LCP, TBT, and CLS values to calculate a Lighthouse Performance score interactively.',
     icon: 'i-heroicons-calculator',
     to: '/tools/lighthouse-score-calculator',
     color: 'emerald',
@@ -91,8 +91,8 @@ export const toolCatalog = [
   },
   {
     id: 'har-viewer',
-    title: 'HAR File Analyzer & Viewer',
-    description: 'Analyze HTTP Archive files with network waterfalls, request timing, resource breakdown, and protocol distribution. Runs in your browser.',
+    title: 'HAR File Viewer',
+    description: 'Inspect HTTP Archive files with network waterfalls, request timing phases, domain totals, and HTTP protocol distribution in your browser.',
     icon: 'i-heroicons-document-magnifying-glass',
     to: '/tools/har-viewer',
     color: 'sky',
@@ -100,8 +100,8 @@ export const toolCatalog = [
   },
   {
     id: 'json-size',
-    title: 'JSON Size Analyzer & Calculator',
-    description: 'Measure raw and minified JSON bytes, rough gzip and brotli estimates, key contributions, and duplicate key overhead in your browser.',
+    title: 'JSON Size Calculator',
+    description: 'Measure raw and minified UTF-8 JSON bytes, fixed-ratio gzip and brotli estimates, key weight, and duplicate keys in your browser.',
     icon: 'i-heroicons-code-bracket-square',
     to: '/tools/json-size',
     color: 'emerald',
@@ -119,11 +119,11 @@ export const toolCatalog = [
   {
     id: 'pagespeed-insights',
     title: 'PageSpeed Insights Performance',
-    description: 'Get detailed PageSpeed Insights performance data with field and lab metrics.',
+    description: 'Run a Lighthouse lab performance report via the PageSpeed Insights API with LCP breakdown, resource weights, and third-party costs.',
     icon: 'i-heroicons-chart-bar',
     to: '/tools/pagespeed-insights-performance',
     color: 'sky',
-    metrics: ['Performance', 'Field Data'],
+    metrics: ['Performance', 'Lab Metrics', 'Resources'],
   },
 ] as const
 

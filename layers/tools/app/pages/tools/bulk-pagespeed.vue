@@ -17,7 +17,7 @@ const faqs = [
   },
   {
     question: 'Is there a limit to bulk PageSpeed testing?',
-    answer: 'This browser tool tests up to 10 URLs per batch. The PageSpeed Insights API limits anonymous callers to 400 requests per day, or 25,000 requests per day with an API key. To scan unlimited pages across an entire site, run Unlighthouse CLI locally or in CI.',
+    answer: 'This browser tool tests up to 10 URLs per batch. The PageSpeed Insights API limits anonymous callers to 400 requests per day, or 25,000 requests per day with an API key. To scan an entire site locally or in CI, use Unlighthouse CLI.',
   },
   {
     question: 'What metrics does bulk PageSpeed testing show?',
@@ -25,13 +25,13 @@ const faqs = [
   },
   {
     question: 'When should I use bulk testing vs full site scanning?',
-    answer: 'Use this bulk tool for quick checks on up to 10 key landing pages, product pages, or competitor URLs. For unlimited site-wide scans that crawl your sitemap and discover every route automatically, use Unlighthouse CLI.',
+    answer: 'Use this bulk tool for quick checks on up to 10 key landing pages, product pages, or competitor URLs. For full-site scans that crawl your sitemap and discover every route automatically, use Unlighthouse CLI.',
   },
 ]
 
 useToolSeo({
   title: 'Bulk PageSpeed Test: Check Up to 10 URLs at Once',
-  description: 'Test up to 10 URLs at once with PageSpeed Insights. Compare Lighthouse Performance scores and lab metrics, export CSV or JSON, or scan whole sites via CLI.',
+  description: 'Test up to 10 URLs at once via the PageSpeed Insights API. Compare Lighthouse Performance scores and lab metrics, export CSV or JSON, or scan full sites with CLI.',
   faqs,
 })
 
@@ -420,7 +420,7 @@ function exportJSON() {
     <ToolPageHero
       title="Bulk PageSpeed"
       accent="Test"
-      description="Test up to 10 URLs at once with the PageSpeed Insights API. Compare Lighthouse Performance scores and lab metrics, or run unlimited site-wide scans with Unlighthouse CLI."
+      description="Test up to 10 URLs at once with the PageSpeed Insights API. Compare Lighthouse Performance scores and lab metrics, or run full-site scans with Unlighthouse CLI."
       color="amber"
     />
 
@@ -932,7 +932,7 @@ https://example.com/pricing"
               Try Unlighthouse v1
             </UButton>
             <UButton
-              to="/v1/integrations/ci"
+              to="/integrations/ci"
               size="lg"
               variant="outline"
               color="neutral"
