@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
+import type { FieldSource } from '~~/shared/field-assessment'
 import type { TTFBCheckResponse } from '../../../server/api/tools/ttfb-check.post'
-import { metricDefinitions } from '../../utils/crux'
+import type { CruxTrendSeries } from '../../components/ToolCruxTrendChart.vue'
+import type { ToolNextLinkItem } from '../../components/ToolNextLinks.vue'
+import { metricDefinitions, ratingColors } from '../../utils/crux'
+import { readToolQueryValue } from '../../utils/tool-url'
 
 definePageMeta({
   breadcrumb: {
@@ -13,7 +17,7 @@ definePageMeta({
 const faqs = [
   {
     question: 'What is Time to First Byte (TTFB)?',
-    answer: 'Time to First Byte (TTFB) measures navigation start to the first response byte. It includes redirects, applicable service worker startup, connection setup, and server work. Field guidance uses 800ms or less as good at the 75th percentile. This checker\'s lab server-response measurement excludes DNS and redirects, so it covers only part of navigation TTFB.',
+    answer: 'Time to First Byte (TTFB) measures navigation start to the first response byte. It includes redirects, applicable service worker startup, connection setup, and server work. Field guidance uses 800ms or less as good at the 75th percentile. Live HTTP probes measure response headers from our test edge, which can differ from a visitor\'s location.',
   },
   {
     question: 'Why is TTFB important for performance?',
@@ -34,17 +38,18 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'TTFB Checker: CrUX Field & Lab Server Response Time',
-  description: 'Check Time to First Byte on any origin or URL. Compare Chrome UX Report (CrUX) field p75 and Lighthouse lab server response time, plus 25-week trends.',
+  title: 'TTFB Checker: CrUX Field & Live HTTP Server Response Time',
+  description: 'Check Time to First Byte on any origin or URL. Compare Chrome UX Report (CrUX) field p75 and live HTTP probe server response time, cache headers, and 25-week trends.',
   faqs,
 })
 
 const { trackUse } = useToolTracking('ttfb-checker')
 
-const loadingMessage = 'Checking field and lab server response times...'
+const loadingMessage = 'Measuring live HTTP TTFB and CrUX field data...'
 
 type Mode = 'origin' | 'url'
 
+const route = useRoute()
 const urlInput = ref('')
 const mode = ref<Mode>('origin')
 const formFactor = ref<FormFactor>('PHONE')
@@ -57,8 +62,14 @@ const loadingContainerRef = ref<HTMLElement | ComponentPublicInstance | null>(nu
 const { showFloatingLoader } = useToolFloatingLoader(loading, loadingContainerRef)
 const { device } = useFormFactorBridge(formFactor)
 
+onMounted(() => {
+  const queryDevice = readToolQueryValue(route.query.device) || readToolQueryValue(route.query.strategy)
+  if (queryDevice === 'desktop' || queryDevice === 'mobile')
+    device.value = queryDevice
+})
+
 const { syncParam } = useToolUrlSync(urlInput, {
-  extraParams: { mode: mode as Ref<string>, device },
+  extraParams: { mode: mode as Ref<string> },
   onReady: () => lookup(),
 })
 syncParam('mode', mode as Ref<string>, 'origin')
@@ -84,78 +95,163 @@ function lookup() {
   )
 }
 
-// Chart data for TTFB history
-const chartData = computed(() => {
-  if (!result.value?.history?.length)
+function tryOriginScope() {
+  mode.value = 'origin'
+  lookup()
+}
+
+const hasAnyResult = computed(() => Boolean(result.value && (result.value.hasFieldData || result.value.lab || result.value.probe)))
+
+const fieldSource = computed<FieldSource | null>(() => {
+  const snapshot = result.value
+  if (!snapshot?.field)
     return null
-
-  const history = result.value.history
-  const def = metricDefinitions.ttfb
-
-  const values = history.map(h => h.ttfb75 || 0).filter(v => v > 0)
-  if (!values.length)
-    return null
-
-  const maxValue = Math.max(...values, def.poor * 1.2)
-  const minValue = 0
-
-  const points = history.map((h, i) => {
-    const val = h.ttfb75 || 0
-    const x = (i / (history.length - 1)) * 100
-    const y = val > 0
-      ? 100 - ((val - minValue) / (maxValue - minValue)) * 100
-      : null
-    return {
-      x,
-      y,
-      value: val,
-      date: h.date,
-      collectionEnd: h.collectionEnd,
-    }
-  })
-
-  const goodY = 100 - ((def.good - minValue) / (maxValue - minValue)) * 100
-  const poorY = 100 - ((def.poor - minValue) / (maxValue - minValue)) * 100
-
   return {
-    points,
-    goodY,
-    poorY,
-    maxValue,
-    minValue,
-    def,
+    provider: 'CrUX',
+    scope: snapshot.mode,
+    url: snapshot.url,
+    device: snapshot.formFactor === 'PHONE'
+      ? 'mobile'
+      : snapshot.formFactor === 'TABLET'
+        ? 'tablet'
+        : snapshot.formFactor === 'ALL_FORM_FACTORS'
+          ? 'all'
+          : 'desktop',
+    collectionPeriod: {
+      _tag: 'Dates',
+      start: snapshot.field.collectionPeriod.start,
+      end: snapshot.field.collectionPeriod.end,
+    },
   }
 })
 
-const chartPath = computed(() => {
-  if (!chartData.value)
-    return ''
-  const validPoints = chartData.value.points.filter(p => p.y !== null)
-  if (validPoints.length < 2)
-    return ''
-  return validPoints.map((p, i) => `${i === 0
-    ? 'M'
-    : 'L'} ${p.x} ${p.y}`).join(' ')
-})
-
-const chartAreaPath = computed(() => {
-  if (!chartData.value)
-    return ''
-  const validPoints = chartData.value.points.filter(p => p.y !== null)
-  if (validPoints.length < 2)
-    return ''
-  const linePath = validPoints.map((p, i) => `${i === 0
-    ? 'M'
-    : 'L'} ${p.x} ${p.y}`).join(' ')
-  const lastX = validPoints.at(-1)!.x
-  const firstX = validPoints[0]!.x
-  return `${linePath} L ${lastX} 100 L ${firstX} 100 Z`
-})
-
-function formatChartDate(date: string) {
-  const d = new Date(date)
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+function formatDurationMs(ms: number): string {
+  if (ms >= 1000)
+    return `${(ms / 1000).toFixed(2)}s`
+  return `${Math.round(ms)}ms`
 }
+
+function cacheStatusClass(status: string | null): string {
+  if (!status)
+    return 'bg-muted text-muted'
+  const upper = status.toUpperCase()
+  if (upper.includes('HIT'))
+    return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+  if (upper.includes('MISS') || upper.includes('EXPIRED') || upper.includes('STALE') || upper.includes('REVALIDATED'))
+    return 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+  if (upper.includes('BYPASS') || upper.includes('DYNAMIC'))
+    return 'bg-sky-500/15 text-sky-700 dark:text-sky-400'
+  return 'bg-muted text-highlighted'
+}
+
+function httpStatusClass(status: number): string {
+  if (status >= 200 && status < 300)
+    return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+  if (status >= 300 && status < 400)
+    return 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+  return 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
+}
+
+const ttfbTrendSeries = computed<CruxTrendSeries[]>(() => {
+  const snapshot = result.value
+  if (!snapshot?.history?.length)
+    return []
+  const points = snapshot.history.map(h => ({
+    date: h.date,
+    value: typeof h.ttfb75 === 'number' && h.ttfb75 > 0
+      ? h.ttfb75
+      : null,
+  }))
+  if (!points.some(p => p.value !== null))
+    return []
+  return [
+    {
+      label: snapshot.url.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+      color: 'var(--ul-spark-cyan, #0EA5E9)',
+      points,
+    },
+  ]
+})
+
+const trendExportFilename = computed(() => {
+  const host = (result.value?.url || 'site').replace(/^https?:\/\//, '').split('/')[0] || 'site'
+  return `ttfb-trend-${host}-${device.value}.csv`
+})
+
+const markdownSummary = computed(() => {
+  const snapshot = result.value
+  if (!snapshot)
+    return ''
+  const lines = [
+    `### TTFB Report: ${snapshot.url}`,
+    '',
+    `- **Scope**: ${snapshot.mode === 'origin'
+      ? 'Origin'
+      : 'URL'} (${device.value})`,
+  ]
+  if (snapshot.field)
+    lines.push(`- **CrUX Field TTFB (p75)**: ${snapshot.field.ttfb.displayValue} (${snapshot.field.ttfb.rating}; ${snapshot.field.ttfb.histogram.good}% good)`)
+  else
+    lines.push('- **CrUX Field TTFB (p75)**: Unavailable')
+
+  if (snapshot.probe) {
+    lines.push(`- **Live HTTP Probe TTFB**: ${formatDurationMs(snapshot.probe.ttfbMs)} (HTTP ${snapshot.probe.status})`)
+    if (snapshot.probe.redirectCount > 0)
+      lines.push(`- **Redirects**: ${snapshot.probe.redirectCount} hop(s), ${formatDurationMs(snapshot.probe.redirectMs)} overhead (total ${formatDurationMs(snapshot.probe.totalMs)})`)
+    if (snapshot.probe.cacheStatus) {
+      lines.push(`- **Cache Status**: ${snapshot.probe.cacheStatus}${snapshot.probe.age
+        ? ` (Age: ${snapshot.probe.age}s)`
+        : ''}`)
+    }
+    if (snapshot.probe.cacheControl)
+      lines.push(`- **Cache-Control**: \`${snapshot.probe.cacheControl}\``)
+    if (snapshot.probe.serverTiming)
+      lines.push(`- **Server-Timing**: \`${snapshot.probe.serverTiming}\``)
+  }
+  return lines.join('\n')
+})
+
+const nextLinks: ToolNextLinkItem[] = [
+  {
+    id: 'cwv-checker',
+    label: 'Core Web Vitals Checker',
+    to: '/tools/cwv-checker',
+    icon: 'i-carbon-meter',
+  },
+  {
+    id: 'cwv-history',
+    label: '25-Week CWV History',
+    to: '/tools/cwv-history',
+    icon: 'i-carbon-chart-bar',
+  },
+  {
+    id: 'lcp-finder',
+    label: 'LCP Finder',
+    to: '/tools/lcp-finder',
+    icon: 'i-carbon-image',
+  },
+  {
+    id: 'http-status',
+    label: 'HTTP Status Checker',
+    to: '/tools/http-status-checker',
+    icon: 'i-carbon-network-3',
+  },
+]
+
+const cwvCheckerLink = computed(() => {
+  const target = (result.value?.url || urlInput.value).trim()
+  if (!target)
+    return '/tools/cwv-checker'
+  return {
+    path: '/tools/cwv-checker',
+    query: {
+      url: target,
+      strategy: device.value === 'desktop'
+        ? 'desktop'
+        : 'mobile',
+    },
+  }
+})
 </script>
 
 <template>
@@ -165,7 +261,7 @@ function formatChartDate(date: string) {
     <ToolPageHero
       title="TTFB"
       accent="Checker"
-      description="Measure Time to First Byte with Chrome UX Report (CrUX) field data, Lighthouse lab server response time, and 25-week trends."
+      description="Measure Time to First Byte with Chrome UX Report (CrUX) field data, instant HTTP probe diagnostics, and 25-week trends."
       color="sky"
     />
 
@@ -175,9 +271,9 @@ function formatChartDate(date: string) {
         <form class="space-y-4" @submit.prevent="lookup">
           <UInput
             v-model="urlInput"
-            placeholder="Enter domain (e.g., example.com)"
+            placeholder="Enter domain or URL (e.g., example.com)"
             size="lg"
-            class="flex-1"
+            class="w-full"
             icon="i-carbon-globe"
             :disabled="loading"
           />
@@ -224,26 +320,37 @@ function formatChartDate(date: string) {
         </form>
       </div>
 
-      <ToolLoadingPill v-if="loading" ref="loadingContainerRef" :message="loadingMessage" color="sky" :started-at="startedAt" expected="Usually 10 to 30 seconds." background />
+      <ToolLoadingPill v-if="loading" ref="loadingContainerRef" :message="loadingMessage" color="sky" :started-at="startedAt" expected="Usually under 3 seconds." background />
 
       <!-- Error -->
       <ToolError :error="error" />
 
       <!-- No Data State -->
-      <div v-if="result && !result.hasFieldData && !result.lab" class="p-6 sm:p-8">
+      <div v-if="result && !hasAnyResult" class="p-6 sm:p-8">
         <div class="text-center max-w-md mx-auto">
           <UIcon name="i-carbon-warning-alt" class="w-8 h-8 text-amber-700 dark:text-amber-400 mx-auto mb-3" aria-hidden="true" />
           <h3 class="text-lg font-semibold text-highlighted mb-2">
             No TTFB Data Available
           </h3>
           <p class="text-sm text-muted mb-4">
-            This {{ mode === 'origin' ? 'site' : 'page' }} doesn't have enough Chrome traffic for field data, and lab data couldn't be fetched.
+            This {{ mode === 'origin' ? 'site' : 'page' }} does not have enough Chrome traffic for CrUX field data, and the live HTTP probe did not return a response.
           </p>
-          <div class="flex gap-2 justify-center">
+          <div class="flex flex-wrap gap-2 justify-center">
             <UButton
-              to="/tools/cwv-checker"
+              v-if="mode === 'url'"
+              type="button"
+              color="primary"
+              size="sm"
+              class="min-h-11 sm:min-h-8 cursor-pointer"
+              @click="tryOriginScope"
+            >
+              Try Origin scope
+            </UButton>
+            <UButton
+              :to="cwvCheckerLink"
               variant="outline"
               size="sm"
+              class="min-h-11 sm:min-h-8"
             >
               Try Core Web Vitals Checker
             </UButton>
@@ -252,8 +359,21 @@ function formatChartDate(date: string) {
       </div>
 
       <!-- Results -->
-      <div v-if="result && (result.hasFieldData || result.lab)" class="p-4 sm:p-6 space-y-8">
-        <!-- Field vs Lab Comparison -->
+      <div v-if="result && hasAnyResult" class="p-4 sm:p-6 space-y-8">
+        <!-- Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 text-xs font-mono text-muted truncate">
+            {{ result.url }}
+          </div>
+          <ToolActionBar
+            :markdown="markdownSummary"
+            markdown-label="Copy Markdown"
+            :json-data="result"
+            json-filename="ttfb-report.json"
+          />
+        </div>
+
+        <!-- Field vs Live Probe Comparison -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- Field Data Card -->
           <div
@@ -267,101 +387,221 @@ function formatChartDate(date: string) {
               : 'bg-muted/60 border-default'"
           >
             <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-carbon-group" class="w-4 h-4 text-blue-500" />
+              <UIcon name="i-carbon-group" class="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
               <span class="text-xs font-semibold text-muted">Field data (CrUX)</span>
             </div>
 
             <div v-if="result.field">
-              <div class="text-4xl font-bold mb-2" :class="ratingColors[result.field.ttfb.rating].text">
+              <div class="text-4xl font-bold font-mono tabular-nums mb-2" :class="ratingColors[result.field.ttfb.rating].text">
                 {{ result.field.ttfb.displayValue }}
               </div>
               <div class="text-xs text-muted mb-3">
-                P75 from Chrome UX Report
+                75th percentile (p75)
               </div>
 
-              <!-- Histogram -->
+              <!-- Field histogram -->
               <div class="h-3 rounded-full overflow-hidden flex mb-2">
-                <div class="bg-emerald-400" :style="{ width: `${result.field.ttfb.histogram.good}%` }" />
-                <div class="bg-amber-400" :style="{ width: `${result.field.ttfb.histogram.needsImprovement}%` }" />
-                <div class="bg-red-400" :style="{ width: `${result.field.ttfb.histogram.poor}%` }" />
+                <div class="bg-emerald-500" :style="{ width: `${result.field.ttfb.histogram.good}%` }" />
+                <div class="bg-amber-500" :style="{ width: `${result.field.ttfb.histogram.needsImprovement}%` }" />
+                <div class="bg-rose-500" :style="{ width: `${result.field.ttfb.histogram.poor}%` }" />
               </div>
-              <div class="flex justify-between text-[10px] text-muted">
+              <div class="flex justify-between text-[11px] font-mono tabular-nums text-muted">
                 <span>{{ result.field.ttfb.histogram.good }}% good</span>
+                <span>{{ result.field.ttfb.histogram.needsImprovement }}% warn</span>
                 <span>{{ result.field.ttfb.histogram.poor }}% poor</span>
               </div>
+
+              <ToolFieldSource v-if="fieldSource" :source="fieldSource" class="mt-4 pt-3 border-t border-default/60" />
             </div>
-            <div v-else class="text-muted">
-              <p class="text-sm">
-                No field data available
-              </p>
-              <p class="text-xs mt-1">
-                Site may have insufficient Chrome traffic
-              </p>
+            <div v-else class="space-y-3 text-muted">
+              <div>
+                <p class="text-sm font-medium text-highlighted">
+                  Field data unavailable
+                </p>
+                <p class="text-xs mt-1">
+                  This {{ result.mode === 'url' ? 'URL' : 'origin' }} does not have enough eligible Chrome traffic in CrUX.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <UButton
+                  v-if="result.mode === 'url'"
+                  type="button"
+                  size="xs"
+                  color="primary"
+                  variant="soft"
+                  class="min-h-11 sm:min-h-8 cursor-pointer"
+                  @click="tryOriginScope"
+                >
+                  Try Origin scope
+                </UButton>
+                <UButton
+                  :to="cwvCheckerLink"
+                  size="xs"
+                  color="neutral"
+                  variant="outline"
+                  class="min-h-11 sm:min-h-8"
+                >
+                  Inspect lab metrics
+                </UButton>
+              </div>
             </div>
           </div>
 
-          <!-- Lab Data Card -->
+          <!-- Live HTTP Probe Card -->
           <div
             v-motion="{}"
             :initial="{ opacity: 0, y: 20 }"
             :animate="{ opacity: 1, y: 0 }"
             :transition="{ duration: 0.3, delay: 0.1 }"
-            class="p-5 rounded-xl border-2 bg-sky-500/10 border-sky-500/25"
+            class="p-5 rounded-xl border-2 bg-sky-500/8 border-sky-500/25"
           >
-            <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-carbon-chemistry" class="w-4 h-4 text-sky-500" />
-              <span class="text-xs font-semibold text-muted">Lab data (Lighthouse)</span>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <UIcon name="i-carbon-flash" class="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+                <span class="text-xs font-semibold text-muted">{{ result.probe ? 'Live HTTP probe' : 'Lab server response' }}</span>
+              </div>
+              <span
+                v-if="result.probe"
+                class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-mono font-semibold tabular-nums"
+                :class="httpStatusClass(result.probe.status)"
+              >
+                HTTP {{ result.probe.status }}
+              </span>
             </div>
 
             <div v-if="result.lab">
-              <div class="text-4xl font-bold mb-2 text-sky-700 dark:text-sky-400">
+              <div class="text-4xl font-bold font-mono tabular-nums mb-2 text-sky-700 dark:text-sky-400">
                 {{ result.lab.ttfb.displayValue }}
               </div>
               <div class="text-xs text-muted mb-3">
-                Server Response Time
+                {{ result.probe && result.probe.redirectCount > 0 ? `Final hop TTFB (${formatDurationMs(result.probe.totalMs)} total with redirects)` : 'Live server response time' }}
               </div>
 
               <!-- Score bar -->
               <div class="h-3 rounded-full bg-accented overflow-hidden mb-2">
                 <div
                   class="h-full rounded-full transition-all"
-                  :class="result.lab.ttfb.score >= 90 ? 'bg-emerald-500' : result.lab.ttfb.score >= 50 ? 'bg-amber-500' : 'bg-red-500'"
+                  :class="result.lab.ttfb.score >= 90 ? 'bg-emerald-500' : result.lab.ttfb.score >= 50 ? 'bg-amber-500' : 'bg-rose-500'"
                   :style="{ width: `${result.lab.ttfb.score}%` }"
                 />
               </div>
-              <div class="text-xs text-muted">
-                Score: {{ result.lab.ttfb.score }}/100
+              <div class="flex items-center justify-between text-xs font-mono tabular-nums text-muted">
+                <span>Response rating: {{ result.lab.ttfb.score }}/100</span>
+                <span v-if="result.probe?.server" class="truncate max-w-[180px]">{{ result.probe.server }}</span>
               </div>
             </div>
             <div v-else class="text-muted">
-              <p class="text-sm">
-                Lab test failed
+              <p class="text-sm font-medium text-highlighted">
+                Live HTTP probe unavailable
               </p>
               <p class="text-xs mt-1">
-                Try testing the URL directly
+                The origin timed out or blocked direct HTTP probing.
               </p>
             </div>
           </div>
         </div>
 
+        <!-- HTTP Response & Cache Diagnostics Strip -->
+        <div v-if="result.probe" class="rounded-xl border border-default bg-default p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <UIcon name="i-carbon-network-4" class="w-4 h-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+              <h3 class="text-sm font-semibold text-highlighted">
+                HTTP Response &amp; Cache Diagnostics
+              </h3>
+            </div>
+            <span v-if="result.probe.finalUrl !== result.url" class="text-xs font-mono text-muted truncate max-w-full sm:max-w-md">
+              Final URL: {{ result.probe.finalUrl }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-lg border border-default bg-elevated p-3">
+              <div class="text-[11px] text-muted">
+                Live TTFB
+              </div>
+              <div class="mt-1 text-lg font-bold font-mono tabular-nums text-highlighted">
+                {{ formatDurationMs(result.probe.ttfbMs) }}
+              </div>
+              <div class="text-[11px] font-mono tabular-nums text-muted mt-0.5">
+                Total: {{ formatDurationMs(result.probe.totalMs) }}
+              </div>
+            </div>
+
+            <div class="rounded-lg border border-default bg-elevated p-3">
+              <div class="text-[11px] text-muted">
+                Redirect Overhead
+              </div>
+              <div class="mt-1 text-lg font-bold font-mono tabular-nums" :class="result.probe.redirectCount > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'">
+                {{ result.probe.redirectCount > 0 ? formatDurationMs(result.probe.redirectMs) : '0ms' }}
+              </div>
+              <div class="text-[11px] font-mono tabular-nums text-muted mt-0.5">
+                {{ result.probe.redirectCount === 0 ? 'No redirects' : `${result.probe.redirectCount} ${result.probe.redirectCount === 1 ? 'hop' : 'hops'}` }}
+              </div>
+            </div>
+
+            <div class="rounded-lg border border-default bg-elevated p-3">
+              <div class="text-[11px] text-muted">
+                Cache Status
+              </div>
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <span
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-mono font-semibold"
+                  :class="cacheStatusClass(result.probe.cacheStatus)"
+                >
+                  {{ result.probe.cacheStatus || 'Not reported' }}
+                </span>
+              </div>
+              <div v-if="result.probe.age" class="text-[11px] font-mono tabular-nums text-muted mt-1">
+                Age: {{ result.probe.age }}s
+              </div>
+            </div>
+
+            <div class="rounded-lg border border-default bg-elevated p-3">
+              <div class="text-[11px] text-muted">
+                HTTP Status &amp; Server
+              </div>
+              <div class="mt-1 flex items-center gap-2">
+                <span class="text-lg font-bold font-mono tabular-nums text-highlighted">
+                  {{ result.probe.status }}
+                </span>
+              </div>
+              <div class="text-[11px] font-mono text-muted truncate mt-0.5">
+                {{ result.probe.server || 'Server header hidden' }}
+              </div>
+            </div>
+          </div>
+
+          <div v-if="result.probe.cacheControl || result.probe.serverTiming" class="space-y-2 pt-2 border-t border-default/60">
+            <div v-if="result.probe.cacheControl" class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 text-xs">
+              <span class="font-mono font-semibold text-muted shrink-0">Cache-Control</span>
+              <code class="font-mono text-highlighted break-all">{{ result.probe.cacheControl }}</code>
+            </div>
+            <div v-if="result.probe.serverTiming" class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 text-xs">
+              <span class="font-mono font-semibold text-muted shrink-0">Server-Timing</span>
+              <code class="font-mono text-highlighted break-all">{{ result.probe.serverTiming }}</code>
+            </div>
+          </div>
+        </div>
+
         <!-- Comparison Insight -->
-        <div v-if="result.field && result.lab" class="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+        <div v-if="result.field && result.lab" class="p-4 rounded-xl bg-sky-500/8 border border-sky-500/25">
           <div class="flex items-start gap-3">
-            <UIcon name="i-carbon-idea" class="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
+            <UIcon name="i-carbon-idea" class="w-5 h-5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
             <div>
               <p class="text-sm font-medium text-highlighted">
-                Field vs Lab Comparison
+                Field vs Live Probe Comparison
               </p>
               <p class="text-sm text-muted mt-1">
-                <template v-if="result.field.ttfb.p75 > result.lab.ttfb.value * 1.2">
-                  Field TTFB is <strong class="text-amber-600 dark:text-amber-400">{{ Math.round((result.field.ttfb.p75 - result.lab.ttfb.value) / result.lab.ttfb.value * 100) }}% higher</strong> than lab.
-                  Real users experience slower response times, likely due to geographic distance, network conditions, or server load.
+                <template v-if="result.lab.ttfb.value > 0 && result.field.ttfb.p75 > result.lab.ttfb.value * 1.2">
+                  Field TTFB is <strong class="text-amber-700 dark:text-amber-400">{{ Math.round((result.field.ttfb.p75 - result.lab.ttfb.value) / result.lab.ttfb.value * 100) }}% higher</strong> than the live probe.
+                  Real users experience slower response times, likely due to geographic distance, cold cache hits, or mobile network latency.
                 </template>
                 <template v-else-if="result.lab.ttfb.value > result.field.ttfb.p75 * 1.2">
-                  Lab TTFB is higher than field data. Your lab test location may be further from your servers than most visitors.
+                  Live probe TTFB is higher than CrUX field p75. The probe edge location may be further from your origin or hit an uncached response.
                 </template>
                 <template v-else>
-                  Field and lab TTFB are similar, indicating consistent server performance across different conditions.
+                  Field and live probe TTFB are close, showing consistent server response times across conditions.
                 </template>
               </p>
             </div>
@@ -369,148 +609,53 @@ function formatChartDate(date: string) {
         </div>
 
         <!-- TTFB Trend Chart -->
-        <div v-if="chartData">
-          <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-sky-500" />
+        <div v-if="ttfbTrendSeries.length > 0" class="space-y-3">
+          <div class="flex items-center gap-2">
+            <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
             <h3 class="text-lg font-semibold text-highlighted">
-              {{ result.history!.length }}-Week TTFB Trend
+              {{ result.history!.length }}-Week CrUX TTFB Trend
             </h3>
           </div>
 
-          <div class="relative bg-muted/60 rounded-xl p-3 sm:p-4 border border-default">
-            <!-- Y-axis labels -->
-            <div class="absolute left-1 sm:left-2 top-3 sm:top-4 bottom-10 sm:bottom-12 flex flex-col justify-between text-[9px] sm:text-[10px] text-muted font-mono">
-              <span>{{ Math.round(chartData.maxValue) }}ms</span>
-              <span>{{ chartData.def.poor }}ms</span>
-              <span>{{ chartData.def.good }}ms</span>
-              <span>0</span>
-            </div>
-
-            <!-- Chart -->
-            <div class="ml-10 sm:ml-12 mr-1 sm:mr-2">
-              <svg class="w-full h-48" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <!-- Good threshold zone -->
-                <rect x="0" :y="chartData.goodY" width="100" :height="100 - chartData.goodY" fill="rgb(16 185 129 / 0.1)" />
-
-                <!-- Needs improvement zone -->
-                <rect x="0" :y="chartData.poorY" width="100" :height="chartData.goodY - chartData.poorY" fill="rgb(245 158 11 / 0.1)" />
-
-                <!-- Poor zone -->
-                <rect x="0" y="0" width="100" :height="chartData.poorY" fill="rgb(239 68 68 / 0.05)" />
-
-                <!-- Good threshold line -->
-                <line x1="0" :y1="chartData.goodY" x2="100" :y2="chartData.goodY" stroke="rgb(16 185 129)" stroke-width="0.3" stroke-dasharray="2,2" />
-
-                <!-- Poor threshold line -->
-                <line x1="0" :y1="chartData.poorY" x2="100" :y2="chartData.poorY" stroke="rgb(239 68 68)" stroke-width="0.3" stroke-dasharray="2,2" />
-
-                <!-- Area fill -->
-                <path
-                  :d="chartAreaPath"
-                  fill="url(#ttfbChartGradient)"
-                  opacity="0.3"
-                />
-
-                <!-- Main line -->
-                <path
-                  :d="chartPath"
-                  fill="none"
-                  stroke="rgb(14 165 233)"
-                  stroke-width="0.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-
-                <!-- Data points -->
-                <g v-for="(point, i) in chartData.points.filter(p => p.y !== null)" :key="i">
-                  <circle
-                    :cx="point.x"
-                    :cy="point.y!"
-                    r="1"
-                    fill="rgb(14 165 233)"
-                  />
-                </g>
-
-                <!-- Gradient definition -->
-                <defs>
-                  <linearGradient id="ttfbChartGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="rgb(14 165 233)" stop-opacity="0.4" />
-                    <stop offset="100%" stop-color="rgb(14 165 233)" stop-opacity="0" />
-                  </linearGradient>
-                </defs>
-              </svg>
-
-              <!-- X-axis labels -->
-              <div class="flex justify-between mt-2 text-[9px] sm:text-[10px] text-muted font-mono">
-                <span v-if="result.history!.length">{{ formatChartDate(result.history![0]!.date) }}</span>
-                <span v-if="result.history!.length > 10">{{ formatChartDate(result.history![Math.floor(result.history!.length / 2)]!.date) }}</span>
-                <span v-if="result.history!.length">{{ formatChartDate(result.history![result.history!.length - 1]!.date) }}</span>
-              </div>
-            </div>
-
-            <!-- Legend -->
-            <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-4 text-xs">
-              <div class="flex items-center gap-1">
-                <div class="w-3 h-0.5 bg-emerald-500" />
-                <span class="text-muted">Good (≤800ms)</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <div class="w-3 h-0.5 bg-red-500" />
-                <span class="text-muted">Poor (>1800ms)</span>
-              </div>
-              <div class="flex items-center gap-1">
-                <div class="w-3 h-0.5 bg-sky-500" />
-                <span class="text-muted">P75 TTFB</span>
-              </div>
-            </div>
-          </div>
+          <ToolCruxTrendChart
+            :series="ttfbTrendSeries"
+            unit="ms"
+            :thresholds="{ good: metricDefinitions.ttfb.good, poor: metricDefinitions.ttfb.poor }"
+            metric-label="TTFB (p75)"
+            :export-filename="trendExportFilename"
+          />
         </div>
 
-        <!-- Upsell -->
-        <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
-          <div class="flex items-start gap-3">
-            <UIcon name="i-carbon-search" class="w-5 h-5 text-muted shrink-0 mt-0.5" aria-hidden="true" />
-            <div class="flex-1">
-              <h3 class="font-semibold text-highlighted">
-                This tests ONE page
-              </h3>
-              <p class="text-sm text-muted mt-1">
-                Your site has hundreds of pages. Scan them all with Unlighthouse CLI:
-              </p>
-              <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
-                npx unlighthouse@beta --site {{ urlInput || 'example.com' }}
-              </div>
-              <div class="flex gap-2 mt-4">
-                <UButton
-                  to="/guide/getting-started/installation"
-                  color="primary"
-                  size="sm"
-                >
-                  Scan Entire Site (Free)
-                </UButton>
-                <UButton
-                  to="/integrations/ci"
-                  variant="outline"
-                  size="sm"
-                >
-                  Automate Audits in CI
-                </UButton>
-              </div>
-            </div>
-          </div>
-        </div>
+        <!-- Next Tool Links -->
+        <ToolNextLinks
+          current-tool-id="ttfb-checker"
+          :url="result.url"
+          :strategy="device === 'desktop' ? 'desktop' : 'mobile'"
+          :links="nextLinks"
+        />
 
-        <!-- Feedback -->
-        <ToolFeedback tool-id="ttfb-checker" :ready="!!result" :context="{ url: urlInput, mode, formFactor }" />
+        <!-- CLI Command -->
+        <ToolCliCommand
+          :site="result.url || urlInput"
+          label="Scan every route with Unlighthouse"
+          description="This checks one URL. Crawl and audit every page on your site locally or in CI."
+        />
       </div>
 
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-time" message="Enter a domain to check TTFB" />
+      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-time" message="Enter a domain or URL to check TTFB" />
     </ToolCard>
 
-    <!-- FAQ Section -->
+    <!-- Feedback, FAQ & Related Resources -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
       <div class="max-w-4xl mx-auto">
-        <ToolFaq :faqs="faqs" color="blue" />
+        <ToolFeedback
+          tool-id="ttfb-checker"
+          :ready="!!result"
+          :has-error="Boolean(error)"
+          :context="{ url: urlInput, mode, formFactor }"
+        />
+
+        <ToolFaq :faqs="faqs" color="sky" />
 
         <!-- Related Resources -->
         <div class="mt-12 text-center">
