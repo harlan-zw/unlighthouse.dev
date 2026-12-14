@@ -179,7 +179,7 @@ const mobileDocsGroups = computed(() => {
                 <NuxtLink
                   :to="item.to"
                   :data-menu-trigger="item.value"
-                  class="ul-nav-link"
+                  class="group ul-nav-link"
                   :class="{ 'ul-nav-link--active': isNavActive(item.value, item.to) }"
                 >
                   <span>{{ item.label }}</span>
@@ -243,7 +243,6 @@ const mobileDocsGroups = computed(() => {
           :to="versionedDocPath('/guide/getting-started/installation', 'beta')"
           class="ul-pill-ink hidden md:inline-flex"
         >
-          <span class="size-2 rounded-full bg-emerald-400 inline-block" aria-hidden="true" />
           <span>Try v1</span>
         </NuxtLink>
 
@@ -271,8 +270,8 @@ const mobileDocsGroups = computed(() => {
           @close-auto-focus="onMobileCloseAutoFocus"
         >
           <div class="flex items-center justify-between gap-2 pb-1">
-            <DialogTitle class="text-xs font-mono font-bold uppercase tracking-wider opacity-65 px-1">
-              Navigation
+            <DialogTitle class="text-sm font-semibold text-muted px-1">
+              Menu
             </DialogTitle>
             <DialogDescription class="sr-only">
               Browse Unlighthouse documentation, guides, and performance tools.
@@ -297,6 +296,13 @@ const mobileDocsGroups = computed(() => {
               </span>
               <kbd class="ul-kbd">/</kbd>
             </button>
+            <NuxtLink
+              :to="versionedDocPath('/guide/getting-started/installation', 'beta')"
+              class="ul-pill-ink inline-flex shrink-0"
+              @click="mobileMenuOpen = false"
+            >
+              <span>Try v1</span>
+            </NuxtLink>
             <a
               href="https://github.com/harlan-zw/unlighthouse"
               target="_blank"
@@ -458,8 +464,8 @@ const mobileDocsGroups = computed(() => {
 .ul-kbd {
   padding: 1px 6px;
   border-radius: 5px;
-  border: 1px solid currentColor;
-  opacity: 0.55;
+  border: 1px solid var(--ul-pill-border, rgba(17, 19, 22, 0.28));
+  color: var(--ul-fg-muted, rgba(17, 19, 22, 0.74));
   font-size: 11px;
   line-height: 1.2;
 }
@@ -533,12 +539,9 @@ const mobileDocsGroups = computed(() => {
 }
 
 .ul-mobile-heading {
-  font-family: var(--font-mono, 'Fira Code', monospace);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.6;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ul-fg-muted, rgba(17, 19, 22, 0.74));
   padding: 0 10px 6px;
 }
 
@@ -554,5 +557,25 @@ const mobileDocsGroups = computed(() => {
 
 .ul-mobile-link:hover {
   background: var(--ul-drawer-hover, rgba(17, 19, 22, 0.06));
+}
+
+.ul-nav-link:focus-visible,
+.ul-pill:focus-visible,
+.ul-pill-ink:focus-visible,
+.ul-icon-pill:focus-visible,
+.ul-mobile-trigger:focus-visible,
+.ul-mobile-link:focus-visible {
+  outline: 2px solid #10B981;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ul-nav-link,
+  .ul-pill,
+  .ul-pill-ink,
+  .ul-icon-pill,
+  .ul-mobile-trigger {
+    transition: none;
+  }
 }
 </style>

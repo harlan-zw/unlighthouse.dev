@@ -1,5 +1,8 @@
 <script setup lang="ts">
-// LCP phases with educational descriptions
+import { usePreferredReducedMotion } from '@vueuse/core'
+
+const reducedMotion = usePreferredReducedMotion()
+
 const phases = [
   {
     id: 'ttfb',
@@ -46,10 +49,10 @@ const total = computed(() =>
 
 const rating = computed(() => {
   if (total.value <= 2500)
-    return { label: 'Good', color: 'success' as const, bg: 'bg-success/10' }
+    return { label: 'Good', color: 'success' as const, bg: 'bg-success/10 text-success' }
   if (total.value <= 4000)
-    return { label: 'Needs Improvement', color: 'warning' as const, bg: 'bg-warning/10' }
-  return { label: 'Poor', color: 'error' as const, bg: 'bg-error/10' }
+    return { label: 'Needs improvement', color: 'warning' as const, bg: 'bg-warning/10 text-warning' }
+  return { label: 'Poor', color: 'error' as const, bg: 'bg-error/10 text-error' }
 })
 
 const phaseEndTimes = computed(() => {
@@ -60,7 +63,6 @@ const phaseEndTimes = computed(() => {
   })
 })
 
-// Page simulation state
 const pageState = computed(() => {
   if (!isPlaying.value && currentPhase.value === -1)
     return 'idle'
@@ -77,12 +79,12 @@ const pageState = computed(() => {
 
 const currentStepExplanation = computed(() => {
   switch (pageState.value) {
-    case 'connecting': return 'Browser sent request, waiting for server to respond with HTML...'
-    case 'parsing': return 'HTML received! Browser parsing document, discovering the hero image...'
-    case 'loading': return 'Found the LCP element! Downloading the hero image bytes...'
-    case 'rendering': return 'Image downloaded! Browser painting pixels to screen...'
-    case 'complete': return `Done! User saw the main content after ${(total.value / 1000).toFixed(2)}s`
-    default: return 'Click "Simulate Load" to see how LCP is measured during page load.'
+    case 'connecting': return 'Browser sent request and waits for the first HTML byte.'
+    case 'parsing': return 'HTML arrived. Browser parses markup and discovers the hero image.'
+    case 'loading': return 'LCP element found. Browser downloads the hero image bytes.'
+    case 'rendering': return 'Image downloaded. Browser decodes and paints pixels to screen.'
+    case 'complete': return `Main content painted after ${(total.value / 1000).toFixed(2)}s.`
+    default: return 'Click "Simulate load" to step through the four LCP phases.'
   }
 })
 
@@ -104,7 +106,6 @@ function animate(timestamp: number) {
   const elapsed = timestamp - startTime.value
   elapsedTime.value = Math.min(elapsed, total.value)
 
-  // Determine current phase
   let phase = -1
   for (let i = 0; i < phaseEndTimes.value.length; i++) {
     const endTime = phaseEndTimes.value[i]
@@ -122,7 +123,7 @@ function animate(timestamp: number) {
   }
   else {
     isPlaying.value = false
-    currentPhase.value = 4 // complete
+    currentPhase.value = 4
   }
 }
 
@@ -130,21 +131,27 @@ function play() {
   if (isPlaying.value)
     return
   reset()
+  if (reducedMotion.value === 'reduce') {
+    elapsedTime.value = total.value
+    currentPhase.value = 4
+    return
+  }
   isPlaying.value = true
   startTime.value = 0
   animationFrame.value = requestAnimationFrame(animate)
 }
 
 function reset() {
-  if (animationFrame.value)
+  if (animationFrame.value) {
     cancelAnimationFrame(animationFrame.value)
+    animationFrame.value = null
+  }
   isPlaying.value = false
   currentPhase.value = -1
   elapsedTime.value = 0
   startTime.value = 0
 }
 
-// Presets for learning
 const presets = [
   {
     label: 'Fast',
@@ -152,7 +159,7 @@ const presets = [
     loadDelay: 50,
     loadDuration: 400,
     renderDelay: 50,
-    tip: 'CDN + optimized images',
+    tip: 'CDN + preloaded image',
   },
   {
     label: 'Typical',
@@ -160,23 +167,23 @@ const presets = [
     loadDelay: 150,
     loadDuration: 800,
     renderDelay: 50,
-    tip: 'Average website',
+    tip: 'Standard origin load',
   },
   {
-    label: 'Slow Server',
+    label: 'Slow server',
     ttfb: 2000,
     loadDelay: 100,
     loadDuration: 600,
     renderDelay: 50,
-    tip: 'Server bottleneck',
+    tip: 'High TTFB bottleneck',
   },
   {
-    label: 'Large Image',
+    label: 'Large image',
     ttfb: 400,
     loadDelay: 100,
     loadDuration: 2500,
     renderDelay: 50,
-    tip: 'Unoptimized hero',
+    tip: 'Uncompressed hero',
   },
 ]
 
@@ -190,38 +197,36 @@ function applyPreset(preset: typeof presets[0]) {
   }
 }
 
+function getPresetColor(ms: number) {
+  if (ms <= 2500)
+    return 'text-success'
+  if (ms <= 4000)
+    return 'text-warning'
+  return 'text-error'
+}
+
 onUnmounted(() => {
   if (animationFrame.value)
     cancelAnimationFrame(animationFrame.value)
 })
 </script>
 
-<script lang="ts">
-function getRating(ms: number) {
-  if (ms <= 2500)
-    return { color: 'success' }
-  if (ms <= 4000)
-    return { color: 'warning' }
-  return { color: 'error' }
-}
-</script>
-
 <template>
   <ClientOnly>
-    <div class="not-prose">
-      <div class="flex items-center justify-between mb-1">
-        <h3 class="font-semibold">
-          LCP Demo
+    <div class="not-prose my-6">
+      <div class="flex items-center justify-between gap-3 mb-1 flex-wrap">
+        <h3 class="font-semibold text-highlighted">
+          LCP timeline simulation
         </h3>
         <div v-if="pageState === 'complete' || elapsedTime > 0" class="flex items-center gap-2">
-          <span class="font-mono text-xl font-bold tabular-nums">{{ (elapsedTime / 1000).toFixed(2) }}s</span>
+          <span class="font-mono text-xl font-bold tabular-nums text-highlighted">{{ (elapsedTime / 1000).toFixed(2) }}s</span>
           <UBadge v-if="pageState === 'complete'" :color="rating.color" variant="subtle" size="sm">
             {{ rating.label }}
           </UBadge>
         </div>
       </div>
       <p class="text-sm text-muted mb-3">
-        Watch how browser measures time to largest content. LCP includes server response, resource discovery, download, and render.
+        Conceptual simulation showing how TTFB, resource discovery, download, and render time add up to LCP.
       </p>
 
       <div class="rounded-xl border border-default bg-elevated overflow-hidden">
@@ -235,46 +240,47 @@ function getRating(ms: number) {
               <div class="h-44 p-4 relative overflow-hidden">
                 <!-- Idle state -->
                 <div
-                  class="absolute inset-4 transition-opacity duration-200"
+                  class="absolute inset-4 transition-opacity duration-200 motion-reduce:transition-none"
                   :class="pageState === 'idle' ? 'opacity-100' : 'opacity-0 pointer-events-none'"
                 >
                   <div class="space-y-3">
                     <div class="h-5 bg-accented rounded w-1/3" />
                     <div class="h-3 bg-accented rounded w-2/3" />
                     <div class="h-20 bg-accented rounded w-full flex items-center justify-center">
-                      <span class="text-xs text-muted">Hero Image</span>
+                      <span class="text-xs text-muted">Hero image</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- Connecting -->
                 <div
-                  class="absolute inset-0 flex items-center justify-center transition-opacity duration-200"
+                  class="absolute inset-0 flex items-center justify-center transition-opacity duration-200 motion-reduce:transition-none"
                   :class="pageState === 'connecting' ? 'opacity-100' : 'opacity-0 pointer-events-none'"
                 >
                   <div class="flex flex-col items-center gap-2">
-                    <div class="size-8 border-2 border-default border-t-blue-500 rounded-full animate-spin" />
-                    <span class="text-xs text-sky-700 dark:text-sky-400 font-medium">Waiting for server...</span>
+                    <div class="size-8 border-2 border-default border-t-info rounded-full animate-spin motion-reduce:animate-none" />
+                    <span class="text-xs text-info font-medium">Waiting for server...</span>
                   </div>
                 </div>
 
                 <!-- Parsing -->
                 <div
-                  class="absolute inset-4 transition-opacity duration-200"
+                  class="absolute inset-4 transition-opacity duration-200 motion-reduce:transition-none"
                   :class="pageState === 'parsing' ? 'opacity-100' : 'opacity-0 pointer-events-none'"
                 >
                   <div class="space-y-3">
-                    <div class="h-5 bg-[var(--ui-text-highlighted)] rounded w-1/3 animate-pulse" />
+                    <div class="h-5 bg-[var(--ui-text-highlighted)] rounded w-1/3 animate-pulse motion-reduce:animate-none" />
                     <div class="h-3 bg-[var(--ui-text-muted)]/30 rounded w-2/3" />
-                    <div class="h-20 bg-primary/15 border-2 border-dashed border-primary/50 rounded flex items-center justify-center">
-                      <span class="text-xs text-primary font-medium">🔍 Discovering LCP element...</span>
+                    <div class="h-20 bg-primary/10 border border-dashed border-primary/50 rounded flex items-center justify-center gap-1.5">
+                      <UIcon name="i-carbon-search" class="size-3.5 text-primary" aria-hidden="true" />
+                      <span class="text-xs text-primary font-medium">Discovering LCP element...</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- Loading -->
                 <div
-                  class="absolute inset-4 transition-opacity duration-200"
+                  class="absolute inset-4 transition-opacity duration-200 motion-reduce:transition-none"
                   :class="pageState === 'loading' ? 'opacity-100' : 'opacity-0 pointer-events-none'"
                 >
                   <div class="space-y-3">
@@ -282,12 +288,13 @@ function getRating(ms: number) {
                     <div class="h-3 bg-[var(--ui-text-muted)]/50 rounded w-2/3" />
                     <div class="h-20 bg-accented rounded overflow-hidden relative">
                       <div
-                        class="absolute inset-y-0 left-0 bg-gradient-to-r from-cyan-500/30 to-cyan-500/50 transition-all duration-100"
+                        class="absolute inset-y-0 left-0 bg-warning/30 transition-all duration-100 motion-reduce:transition-none"
                         :style="{ width: `${lcpProgress}%` }"
                       />
-                      <div class="absolute inset-0 flex items-center justify-center">
-                        <span class="text-xs text-cyan-600 dark:text-cyan-400 font-medium">
-                          ⬇️ Downloading {{ Math.round(lcpProgress) }}%
+                      <div class="absolute inset-0 flex items-center justify-center gap-1.5">
+                        <UIcon name="i-carbon-download" class="size-3.5 text-highlighted" aria-hidden="true" />
+                        <span class="text-xs font-mono tabular-nums text-highlighted font-medium">
+                          Downloading {{ Math.round(lcpProgress) }}%
                         </span>
                       </div>
                     </div>
@@ -296,36 +303,37 @@ function getRating(ms: number) {
 
                 <!-- Rendering -->
                 <div
-                  class="absolute inset-4 transition-opacity duration-200"
+                  class="absolute inset-4 transition-opacity duration-200 motion-reduce:transition-none"
                   :class="pageState === 'rendering' ? 'opacity-100' : 'opacity-0 pointer-events-none'"
                 >
                   <div class="space-y-3">
                     <div class="h-5 bg-[var(--ui-text-highlighted)] rounded w-1/3" />
                     <div class="h-3 bg-[var(--ui-text-muted)]/50 rounded w-2/3" />
-                    <div class="h-20 bg-gradient-to-br from-amber-500/30 to-amber-500/50 rounded flex items-center justify-center animate-pulse">
-                      <span class="text-xs text-amber-600 dark:text-amber-400 font-medium">🎨 Painting...</span>
+                    <div class="h-20 bg-error/15 border border-dashed border-error/50 rounded flex items-center justify-center gap-1.5">
+                      <UIcon name="i-carbon-paint-brush" class="size-3.5 text-error" aria-hidden="true" />
+                      <span class="text-xs text-error font-medium">Painting frame...</span>
                     </div>
                   </div>
                 </div>
 
                 <!-- Complete -->
                 <div
-                  class="absolute inset-4 transition-opacity duration-300"
+                  class="absolute inset-4 transition-opacity duration-300 motion-reduce:transition-none"
                   :class="pageState === 'complete' ? 'opacity-100' : 'opacity-0 pointer-events-none'"
                 >
                   <div class="space-y-3">
                     <div class="h-5 bg-[var(--ui-text-highlighted)] rounded w-1/3" />
                     <div class="h-3 bg-[var(--ui-text-muted)]/50 rounded w-2/3" />
                     <div
-                      class="h-20 rounded flex items-center justify-center border-2 border-dashed transition-colors"
+                      class="h-20 rounded flex items-center justify-center border border-dashed transition-colors"
                       :class="rating.color === 'success' ? 'border-success bg-success/10' : rating.color === 'warning' ? 'border-warning bg-warning/10' : 'border-error bg-error/10'"
                     >
                       <div class="text-center">
-                        <div class="text-lg font-bold font-mono">
+                        <div class="text-lg font-bold font-mono tabular-nums text-highlighted">
                           {{ (total / 1000).toFixed(2) }}s
                         </div>
                         <div class="text-xs text-muted">
-                          LCP ✓
+                          LCP complete
                         </div>
                       </div>
                     </div>
@@ -336,14 +344,16 @@ function getRating(ms: number) {
 
             <!-- Step explanation -->
             <div class="mt-3 p-3 bg-default rounded-lg border border-default min-h-[52px]">
-              <div class="flex items-start gap-2">
+              <div class="flex items-start gap-2.5">
                 <span
-                  class="size-5 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5"
-                  :class="pageState === 'complete' ? rating.bg : 'bg-accented'"
+                  class="size-5 rounded-full flex items-center justify-center text-xs font-mono shrink-0 mt-0.5"
+                  :class="pageState === 'complete' ? rating.bg : 'bg-elevated text-muted border border-default'"
                 >
-                  {{ pageState === 'idle' ? '💡' : pageState === 'complete' ? '✓' : currentPhase + 1 }}
+                  <UIcon v-if="pageState === 'idle'" name="i-carbon-information" class="size-3.5" aria-hidden="true" />
+                  <UIcon v-else-if="pageState === 'complete'" name="i-carbon-checkmark" class="size-3.5" aria-hidden="true" />
+                  <span v-else>{{ currentPhase + 1 }}</span>
                 </span>
-                <p class="text-sm text-muted">
+                <p class="text-sm text-default m-0">
                   {{ currentStepExplanation }}
                 </p>
               </div>
@@ -354,26 +364,26 @@ function getRating(ms: number) {
           <div class="lg:col-span-2 p-4 flex flex-col">
             <!-- Timeline -->
             <div class="mb-4">
-              <div class="text-xs text-muted mb-2">
-                Timeline breakdown:
+              <div class="text-xs font-medium text-muted mb-2">
+                Phase breakdown
               </div>
-              <div class="h-6 rounded-md overflow-hidden flex bg-default">
+              <div class="h-6 rounded-md overflow-hidden flex bg-default border border-default">
                 <div
                   v-for="(phase, i) in phases"
                   :key="phase.id"
-                  class="h-full transition-all duration-150 flex items-center justify-center relative group"
+                  class="h-full transition-all duration-150 motion-reduce:transition-none flex items-center justify-center relative group"
                   :style="{
                     width: `${(timings[phase.id as keyof typeof timings] / total) * 100}%`,
                     backgroundColor: currentPhase >= i ? phase.color : 'transparent',
-                    opacity: currentPhase === i ? 1 : currentPhase > i ? 0.7 : 0.3,
+                    opacity: currentPhase === i ? 1 : currentPhase > i ? 0.8 : 0.25,
                   }"
                 >
-                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 bg-inverted text-[var(--ui-bg)] text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 bg-inverted text-[var(--ui-bg)] text-xs font-mono rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
                     {{ phase.label }}: {{ timings[phase.id as keyof typeof timings] }}ms
                   </div>
                 </div>
               </div>
-              <div class="flex justify-between mt-1.5 text-xs text-muted">
+              <div class="flex justify-between gap-2 mt-1.5 text-xs text-muted flex-wrap">
                 <div v-for="phase in phases" :key="phase.id" class="flex items-center gap-1">
                   <div class="size-2 rounded-sm" :style="{ backgroundColor: phase.color }" />
                   <span>{{ phase.label }}</span>
@@ -383,26 +393,27 @@ function getRating(ms: number) {
 
             <!-- Presets -->
             <div class="mb-4">
-              <div class="text-xs text-muted mb-2">
-                Try different scenarios:
+              <div class="text-xs font-medium text-muted mb-2">
+                Illustrative presets
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <button
                   v-for="preset in presets"
                   :key="preset.label"
-                  class="p-2 rounded-lg border border-default hover:border-primary hover:bg-default transition-colors text-left"
+                  type="button"
+                  class="p-2.5 rounded-lg border border-default bg-default hover:border-primary transition-colors text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   @click="applyPreset(preset)"
                 >
-                  <div class="flex items-center justify-between">
-                    <span class="text-sm font-medium">{{ preset.label }}</span>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-sm font-medium text-highlighted">{{ preset.label }}</span>
                     <span
-                      class="text-xs font-mono px-1 rounded"
-                      :class="getRating(preset.ttfb + preset.loadDelay + preset.loadDuration + preset.renderDelay).color === 'success' ? 'text-success' : getRating(preset.ttfb + preset.loadDelay + preset.loadDuration + preset.renderDelay).color === 'warning' ? 'text-warning' : 'text-error'"
+                      class="text-xs font-mono tabular-nums"
+                      :class="getPresetColor(preset.ttfb + preset.loadDelay + preset.loadDuration + preset.renderDelay)"
                     >
                       {{ ((preset.ttfb + preset.loadDelay + preset.loadDuration + preset.renderDelay) / 1000).toFixed(1) }}s
                     </span>
                   </div>
-                  <div class="text-xs text-muted">
+                  <div class="text-xs text-muted mt-0.5">
                     {{ preset.tip }}
                   </div>
                 </button>
@@ -411,37 +422,39 @@ function getRating(ms: number) {
 
             <div class="flex-1" />
 
-            <!-- Play button -->
+            <!-- Actions -->
             <div class="flex gap-2">
-              <UButton
-                :color="isPlaying ? 'neutral' : 'primary'"
+              <button
+                type="button"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-10 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default"
+                :class="isPlaying ? 'bg-default border border-default text-muted' : 'bg-primary text-inverted hover:opacity-90'"
                 :disabled="isPlaying"
-                class="flex-1"
                 @click="play"
               >
-                <template #leading>
-                  <svg class="size-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
-                  </svg>
-                </template>
-                {{ isPlaying ? 'Loading...' : 'Simulate Load' }}
-              </UButton>
-              <UButton variant="outline" color="neutral" :disabled="currentPhase === -1" @click="reset">
+                <UIcon name="i-carbon-play-filled-alt" class="size-4 shrink-0" aria-hidden="true" />
+                <span>{{ isPlaying ? 'Simulating...' : 'Simulate load' }}</span>
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center justify-center min-h-10 px-3.5 rounded-lg border border-default bg-default text-sm font-medium text-muted hover:text-highlighted transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default"
+                :disabled="currentPhase === -1"
+                @click="reset"
+              >
                 Reset
-              </UButton>
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Footer -->
-        <div class="px-4 py-3 bg-default border-t border-default flex items-center justify-between text-xs">
+        <div class="px-4 py-3 bg-default border-t border-default flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="text-muted">
-            <strong class="text-default">Tip:</strong> Optimize TTFB with CDN, preload LCP images, use modern formats.
+            <strong class="text-highlighted">Fix:</strong> Reduce TTFB with caching, preload the LCP image, and serve modern formats.
           </span>
-          <div class="flex items-center gap-3 text-muted">
+          <div class="flex items-center gap-3 font-mono tabular-nums text-muted">
             <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-success" /> ≤2.5s</span>
-            <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-warning" /> 2.5-4s</span>
-            <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-error" /> >4s</span>
+            <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-warning" /> 2.5 to 4s</span>
+            <span class="flex items-center gap-1"><span class="size-2 rounded-full bg-error" /> &gt;4s</span>
           </div>
         </div>
       </div>
@@ -449,9 +462,9 @@ function getRating(ms: number) {
 
     <template #fallback>
       <div class="rounded-xl border border-default bg-elevated h-96 flex items-center justify-center">
-        <div class="flex items-center gap-2 text-muted">
-          <div class="size-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-          <span>Loading demo...</span>
+        <div class="flex items-center gap-2 text-muted text-sm">
+          <div class="size-4 border-2 border-current border-t-transparent rounded-full animate-spin motion-reduce:animate-none" />
+          <span>Loading simulation...</span>
         </div>
       </div>
     </template>

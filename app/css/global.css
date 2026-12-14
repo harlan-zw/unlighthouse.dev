@@ -48,6 +48,10 @@
   --ui-text-muted: #525760;
   --ui-text-dimmed: #696F78;
   --ui-primary: #047857;
+  --ui-success: #047857;
+  --ui-warning: #B45309;
+  --ui-error: #BE123C;
+  --ui-info: #0369A1;
 }
 
 .dark {
@@ -85,21 +89,23 @@
   --ui-primary: #34D399;
 }
 
-body {
-  -webkit-font-smoothing: antialiased;
-}
+@layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+  }
 
-p, h1, h2, h3, h4, h5, h6 {
-  overflow-wrap: break-word;
-}
+  p, h1, h2, h3, h4, h5, h6 {
+    overflow-wrap: break-word;
+  }
 
-p {
-  text-wrap: pretty;
-}
+  p {
+    text-wrap: pretty;
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  text-wrap: balance;
-  font-family: var(--font-display);
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+    font-family: var(--font-display);
+  }
 }
 
 #root, #__nuxt {
@@ -156,10 +162,10 @@ html.dark .shiki span {
 
 
 :root {
-  --scrollbar-track-light: #f1f1f1;
-  --scrollbar-thumb-light: #888;
-  --scrollbar-track-dark: #2c2c2c;
-  --scrollbar-thumb-dark: #555;
+  --scrollbar-track-light: #E9E5DC;
+  --scrollbar-thumb-light: #A8A297;
+  --scrollbar-track-dark: #0D1016;
+  --scrollbar-thumb-dark: #2C3240;
 }
 
 html.light {
@@ -247,4 +253,11 @@ html.dark {
 
 .pop {
   animation: pop 400ms cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-right,
+  .pop {
+    animation: none;
+  }
 }

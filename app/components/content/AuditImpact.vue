@@ -11,7 +11,7 @@ const metrics = {
     thresholds: { good: 2.5, poor: 4.0 },
     format: (v: number) => `${v.toFixed(1)}s`,
     isCWV: true,
-    description: 'Time until largest content element is visible',
+    description: 'Time until the largest content element becomes visible',
   },
   cls: {
     name: 'Cumulative Layout Shift',
@@ -20,7 +20,7 @@ const metrics = {
     thresholds: { good: 0.1, poor: 0.25 },
     format: (v: number) => v.toFixed(2),
     isCWV: true,
-    description: 'Movement of visible elements during load',
+    description: 'Unexpected movement of visible elements during load',
   },
   tbt: {
     name: 'Total Blocking Time',
@@ -29,7 +29,7 @@ const metrics = {
     thresholds: { good: 200, poor: 600 },
     format: (v: number) => `${Math.round(v)}ms`,
     isCWV: false,
-    description: 'Sum of blocking time for long tasks',
+    description: 'Sum of blocking time for long main-thread tasks',
   },
   fcp: {
     name: 'First Contentful Paint',
@@ -38,7 +38,7 @@ const metrics = {
     thresholds: { good: 1.8, poor: 3.0 },
     format: (v: number) => `${v.toFixed(1)}s`,
     isCWV: false,
-    description: 'Time until first text or image is painted',
+    description: 'Time until the first text or image paints',
   },
   si: {
     name: 'Speed Index',
@@ -47,7 +47,7 @@ const metrics = {
     thresholds: { good: 3.4, poor: 5.8 },
     format: (v: number) => `${v.toFixed(1)}s`,
     isCWV: false,
-    description: 'How quickly content visually populates',
+    description: 'How quickly visible content populates during load',
   },
   inp: {
     name: 'Interaction to Next Paint',
@@ -56,7 +56,7 @@ const metrics = {
     thresholds: { good: 200, poor: 500 },
     format: (v: number) => `${Math.round(v)}ms`,
     isCWV: true,
-    description: 'Responsiveness to user interactions (field only)',
+    description: 'Responsiveness to user interactions in real visitor sessions',
   },
 }
 
@@ -74,32 +74,36 @@ const thresholdScale = computed(() => {
 
 <template>
   <div class="not-prose my-6">
-    <div class="rounded-lg border border-default bg-elevated/50 overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-3">
-        <div class="flex items-center gap-2">
-          <span class="font-semibold">{{ config.abbr }}</span>
+    <div class="rounded-lg border border-default bg-elevated overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-mono text-sm font-semibold text-highlighted">{{ config.abbr }}</span>
           <span class="text-sm text-muted">{{ config.name }}</span>
-          <UTooltip v-if="config.isCWV" text="Core Web Vital - a key metric Google uses for ranking">
-            <UBadge color="primary" variant="subtle" size="xs" class="cursor-help">
-              CWV
-            </UBadge>
+          <UTooltip v-if="config.isCWV" text="Core Web Vital measured from real visitor sessions">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary/10 text-primary cursor-help">
+              Core Web Vital
+            </span>
           </UTooltip>
         </div>
-        <UTooltip :text="`${config.weight}% of Lighthouse Performance score`">
-          <UBadge variant="subtle" class="cursor-help tabular-nums">
-            {{ config.weight }}% weight
-          </UBadge>
+        <UTooltip
+          :text="config.weight > 0
+            ? `${config.weight}% of the Lighthouse Performance lab score`
+            : 'Measured from real visitor sessions, not the Lighthouse lab score'"
+        >
+          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono tabular-nums bg-default border border-default text-muted cursor-help">
+            {{ config.weight > 0 ? `${config.weight}% lab weight` : 'Field metric' }}
+          </span>
         </UTooltip>
       </div>
-      <div class="px-4 pb-3">
+      <div class="px-4 pb-3.5">
         <div class="h-1.5 rounded-full overflow-hidden flex">
           <div class="h-full bg-success" :style="{ width: `${thresholdScale.goodPercent}%` }" />
           <div class="h-full bg-warning" :style="{ width: `${thresholdScale.poorPercent - thresholdScale.goodPercent}%` }" />
           <div class="h-full bg-error flex-1" />
         </div>
-        <div class="flex justify-between mt-1.5 text-xs text-muted">
-          <span><span class="text-success">Good</span> ≤{{ config.format(config.thresholds.good) }}</span>
-          <span><span class="text-error">Poor</span> >{{ config.format(config.thresholds.poor) }}</span>
+        <div class="flex justify-between mt-1.5 text-xs font-mono tabular-nums text-muted">
+          <span><span class="text-success font-medium">Good</span> ≤ {{ config.format(config.thresholds.good) }}</span>
+          <span><span class="text-error font-medium">Poor</span> &gt; {{ config.format(config.thresholds.poor) }}</span>
         </div>
       </div>
     </div>

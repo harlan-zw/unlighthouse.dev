@@ -73,7 +73,7 @@ const subSectionLinks = computed(() => {
     },
     {
       label: 'API',
-      icon: 'i-heroicons-code-bracket',
+      icon: 'i-carbon-code',
       to: navigation.value.find(m => m.path.endsWith('/api-doc'))?.children?.[0]?.path || versionedDocPath('/api-doc', version.value),
       active: unversionedDocPath(route.path).startsWith('/api-doc'),
     },
@@ -121,13 +121,13 @@ const subSectionLinks = computed(() => {
         <div class="px-5">
           <USelect v-if="!isGlossary" :model-value="version" :items="versions" value-key="value" :aria-label="versionAriaLabel" class="w-full mt-5" @update:model-value="changeVersion" />
           <div class="space-y-2 mb-3 mt-5 px-5">
-            <div class="flex gap-4 justify-center">
+            <div class="flex gap-2 justify-center flex-wrap">
               <NuxtLink
                 v-for="item in subSectionLinks"
                 :key="item.to"
                 :to="item.to"
                 :class="item.active ? 'text-highlighted font-semibold' : 'text-muted'"
-                class="text-sm"
+                class="inline-flex items-center min-h-11 px-3 text-sm"
               >
                 {{ item.label }}
               </NuxtLink>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
 import Fuse from 'fuse.js'
-import { inlineHighlightedCode } from '~~/shared/rangi'
 import { queryCollectionNavigation, useAsyncData } from '#imports'
 
 const props = defineProps<{
@@ -13,52 +12,32 @@ const appConfig = useAppConfig()
 useSeoMeta({
   title: props.error.statusCode === 404
     ? 'Page not found'
-    : props.error.statusMessage,
-  description: 'We are sorry but this page could not be found.',
+    : props.error.statusMessage || 'Error',
+  description: 'This page could not be found on unlighthouse.dev.',
 })
 
-const recommendedLinks = ref()
+interface SuggestionItem {
+  title: string
+  path: string
+  lastPathSegment: string
+  hierarchy: string[]
+}
 
-const { data: navigation } = useAsyncData(`navigation-error`, () => queryCollectionNavigation('root'), {
+const recommendedLinks = ref<{ item: SuggestionItem }[]>([])
+
+const { data: navigation, status: navStatus } = useAsyncData('navigation-error', () => queryCollectionNavigation('root'), {
   server: false,
   lazy: true,
   default: () => [],
-  async transform(res: any) {
+  transform(res: any) {
     const nav = mapPath(res)
     return (nav || []).map((m: any) => {
-      if (m.path.includes('/releases')) {
-        m.icon = 'i-noto-sparkles'
+      if (m.path.includes('/releases'))
         m.title = 'Releases'
-      }
-      else if (m.path.includes('/migration-guide')) {
-        m.icon = 'i-noto-globe-with-meridians'
+      else if (m.path.includes('/migration-guide'))
         m.title = 'Migration Guides'
-      }
-      else if (m.path.includes('/guide')) {
+      else if (m.path.includes('/guide'))
         m.title = 'Core Concepts'
-      }
-      if (m.children?.length) {
-        m.children = m.children.map((c: any) => {
-          if (c.children?.length === 1) {
-            c = c.children[0]
-          }
-          return c
-        })
-        m.children = m.children.map((c: any) => {
-          if (c.title.endsWith('()')) {
-            c.html = true
-            c.title = inlineHighlightedCode(c.title, 'ts')
-          }
-          else if (c.title.startsWith('<') && c.title.endsWith('>') && !c.title.includes('<code')) {
-            c.html = true
-            c.title = inlineHighlightedCode(c.title, 'vue')
-          }
-          if (c.children?.length === 1) {
-            c = c.children[0]
-          }
-          return c
-        })
-      }
       return m
     })
   },
@@ -71,65 +50,46 @@ if (import.meta.client && props.error.statusCode === 404) {
     if (!nav?.length)
       return
 
-    const walkChildren = (children: any[], parents: string[] = []): any[] => {
+    const walkChildren = (children: any[], parents: string[] = []): SuggestionItem[] => {
       return (children || []).flatMap((item) => {
-        if (item.children) {
-          const currentPath = [...parents, item.title]
-          return walkChildren(item.children, currentPath)
+        if (item.children?.length) {
+          return walkChildren(item.children, [...parents, item.title])
         }
-        return {
-          ...item,
-          hierarchy: parents,
-          fullTitle: [...parents, item.title].join(' -> '),
-        }
+        return [
+          {
+            title: String(item.title || ''),
+            path: String(item.path || '/'),
+            lastPathSegment: String(item.path || '').split('/').slice(-1)[0] || '',
+            hierarchy: parents,
+          },
+        ]
       })
     }
-    const childrenOnly = walkChildren(nav as any[]).map((i: any) => {
-      return {
-        title: i.title,
-        path: i.path,
-        lastPathSegment: i.path.split('/').slice(-1)[0],
-        hierarchy: i.hierarchy,
-        fullTitle: i.fullTitle,
-      }
-    })
 
-    interface SearchItem {
-      path: string
-      lastPathSegment: string
+    const pages = walkChildren(nav as any[])
+    const path = route.path
+    const lastSegment = path.split('/').slice(-1)[0]
+    const explicitMatch = pages.filter(i => i.lastPathSegment === lastSegment)
+    if (explicitMatch.length === 1 && explicitMatch[0]) {
+      await navigateTo(explicitMatch[0].path, { redirectCode: 301 })
+      return
     }
 
-    const fuse = new Fuse<SearchItem>(childrenOnly, {
+    const fuse = new Fuse(pages, {
       keys: [
-        {
-          name: 'path',
-          weight: 0.9,
-        },
-        {
-          name: 'lastPathSegment',
-          weight: 2,
-        },
+        { name: 'path', weight: 0.9 },
+        { name: 'lastPathSegment', weight: 2 },
       ],
       ignoreLocation: true,
       isCaseSensitive: false,
       includeScore: true,
     })
 
-    const path = route.path
-    const lastSegment = path.split('/').slice(-1)[0]
-    const explicitMatch = childrenOnly.filter(i => (i as any).lastPathSegment === lastSegment)
-    if (explicitMatch?.length === 1 && explicitMatch[0]) {
-      await navigateTo(explicitMatch[0].path, { redirectCode: 301 })
-      return
-    }
-
-    const res = fuse.search(path, {
-      limit: 3,
-    })
+    const res = fuse.search(path, { limit: 3 })
     if (res.length > 0 && res[0]) {
       const { item, score } = res[0]
-      const matchingScore = (res[1]?.score === score || res[2]?.score === score)
-      if (score !== undefined && score < 0.01 && !matchingScore) {
+      const tied = res[1]?.score === score || res[2]?.score === score
+      if (score !== undefined && score < 0.01 && !tied) {
         await navigateTo(item.path, { redirectCode: 301 })
       }
       else {
@@ -153,77 +113,72 @@ if (import.meta.client && props.error.statusCode === 404) {
 
     <main id="main-content" tabindex="-1">
       <NuxtLayout name="default">
-        <div class="w-4xl max-w-full mx-auto px-6 py-12 lg:py-16">
-          <UPageHeader
-            :title="error.statusCode === 404 ? error.message : 'Something Went Wrong'"
-            :description="error.statusCode === 404 ? 'Oops... we can\'t find that.' : 'Uh oh, looks like an error :('"
-            class="mb-10 whitespace-break"
-            :ui="{ title: 'max-w-full' }"
-          />
-          <!-- "Did you mean?" Section -->
-          <div v-if="error.statusCode === 404" class="max-w-2xl">
-            <h2 class="text-xl font-semibold  mb-4">
-              Did you mean?
-            </h2>
+        <div class="max-w-3xl mx-auto px-6 py-16 lg:py-24">
+          <div class="font-mono text-sm font-semibold text-muted mb-2 tabular-nums">
+            {{ error.statusCode || 500 }}
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-highlighted break-words mb-3">
+            {{ error.statusCode === 404 ? 'Page not found' : 'Something went wrong' }}
+          </h1>
+          <p class="text-base text-muted mb-10 break-words">
+            {{ error.statusCode === 404 ? `No route matches ${error.message.replace(/^Page not found:\s*/i, '') || 'this path'}.` : 'The request failed before the page could render.' }}
+          </p>
 
-            <!-- Recommended Links -->
-            <div class="bg-elevated border-default rounded-xl shadow-xs border overflow-hidden">
-              <nav aria-label="Suggested pages">
-                <ul class="divide-y divide-default">
-                  <li
-                    v-for="(link, index) in recommendedLinks"
-                    :key="index"
-                    class="hover:bg-muted/60 transition-colors duration-150"
-                  >
-                    <NuxtLink
-                      :to="link.item.path"
-                      class="p-4 text-default hover:text-highlighted block"
-                    >
-                      <div class="text-sm text-dimmed mb-1">
-                        {{ link.item.hierarchy.slice(-3).join(' > ') }}
-                      </div>
-                      <div class="font-medium" v-html="link.item.title" />
-                      <div
-                        v-if="!link.item.html" class="flex items-center justify-between gap-2 w-full"
-                        :class="link.item.deprecated ? 'opacity-50' : ''"
-                      >
-                        <div class="flex items-center gap-2">
-                          {{ link.title }}
-                        </div>
-                        <UIcon v-if="link.tag" :name="`i-logos-${link.tag}`" class="w-4 h-4" />
-                      </div>
-                      <div v-else :class="link.item.deprecated ? 'opacity-50' : ''">
-                        <UIcon v-if="link.item.icon" :name="link.icon" class="w-4 h-4 text-primary" />
-                        <div v-html="link.item.title" />
-                      </div>
-                    </NuxtLink>
-                  </li>
-                  <!-- Empty state if no recommended links -->
-                  <li v-if="!recommendedLinks || recommendedLinks.length === 0" class="p-4 text-center text-muted">
-                    No suggestions available
-                  </li>
-                </ul>
-              </nav>
+          <div v-if="error.statusCode === 404" class="space-y-6">
+            <div v-if="navStatus === 'pending'" class="p-4 rounded-xl bg-elevated border border-default font-mono text-xs text-muted">
+              Searching documentation routes...
             </div>
-            <div class="mt-6 flex flex-wrap gap-3">
-              <UButton to="/" color="neutral">
+
+            <div v-else-if="recommendedLinks.length > 0">
+              <h2 class="text-base font-semibold text-highlighted mb-3">
+                Suggested pages
+              </h2>
+              <div class="bg-elevated border-default rounded-xl border overflow-hidden">
+                <nav aria-label="Suggested pages">
+                  <ul class="divide-y divide-default">
+                    <li v-for="link in recommendedLinks" :key="link.item.path">
+                      <NuxtLink
+                        :to="link.item.path"
+                        class="flex items-center justify-between gap-4 p-4 min-h-11 text-default hover:bg-muted/60 hover:text-highlighted transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+                      >
+                        <div class="min-w-0">
+                          <div v-if="link.item.hierarchy.length" class="font-mono text-xs text-muted mb-0.5 truncate">
+                            {{ link.item.hierarchy.slice(-3).join(' / ') }}
+                          </div>
+                          <div class="font-medium text-highlighted truncate">
+                            {{ link.item.title }}
+                          </div>
+                        </div>
+                        <UIcon name="i-carbon-arrow-right" class="size-4 shrink-0 text-muted" aria-hidden="true" />
+                      </NuxtLink>
+                    </li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <NuxtLink
+                to="/"
+                class="inline-flex items-center justify-center min-h-11 px-5 py-2.5 rounded-full bg-inverted text-inverted text-sm font-semibold hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
                 Back to home
-              </UButton>
-              <UButton to="/v1/guide/getting-started/installation" variant="outline" color="neutral">
-                Read the docs
-              </UButton>
+              </NuxtLink>
+              <NuxtLink
+                to="/v1/guide/getting-started/installation"
+                class="inline-flex items-center justify-center min-h-11 px-5 py-2.5 rounded-full bg-elevated text-highlighted border border-default text-sm font-semibold hover:border-accented transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                Read v1 docs
+              </NuxtLink>
             </div>
           </div>
 
-          <!-- Additional Error Message (if not 404) -->
-          <div v-if="error.statusCode !== 404" class="text-rose-700 dark:text-rose-300 mb-8 p-4 bg-rose-500/10 border border-rose-500/30 rounded-xl">
+          <div v-else class="p-4 rounded-xl bg-error/10 border border-error/30 text-error text-sm break-words">
             {{ error.message }}
           </div>
         </div>
       </NuxtLayout>
     </main>
-
-    <ClientOnly />
 
     <LazyFooter hydrate-on-visible />
   </UApp>

@@ -124,7 +124,7 @@ const humanUpdatedDate = computed(() => page.value?.updatedAt
     <div class="xl:mx-auto w-full max-w-[66ch]">
       <UPageHeader v-bind="page" :ui="{ title: 'text-center text-balance xl:leading-normal min-w-full', description: 'text-center ' }">
         <div class="flex justify-center items-center gap-3 mt-5 text-sm text-dimmed flex-wrap">
-          <NuxtLink to="https://x.com/harlan-zw" external target="_blank" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-default hover:border-accented transition">
+          <NuxtLink to="https://harlanzw.com" external target="_blank" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-default hover:border-accented transition">
             <img
               alt=""
               src="https://avatars.githubusercontent.com/u/5326365?v=4"
@@ -156,7 +156,7 @@ const humanUpdatedDate = computed(() => page.value?.updatedAt
       <div class="pt-11 pl-10 gap-5 flex flex-col">
         <div v-if="page?.body?.toc?.links?.length && page.body.toc.links.length > 1">
           <div class="mb-5 flex items-center gap-2 text-[var(--ui-text-accented)]">
-            <UIcon name="i-tabler-align-left-2" class="size-4" />
+            <UIcon name="i-carbon-list" class="size-4" />
             <div class="text-xs font-medium">
               On this page
             </div>
