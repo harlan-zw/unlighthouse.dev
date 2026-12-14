@@ -5,6 +5,7 @@ import { assessFieldCoreWebVitals } from '~~/shared/field-assessment'
 import { trackToolUsage } from '#server/utils/analytics'
 import { checkFreeToolRateLimit } from '#server/utils/rate-limit'
 import { fetchCrUXCurrent, fetchCrUXHistory, normaliseCruxHistory, normalizeCruxCurrent } from '../../utils/crux'
+import { pickCwvCompareWinners } from '../../utils/cwv-compare'
 import { isValidUrl, normalizeUrl } from '../../utils/url'
 
 export interface CWVCompareRequest {
@@ -120,58 +121,8 @@ export default defineEventHandler(async (event): Promise<CWVCompareResponse> => 
 
   const comparisons = await Promise.all(fetchPromises)
 
-  // Determine winners for each metric
-  const winners = {
-    lcp: null as string | null,
-    cls: null as string | null,
-    inp: null as string | null,
-    fcp: null as string | null,
-    ttfb: null as string | null,
-    overall: null as string | null,
-  }
-
-  const metrics = ['lcp', 'cls', 'inp', 'fcp', 'ttfb'] as const
-
-  for (const metric of metrics) {
-    let bestValue = Number.POSITIVE_INFINITY
-    let bestUrl: string | null = null
-
-    for (const comp of comparisons) {
-      const value = comp.current?.[metric]?.p75
-      if (value !== undefined && value < bestValue) {
-        bestValue = value
-        bestUrl = comp.url
-      }
-    }
-
-    winners[metric] = bestUrl
-  }
-
-  // Overall winner - highest cwvScore, then best average ranking
-  const withData = comparisons.filter(c => c.hasData)
-  if (withData.length > 0) {
-    const sorted = [...withData].sort((a, b) => {
-      // First by CWV score (higher is better)
-      if (b.cwvScore !== a.cwvScore)
-        return b.cwvScore - a.cwvScore
-
-      // Then by sum of rankings (lower is better)
-      const scoreA = metrics.reduce((sum, m) => {
-        const val = a.current?.[m]?.p75
-        return val !== undefined
-          ? sum + val
-          : sum + 999999
-      }, 0)
-      const scoreB = metrics.reduce((sum, m) => {
-        const val = b.current?.[m]?.p75
-        return val !== undefined
-          ? sum + val
-          : sum + 999999
-      }, 0)
-      return scoreA - scoreB
-    })
-    winners.overall = sorted[0]?.url || null
-  }
+  // Determine per-metric and overall winners using normalized Good-threshold ratios
+  const winners = pickCwvCompareWinners(comparisons)
 
   // Get collection period from first site with data
   const firstWithData = comparisons.find(c => c.current)

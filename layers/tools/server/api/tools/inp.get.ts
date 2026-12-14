@@ -1,6 +1,6 @@
 import { createError, defineEventHandler, getQuery } from 'h3'
 import { defineCachedHandler } from 'nitro/cache'
-import { trackToolRequest } from '#server/utils/analytics'
+import { getSessionId, trackToolRequest } from '#server/utils/analytics'
 import { detectFramework, extractScreenshot, fetchPSI } from '#server/utils/psi'
 import { checkFreeToolRateLimit } from '#server/utils/rate-limit'
 import { validateUrl } from '../../utils/url'
@@ -152,5 +152,6 @@ const cachedHandler = defineCachedHandler(async (event) => {
 
 export default defineEventHandler(async (event) => {
   await checkFreeToolRateLimit(event)
+  getSessionId(event)
   return cachedHandler(event)
 })

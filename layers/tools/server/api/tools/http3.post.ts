@@ -1,9 +1,10 @@
-import type { DetectedCdn, HstsInspection, ParsedAltSvc } from '../../utils/http-inspect'
+import type { DetectedCdn, DnsHttpsInspection, HstsInspection, ParsedAltSvc } from '../../utils/http-inspect'
+import { isIP } from 'node:net'
 import { createError, defineEventHandler } from 'h3'
 import { trackToolRequest } from '#server/utils/analytics'
 import { assertPublicUrl, publicFetch } from '#server/utils/public-fetch'
 import { checkFreeToolRateLimit } from '#server/utils/rate-limit'
-import { detectCdn, inspectHsts, normalizeInspectUrl, parseAltSvc } from '../../utils/http-inspect'
+import { detectCdn, inspectHsts, normalizeInspectUrl, parseAltSvc, parseDnsHttpsJson } from '../../utils/http-inspect'
 import { parseSingleUrlInput, readJsonBodyCapped } from '../../utils/request-body'
 
 export interface Http3CheckResponse {
@@ -32,13 +33,43 @@ export interface Http3CheckResponse {
     supportsGzip: boolean
   }
   cdn: DetectedCdn
+  dnsHttps: DnsHttpsInspection
 }
 
 const USER_AGENT = 'UnlighthouseHttp3Checker/1.0 (+https://unlighthouse.dev/tools/http3-checker)'
 const MAX_BODY_BYTES = 4 * 1024
 const MAX_REDIRECTS = 5
 const TIMEOUT_MS = 8_000
+const DOH_TIMEOUT_MS = 2_500
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
+
+const UNCHECKED_DNS_HTTPS: DnsHttpsInspection = {
+  checked: false,
+  hasHttpsRecord: false,
+  advertisesH3: false,
+  alpn: [],
+}
+
+async function lookupDnsHttpsRecord(hostname: string): Promise<DnsHttpsInspection> {
+  const cleanHost = hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '')
+  if (!cleanHost || isIP(cleanHost))
+    return UNCHECKED_DNS_HTTPS
+
+  try {
+    const dohUrl = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(cleanHost)}&type=HTTPS`
+    const response = await fetch(dohUrl, {
+      headers: { accept: 'application/dns-json' },
+      signal: AbortSignal.timeout(DOH_TIMEOUT_MS),
+    })
+    if (!response.ok)
+      return UNCHECKED_DNS_HTTPS
+    const payload = await response.json()
+    return parseDnsHttpsJson(payload)
+  }
+  catch {
+    return UNCHECKED_DNS_HTTPS
+  }
+}
 
 export default defineEventHandler(async (event): Promise<Http3CheckResponse> => {
   await checkFreeToolRateLimit(event)
@@ -124,6 +155,7 @@ export default defineEventHandler(async (event): Promise<Http3CheckResponse> => 
     const encodingLower = (contentEncoding || '').toLowerCase()
     const isHttps = current.protocol === 'https:'
     const hstsInfo = inspectHsts(headers.get('strict-transport-security'), isHttps)
+    const dnsHttps = await lookupDnsHttpsRecord(current.hostname)
 
     return {
       requestedUrl: initialUrl.toString(),
@@ -151,6 +183,7 @@ export default defineEventHandler(async (event): Promise<Http3CheckResponse> => 
         supportsGzip: encodingLower.includes('gzip'),
       },
       cdn: detectCdn(headers),
+      dnsHttps,
     }
   })
 })

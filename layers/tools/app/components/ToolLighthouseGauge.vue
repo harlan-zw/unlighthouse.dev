@@ -61,7 +61,7 @@ const ratingLabel = computed(() => {
 
 <template>
   <div class="relative flex flex-col items-center">
-    <svg :width="size" :height="size * 0.88" :viewBox="`0 0 ${size} ${size * 0.88}`" class="overflow-visible">
+    <svg :width="size + 28" :height="size + 28" :viewBox="`-14 -14 ${size + 28} ${size + 28}`" class="overflow-visible">
       <!-- Background arc -->
       <circle
         :cx="center"

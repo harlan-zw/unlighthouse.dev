@@ -1,15 +1,24 @@
 <script setup lang="ts">
 import type { ToolColor } from '../utils/tool-colors'
+import { toolColorToSparkRole } from '../utils/brand-spark'
 
-withDefaults(defineProps<{
+const {
+  icon,
+  title,
+  subtitle,
+  color,
+  maxWidth = 'max-w-4xl',
+} = defineProps<{
   icon: string
   title: string
   subtitle?: string
   color?: ToolColor
   maxWidth?: string
-}>(), {
-  maxWidth: 'max-w-4xl',
-})
+}>()
+
+const sparkRole = computed(() => color
+  ? toolColorToSparkRole(color)
+  : undefined)
 </script>
 
 <template>
@@ -17,6 +26,7 @@ withDefaults(defineProps<{
     <div class="mx-auto" :class="[maxWidth]">
       <div class="bg-elevated rounded-xl sm:rounded-2xl overflow-hidden shadow-sm ring-1 ring-default">
         <div class="flex items-center gap-2 px-4 sm:px-6 py-3 border-b border-default">
+          <CategorySpark v-if="sparkRole" :role="sparkRole" :size="14" />
           <UIcon :name="icon" class="size-4 text-muted shrink-0" aria-hidden="true" />
           <span class="text-sm font-semibold text-highlighted">{{ title }}</span>
           <slot name="header-extra" />

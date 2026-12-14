@@ -1,6 +1,11 @@
 export function useToolFloatingLoader(loading: Ref<boolean>, containerRef: Ref<HTMLElement | ComponentPublicInstance | null>) {
   const showFloatingLoader = ref(false)
 
+  watch(loading, (isLoading) => {
+    if (!isLoading)
+      showFloatingLoader.value = false
+  })
+
   onMounted(() => {
     const handleScroll = () => {
       if (!loading.value || !containerRef.value) {

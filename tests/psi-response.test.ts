@@ -36,7 +36,7 @@ registerHooks({
 })
 
 const { state } = await import('./fixtures/cache-boundaries.ts')
-const { fetchPSI } = await import('../server/utils/psi.ts')
+const { clearPsiNegativeCache, fetchPSI } = await import('../server/utils/psi.ts')
 
 const validResponse = {
   lighthouseResult: {
@@ -115,4 +115,62 @@ test('accepts a report without optional field data or screenshots', async () => 
   finally {
     state.psiResponse = undefined
   }
+})
+
+test('negative-caches upstream 502, 504, and timeout failures for 5 minutes without re-calling PSI', async (t) => {
+  t.mock.timers.enable({
+    apis: ['Date'],
+  })
+  clearPsiNegativeCache()
+  t.after(() => {
+    state.psiError = undefined
+    state.psiResponse = undefined
+    clearPsiNegativeCache()
+  })
+
+  const request = new H3Event(new Request('https://local.test/raw'))
+  const url = 'https://broken.example/timeout'
+  const before = state.psiCalls
+
+  // First call hits upstream 504
+  state.psiError = { statusCode: 504, message: 'Gateway Timeout' }
+  await assert.rejects(fetchPSI(request, url, 'mobile'), { status: 502 })
+  assert.equal(state.psiCalls - before, 1)
+
+  // Repeat call within 5 minutes fast-fails from negative cache without calling $fetch
+  state.psiError = undefined
+  state.psiResponse = validResponse
+  await assert.rejects(fetchPSI(request, url, 'mobile'), { status: 502 })
+  assert.equal(state.psiCalls - before, 1)
+
+  // Different strategy is isolated from mobile negative cache
+  assert.deepEqual(await fetchPSI(request, url, 'desktop'), validResponse)
+  assert.equal(state.psiCalls - before, 2)
+
+  // After 5 minutes TTL expires, mobile retries upstream and succeeds
+  t.mock.timers.tick(5 * 60 * 1000 + 1)
+  assert.deepEqual(await fetchPSI(request, url, 'mobile'), validResponse)
+  assert.equal(state.psiCalls - before, 3)
+})
+
+test('does not negative-cache upstream 429 rate-limit failures', async (t) => {
+  clearPsiNegativeCache()
+  t.after(() => {
+    state.psiError = undefined
+    state.psiResponse = undefined
+    clearPsiNegativeCache()
+  })
+
+  const request = new H3Event(new Request('https://local.test/raw'))
+  const url = 'https://rate-limited.example/page'
+  const before = state.psiCalls
+
+  state.psiError = { statusCode: 429, message: 'Too Many Requests' }
+  await assert.rejects(fetchPSI(request, url, 'mobile'), { status: 429 })
+  assert.equal(state.psiCalls - before, 1)
+
+  state.psiError = undefined
+  state.psiResponse = validResponse
+  assert.deepEqual(await fetchPSI(request, url, 'mobile'), validResponse)
+  assert.equal(state.psiCalls - before, 2)
 })

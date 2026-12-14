@@ -3,13 +3,16 @@ import { registerHooks } from 'node:module'
 import test from 'node:test'
 import {
   detectCdn,
+  extractAllResponseHeaders,
   extractCanonicalFromHtml,
   extractCanonicalFromLinkHeader,
   inspectHsts,
   inspectHttpStatusTarget,
   parseAltSvc,
+  parseDnsHttpsJson,
   parseHstsMaxAge,
   parseUrlLines,
+  resolveUserAgentPreset,
   traceRedirectChain,
 } from '../layers/tools/server/utils/http-inspect.ts'
 
@@ -302,4 +305,94 @@ test('marks HTTP status checks that hit the redirect cap as truncated errors ins
   assert.equal(row.redirectLimitReached, true)
   assert.match(row.error ?? '', /Redirect limit exceeded/)
   assert.equal(row.headers?.hstsEnabled, false)
+  assert.ok(row.allHeaders.some(h => h.name === 'strict-transport-security'))
+})
+
+test('parses Cloudflare DoH HTTPS (type 65) records for ALPN and HTTP/3 support', () => {
+  const unquoted = parseDnsHttpsJson({
+    Status: 0,
+    Answer: [
+      {
+        name: 'cloudflare.com',
+        type: 65,
+        TTL: 168,
+        data: '1 . alpn=h3,h2 ipv4hint=104.16.132.229',
+      },
+    ],
+  })
+  assert.deepEqual(unquoted, {
+    checked: true,
+    hasHttpsRecord: true,
+    advertisesH3: true,
+    alpn: ['h3', 'h2'],
+  })
+
+  const quoted = parseDnsHttpsJson({
+    Answer: [
+      {
+        type: 65,
+        data: '1 . alpn="h3-29,h3,h2" port=443',
+      },
+    ],
+  })
+  assert.equal(quoted.advertisesH3, true)
+  assert.deepEqual(quoted.alpn, ['h3-29', 'h3', 'h2'])
+
+  const h2Only = parseDnsHttpsJson({
+    Answer: [
+      {
+        type: 65,
+        data: '1 . alpn="h2,http/1.1"',
+      },
+    ],
+  })
+  assert.equal(h2Only.hasHttpsRecord, true)
+  assert.equal(h2Only.advertisesH3, false)
+  assert.deepEqual(h2Only.alpn, ['h2', 'http/1.1'])
+
+  // RFC 3597 wire hex: priority=1 (0001), root target (00), key=1 alpn (0001), len=6 (0006), \x02h3\x02h2 (026833026832)
+  const wireHex = parseDnsHttpsJson({
+    Answer: [
+      {
+        type: 65,
+        data: '\\# 13 00010000010006026833026832',
+      },
+    ],
+  })
+  assert.equal(wireHex.hasHttpsRecord, true)
+  assert.equal(wireHex.advertisesH3, true)
+  assert.deepEqual(wireHex.alpn, ['h3', 'h2'])
+
+  const missing = parseDnsHttpsJson({
+    Status: 0,
+    Answer: [
+      { type: 1, data: '93.184.216.34' },
+    ],
+  })
+  assert.deepEqual(missing, {
+    checked: true,
+    hasHttpsRecord: false,
+    advertisesH3: false,
+    alpn: [],
+  })
+})
+
+test('resolves HTTP status user-agent presets and redacts set-cookie while capping allHeaders', () => {
+  assert.equal(resolveUserAgentPreset('googlebot').preset, 'googlebot')
+  assert.match(resolveUserAgentPreset('googlebot').userAgent, /Googlebot/)
+  assert.equal(resolveUserAgentPreset('chrome').preset, 'chrome')
+  assert.match(resolveUserAgentPreset('chrome').userAgent, /Chrome/)
+  assert.equal(resolveUserAgentPreset('curl').preset, 'curl')
+  assert.match(resolveUserAgentPreset('curl').userAgent, /^curl\//)
+  assert.equal(resolveUserAgentPreset('unknown').preset, 'default')
+
+  const headers = new Headers()
+  headers.set('set-cookie', 'session=super-secret; HttpOnly')
+  for (let i = 0; i < 50; i++)
+    headers.set(`x-custom-${i}`, `val-${i}`)
+
+  const extracted = extractAllResponseHeaders(headers)
+  assert.equal(extracted.length, 40)
+  const cookieHeader = extracted.find(h => h.name === 'set-cookie')
+  assert.deepEqual(cookieHeader, { name: 'set-cookie', value: '[redacted]' })
 })

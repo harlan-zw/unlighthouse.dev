@@ -74,6 +74,153 @@ export interface HstsInspection {
   enabled: boolean
 }
 
+export interface DnsHttpsInspection {
+  checked: boolean
+  hasHttpsRecord: boolean
+  advertisesH3: boolean
+  alpn: string[]
+}
+
+export interface HttpHeaderEntry {
+  name: string
+  value: string
+}
+
+export type HttpStatusUserAgentPreset = 'default' | 'googlebot' | 'chrome' | 'curl'
+
+const USER_AGENT_PRESETS: Record<HttpStatusUserAgentPreset, string> = {
+  default: 'UnlighthouseStatusChecker/1.0 (+https://unlighthouse.dev/tools/http-status-checker)',
+  googlebot: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+  chrome: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  curl: 'curl/8.7.1',
+}
+
+export function resolveUserAgentPreset(input: unknown): { preset: HttpStatusUserAgentPreset, userAgent: string } {
+  const key = typeof input === 'string'
+    ? input.trim().toLowerCase()
+    : ''
+  if (key === 'googlebot' || key === 'chrome' || key === 'curl' || key === 'default')
+    return { preset: key, userAgent: USER_AGENT_PRESETS[key] }
+  return { preset: 'default', userAgent: USER_AGENT_PRESETS.default }
+}
+
+const MAX_ALL_HEADERS = 40
+const REDACTED_HEADERS = new Set(['set-cookie'])
+
+export function extractAllResponseHeaders(headers: Headers, max = MAX_ALL_HEADERS): HttpHeaderEntry[] {
+  const entries: HttpHeaderEntry[] = []
+  headers.forEach((value, name) => {
+    if (entries.length >= max)
+      return
+    const lower = name.toLowerCase()
+    entries.push({
+      name: lower,
+      value: REDACTED_HEADERS.has(lower)
+        ? '[redacted]'
+        : value,
+    })
+  })
+  return entries
+}
+
+const ALPN_PARAM_RE = /\balpn=(?:"([^"]+)"|(\S+))/gi
+
+function extractAlpnFromWireHex(data: string): string[] {
+  // RFC 3597 unknown-RR wire format: `\# <len> <hex...>`
+  const match = /^\\#\s+\d+\s+([0-9a-f][0-9a-f\s]*)$/i.exec(data.trim())
+  if (!match)
+    return []
+  const hex = match[1]!.replace(/\s+/g, '')
+  if (hex.length < 6 || hex.length % 2 !== 0)
+    return []
+
+  const bytes = new Uint8Array(hex.length / 2)
+  for (let i = 0; i < bytes.length; i++)
+    bytes[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16)
+
+  // Skip 2-byte SvcPriority and wire-encoded TargetName labels
+  let offset = 2
+  while (offset < bytes.length) {
+    const labelLen = bytes[offset++]!
+    if (labelLen === 0)
+      break
+    offset += labelLen
+  }
+
+  // Parse SvcParams (2-byte key, 2-byte length, value). Key 1 = alpn.
+  const alpn: string[] = []
+  while (offset + 4 <= bytes.length) {
+    const key = (bytes[offset]! << 8) | bytes[offset + 1]!
+    const valLen = (bytes[offset + 2]! << 8) | bytes[offset + 3]!
+    offset += 4
+    if (offset + valLen > bytes.length)
+      break
+    if (key === 1) {
+      let cursor = offset
+      const end = offset + valLen
+      while (cursor < end) {
+        const protoLen = bytes[cursor++]!
+        if (protoLen === 0 || cursor + protoLen > end)
+          break
+        const proto = new TextDecoder().decode(bytes.subarray(cursor, cursor + protoLen)).trim()
+        if (proto)
+          alpn.push(proto)
+        cursor += protoLen
+      }
+    }
+    offset += valLen
+  }
+  return alpn
+}
+
+/** Parse Cloudflare DoH JSON (`type=HTTPS`, RR type 65) answers for ALPN and HTTP/3 advertisement. */
+export function parseDnsHttpsJson(payload: unknown): DnsHttpsInspection {
+  const answers = (payload && typeof payload === 'object' && Array.isArray((payload as { Answer?: unknown }).Answer))
+    ? (payload as { Answer: unknown[] }).Answer
+    : []
+
+  const httpsData: string[] = []
+  for (const item of answers) {
+    if (!item || typeof item !== 'object')
+      continue
+    const record = item as { type?: unknown, data?: unknown }
+    if (record.type === 65 && typeof record.data === 'string' && record.data.trim())
+      httpsData.push(record.data)
+  }
+
+  const seen = new Set<string>()
+  const alpn: string[] = []
+
+  const addProtocol = (proto: string) => {
+    const cleaned = proto.trim().replace(/^"|"$/g, '')
+    if (!cleaned || seen.has(cleaned))
+      return
+    seen.add(cleaned)
+    alpn.push(cleaned)
+  }
+
+  for (const data of httpsData) {
+    let matchedText = false
+    for (const match of data.matchAll(ALPN_PARAM_RE)) {
+      matchedText = true
+      const rawList = match[1] ?? match[2] ?? ''
+      for (const token of rawList.split(','))
+        addProtocol(token)
+    }
+    if (!matchedText && data.trimStart().startsWith('\\#')) {
+      for (const token of extractAlpnFromWireHex(data))
+        addProtocol(token)
+    }
+  }
+
+  return {
+    checked: true,
+    hasHttpsRecord: httpsData.length > 0,
+    advertisesH3: alpn.some(proto => HTTP3_PROTOCOL_RE.test(proto)),
+    alpn,
+  }
+}
+
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 const TEMPORARY_REDIRECT_STATUSES = new Set([302, 307])
 const HTTP3_PROTOCOL_RE = /^h3[-a-z0-9]*$/i
@@ -656,6 +803,7 @@ export interface HttpStatusRow {
   redirectLimitReached?: boolean
   durationMs: number | null
   headers: HttpStatusHeaders | null
+  allHeaders: HttpHeaderEntry[]
   error?: string
 }
 
@@ -710,6 +858,7 @@ export async function inspectHttpStatusTarget(
       redirectLimitReached: false,
       durationMs: null,
       headers: null,
+      allHeaders: [],
       error: err instanceof Error
         ? err.message
         : 'Invalid or non-public URL.',
@@ -743,6 +892,7 @@ export async function inspectHttpStatusTarget(
           redirectLimitReached: false,
           durationMs: Math.max(0, now() - startedAt),
           headers: extractStatusHeaders(response.headers, current.protocol === 'https:'),
+          allHeaders: extractAllResponseHeaders(response.headers),
         }
       }
 
@@ -757,6 +907,7 @@ export async function inspectHttpStatusTarget(
           redirectLimitReached: true,
           durationMs: Math.max(0, now() - startedAt),
           headers: extractStatusHeaders(response.headers, current.protocol === 'https:'),
+          allHeaders: extractAllResponseHeaders(response.headers),
           error: `Redirect limit exceeded (stopped after ${maxRedirects} redirects).`,
         }
       }
@@ -777,6 +928,7 @@ export async function inspectHttpStatusTarget(
       redirectLimitReached: false,
       durationMs: Math.max(0, now() - startedAt),
       headers: null,
+      allHeaders: [],
       error: candidate.statusCode === 422
         ? (candidate.message || 'Blocked private redirect target.')
         : 'Request failed or timed out.',
@@ -793,6 +945,7 @@ export async function inspectHttpStatusTarget(
     redirectLimitReached: true,
     durationMs: Math.max(0, now() - startedAt),
     headers: null,
+    allHeaders: [],
     error: `Redirect limit exceeded (stopped after ${maxRedirects} redirects).`,
   }
 }

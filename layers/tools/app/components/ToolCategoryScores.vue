@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CategoryScoreDisplay, LighthouseCategory } from '../types/lighthouse'
+import { categorySparkRole } from '../utils/brand-spark'
 
 interface CategoryDisplay {
   id: string
@@ -14,12 +15,11 @@ defineProps<{
 }>()
 
 const categoryIcons: Record<string, string> = {
-  'performance': 'i-carbon-flash',
-  'accessibility': 'i-carbon-accessibility',
-  'best-practices': 'i-carbon-checkmark-outline',
-  'seo': 'i-carbon-search',
-  'agentic-browsing': 'i-carbon-bot',
-  'pwa': 'i-carbon-mobile',
+  pwa: 'i-carbon-mobile',
+}
+
+function hasCategorySpark(id: string): boolean {
+  return id in categorySparkRole
 }
 
 function getRatingLabel(score: number | null): string {
@@ -54,7 +54,8 @@ function getRatingLabel(score: number | null): string {
 
       <!-- Category Name -->
       <div class="flex items-center gap-1.5 mb-1">
-        <UIcon :name="categoryIcons[cat.id] || 'i-carbon-document'" class="w-3.5 h-3.5 text-muted" />
+        <CategorySpark v-if="hasCategorySpark(cat.id)" :category="cat.id" :size="14" />
+        <UIcon v-else :name="categoryIcons[cat.id] || 'i-carbon-document'" class="w-3.5 h-3.5 text-muted" />
         <span class="text-xs font-medium text-highlighted">{{ cat.label }}</span>
       </div>
 
