@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { toolCatalog } from '~~/shared/tool-catalog'
+
 interface Tool {
   label: string
   icon: string
@@ -12,21 +14,26 @@ interface ToolCategory {
 
 const toolCategories: ToolCategory[] = [
   {
-    label: 'Core Web Vitals',
+    label: 'Core Web Vitals and Field',
     tools: [
       { label: 'LCP Finder', icon: 'i-carbon-image', to: '/tools/lcp-finder' },
       { label: 'CLS Debugger', icon: 'i-carbon-maximize', to: '/tools/cls-debugger' },
       { label: 'INP Analyzer', icon: 'i-carbon-cursor-1', to: '/tools/inp-analyzer' },
+      { label: 'Core Web Vitals Checker', icon: 'i-carbon-checkmark-outline', to: '/tools/cwv-checker' },
+      { label: 'Bulk Core Web Vitals', icon: 'i-carbon-grid', to: '/tools/bulk-core-web-vitals' },
+      { label: 'Core Web Vitals History', icon: 'i-carbon-chart-line', to: '/tools/cwv-history' },
+      { label: 'Core Web Vitals Compare', icon: 'i-carbon-compare', to: '/tools/cwv-compare' },
     ],
   },
   {
-    label: 'Field and Site Analysis',
+    label: 'HTTP and Network',
     tools: [
-      { label: 'Core Web Vitals Checker', icon: 'i-carbon-checkmark-outline', to: '/tools/cwv-checker' },
-      { label: 'Core Web Vitals History', icon: 'i-carbon-chart-line', to: '/tools/cwv-history' },
-      { label: 'Core Web Vitals Compare', icon: 'i-carbon-compare', to: '/tools/cwv-compare' },
+      { label: 'Redirect Checker', icon: 'i-carbon-direction-fork', to: '/tools/redirect-checker' },
+      { label: 'HTTP Status Checker', icon: 'i-carbon-http', to: '/tools/http-status-checker' },
+      { label: 'HTTP/3 Checker', icon: 'i-carbon-network-4', to: '/tools/http3-checker' },
       { label: 'TTFB Checker', icon: 'i-carbon-time', to: '/tools/ttfb-checker' },
-      { label: 'Page Size', icon: 'i-carbon-meter', to: '/tools/page-size' },
+      { label: 'HAR Viewer', icon: 'i-carbon-network-3', to: '/tools/har-viewer' },
+      { label: 'Basic Auth Generator', icon: 'i-carbon-password', to: '/tools/basic-auth-generator' },
     ],
   },
   {
@@ -36,7 +43,7 @@ const toolCategories: ToolCategory[] = [
       { label: 'Report Viewer', icon: 'i-carbon-report', to: '/tools/lighthouse-report-viewer' },
       { label: 'Bulk PageSpeed', icon: 'i-carbon-grid', to: '/tools/bulk-pagespeed' },
       { label: 'PageSpeed Insights Performance', icon: 'i-carbon-chart-bar', to: '/tools/pagespeed-insights-performance' },
-      { label: 'HAR Viewer', icon: 'i-carbon-network-3', to: '/tools/har-viewer' },
+      { label: 'Page Size', icon: 'i-carbon-meter', to: '/tools/page-size' },
       { label: 'JSON Size', icon: 'i-carbon-json', to: '/tools/json-size' },
     ],
   },
@@ -81,7 +88,7 @@ const toolCategories: ToolCategory[] = [
         to="/tools"
         class="flex items-center justify-center gap-2 min-h-11 px-4 text-sm font-medium text-muted hover:text-highlighted transition-colors group focus-visible:outline-2 focus-visible:outline-primary"
       >
-        <span>View all 14 tools</span>
+        <span>View all {{ toolCatalog.length }} tools</span>
         <UIcon
           name="i-carbon-arrow-right"
           class="size-3.5 group-hover:translate-x-0.5 transition-transform"

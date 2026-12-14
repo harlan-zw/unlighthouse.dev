@@ -3,7 +3,7 @@ import type { ToolId } from '../../shared/tool-catalog'
 import { getCookie, setCookie } from 'h3'
 import { toolLookups } from '../database/schema'
 import { getDB } from './db'
-import { runWithToolOutcome } from './tool-outcome'
+import { redactAnalyticsHost, runWithToolOutcome } from './tool-outcome'
 import { getWorkerEnv } from './worker-env'
 
 const SESSION_COOKIE = 'analytics-session'
@@ -83,8 +83,6 @@ export function getTimeRangeFilter(range: string): { value: string, unit: string
   return intervals[range] || intervals['24h']!
 }
 
-const PROTOCOL_RE = /^https?:\/\//
-
 async function persistToolOutcome(
   event: H3Event,
   tool: ToolId,
@@ -95,9 +93,7 @@ async function persistToolOutcome(
   if (import.meta.dev)
     return
 
-  let domain = url.trim()
-  if (PROTOCOL_RE.test(domain))
-    domain = new URL(domain).hostname
+  const domain = redactAnalyticsHost(url)
 
   const session = await getUserSession(event).catch((error) => {
     console.warn('[tool-analytics] Unable to resolve user session', error)
