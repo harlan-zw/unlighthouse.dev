@@ -14,7 +14,7 @@ relatedPages:
     title: Time to First Byte (TTFB)
 ---
 
-First Contentful Paint (FCP) measures when the browser renders the first piece of content: text, an image, an SVG, or a non-white `<canvas>` element. It answers "is anything happening?" and contributes 10% to the Lighthouse Performance score.
+First Contentful Paint (FCP) measures when the browser renders the first piece of content: text, an image, an SVG, or a non-white `<canvas>`{lang="html"} element. It answers "is anything happening?" and contributes 10% to the Lighthouse Performance score.
 
 ## Thresholds
 

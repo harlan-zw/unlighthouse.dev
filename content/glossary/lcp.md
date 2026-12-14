@@ -35,7 +35,7 @@ Aim for an LCP of 2.5 seconds or less at the 75th percentile of page loads to pa
 
 ## What triggers LCP
 
-LCP considers `<img>` elements, `<image>` elements inside an `<svg>`, `<video>` poster images or the first painted video frame, elements with a CSS `url()` background image, and block-level text elements. Reporting stops as soon as the user interacts with the page (such as a tap, click, or keypress). [73% of mobile pages have an image as their LCP element](https://almanac.httparchive.org/en/2024/performance).
+LCP considers `<img>`{lang="html"} elements, `<image>`{lang="html"} elements inside an `<svg>`{lang="html"}, `<video>`{lang="html"} poster images or the first painted video frame, elements with a CSS `url()`{lang="ts"} background image, and block-level text elements. Reporting stops as soon as the user interacts with the page (such as a tap, click, or keypress). [73% of mobile pages have an image as their LCP element](https://almanac.httparchive.org/en/2024/performance).
 
 ## Why it matters
 

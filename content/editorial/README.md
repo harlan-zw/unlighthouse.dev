@@ -200,5 +200,5 @@ Branch `docs/learn-lighthouse-refresh-and-comparisons`.
 Branch `docs/correctness-pass`.
 
 - Audited and repaired 99 files across `content/glossary/` (7 updated) and `content/learn-lighthouse/` (92 updated across root guides, `accessibility/`, `best-practices/`, `cls/`, `inp/`, `lcp/`, `lighthouse-ci/`, `pagespeed-insights-api/`, `playwright/`, and `seo/`) against `GLOSSARY.md`, `content/COPY.md`, `content/VERIFIED-CLAIMS.md`, installed `lighthouse@13.6.0` / `axe-core@4.14.0`, and `harlan-zw/unlighthouse` `0.x` and `v1` source.
-- Removed fabricated or unsupported claims (including "Engagement Reliability (ER)", unverified ranking weights, retired Unlighthouse Cloud references, removed Cloudflare Auto Minify and Next.js `swcMinify`, and retired `web-vitals` / Lighthouse <13 audit patterns).
+- Removed fabricated or unsupported claims (including "Engagement Reliability (ER)", unverified ranking weights, retired Unlighthouse Cloud references, removed Cloudflare Auto Minify and [Next.js](https://nextjs.org) `swcMinify`, and retired `web-vitals` / Lighthouse <13 audit patterns).
 - Repaired broken code, CLI, and config examples (including PSI API 100x field CLS scaling, Playwright `launchPersistentContext` auth sharing, `lighthouserc.cjs` exports and LHCI options, `web-vitals/attribution` imports, and broken `curl`/`grep`/`jq`/Nginx/Apache snippets).
