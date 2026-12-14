@@ -162,10 +162,10 @@ async function copyCommand() {
         <button
           type="button"
           class="inline-flex items-center gap-3 min-h-11 max-w-full px-4 py-2 rounded-full bg-[#07080A] text-[#F2EFE8] border border-white/15 font-mono text-xs sm:text-sm cursor-pointer hover:border-white/30 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-400"
-          :aria-label="`Copy command: ${scanCmd}`"
           @click="copyCommand"
         >
-          <span class="text-[#34D399] select-none">$</span>
+          <span class="sr-only">Copy command: </span>
+          <span class="text-[#34D399] select-none" aria-hidden="true">$</span>
           <span class="truncate">{{ scanCmd }}</span>
           <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold">
             {{ copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Failed' : 'Copy' }}

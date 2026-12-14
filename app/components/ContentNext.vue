@@ -19,9 +19,9 @@ defineProps<{
 <template>
   <div class="space-y-8">
     <div v-if="relatedPages?.length" class="space-y-4">
-      <h3 class="text-sm font-medium text-muted">
+      <h2 class="text-sm font-medium text-muted">
         Related
-      </h3>
+      </h2>
       <div class="flex flex-wrap gap-2">
         <UButton
           v-for="page in relatedPages"

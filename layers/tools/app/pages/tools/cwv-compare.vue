@@ -347,7 +347,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
             </div>
           </template>
         </UPopover>
-        <span class="ml-auto text-xs font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
+        <span class="ml-auto text-xs font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300">
           CrUX
         </span>
       </template>

@@ -82,7 +82,7 @@ function getRatingBadgeClass(rating: 'good' | 'needs-improvement' | 'poor'): str
   if (rating === 'good')
     return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
   if (rating === 'needs-improvement')
-    return 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+    return 'bg-amber-500/15 text-amber-800 dark:text-amber-400'
   return 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
 }
 

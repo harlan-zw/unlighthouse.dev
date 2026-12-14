@@ -68,6 +68,14 @@ const metricGuideLinks: Record<MetricId, string> = {
   CLS: '/learn-lighthouse/cls',
 }
 
+const metricTextClasses: Record<MetricId, string> = {
+  FCP: 'text-sky-800 dark:text-sky-400',
+  SI: 'text-sky-800 dark:text-sky-400',
+  LCP: 'text-emerald-800 dark:text-emerald-400',
+  TBT: 'text-amber-800 dark:text-amber-400',
+  CLS: 'text-rose-700 dark:text-rose-400',
+}
+
 const { trackUse } = useToolTracking('lighthouse-score-calculator')
 
 interface BaselineSnapshot {
@@ -628,7 +636,7 @@ const nextLinks: ToolNextLinkItem[] = [
                 :style="{ backgroundColor: metric.color }"
               />
               <span class="text-[10px] sm:text-xs font-medium text-muted">{{ metric.id }}</span>
-              <span class="text-[10px] sm:text-xs font-mono font-semibold tabular-nums" :style="{ color: metric.color }">
+              <span class="text-[10px] sm:text-xs font-mono font-semibold tabular-nums" :class="metricTextClasses[metric.id]">
                 +{{ Math.round(metric.weight * (metricScores[metric.id] || 0) * 100) }}
               </span>
             </div>

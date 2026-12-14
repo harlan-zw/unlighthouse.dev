@@ -6,8 +6,9 @@ import LandingAgentRack from '~/sections/landing/LandingAgentRack.vue'
 import LandingCiWorkbench from '~/sections/landing/LandingCiWorkbench.vue'
 import LandingEcosystemFooter from '~/sections/landing/LandingEcosystemFooter.vue'
 import LandingHeroFallback2D from '~/sections/landing/LandingHeroFallback2D.vue'
-import LandingHeroStage from '~/sections/landing/LandingHeroStage.vue'
 import LandingScanShowcase from '~/sections/landing/LandingScanShowcase.vue'
+
+const LandingHeroStage = defineAsyncComponent(() => import('~/sections/landing/LandingHeroStage.vue'))
 
 definePageMeta({
   breadcrumb: {
@@ -204,15 +205,15 @@ async function copyCurrentCommand() {
         <div class="ul-hero-backdrop-bench" />
         <div class="ul-hero-backdrop-rail" />
       </div>
+      <LandingHeroFallback2D
+        v-show="heroStageMode !== '3d'"
+        :pointer-x="heroPointerX"
+        :pointer-y="heroPointerY"
+        :pointer-active="heroPointerActive"
+        :pulse-seq="heroPulseSeq"
+        :active="heroStageMode !== '3d'"
+      />
       <ClientOnly>
-        <LandingHeroFallback2D
-          v-if="heroStageMode === '2d'"
-          :pointer-x="heroPointerX"
-          :pointer-y="heroPointerY"
-          :pointer-active="heroPointerActive"
-          :pulse-seq="heroPulseSeq"
-          active
-        />
         <LandingHeroStage
           :pointer-x="heroPointerX"
           :pointer-y="heroPointerY"
@@ -282,9 +283,9 @@ async function copyCurrentCommand() {
             <button
               type="button"
               class="ul-cmd-pill"
-              :aria-label="`Copy command: ${currentCommand}`"
               @click="copyCurrentCommand"
             >
+              <span class="sr-only">Copy command: </span>
               <span class="text-[#34D399] font-bold shrink-0" aria-hidden="true">$</span>
               <!-- eslint-disable-next-line vue/no-v-html -->
               <span ref="commandTextRef" class="truncate select-all [color-scheme:dark]" :class="highlightedCurrentCommand.className" v-html="highlightedCurrentCommand.html" />

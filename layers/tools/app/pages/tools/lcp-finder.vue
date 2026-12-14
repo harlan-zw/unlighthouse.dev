@@ -937,7 +937,7 @@ const insights = computed<LcpInsight[]>(() => {
                     v-if="result.framework" class="px-1.5 py-0.5 text-[10px] font-medium rounded flex items-center gap-1" :class="{
                       'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300': result.framework === 'nuxt',
                       'bg-muted text-default': result.framework === 'next',
-                      'bg-amber-500/15 text-amber-700 dark:text-amber-300': result.framework === 'vite',
+                      'bg-amber-500/15 text-amber-800 dark:text-amber-300': result.framework === 'vite',
                     }"
                   >
                     <UIcon v-if="result.framework === 'nuxt'" name="i-logos-nuxt-icon" class="w-3 h-3" />

@@ -116,9 +116,9 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
         <!-- Docs & Integrations -->
         <section class="xl:col-span-3 space-y-6">
           <div>
-            <h3 class="mb-4">
+            <h2 class="mb-4">
               <Logo :size="24" />
-            </h3>
+            </h2>
             <nav aria-label="Documentation">
               <ul class="space-y-1">
                 <li v-for="link in docsLinks" :key="link.to">
@@ -133,9 +133,9 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
             </nav>
           </div>
           <div>
-            <h4 class="text-xs font-semibold text-highlighted mb-3">
+            <h3 class="text-xs font-semibold text-highlighted mb-3">
               Integrations
-            </h4>
+            </h3>
             <nav aria-label="Integrations">
               <ul class="grid grid-cols-2 gap-x-4 gap-y-1">
                 <li v-for="link in integrationsLinks" :key="link.to">
@@ -153,14 +153,14 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
 
         <!-- Learn Lighthouse -->
         <section class="xl:col-span-4">
-          <h3 class="mb-4">
+          <h2 class="mb-4">
             <NuxtLink
               to="/learn-lighthouse"
               class="inline-flex items-center min-h-11 sm:min-h-8 font-bold text-base text-highlighted hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
             >
               Learn Lighthouse
             </NuxtLink>
-          </h3>
+          </h2>
           <nav aria-label="Learn Lighthouse">
             <ul class="grid grid-cols-2 gap-x-6 gap-y-1">
               <li v-for="link in learnLinks" :key="link.to">
@@ -177,14 +177,14 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
 
         <!-- Tools -->
         <section class="md:col-span-2 xl:col-span-5">
-          <h3 class="mb-4">
+          <h2 class="mb-4">
             <NuxtLink
               to="/tools"
               class="inline-flex items-center min-h-11 sm:min-h-8 font-bold text-base text-highlighted hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
             >
               Tools
             </NuxtLink>
-          </h3>
+          </h2>
           <nav aria-label="Performance tools">
             <ul class="grid grid-cols-2 gap-x-6 gap-y-1">
               <li v-for="link in toolsLinks" :key="link.to">
