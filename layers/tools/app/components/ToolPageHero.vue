@@ -5,7 +5,7 @@ defineProps<{
   title: string
   accent: string
   description: string
-  color: ToolColor
+  color?: ToolColor
 }>()
 </script>
 
@@ -13,10 +13,9 @@ defineProps<{
   <section class="relative pt-10 pb-6 lg:pt-12 lg:pb-8">
     <div class="max-w-4xl mx-auto px-6 text-center">
       <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-[1.1] text-highlighted mb-3">
-        {{ title }}
-        <span :class="toolAccentClass(color)">{{ accent }}</span>
+        {{ title }} {{ accent }}
       </h1>
-      <p class="text-sm sm:text-base text-muted max-w-xl mx-auto">
+      <p class="text-base text-muted max-w-xl mx-auto">
         {{ description }}
       </p>
     </div>

@@ -3,33 +3,73 @@ import { toolCatalog } from '~~/shared/tool-catalog'
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-wrench-screwdriver',
+    icon: 'i-carbon-tool-box',
     ariaLabel: 'Tools',
   },
 })
 
 useSeoMeta({
   title: 'Free Lighthouse & Core Web Vitals Tools',
-  description: 'Free bulk Core Web Vitals checker, Lighthouse score calculator, CLS debugger, LCP finder, and more. Test multiple pages at once with no signup.',
+  description: 'Free Core Web Vitals checker, Lighthouse Performance Score Calculator, CLS debugger, LCP finder, HAR viewer, and more. No signup required.',
 })
 
 defineOgImage('NuxtSeoSatori', {
-  title: 'Free Lighthouse & CWV Tools',
-  description: 'Bulk testing, score calculators, and CWV analyzers',
+  title: 'Performance Tools',
+  description: 'Core Web Vitals checkers, Lighthouse Performance Score Calculator, and payload analyzers.',
   theme: '#10B981',
 })
 
 const byId = Object.fromEntries(toolCatalog.map(tool => [tool.id, tool]))
 
+const carbonIconById: Record<string, string> = {
+  'lcp': 'i-carbon-image',
+  'cls': 'i-carbon-maximize',
+  'inp': 'i-carbon-cursor-1',
+  'cwv-check': 'i-carbon-checkmark-outline',
+  'cwv-history': 'i-carbon-chart-line',
+  'cwv-compare': 'i-carbon-compare',
+  'ttfb-checker': 'i-carbon-time',
+  'pagespeed-insights': 'i-carbon-chart-bar',
+  'bulk-pagespeed': 'i-carbon-grid',
+  'lighthouse-score-calculator': 'i-carbon-calculator',
+  'lighthouse-report-viewer': 'i-carbon-report',
+  'har-viewer': 'i-carbon-network-3',
+  'page-size': 'i-carbon-meter',
+  'json-size': 'i-carbon-json',
+}
+
+const scopeTagById: Record<string, string> = {
+  'lcp': 'Lab',
+  'cls': 'Lab',
+  'inp': 'Lab · Field',
+  'cwv-check': 'CrUX · Lab',
+  'cwv-history': 'CrUX · 25wk',
+  'cwv-compare': 'CrUX · 2-4 sites',
+  'ttfb-checker': 'Lab',
+  'pagespeed-insights': 'Lab · Field',
+  'bulk-pagespeed': 'Lab · up to 10',
+  'lighthouse-score-calculator': 'Client-side',
+  'lighthouse-report-viewer': 'Client-side',
+  'har-viewer': 'Client-side',
+  'page-size': 'Lab',
+  'json-size': 'Client-side',
+}
+
+const titleOverrideById: Record<string, string> = {
+  'cwv-check': 'Core Web Vitals Checker',
+  'cwv-history': 'Core Web Vitals History',
+  'cwv-compare': 'Core Web Vitals Compare',
+  'lighthouse-score-calculator': 'Lighthouse Performance Score Calculator',
+  'pagespeed-insights': 'PageSpeed Insights Performance',
+}
+
 const toolGroups = [
   {
-    eyebrow: 'Core Web Vitals',
-    title: 'Diagnose LCP, INP, and CLS',
+    title: 'Core Web Vitals',
     ids: ['lcp', 'cls', 'inp', 'cwv-check'] as const,
   },
   {
-    eyebrow: 'Field & Origin Analysis',
-    title: 'Benchmark real Chrome user data',
+    title: 'Field and origin analysis',
     ids: [
       'cwv-history',
       'cwv-compare',
@@ -39,8 +79,7 @@ const toolGroups = [
     ] as const,
   },
   {
-    eyebrow: 'Lighthouse & Payloads',
-    title: 'Inspect reports, waterfalls, and page weight',
+    title: 'Lighthouse reports and payloads',
     ids: [
       'lighthouse-score-calculator',
       'lighthouse-report-viewer',
@@ -50,88 +89,93 @@ const toolGroups = [
     ] as const,
   },
 ].map(group => ({
-  ...group,
-  tools: group.ids.map(id => byId[id]).filter((t): t is NonNullable<typeof t> => Boolean(t)),
+  title: group.title,
+  tools: group.ids
+    .map(id => byId[id])
+    .filter((t): t is NonNullable<typeof t> => Boolean(t))
+    .map(tool => ({
+      ...tool,
+      displayTitle: titleOverrideById[tool.id] || tool.title,
+      carbonIcon: carbonIconById[tool.id] || 'i-carbon-tool-box',
+      scope: scopeTagById[tool.id] || '',
+    })),
 }))
-
-const iconTintClasses: Record<string, string> = {
-  emerald: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-  sky: 'bg-sky-500/10 text-sky-700 dark:text-sky-400',
-  amber: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
-  rose: 'bg-rose-500/10 text-rose-700 dark:text-rose-400',
-}
 </script>
 
 <template>
   <div class="min-h-screen">
-    <!-- Hero -->
-    <section class="relative pt-12 pb-8 lg:pt-16 lg:pb-12">
-      <div class="max-w-5xl mx-auto px-6 text-center">
-        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary mb-3">
-          Free web performance suite
-        </p>
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1] text-highlighted mb-4">
-          Performance
-          <span class="text-primary">Tools</span>
-        </h1>
-        <p class="text-lg text-muted max-w-2xl mx-auto">
-          Interactive tools to inspect Core Web Vitals, Lighthouse reports, and page weight. No signup required.
+    <!-- Header -->
+    <section class="pt-12 pb-8 lg:pt-16 lg:pb-12 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex flex-wrap items-baseline justify-between gap-4">
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.08] text-highlighted">
+            Performance Tools
+          </h1>
+          <span class="font-mono text-xs text-muted tabular-nums">
+            {{ toolCatalog.length }} tools · no signup
+          </span>
+        </div>
+        <p class="mt-3 text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
+          Inspect Chrome UX Report (CrUX) field data, run Lighthouse lab diagnostics, and analyze HAR or JSON payloads in your browser.
         </p>
       </div>
     </section>
 
-    <!-- Categorized Tools Grid -->
+    <!-- Ruled Hairline Instrument Directory -->
     <section class="px-4 sm:px-6 lg:px-8 pb-20">
       <div class="max-w-5xl mx-auto space-y-12">
-        <div v-for="group in toolGroups" :key="group.eyebrow">
-          <div class="mb-5">
-            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary mb-1">
-              {{ group.eyebrow }}
-            </p>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-highlighted">
+        <div v-for="group in toolGroups" :key="group.title">
+          <div class="flex items-baseline justify-between gap-4 mb-4">
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-highlighted">
               {{ group.title }}
             </h2>
+            <span class="font-mono text-xs text-muted tabular-nums">
+              {{ group.tools.length }}
+            </span>
           </div>
 
-          <div class="grid sm:grid-cols-2 gap-4">
-            <NuxtLink
-              v-for="tool in group.tools"
+          <ul class="grid grid-cols-1 md:grid-cols-2 border-y border-default divide-y md:divide-y-0 divide-default">
+            <li
+              v-for="(tool, idx) in group.tools"
               :key="tool.to"
-              :to="tool.to"
-              class="group relative flex flex-col justify-between p-5 rounded-2xl bg-elevated border border-default transition-all hover:shadow-md hover:border-primary/50"
+              class="border-default"
+              :class="[
+                idx >= 2 ? 'md:border-t' : '',
+                idx % 2 === 1 ? 'md:border-l' : '',
+              ]"
             >
-              <div>
-                <div class="flex items-start justify-between gap-3 mb-3">
-                  <div
-                    class="p-2.5 rounded-xl transition-colors"
-                    :class="iconTintClasses[tool.color] || iconTintClasses.emerald"
-                  >
-                    <UIcon :name="tool.icon" class="size-5" aria-hidden="true" />
+              <NuxtLink
+                :to="tool.to"
+                class="group flex items-start justify-between gap-4 p-5 min-h-11 hover:bg-elevated/70 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+              >
+                <div class="flex items-start gap-3.5 min-w-0">
+                  <UIcon
+                    :name="tool.carbonIcon"
+                    class="size-5 shrink-0 text-muted group-hover:text-highlighted mt-0.5 transition-colors"
+                    aria-hidden="true"
+                  />
+                  <div class="min-w-0">
+                    <span class="font-semibold text-highlighted group-hover:text-primary transition-colors">
+                      {{ tool.displayTitle }}
+                    </span>
+                    <p class="mt-1 text-sm text-muted leading-relaxed">
+                      {{ tool.description }}
+                    </p>
                   </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0 mt-0.5">
+                  <span v-if="tool.scope" class="font-mono text-xs text-muted whitespace-nowrap">
+                    {{ tool.scope }}
+                  </span>
                   <UIcon
                     name="i-carbon-arrow-right"
-                    class="size-4 text-dimmed group-hover:text-primary group-hover:translate-x-0.5 transition-all"
+                    class="size-4 shrink-0 text-muted group-hover:text-highlighted group-hover:translate-x-0.5 transition-all"
                     aria-hidden="true"
                   />
                 </div>
-                <h3 class="text-lg font-semibold mb-1.5 text-highlighted group-hover:text-primary transition-colors">
-                  {{ tool.title }}
-                </h3>
-                <p class="text-sm text-muted leading-relaxed mb-4">
-                  {{ tool.description }}
-                </p>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                <span
-                  v-for="metric in tool.metrics"
-                  :key="metric"
-                  class="px-2.5 py-0.5 text-[11px] font-mono rounded-full bg-default text-muted border border-default"
-                >
-                  {{ metric }}
-                </span>
-              </div>
-            </NuxtLink>
-          </div>
+              </NuxtLink>
+            </li>
+          </ul>
         </div>
       </div>
     </section>

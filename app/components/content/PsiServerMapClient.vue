@@ -67,7 +67,7 @@ function haversineDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
-// Rough RTT estimate: ~0.012ms per km (fiber speed + overhead)
+// Rough straight-line RTT estimate (~0.012ms per km + 10ms base)
 function estimatePing(distanceKm: number) {
   return Math.round(distanceKm * 0.012 + 10)
 }
@@ -118,8 +118,8 @@ function locateMe() {
     },
     (err) => {
       locationError.value = err.code === 1
-        ? 'Location permission denied'
-        : 'Could not determine location'
+        ? 'Location permission denied.'
+        : 'Could not determine location.'
       locating.value = false
     },
     { timeout: 10000 },
@@ -154,48 +154,61 @@ function locateMe() {
     <div class="p-4 border-t border-default">
       <div v-if="!userLocation" class="flex items-center gap-3 flex-wrap">
         <UButton
-          icon="i-heroicons-map-pin"
+          icon="i-carbon-location"
           :loading="locating"
           size="sm"
           variant="soft"
           @click="locateMe"
         >
-          Find my nearest PSI server
+          Estimate nearest region
         </UButton>
-        <span v-if="locationError" class="text-sm text-dimmed">{{ locationError }}</span>
-        <span v-else class="text-sm text-dimmed">See which data center PSI routes your test to</span>
+        <span v-if="locationError" class="text-sm text-error">{{ locationError }}</span>
+        <span v-else class="text-sm text-muted">
+          Estimates straight-line distance to documented PageSpeed Insights regions.
+        </span>
       </div>
 
       <!-- Distance results -->
       <div v-else class="space-y-3">
-        <div class="flex items-center gap-2 text-sm font-medium">
-          <UIcon name="i-heroicons-map-pin" class="text-sky-500 dark:text-sky-400" />
-          <span>PSI will route your test to <strong class="text-primary">{{ closestServer?.label }}</strong> ({{ closestServer?.region }})</span>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 text-sm font-medium text-highlighted">
+            <UIcon name="i-carbon-location" class="size-4 text-primary shrink-0" aria-hidden="true" />
+            <span>
+              Nearest region estimate: <strong class="text-primary">{{ closestServer?.label }}</strong> ({{ closestServer?.region }})
+            </span>
+          </div>
+          <button
+            type="button"
+            class="text-xs font-medium text-muted hover:text-highlighted underline underline-offset-4 cursor-pointer"
+            @click="userLocation = null"
+          >
+            Reset
+          </button>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div
             v-for="d in distances"
             :key="d.id"
-            class="rounded-lg p-3 text-sm border"
+            class="rounded-lg p-3 text-sm border bg-default"
             :class="d.id === closestServer?.id
-              ? 'border-primary bg-[var(--ui-primary)]/5'
+              ? 'border-primary'
               : 'border-default'"
           >
-            <div class="font-semibold flex items-center gap-1.5">
+            <div class="font-semibold text-highlighted flex items-center gap-1.5">
               <span
-                class="w-2 h-2 rounded-full shrink-0"
-                :class="d.id === closestServer?.id ? 'bg-primary' : 'bg-[var(--ui-text-dimmed)]'"
+                class="size-2 rounded-full shrink-0"
+                :class="d.id === closestServer?.id ? 'bg-primary' : 'bg-[var(--ui-border-accented)]'"
               />
               {{ d.label }}
             </div>
-            <div class="text-dimmed mt-1">
-              {{ d.km.toLocaleString() }} km &middot; ~{{ d.ping }}ms
+            <div class="text-xs font-mono tabular-nums text-muted mt-1">
+              {{ d.km.toLocaleString() }} km &middot; ~{{ d.ping }}ms est.
             </div>
           </div>
         </div>
-        <UButton variant="link" size="xs" :ui="{ base: 'p-0' }" @click="userLocation = null">
-          Reset
-        </UButton>
+        <p class="text-xs text-muted m-0">
+          Straight-line distance model. Actual Google routing can differ by network path.
+        </p>
       </div>
     </div>
   </div>

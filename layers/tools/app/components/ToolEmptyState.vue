@@ -8,9 +8,10 @@ defineProps<{
 
 <template>
   <div class="p-8 text-center text-muted">
-    <UIcon :name="icon" class="w-12 h-12 mx-auto mb-3 opacity-30" />
-    <p>{{ message }}</p>
-    <p v-if="hint" class="text-xs mt-2">
+    <p class="text-base text-highlighted font-medium">
+      {{ message }}
+    </p>
+    <p v-if="hint" class="text-sm text-muted mt-1.5">
       {{ hint }}
     </p>
   </div>
