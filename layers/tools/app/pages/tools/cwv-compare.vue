@@ -182,6 +182,10 @@ const siteColors = [
 
 const selectedTrendDef = computed(() => metricDefinitions[selectedTrendMetric.value])
 
+const hasTrendHistory = computed(() =>
+  Boolean(result.value?.comparisons.some(site => Boolean(site.history?.length))),
+)
+
 const trendSeries = computed<CruxTrendSeries[]>(() => {
   if (!result.value)
     return []
@@ -675,7 +679,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
         </div>
 
         <!-- Trend Comparison Chart -->
-        <div v-if="trendSeries.length > 0" class="space-y-4">
+        <div v-if="hasTrendHistory" class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="flex items-center gap-2">
               <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-primary" aria-hidden="true" />

@@ -5,6 +5,7 @@ import type { TTFBCheckResponse } from '../../../server/api/tools/ttfb-check.pos
 import type { CruxTrendSeries } from '../../components/ToolCruxTrendChart.vue'
 import type { ToolNextLinkItem } from '../../components/ToolNextLinks.vue'
 import { metricDefinitions, ratingColors } from '../../utils/crux'
+import { readToolQueryValue } from '../../utils/tool-url'
 
 definePageMeta({
   breadcrumb: {
@@ -48,6 +49,7 @@ const loadingMessage = 'Measuring live HTTP TTFB and CrUX field data...'
 
 type Mode = 'origin' | 'url'
 
+const route = useRoute()
 const urlInput = ref('')
 const mode = ref<Mode>('origin')
 const formFactor = ref<FormFactor>('PHONE')
@@ -60,8 +62,14 @@ const loadingContainerRef = ref<HTMLElement | ComponentPublicInstance | null>(nu
 const { showFloatingLoader } = useToolFloatingLoader(loading, loadingContainerRef)
 const { device } = useFormFactorBridge(formFactor)
 
+onMounted(() => {
+  const queryDevice = readToolQueryValue(route.query.device) || readToolQueryValue(route.query.strategy)
+  if (queryDevice === 'desktop' || queryDevice === 'mobile')
+    device.value = queryDevice
+})
+
 const { syncParam } = useToolUrlSync(urlInput, {
-  extraParams: { mode: mode as Ref<string>, device },
+  extraParams: { mode: mode as Ref<string> },
   onReady: () => lookup(),
 })
 syncParam('mode', mode as Ref<string>, 'origin')

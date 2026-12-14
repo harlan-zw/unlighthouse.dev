@@ -508,7 +508,7 @@ const keyBarColors = [
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-6xl mx-auto">
-        <ToolFeedback tool-id="json-size" :ready="!!analysis" :context="{ hasAnalysis: !!analysis }" />
+        <ToolFeedback tool-id="json-size" :ready="!!analysis" :has-error="!!error" :context="{ hasAnalysis: !!analysis, hasError: !!error }" />
         <ToolFaq :faqs="faqs" color="emerald" />
 
         <!-- Related Tools -->

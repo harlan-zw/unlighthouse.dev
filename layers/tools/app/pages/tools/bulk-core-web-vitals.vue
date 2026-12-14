@@ -791,7 +791,7 @@ const markdownSummary = computed(() => {
           tool-id="bulk-core-web-vitals"
           :ready="!!result"
           :has-error="Boolean(error)"
-          :context="{ device, urlCount: result?.summary.total ?? 0 }"
+          :context="{ device, urlCount: result?.summary.total ?? 0, hasError: Boolean(error) }"
         />
 
         <ToolFaq :faqs="faqs" color="emerald" />

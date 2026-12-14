@@ -669,7 +669,7 @@ const nextLinks: ToolNextLinkItem[] = [
           tool-id="lighthouse-score-calculator"
           :ready="true"
           :has-error="Boolean(fetchError)"
-          :context="{ device, score: currentScorePts, hasTestedUrl: Boolean(testedUrl) }"
+          :context="{ device, overallScore, score: currentScorePts, hasTestedUrl: Boolean(testedUrl), hasError: Boolean(fetchError) }"
         />
 
         <!-- FAQ -->

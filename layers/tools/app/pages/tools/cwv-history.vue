@@ -16,6 +16,7 @@ import {
   ratingColors,
 } from '../../utils/crux'
 import { serializeCsv } from '../../utils/csv'
+import { readToolQueryValue } from '../../utils/tool-url'
 
 definePageMeta({
   breadcrumb: {
@@ -87,6 +88,7 @@ interface HistoryItem {
   [key: string]: string | number | undefined
 }
 
+const route = useRoute()
 const urlInput = ref('')
 const mode = ref<Mode>('origin')
 const formFactor = ref<FormFactor>('PHONE')
@@ -100,10 +102,15 @@ const loadingContainerRef = ref<HTMLElement | ComponentPublicInstance | null>(nu
 const { showFloatingLoader } = useToolFloatingLoader(loading, loadingContainerRef)
 const selectedMetric = ref<MetricKey>('lcp')
 
+onMounted(() => {
+  const queryDevice = readToolQueryValue(route.query.device) || readToolQueryValue(route.query.strategy)
+  if (queryDevice === 'desktop' || queryDevice === 'mobile')
+    deviceToggle.value = queryDevice
+})
+
 const { syncParam } = useToolUrlSync(urlInput, {
   extraParams: {
     mode: mode as Ref<string>,
-    device: deviceToggle as unknown as Ref<string>,
   },
   onReady: () => lookup(),
 })
@@ -251,6 +258,8 @@ const trendSeries = computed<CruxTrendSeries[]>(() => {
       value,
     }
   })
+  if (!points.some(p => p.value !== null))
+    return []
   return [
     {
       label: snapshot.url.replace(/^https?:\/\//, '').replace(/\/$/, ''),
@@ -669,7 +678,7 @@ function getRating(rating: CruxRating | null | undefined) {
         </div>
 
         <!-- Trend Chart -->
-        <div v-if="trendSeries.length > 0" class="space-y-4">
+        <div v-if="Boolean(result.history?.length)" class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="flex items-center gap-2">
               <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-sky-600 dark:text-sky-400" aria-hidden="true" />

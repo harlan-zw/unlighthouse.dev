@@ -624,7 +624,7 @@ function exportJson() {
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-5xl mx-auto">
-        <ToolFeedback tool-id="http-status-checker" :ready="!!result" :context="{ urlCount: result?.summary.total ?? 0 }" />
+        <ToolFeedback tool-id="http-status-checker" :ready="!!result" :has-error="!!error" :context="{ urlCount: result?.summary.total ?? 0, hasError: !!error }" />
         <ToolFaq :faqs="faqs" color="amber" />
       </div>
     </section>

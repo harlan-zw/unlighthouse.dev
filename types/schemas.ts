@@ -58,10 +58,50 @@ export interface CommentFeedbackResponse {
   linkedFeedbackId?: string
 }
 
+export const TOOL_FEEDBACK_REASONS = [
+  { value: 'wrong-result', label: 'Wrong result' },
+  { value: 'too-slow', label: 'Too slow' },
+  { value: 'failed-to-load', label: 'Failed to load' },
+  { value: 'missing-feature', label: 'Missing feature' },
+] as const
+
+export const DOC_FEEDBACK_REASONS = [
+  { value: 'hard-to-install', label: 'Hard to install' },
+  { value: 'outdated', label: 'Outdated' },
+  { value: 'missing-example', label: 'Missing example' },
+  { value: 'unclear', label: 'Unclear' },
+] as const
+
+export const FeedbackReasonSchema = z.enum([
+  'wrong-result',
+  'too-slow',
+  'failed-to-load',
+  'missing-feature',
+  'hard-to-install',
+  'outdated',
+  'missing-example',
+  'unclear',
+])
+
+export type FeedbackReason = z.infer<typeof FeedbackReasonSchema>
+
+export const FEEDBACK_REASON_LABELS: Record<FeedbackReason, string> = {
+  'wrong-result': 'Wrong result',
+  'too-slow': 'Too slow',
+  'failed-to-load': 'Failed to load',
+  'missing-feature': 'Missing feature',
+  'hard-to-install': 'Hard to install',
+  'outdated': 'Outdated',
+  'missing-example': 'Missing example',
+  'unclear': 'Unclear',
+}
+
 export const ThumbsFeedbackSchema = z.object({
   thumbs: z.enum(['up', 'down']),
   path: z.string().max(500).optional(),
   toolId: z.string().max(100).optional(),
+  feedbackId: z.string().max(100).optional(),
+  reason: FeedbackReasonSchema.optional(),
   context: FeedbackContextSchema.optional(),
 })
 
@@ -70,6 +110,7 @@ export const CommentFeedbackSchema = z.object({
   path: z.string().max(500).optional(),
   toolId: z.string().max(100).optional(),
   thumbFeedbackId: z.string().max(100).optional(),
+  reason: FeedbackReasonSchema.optional(),
   context: FeedbackContextSchema.optional(),
 })
 

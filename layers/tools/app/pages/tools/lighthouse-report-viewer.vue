@@ -133,7 +133,7 @@ function handleCompareDrop(e: DragEvent) {
   const file = e.dataTransfer?.files[0]
   if (file && isJsonFile(file)) {
     loadCompareFile(file).then(() => {
-      if (compareReport.value)
+      if (!compareError.value && compareReport.value)
         showCompareUpload.value = false
     })
   }
@@ -148,7 +148,7 @@ function handleCompareFileSelect(e: Event) {
   if (file) {
     if (isJsonFile(file)) {
       loadCompareFile(file).then(() => {
-        if (compareReport.value)
+        if (!compareError.value && compareReport.value)
           showCompareUpload.value = false
       })
     }
@@ -164,7 +164,7 @@ function handlePaste() {
     return
   if (pasteTarget.value === 'compare') {
     loadCompareText(pasteText.value)
-    if (compareReport.value)
+    if (!compareError.value && compareReport.value)
       showCompareUpload.value = false
   }
   else {
@@ -481,6 +481,11 @@ const filterTabs = computed(() => {
       count: countCategoryAudits(c.id),
     })),
   ]
+})
+
+watch(filterTabs, (tabs) => {
+  if (selectedCategory.value !== 'all' && !tabs.some(tab => tab.id === selectedCategory.value))
+    selectedCategory.value = 'all'
 })
 
 function formatCategoryScoreText(rep: ParsedLighthouseReport, id: string): string {
