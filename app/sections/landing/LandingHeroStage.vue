@@ -251,6 +251,9 @@ async function initStage() {
 }
 
 function activateFallback2D() {
+  const teardown = cleanupScene
+  cleanupScene = null
+  teardown?.()
   canvasReady.value = false
   webglFailed.value = true
   activeEngine.value = '2d'
@@ -321,13 +324,14 @@ async function tryStartWebGPUStage(
 
   let isVisible = true
   let isTabVisible = !document.hidden
+  let stageDisposed = false
   let rafId = 0
   let prevTime = performance.now() * 0.001
 
   const intersectionObserver = new IntersectionObserver(
     (entries) => {
       const entry = entries[0]
-      if (!entry)
+      if (!entry || stageDisposed)
         return
       isVisible = entry.isIntersecting
       if (isVisible && isTabVisible && !liveInput.reduced)
@@ -338,6 +342,8 @@ async function tryStartWebGPUStage(
   intersectionObserver.observe(container)
 
   function onVisibilityChange() {
+    if (stageDisposed)
+      return
     isTabVisible = !document.hidden
     if (isVisible && isTabVisible && !liveInput.reduced)
       scheduleNextFrame()
@@ -345,13 +351,15 @@ async function tryStartWebGPUStage(
   document.addEventListener('visibilitychange', onVisibilityChange)
 
   function draw(now: number, dt: number, forceSnap: boolean) {
+    if (stageDisposed)
+      return
     physics.step(now, dt, liveInput, forceSnap)
     controller!.render(now, physics.snapshot)
   }
 
   function tick() {
     rafId = 0
-    if (!isVisible || !isTabVisible || liveInput.reduced)
+    if (stageDisposed || !isVisible || !isTabVisible || liveInput.reduced)
       return
     const now = performance.now() * 0.001
     const dt = now - prevTime
@@ -361,31 +369,28 @@ async function tryStartWebGPUStage(
   }
 
   function scheduleNextFrame() {
-    if (rafId || liveInput.reduced || !isVisible || !isTabVisible)
+    if (stageDisposed || rafId || liveInput.reduced || !isVisible || !isTabVisible)
       return
     rafId = window.requestAnimationFrame(tick)
   }
 
   requestStaticRedraw = () => {
+    if (stageDisposed)
+      return
     if (liveInput.reduced)
       draw(performance.now() * 0.001, 0, true)
     else
       scheduleNextFrame()
   }
 
-  draw(performance.now() * 0.001, 0, true)
-  activeEngine.value = 'webgpu'
-  canvasReady.value = true
-  emit('modeChange', '3d')
-
-  if (!liveInput.reduced) {
-    prevTime = performance.now() * 0.001
-    scheduleNextFrame()
-  }
-
   cleanupScene = () => {
-    if (rafId)
+    if (stageDisposed)
+      return
+    stageDisposed = true
+    if (rafId) {
       window.cancelAnimationFrame(rafId)
+      rafId = 0
+    }
     resizeObserver.disconnect()
     intersectionObserver.disconnect()
     document.removeEventListener('visibilitychange', onVisibilityChange)
@@ -394,6 +399,17 @@ async function tryStartWebGPUStage(
     triggerThemeSwap = null
     triggerPulseFn = null
     requestStaticRedraw = null
+  }
+
+  draw(performance.now() * 0.001, 0, true)
+  webglFailed.value = false
+  activeEngine.value = 'webgpu'
+  canvasReady.value = true
+  emit('modeChange', '3d')
+
+  if (!liveInput.reduced) {
+    prevTime = performance.now() * 0.001
+    scheduleNextFrame()
   }
 
   return true
@@ -437,6 +453,8 @@ async function startWebGLStage(
   renderer.domElement.setAttribute('aria-hidden', 'true')
   container.appendChild(renderer.domElement)
 
+  let stageDisposed = false
+
   const onContextLost = (event: Event) => {
     event.preventDefault()
     activateFallback2D()
@@ -465,6 +483,8 @@ async function startWebGLStage(
   let darkMacroMap: THREE.Texture | null = null
 
   const glassStriaeTex = texLoader.load('/brand/textures/glass-striae.webp', () => {
+    if (stageDisposed)
+      return
     for (const m of prismShaderMats)
       m.uniforms.uHasGlassMap!.value = 1.0
     if (liveInput.reduced)
@@ -477,6 +497,8 @@ async function startWebGLStage(
 
   const loadMacroStone = (url: string, onReady: (tex: THREE.Texture) => void) => {
     const tex = texLoader.load(url, (decoded) => {
+      if (stageDisposed)
+        return
       decoded.wrapS = Three.RepeatWrapping
       decoded.wrapT = Three.RepeatWrapping
       decoded.repeat.set(2.0, 1.15)
@@ -1167,7 +1189,7 @@ async function startWebGLStage(
 
   function tick() {
     rafId = 0
-    if (!isVisible || !isTabVisible || liveInput.reduced)
+    if (stageDisposed || !isVisible || !isTabVisible || liveInput.reduced)
       return
     const now = performance.now() * 0.001
     const dt = now - prevTime
@@ -1177,31 +1199,28 @@ async function startWebGLStage(
   }
 
   function scheduleNextFrame() {
-    if (rafId || liveInput.reduced || !isVisible || !isTabVisible)
+    if (stageDisposed || rafId || liveInput.reduced || !isVisible || !isTabVisible)
       return
     rafId = window.requestAnimationFrame(tick)
   }
 
   requestStaticRedraw = () => {
+    if (stageDisposed)
+      return
     if (liveInput.reduced)
       renderFrame(performance.now() * 0.001, 0, true)
     else
       scheduleNextFrame()
   }
 
-  renderFrame(performance.now() * 0.001, 0, true)
-  activeEngine.value = 'webgl'
-  canvasReady.value = true
-  emit('modeChange', '3d')
-
-  if (!liveInput.reduced) {
-    prevTime = performance.now() * 0.001
-    scheduleNextFrame()
-  }
-
   cleanupScene = () => {
-    if (rafId)
+    if (stageDisposed)
+      return
+    stageDisposed = true
+    if (rafId) {
       window.cancelAnimationFrame(rafId)
+      rafId = 0
+    }
     renderer.domElement.removeEventListener('webglcontextlost', onContextLost, false)
     resizeObserver.disconnect()
     intersectionObserver.disconnect()
@@ -1246,6 +1265,17 @@ async function startWebGLStage(
     triggerThemeSwap = null
     triggerPulseFn = null
     requestStaticRedraw = null
+  }
+
+  renderFrame(performance.now() * 0.001, 0, true)
+  webglFailed.value = false
+  activeEngine.value = 'webgl'
+  canvasReady.value = true
+  emit('modeChange', '3d')
+
+  if (!liveInput.reduced) {
+    prevTime = performance.now() * 0.001
+    scheduleNextFrame()
   }
 }
 

@@ -635,8 +635,12 @@ export async function createWebGPUOpticalStage(
     alphaMode: 'opaque',
   })
 
+  let disposed = false
+
   if (onDeviceLost) {
-    void rawDevice.lost.then(() => {
+    void rawDevice.lost.then((info) => {
+      if (disposed || info.reason === 'destroyed')
+        return
       onDeviceLost()
     })
   }
@@ -645,6 +649,7 @@ export async function createWebGPUOpticalStage(
   const shader = device.createShader(HERO_OPTICAL_WGSL)
   const compileErr = await device.popErrorScope()
   if (compileErr) {
+    disposed = true
     shader.dispose()
     device.dispose()
     return null
@@ -688,7 +693,6 @@ export async function createWebGPUOpticalStage(
 
   let pixelWidth = Math.max(1, canvas.width)
   let pixelHeight = Math.max(1, canvas.height)
-  let disposed = false
 
   return {
     resize(width: number, height: number, dpr: number) {
