@@ -8,7 +8,7 @@ definePageMeta({
   },
 })
 
-const homepageDescription = 'Unlighthouse finds your pages and runs Google Lighthouse across your site. Review every audit in one dashboard. Free and open source.'
+const homepageDescription = 'Crawl your routes, run Google Lighthouse 13 across mobile and desktop, and inspect every audit in one dashboard. Free and open source.'
 
 useSeoMeta({
   // The title already names the brand, so skip the site name suffix.
@@ -116,25 +116,25 @@ async function copyCurrentCommand() {
 const exploreLinks = [
   {
     title: 'Performance Tools',
-    description: 'Test Core Web Vitals, inspect reports, and diagnose page weight.',
+    description: 'Check CrUX field data, test Core Web Vitals, and inspect HAR or Lighthouse JSON files.',
     icon: 'i-carbon-tool-box',
     to: '/tools',
   },
   {
     title: 'Learn Lighthouse',
-    description: 'Understand Lighthouse audits, metrics, and practical fixes.',
+    description: 'Practical guides on LCP, CLS, INP, and fixing Lighthouse audits.',
     icon: 'i-ph-books-duotone',
     to: '/learn-lighthouse',
   },
   {
     title: 'Integrations',
-    description: 'Run the v1 beta from the CLI, CI, or an AI agent.',
+    description: 'Run Unlighthouse v1 from the CLI, CI pipelines, or an MCP-compatible agent.',
     icon: 'i-carbon-connection-signal',
     to: '/v1/integrations/cli',
   },
   {
     title: 'Web Performance Glossary',
-    description: 'Look up Core Web Vitals and Lighthouse terminology.',
+    description: 'Plain-language definitions for Core Web Vitals and Lighthouse metrics.',
     icon: 'i-carbon-book',
     to: '/glossary',
   },
@@ -173,7 +173,7 @@ const exploreLinks = [
                   <span>Try v1 beta</span>
                 </NuxtLink>
                 <button type="button" class="ul-hero-pill-outline" @click="jumpToDemo">
-                  <span>Load v1 demo</span>
+                  <span>See live demo</span>
                   <UIcon name="i-carbon-arrow-right" class="size-3.5" aria-hidden="true" />
                 </button>
               </div>
@@ -247,10 +247,10 @@ const exploreLinks = [
               </div>
               <div class="flex-1 min-w-0 max-w-md mx-auto">
                 <div class="bg-default border border-default rounded-full px-4 py-1 text-xs text-muted font-mono text-center truncate">
-                  unlighthouse v1 beta
+                  demo.unlighthouse.dev
                 </div>
               </div>
-              <NuxtLink to="https://unlighthouse-demo.netlify.app/" external target="_blank" class="shrink-0 inline-flex items-center gap-1 text-xs font-mono font-semibold text-default hover:text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary transition-colors">
+              <NuxtLink to="https://demo.unlighthouse.dev/" external target="_blank" class="shrink-0 inline-flex items-center gap-1 text-xs font-mono font-semibold text-default hover:text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary transition-colors">
                 <span>Open demo</span>
                 <UIcon name="i-carbon-launch" class="size-3.5" aria-hidden="true" />
               </NuxtLink>
@@ -261,7 +261,7 @@ const exploreLinks = [
               <iframe
                 v-if="shouldLoadDemoFrame"
                 ref="demoFrame"
-                src="https://unlighthouse-demo.netlify.app/"
+                src="https://demo.unlighthouse.dev/"
                 tabindex="0"
                 class="block w-full h-full bg-white"
                 title="Unlighthouse v1 beta demo"
@@ -270,18 +270,18 @@ const exploreLinks = [
                 <Logo :size="48" :show-wordmark="false" :to="false" />
                 <div class="space-y-2 max-w-md">
                   <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
-                    Live dashboard
+                    Live scan
                   </p>
                   <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-highlighted">
-                    Unlighthouse v1 beta demo
+                    Inspect a real site-wide scan
                   </h2>
                   <p class="text-muted">
-                    Explore a real scan of unlighthouse.dev. Read-only.
+                    Read-only v1 dashboard from a full scan of unlighthouse.dev.
                   </p>
                 </div>
                 <button type="button" class="ul-hero-pill-ink cursor-pointer" @click="loadDemo">
                   <span class="size-2 rounded-full bg-emerald-400 inline-block" aria-hidden="true" />
-                  <span>Load v1 demo</span>
+                  <span>Load live demo</span>
                 </button>
               </div>
             </div>
@@ -298,7 +298,7 @@ const exploreLinks = [
             Capabilities
           </p>
           <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-highlighted">
-            Built for full-site audits
+            Every route, one dashboard
           </h2>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -308,11 +308,11 @@ const exploreLinks = [
                 <UIcon name="i-carbon-meter-alt" class="size-4" aria-hidden="true" />
               </div>
               <h3 class="font-semibold text-highlighted">
-                Lighthouse audits
+                Lighthouse 13 audits
               </h3>
             </div>
             <p class="text-sm text-muted leading-relaxed">
-              Run Google Lighthouse across every page, one at a time or in parallel.
+              Run Google Lighthouse across every discovered route, serially for clean timings or in parallel for speed.
             </p>
           </div>
           <div class="p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors">
@@ -321,11 +321,11 @@ const exploreLinks = [
                 <UIcon name="i-carbon-search-locate" class="size-4" aria-hidden="true" />
               </div>
               <h3 class="font-semibold text-highlighted">
-                URL discovery
+                Automatic URL discovery
               </h3>
             </div>
             <p class="text-sm text-muted leading-relaxed">
-              Crawl server-rendered links, read sitemaps, or pass explicit URLs.
+              Find pages from your sitemap, crawl server-rendered links, or pass an explicit URL list.
             </p>
           </div>
           <div class="p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors">
@@ -338,7 +338,7 @@ const exploreLinks = [
               </h3>
             </div>
             <p class="text-sm text-muted leading-relaxed">
-              Audit mobile and desktop in one scan, with separate results for each.
+              Audit both viewports in one scan and inspect mobile and desktop results side by side.
             </p>
           </div>
           <div class="p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors">
@@ -347,11 +347,11 @@ const exploreLinks = [
                 <UIcon name="i-carbon-time" class="size-4" aria-hidden="true" />
               </div>
               <h3 class="font-semibold text-highlighted">
-                Scan history
+                Saved scan history
               </h3>
             </div>
             <p class="text-sm text-muted leading-relaxed">
-              Reopen saved scans on your machine without running Chrome again.
+              Keep SQLite scan history on disk to compare regressions without rerunning Chrome.
             </p>
           </div>
           <div class="p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors">
@@ -360,11 +360,11 @@ const exploreLinks = [
                 <UIcon name="i-carbon-flow" class="size-4" aria-hidden="true" />
               </div>
               <h3 class="font-semibold text-highlighted">
-                CI reports
+                CI score budgets
               </h3>
             </div>
             <p class="text-sm text-muted leading-relaxed">
-              Export JSON or CSV reports and check performance budgets in CI.
+              Run unlighthouse-ci in CI to fail builds on regressions and export JSON or CSV reports.
             </p>
           </div>
           <div class="p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors">
@@ -373,11 +373,11 @@ const exploreLinks = [
                 <UIcon name="i-carbon-bot" class="size-4" aria-hidden="true" />
               </div>
               <h3 class="font-semibold text-highlighted">
-                MCP for AI agents
+                Local MCP server
               </h3>
             </div>
             <p class="text-sm text-muted leading-relaxed">
-              Connect your coding agent over MCP to run scans and inspect audits.
+              Connect Claude Code or your coding agent over MCP to run scans and inspect failing audits.
             </p>
           </div>
         </div>
@@ -427,30 +427,30 @@ const exploreLinks = [
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
           <div class="p-6 rounded-2xl bg-elevated border border-default">
             <p class="font-mono text-xs font-semibold uppercase tracking-wider text-muted mb-2">
-              Daily installs
+              npm downloads
             </p>
             <div class="text-4xl font-bold text-highlighted tabular-nums tracking-tight">
               {{ humanNumber(stats?.downloads?.averageDownloads30 || 0) }}
             </div>
             <p class="text-sm text-muted mt-1">
-              downloads per day
+              average per day
             </p>
           </div>
           <div class="p-6 rounded-2xl bg-elevated border border-default">
             <p class="font-mono text-xs font-semibold uppercase tracking-wider text-muted mb-2">
-              30-day volume
+              Monthly volume
             </p>
             <div class="text-4xl font-bold flex items-center gap-2.5 text-highlighted tabular-nums tracking-tight">
               <UIcon name="i-carbon-chart-line-smooth" class="size-7 text-primary shrink-0" aria-hidden="true" />
               <span>{{ humanNumber(stats?.downloads?.totalDownloads30 || 0) }}</span>
             </div>
             <p class="text-sm text-muted mt-1">
-              monthly downloads
+              last 30 days
             </p>
           </div>
           <div class="p-6 rounded-2xl bg-elevated border border-default">
             <p class="font-mono text-xs font-semibold uppercase tracking-wider text-muted mb-2">
-              Community
+              Open source
             </p>
             <div class="text-4xl font-bold flex items-center gap-2.5 text-highlighted tabular-nums tracking-tight">
               <UIcon name="i-carbon-star" class="size-7 text-amber-500 shrink-0" aria-hidden="true" />
@@ -471,13 +471,13 @@ const exploreLinks = [
         <div class="lg:grid grid-cols-2 gap-12">
           <div class="mb-10 lg:mb-0">
             <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary mb-2">
-              Open source
+              Community
             </p>
             <h2 class="text-3xl lg:text-4xl font-bold tracking-tight mb-4 text-highlighted">
-              Community Funded
+              Funded by sponsors
             </h2>
             <p class="text-muted text-lg mb-6 max-w-md">
-              Unlighthouse stays free and open source thanks to community sponsors.
+              Unlighthouse is free and MIT-licensed, maintained independently with support from GitHub Sponsors.
             </p>
             <a
               href="https://github.com/sponsors/harlan-zw"
