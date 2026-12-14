@@ -70,16 +70,43 @@ const guides = [
     to: '/learn-lighthouse/pagespeed-insights-api',
   },
   {
-    title: 'PageSpeed Insights vs Lighthouse',
-    description: 'Why scores differ between PageSpeed Insights and local Lighthouse runs.',
-    icon: 'i-carbon-compare',
-    to: '/learn-lighthouse/pagespeed-insights-vs-lighthouse',
-  },
-  {
     title: 'Lighthouse with Playwright',
     description: 'Run audits on authenticated pages, checkout flows, and single-page apps.',
     icon: 'i-carbon-bot',
     to: '/learn-lighthouse/playwright',
+  },
+]
+
+const comparisons = [
+  {
+    title: 'LHCI vs Unlighthouse',
+    description: 'Compare Google Lighthouse CI (@lhci/cli) and Unlighthouse for budgets, URL discovery, and CI speed.',
+    icon: 'i-carbon-compare',
+    to: '/learn-lighthouse/lhci-vs-unlighthouse',
+  },
+  {
+    title: 'PageSpeed Insights vs Lighthouse',
+    description: 'Separate lab scores from Chrome UX Report (CrUX) field data and see why scores differ.',
+    icon: 'i-carbon-compare',
+    to: '/learn-lighthouse/pagespeed-insights-vs-lighthouse',
+  },
+  {
+    title: 'GTmetrix Alternatives',
+    description: 'Compare free, bulk, and open-source tools including Unlighthouse, PSI, WebPageTest, DebugBear, and SpeedVitals.',
+    icon: 'i-carbon-arrows-horizontal',
+    to: '/learn-lighthouse/gtmetrix-alternatives',
+  },
+  {
+    title: 'PageSpeed Insights Alternatives',
+    description: 'Choose bulk auditing, crawling, and monitoring tools while keeping lab and CrUX field data separate.',
+    icon: 'i-carbon-switcher',
+    to: '/learn-lighthouse/pagespeed-insights-alternatives',
+  },
+  {
+    title: 'Site-Wide Lighthouse Audits with MCP',
+    description: 'Connect unlighthouse-mcp and Chrome DevTools MCP to Claude Code, Cursor, or any stdio AI agent.',
+    icon: 'i-carbon-bot',
+    to: '/learn-lighthouse/ai-agent-lighthouse-mcp',
   },
 ]
 
@@ -207,6 +234,43 @@ const tools = [
                 </h3>
                 <p class="mt-1 text-sm text-muted leading-relaxed">
                   {{ guide.description }}
+                </p>
+              </div>
+            </div>
+            <UIcon name="i-carbon-arrow-right" class="size-4 text-muted group-hover:text-highlighted group-hover:translate-x-0.5 shrink-0 mt-1 transition-all" aria-hidden="true" />
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Comparisons & Workflows: 2-column hairline index -->
+    <section aria-labelledby="comparisons-heading">
+      <h2 id="comparisons-heading" class="text-xl font-bold tracking-tight text-highlighted mb-4">
+        Comparisons & Workflows
+      </h2>
+
+      <ul class="grid md:grid-cols-2 border-y border-default divide-y md:divide-y-0 divide-default">
+        <li
+          v-for="(item, idx) in comparisons"
+          :key="item.to"
+          class="border-default"
+          :class="[
+            idx >= 2 ? 'md:border-t' : '',
+            idx % 2 === 1 ? 'md:border-l' : '',
+          ]"
+        >
+          <NuxtLink
+            :to="item.to"
+            class="group flex items-start justify-between gap-4 p-5 min-h-11 hover:bg-elevated/70 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+          >
+            <div class="flex items-start gap-3.5 min-w-0">
+              <UIcon :name="item.icon" class="size-5 text-muted group-hover:text-highlighted shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
+              <div class="min-w-0">
+                <h3 class="font-semibold text-highlighted group-hover:text-primary transition-colors">
+                  {{ item.title }}
+                </h3>
+                <p class="mt-1 text-sm text-muted leading-relaxed">
+                  {{ item.description }}
                 </p>
               </div>
             </div>
