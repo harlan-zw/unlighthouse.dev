@@ -1,10 +1,9 @@
 <script lang="ts" setup>
 import type { CommentFeedbackSchemaOutput, ThumbsFeedbackResponse } from '~~/types/schemas'
 import type { FormSubmitEvent } from '#ui/types'
-import { useTimeoutFn } from '@vueuse/core'
 import { CommentFeedbackSchema } from '~~/types/schemas'
 
-defineProps<{
+const { editLink } = defineProps<{
   editLink: string
 }>()
 
@@ -15,105 +14,139 @@ const showCommentForm = ref(false)
 const toast = useToast()
 const route = useRoute()
 const thumbsResponse = ref<ThumbsFeedbackResponse>()
+const commentField = ref<HTMLElement | null>(null)
+const otherUpCount = computed(() => Math.max(0, (thumbsResponse.value?.stats.up ?? 0) - 1))
 
 const state = reactive<Partial<CommentFeedbackSchemaOutput>>({
   comment: undefined,
 })
 
-function thumbsNextStep(val: ThumbsFeedbackResponse) {
-  useTimeoutFn(() => {
-    thumbSubmissionStatus.value = 'submitted'
-    thumbsResponse.value = val
-    showCommentForm.value = true
-  }, 300)
+watch(() => route.path, () => {
+  thumbSubmissionStatus.value = false
+  commentSubmissionStatus.value = false
+  showCommentForm.value = false
+  thumbsResponse.value = undefined
+  state.comment = undefined
+})
+
+async function focusCommentField() {
+  await nextTick()
+  commentField.value?.querySelector('textarea')?.focus()
 }
 
-function thumbs(thumbs: 'up' | 'down') {
+function thumbs(vote: 'up' | 'down') {
   thumbSubmissionStatus.value = 'loading'
   $fetch<ThumbsFeedbackResponse>('/api/feedback-thumbs', {
     method: 'POST',
-    body: { thumbs, path: route.path },
+    body: { thumbs: vote, path: route.path },
   })
-    .then(thumbsNextStep)
-    .catch((error) => {
+    .then((response) => {
+      thumbSubmissionStatus.value = 'submitted'
+      thumbsResponse.value = response
+      showCommentForm.value = true
+      if (vote === 'down')
+        focusCommentField()
+    })
+    .catch((error: unknown) => {
       thumbSubmissionStatus.value = false
-      toast.add({ title: 'Error', description: error.message, color: 'error' })
+      toast.add({
+        title: 'Feedback not sent',
+        description: error instanceof Error
+          ? error.message
+          : 'Could not submit feedback',
+        color: 'error',
+      })
     })
 }
 
 async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
   commentSubmissionStatus.value = 'loading'
-  $fetch('/api/feedback', {
-    method: 'POST',
-    body: {
-      ...event.data,
-      path: route.path,
-      thumbFeedbackId: thumbsResponse.value?.feedbackId,
-    },
-  })
-    .then(() => {
-      commentSubmissionStatus.value = 'submitted'
-      showCommentForm.value = false
-      toast.add({ title: 'Feedback sent', description: 'Thanks for helping improve this page.', color: 'success' })
+  try {
+    await $fetch('/api/feedback', {
+      method: 'POST',
+      body: {
+        ...event.data,
+        path: route.path,
+        thumbFeedbackId: thumbsResponse.value?.feedbackId,
+      },
     })
-    .catch((error) => {
-      commentSubmissionStatus.value = false
-      toast.add({ title: 'Error', description: error.message, color: 'error' })
+    commentSubmissionStatus.value = 'submitted'
+    showCommentForm.value = false
+    toast.add({ title: 'Feedback sent', description: 'Thanks for helping improve this page.', color: 'success' })
+  }
+  catch (error: unknown) {
+    commentSubmissionStatus.value = false
+    toast.add({
+      title: 'Feedback not sent',
+      description: error instanceof Error
+        ? error.message
+        : 'Could not submit feedback',
+      color: 'error',
     })
+  }
 }
 </script>
 
 <template>
   <div class="pt-6 border-t border-default">
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <span class="text-sm font-medium text-highlighted">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <span class="text-sm font-medium text-muted">
           Was this page helpful?
         </span>
-        <template v-if="thumbSubmissionStatus === 'loading'">
-          <UIcon name="i-carbon-in-progress" class="size-5 text-muted animate-spin motion-reduce:animate-none" />
-        </template>
-        <template v-else-if="thumbSubmissionStatus === 'submitted' && thumbsResponse">
-          <div class="flex items-center gap-2 text-sm text-muted">
-            <UIcon :name="thumbsResponse.thumbs === 'up' ? 'i-carbon-thumbs-up' : 'i-carbon-thumbs-down'" class="size-4 text-primary" />
-            <span v-if="thumbsResponse.thumbs === 'up' && thumbsResponse.stats.up > 0">
-              {{ thumbsResponse.stats.up }} {{ thumbsResponse.stats.up > 1 ? 'people agree' : 'person agrees' }}
-            </span>
-            <span v-else-if="thumbsResponse.thumbs === 'down' && thumbsResponse.stats.down > 0">
-              {{ thumbsResponse.stats.down }} {{ thumbsResponse.stats.down > 1 ? 'people agree' : 'person agrees' }}
-            </span>
-            <span v-else>Thanks for the vote.</span>
-          </div>
-        </template>
-        <div v-else class="flex items-center gap-2">
-          <UTooltip text="Helpful">
-            <button
-              aria-label="This page was helpful"
-              type="button"
-              class="inline-flex items-center justify-center min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 rounded-lg border border-default bg-elevated text-muted hover:text-success hover:border-success/50 hover:bg-success/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              @click="thumbs('up')"
-            >
-              <UIcon name="i-carbon-thumbs-up" class="size-4" />
-            </button>
-          </UTooltip>
-          <UTooltip text="Needs work">
-            <button
-              aria-label="This page needs improvement"
-              type="button"
-              class="inline-flex items-center justify-center min-h-11 min-w-11 sm:min-h-9 sm:min-w-9 rounded-lg border border-default bg-elevated text-muted hover:text-error hover:border-error/50 hover:bg-error/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              @click="thumbs('down')"
-            >
-              <UIcon name="i-carbon-thumbs-down" class="size-4" />
-            </button>
-          </UTooltip>
+        <div
+          v-if="thumbSubmissionStatus === 'submitted' && thumbsResponse"
+          class="flex items-center gap-2 text-sm text-toned"
+          role="status"
+          aria-live="polite"
+        >
+          <UIcon
+            :name="thumbsResponse.thumbs === 'up' ? 'i-carbon-thumbs-up' : 'i-carbon-thumbs-down'"
+            class="size-4 text-primary"
+          />
+          <span>Thanks for the feedback!</span>
+          <span
+            v-if="thumbsResponse.thumbs === 'up' && otherUpCount > 0"
+            class="text-dimmed"
+          >{{ otherUpCount }} {{ otherUpCount > 1 ? 'others agree' : 'other agrees' }}</span>
+        </div>
+        <div
+          v-else
+          class="flex items-center gap-2"
+          :class="thumbSubmissionStatus === 'loading' && 'pointer-events-none opacity-50'"
+        >
+          <button
+            type="button"
+            :disabled="thumbSubmissionStatus === 'loading'"
+            class="group flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-default px-3.5 text-sm font-medium text-toned transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-success/40 hover:bg-success/10 hover:text-success motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-9 sm:px-3"
+            @click="thumbs('up')"
+          >
+            <UIcon
+              name="i-carbon-thumbs-up"
+              class="size-4 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-px motion-reduce:transition-none"
+            />
+            Yes
+          </button>
+          <button
+            type="button"
+            :disabled="thumbSubmissionStatus === 'loading'"
+            class="group flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-default px-3.5 text-sm font-medium text-toned transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-error/40 hover:bg-error/10 hover:text-error motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-9 sm:px-3"
+            @click="thumbs('down')"
+          >
+            <UIcon
+              name="i-carbon-thumbs-down"
+              class="size-4 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-px motion-reduce:transition-none"
+            />
+            No
+          </button>
         </div>
       </div>
 
       <button
         v-if="!showCommentForm && commentSubmissionStatus !== 'submitted'"
         type="button"
-        class="text-sm text-muted hover:text-highlighted underline underline-offset-4 transition-colors cursor-pointer"
-        @click="showCommentForm = true"
+        class="min-h-11 sm:min-h-0 text-sm text-muted hover:text-highlighted underline underline-offset-4 transition-colors motion-reduce:transition-none cursor-pointer"
+        @click="showCommentForm = true; focusCommentField()"
       >
         Leave a comment
       </button>
@@ -121,28 +154,31 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
 
     <div v-if="showCommentForm && commentSubmissionStatus !== 'submitted'" class="mt-5 rounded-xl border border-default bg-elevated p-4 sm:p-5">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <span class="text-sm font-semibold text-highlighted">What could be clearer?</span>
+        <span class="text-sm font-semibold text-highlighted">Anything we could improve?</span>
         <button
           aria-label="Dismiss feedback form"
           type="button"
-          class="inline-flex items-center justify-center size-8 rounded-md text-muted hover:text-highlighted hover:bg-default transition-colors cursor-pointer"
+          class="inline-flex items-center justify-center min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 rounded-md text-muted hover:text-highlighted hover:bg-default transition-colors motion-reduce:transition-none cursor-pointer"
           @click="showCommentForm = false"
         >
-          <UIcon name="i-carbon-close" class="size-4" />
+          <UIcon name="i-carbon-close" class="size-4" aria-hidden="true" />
         </button>
       </div>
       <p class="text-sm text-muted mb-4">
+        Help us improve this page.
         <NuxtLink :to="editLink" target="_blank" class="text-highlighted underline underline-offset-4">
           Edit this page on GitHub
         </NuxtLink>
-        or send an anonymous note below.
+        or provide anonymous feedback below.
       </p>
       <UForm :schema="CommentFeedbackSchema" :state="state" class="space-y-3" :validate-on="['change']" @submit="onSubmit">
-        <UFormField label="Comment" name="comment">
-          <UTextarea v-model="state.comment" class="w-full" />
-        </UFormField>
+        <div ref="commentField">
+          <UFormField label="Comments" name="comment">
+            <UTextarea v-model="state.comment" class="w-full" />
+          </UFormField>
+        </div>
         <UButton type="submit" size="sm" color="primary" :loading="commentSubmissionStatus === 'loading'">
-          Send feedback
+          {{ commentSubmissionStatus === 'loading' ? 'Submitting…' : 'Submit' }}
         </UButton>
       </UForm>
     </div>

@@ -78,7 +78,8 @@ export default ({
       variants: {
         active: {
           true: {
-            link: 'bg-elevated text-highlighted font-semibold rounded-[10px] shadow-xs ring-1 ring-default',
+            link: 'bg-default dark:bg-white/[0.08] text-highlighted font-semibold rounded-[10px] ring-1 ring-accented/60 dark:ring-white/15',
+            linkLeadingIcon: 'text-primary',
           },
           false: {
             link: 'text-toned hover:text-highlighted',

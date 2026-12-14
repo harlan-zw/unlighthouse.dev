@@ -14,6 +14,8 @@ const {
 const toast = useToast()
 const { copy, copied } = useClipboard({ copiedDuring: 2000 })
 
+const SAFE_HOSTNAME_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*|\[[0-9a-f:.]+\])$/i
+
 const normalizedOrigin = computed(() => {
   const raw = site?.trim()
   if (!raw)
@@ -22,8 +24,13 @@ const normalizedOrigin = computed(() => {
     const parsed = new URL(/^https?:\/\//i.test(raw)
       ? raw
       : `https://${raw}`)
-    if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && parsed.origin !== 'null')
+    if (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:')
+      && parsed.origin !== 'null'
+      && SAFE_HOSTNAME_RE.test(parsed.hostname)
+    ) {
       return parsed.origin
+    }
     return 'https://example.com'
   }
   catch {
@@ -31,7 +38,7 @@ const normalizedOrigin = computed(() => {
   }
 })
 
-const command = computed(() => `npx unlighthouse@beta --site ${normalizedOrigin.value}`)
+const command = computed(() => `npx unlighthouse@beta --site '${normalizedOrigin.value}'`)
 
 async function copyCommand() {
   try {

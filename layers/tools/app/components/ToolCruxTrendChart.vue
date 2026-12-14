@@ -121,9 +121,12 @@ const yMax = computed(() => {
     }
   }
   const padded = maxVal * 1.08
-  return Math.max(padded, unit === 'score'
+  const floor = unit === 'score'
     ? 0.1
-    : 10)
+    : unit === 's'
+      ? 0.5
+      : 10
+  return Math.max(padded, floor)
 })
 
 function xFor(index: number): number {
@@ -228,7 +231,9 @@ const singleSeriesDelta = computed(() => {
   const diff = latest.value - first.value
   const epsilon = unit === 'score'
     ? 0.005
-    : 1
+    : unit === 's'
+      ? 0.01
+      : 1
   if (Math.abs(diff) < epsilon) {
     return {
       direction: 'flat' as const,
