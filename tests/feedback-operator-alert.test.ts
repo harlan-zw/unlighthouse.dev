@@ -177,6 +177,26 @@ test('renderFeedbackAlertEmail includes mapped Reason label once when metadata c
   assert.equal(email.text.includes('reason: wrong-result'), false)
 })
 
+test('renderFeedbackAlertEmail handles Object.prototype keys in reason safely without crashing', () => {
+  for (const protoKey of [
+    'constructor',
+    'toString',
+    'valueOf',
+    '__proto__',
+  ]) {
+    const email = renderFeedbackAlertEmail({
+      feedbackId: 'fb-proto',
+      source: 'site',
+      path: '/api-doc',
+      reason: protoKey,
+      comment: 'Prototype key in stored metadata should never throw.',
+      context: { reason: protoKey },
+    })
+    assert.equal(email.text.includes(`Reason: ${protoKey}`), true, protoKey)
+    assert.equal(email.html.includes(protoKey), true, protoKey)
+  }
+})
+
 test('attemptFeedbackOperatorAlert reads stored metadata.reason and includes its label in the delivered email', async () => {
   const db = sqliteDatabase()
   const mailbox = createMailbox()

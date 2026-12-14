@@ -5,7 +5,7 @@ import { ThumbsFeedbackSchema } from '~~/types/schemas'
 import { getSessionId } from '#server/utils/analytics'
 import { feedback } from '../database/schema'
 import { getD1, getDB } from '../utils/db'
-import { resolveFeedbackPath, updateFeedbackThumbReason } from '../utils/feedback-thumbs'
+import { resolveFeedbackPath, sanitizeFeedbackContext, updateFeedbackThumbReason } from '../utils/feedback-thumbs'
 import { checkFeedbackRateLimit } from '../utils/rate-limit'
 
 export default defineEventHandler(async (event): Promise<ThumbsFeedbackResponse> => {
@@ -26,17 +26,21 @@ export default defineEventHandler(async (event): Promise<ThumbsFeedbackResponse>
 
     if (isReasonUpdate) {
       const d1 = getD1(event)
-      if (d1) {
-        await updateFeedbackThumbReason(d1, {
-          feedbackId,
-          path,
-          reason: reason!,
-          now: new Date(),
-        }).catch((err) => {
-          console.error('Failed to update feedback reason:', err)
-          throw createError({ statusCode: 500, message: 'Failed to save feedback' })
-        })
-      }
+      if (!d1)
+        throw createError({ statusCode: 500, message: 'Database not available' })
+
+      const updated = await updateFeedbackThumbReason(d1, {
+        feedbackId,
+        path,
+        reason: reason!,
+        now: new Date(),
+      }).catch((err) => {
+        console.error('Failed to update feedback reason:', err)
+        throw createError({ statusCode: 500, message: 'Failed to save feedback' })
+      })
+
+      if (updated._tag === 'Err')
+        throw createError({ statusCode: 404, message: 'Feedback entry not found' })
     }
     else {
       const session = await getUserSession(event).catch((error) => {
@@ -49,7 +53,7 @@ export default defineEventHandler(async (event): Promise<ThumbsFeedbackResponse>
         path,
         thumb: thumbs,
         metadata: {
-          ...context,
+          ...sanitizeFeedbackContext(context),
           toolId,
           ...(reason
             ? { reason }

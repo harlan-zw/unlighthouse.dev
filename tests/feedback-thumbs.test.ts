@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { resolveFeedbackPath, updateFeedbackThumbReason } from '../server/utils/feedback-thumbs.ts'
+import { resolveFeedbackPath, sanitizeFeedbackContext, updateFeedbackThumbReason } from '../server/utils/feedback-thumbs.ts'
 
 const migrations = ['0001_initial.sql', '0002_add_session_id.sql', '0005_feedback_resolved_at.sql'].map(file => readFileSync(
   fileURLToPath(new URL(`../server/database/migrations/${file}`, import.meta.url)),
@@ -69,6 +69,24 @@ test('resolveFeedbackPath preserves bare toolId and normalizes doc paths', () =>
   assert.equal(resolveFeedbackPath({ path: '/api-doc/?tab=hooks#before-goto' }), '/api-doc')
   assert.equal(resolveFeedbackPath({ referer: 'https://unlighthouse.dev/learn-lighthouse/lcp/?x=1' }), '/learn-lighthouse/lcp')
   assert.equal(resolveFeedbackPath({}), '/')
+})
+
+test('sanitizeFeedbackContext strips reserved server metadata keys including reason and operatorAlert', () => {
+  assert.deepEqual(sanitizeFeedbackContext(undefined), {})
+  assert.deepEqual(
+    sanitizeFeedbackContext({
+      url: 'https://example.com',
+      strategy: 'mobile',
+      reason: 'constructor',
+      operatorAlert: { _tag: 'Owed' },
+      toolId: 'spoofed',
+      thumbFeedbackId: 'spoofed-id',
+    }),
+    {
+      url: 'https://example.com',
+      strategy: 'mobile',
+    },
+  )
 })
 
 test('updateFeedbackThumbReason updates metadata.reason on a recent matching thumbs-down row without creating a duplicate', async () => {

@@ -219,7 +219,9 @@ function formatFeedbackReason(reason?: string | null): string | null {
   const trimmed = reason?.trim()
   if (!trimmed)
     return null
-  return FEEDBACK_REASON_LABELS[trimmed as keyof typeof FEEDBACK_REASON_LABELS] ?? trimmed
+  return Object.hasOwn(FEEDBACK_REASON_LABELS, trimmed)
+    ? FEEDBACK_REASON_LABELS[trimmed as keyof typeof FEEDBACK_REASON_LABELS]
+    : trimmed
 }
 
 /** Renders sanitized HTML and plain-text email bodies for one feedback submission. */

@@ -11,7 +11,7 @@ import {
   isQualityComment,
   owedFeedbackOperatorAlert,
 } from '../utils/feedback-operator-alert'
-import { resolveFeedbackPath } from '../utils/feedback-thumbs'
+import { resolveFeedbackPath, sanitizeFeedbackContext } from '../utils/feedback-thumbs'
 import { checkFeedbackRateLimit } from '../utils/rate-limit'
 import { getWorkerEnv } from '../utils/worker-env'
 
@@ -48,7 +48,7 @@ export default defineEventHandler(async (event): Promise<CommentFeedbackResponse
       path,
       comment,
       metadata: {
-        ...context,
+        ...sanitizeFeedbackContext(context),
         toolId,
         thumbFeedbackId,
         ...(reason

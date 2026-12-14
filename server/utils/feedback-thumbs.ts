@@ -54,6 +54,26 @@ export function resolveFeedbackPath(input: {
     : '/'
 }
 
+/** Server-owned metadata keys that untrusted client `context` must never overwrite. */
+const RESERVED_METADATA_KEYS = new Set([
+  'reason',
+  'operatorAlert',
+  'toolId',
+  'thumbFeedbackId',
+])
+
+/** Drops server-owned keys from client context before storing into `feedback.metadata`. */
+export function sanitizeFeedbackContext(context?: Record<string, unknown>): Record<string, unknown> {
+  if (!context)
+    return {}
+  const cleaned: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(context)) {
+    if (!RESERVED_METADATA_KEYS.has(key))
+      cleaned[key] = value
+  }
+  return cleaned
+}
+
 /**
  * Attaches or updates `metadata.reason` on a recent matching thumbs-down row
  * without inserting a duplicate thumb entry.
