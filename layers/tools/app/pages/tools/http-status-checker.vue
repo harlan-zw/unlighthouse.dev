@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import type { HttpStatusResponse, HttpStatusRow } from '../../../server/api/tools/http-status.post'
+import type { HttpStatusResponse, HttpStatusRow, HttpStatusUserAgentPreset } from '../../../server/api/tools/http-status.post'
+import { useClipboard, watchDebounced } from '@vueuse/core'
 import { serializeCsv } from '../../utils/csv'
+import { readToolQueryValue, replaceToolQuery } from '../../utils/tool-url'
 
 definePageMeta({
   breadcrumb: {
@@ -24,13 +26,13 @@ const faqs = [
   },
   {
     question: 'Why did a URL return a timeout or blocked error?',
-    answer: 'Requests time out after 8 seconds, and private network IPs or localhost targets are blocked. Some firewalls and bot filters also reject automated server-side GET requests.',
+    answer: 'Requests time out after 8 seconds, and private network IPs or localhost targets are blocked. Some firewalls and bot filters also reject automated server-side GET requests. Try switching the User-Agent preset to Chrome Desktop or Googlebot Smartphone.',
   },
 ]
 
 useToolSeo({
   title: 'HTTP Status Checker: Bulk Response Codes and Headers',
-  description: 'Check HTTP status codes, redirect destinations, caching, compression, X-Robots-Tag, and HSTS or CSP headers for up to 10 URLs.',
+  description: 'Check HTTP status codes, redirect destinations, User-Agent differences, full response headers, caching, compression, X-Robots-Tag, and HSTS or CSP for up to 10 URLs.',
   keywords: [
     'http status checker',
     'bulk http status checker',
@@ -41,13 +43,81 @@ useToolSeo({
 })
 
 const { trackUse } = useToolTracking('http-status-checker')
+const route = useRoute()
+const router = useRouter()
+const toast = useToast()
+const { copy: copyToClipboard } = useClipboard({ copiedDuring: 2000 })
 
 const urlInput = ref('')
 const followRedirects = ref(true)
+const userAgent = ref<HttpStatusUserAgentPreset>('default')
 const loading = ref(false)
+const retryingFailed = ref(false)
+const startedAt = ref<number | null>(null)
 const error = ref<string | null>(null)
 const result = ref<HttpStatusResponse | null>(null)
 const expandedUrls = ref<Record<string, boolean>>({})
+const showAllHeadersByUrl = ref<Record<string, boolean>>({})
+const copiedCurlUrl = ref<string | null>(null)
+
+const userAgentOptions: Array<{ value: HttpStatusUserAgentPreset, label: string, uaHeader: string }> = [
+  {
+    value: 'default',
+    label: 'Default',
+    uaHeader: 'UnlighthouseStatusChecker/1.0 (+https://unlighthouse.dev/tools/http-status-checker)',
+  },
+  {
+    value: 'googlebot',
+    label: 'Googlebot Smartphone',
+    uaHeader: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+  },
+  {
+    value: 'chrome',
+    label: 'Chrome Desktop',
+    uaHeader: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  },
+  {
+    value: 'curl',
+    label: 'cURL',
+    uaHeader: 'curl/8.7.1',
+  },
+]
+
+function parseQueryUrls(raw: string): string {
+  return raw
+    .split(/\r?\n|,(?=\s*https?:\/\/)/i)
+    .map(u => u.trim())
+    .filter(Boolean)
+    .slice(0, 10)
+    .join('\n')
+}
+
+onMounted(() => {
+  const fromUrls = readToolQueryValue(route.query.urls)
+  const fromSingle = readToolQueryValue(route.query.url)
+  const initial = fromUrls || fromSingle
+  if (initial) {
+    urlInput.value = parseQueryUrls(initial)
+    if (urlInput.value.trim())
+      void runCheck()
+  }
+})
+
+watchDebounced(
+  urlInput,
+  (val) => {
+    const normalized = val
+      .split(/\r?\n/)
+      .map(u => u.trim())
+      .filter(Boolean)
+      .slice(0, 10)
+      .join('\n')
+    void replaceToolQuery(router, 'urls', normalized).catch((err) => {
+      console.error('[http-status-checker] Failed to sync urls query param', err)
+    })
+  },
+  { debounce: 500 },
+)
 
 const urlCount = computed(() => {
   const unique = new Set(
@@ -57,6 +127,20 @@ const urlCount = computed(() => {
       .filter(Boolean),
   )
   return Math.min(unique.size, 10)
+})
+
+const failedRows = computed(() => {
+  if (!result.value)
+    return []
+  return result.value.results.filter(row => Boolean(row.error) || row.finalStatus === null)
+})
+
+const firstSite = computed(() => {
+  const firstRowUrl = result.value?.results[0]?.finalUrl || result.value?.results[0]?.url
+  if (firstRowUrl)
+    return firstRowUrl
+  const firstLine = urlInput.value.split(/\r?\n/).map(u => u.trim()).find(Boolean)
+  return firstLine || undefined
 })
 
 function loadSample() {
@@ -77,6 +161,23 @@ async function pasteFromClipboard() {
     error.value = clip.message
 }
 
+function recomputeSummary(rows: HttpStatusRow[]): HttpStatusResponse['summary'] {
+  const completedRows = rows.filter(r => !r.error && r.finalStatus !== null)
+  const timedRows = completedRows.filter(r => r.durationMs !== null)
+  const avgDurationMs = timedRows.length > 0
+    ? Math.round(timedRows.reduce((sum, r) => sum + (r.durationMs || 0), 0) / timedRows.length)
+    : null
+  return {
+    total: rows.length,
+    ok2xx: completedRows.filter(r => r.finalStatus! >= 200 && r.finalStatus! < 300).length,
+    redirect3xx: completedRows.filter(r => r.finalStatus! >= 300 && r.finalStatus! < 400).length,
+    client4xx: completedRows.filter(r => r.finalStatus! >= 400 && r.finalStatus! < 500).length,
+    server5xx: completedRows.filter(r => r.finalStatus! >= 500).length,
+    errorCount: rows.filter(r => Boolean(r.error)).length,
+    avgDurationMs,
+  }
+}
+
 async function runCheck() {
   const urls = urlInput.value
     .split(/\r?\n/)
@@ -90,14 +191,17 @@ async function runCheck() {
   }
 
   loading.value = true
+  startedAt.value = Date.now()
   error.value = null
   expandedUrls.value = {}
+  showAllHeadersByUrl.value = {}
   try {
     result.value = await $fetch<HttpStatusResponse>('/api/tools/http-status', {
       method: 'POST',
       body: {
         urls,
         followRedirects: followRedirects.value,
+        userAgent: userAgent.value,
       },
     })
     trackUse()
@@ -107,6 +211,41 @@ async function runCheck() {
   }
   finally {
     loading.value = false
+  }
+}
+
+async function retryFailed() {
+  if (!result.value || failedRows.value.length === 0 || retryingFailed.value)
+    return
+
+  const retryUrls = failedRows.value.map(row => row.url)
+  retryingFailed.value = true
+  error.value = null
+  try {
+    const retried = await $fetch<HttpStatusResponse>('/api/tools/http-status', {
+      method: 'POST',
+      body: {
+        urls: retryUrls,
+        followRedirects: followRedirects.value,
+        userAgent: userAgent.value,
+      },
+    })
+    const updatedByUrl = new Map(retried.results.map(r => [r.url, r]))
+    const mergedRows = result.value.results.map(row => updatedByUrl.get(row.url) ?? row)
+    result.value = {
+      ...result.value,
+      followRedirects: retried.followRedirects,
+      userAgent: retried.userAgent,
+      results: mergedRows,
+      summary: recomputeSummary(mergedRows),
+    }
+    trackUse()
+  }
+  catch (err: any) {
+    error.value = err?.data?.message || err?.message || 'Could not retry failed URLs.'
+  }
+  finally {
+    retryingFailed.value = false
   }
 }
 
@@ -208,19 +347,62 @@ function formatHostPath(raw: string): string {
   return raw.replace(/^https?:\/\//, '')
 }
 
-function downloadFile(content: string, filename: string, mimeType: string) {
-  const blob = new Blob([content], { type: mimeType })
-  const href = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = href
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(href)
+function isRedirectRow(row: HttpStatusRow): boolean {
+  return Boolean(
+    row.redirectLimitReached
+    || row.redirectCount > 0
+    || (row.finalStatus !== null && row.finalStatus >= 300 && row.finalStatus < 400),
+  )
 }
 
-function exportCsv() {
+function quoteShellArg(value: string): string {
+  return `'${value.replace(/'/g, '\'\\\'\'')}'`
+}
+
+function buildRowCurl(row: HttpStatusRow): string {
+  const preset = result.value?.userAgent ?? userAgent.value
+  const follow = result.value?.followRedirects ?? followRedirects.value
+  const uaMeta = userAgentOptions.find(opt => opt.value === preset)
+  const parts = [
+    'curl',
+    '-sS',
+    '-D',
+    '-',
+    '-o',
+    '/dev/null',
+    '--globoff',
+  ]
+  if (follow)
+    parts.push('-L')
+  if (uaMeta && preset !== 'curl')
+    parts.push('-A', quoteShellArg(uaMeta.uaHeader))
+  parts.push('-H', quoteShellArg('Accept-Encoding: br, zstd, gzip'))
+  parts.push(quoteShellArg(row.url))
+  return parts.join(' ')
+}
+
+async function copyRowCurl(row: HttpStatusRow) {
+  try {
+    await copyToClipboard(buildRowCurl(row))
+    copiedCurlUrl.value = row.url
+    setTimeout(() => {
+      if (copiedCurlUrl.value === row.url)
+        copiedCurlUrl.value = null
+    }, 2000)
+  }
+  catch (err) {
+    console.warn('[http-status-checker] Failed to copy cURL command', err)
+    toast.add({
+      title: 'Could not copy cURL',
+      description: 'Clipboard access was blocked by the browser.',
+      color: 'error',
+    })
+  }
+}
+
+const statusCsv = computed(() => {
   if (!result.value)
-    return
+    return ''
   const header = [
     'URL',
     'Final URL',
@@ -257,15 +439,25 @@ function exportCsv() {
     r.headers?.contentSecurityPolicy ?? '',
     r.error ?? '',
   ])
-  const csv = serializeCsv(header, rows)
-  downloadFile(csv, 'http-status-check.csv', 'text/csv;charset=utf-8')
-}
+  return serializeCsv(header, rows)
+})
 
-function exportJson() {
-  if (!result.value)
-    return
-  downloadFile(JSON.stringify(result.value, null, 2), 'http-status-check.json', 'application/json')
-}
+const markdownSummary = computed(() => {
+  const res = result.value
+  if (!res)
+    return ''
+  const rows = res.results.map(r =>
+    `| ${r.finalStatus ?? 'ERR'} | ${r.url} | ${r.redirectCount} | ${r.durationMs !== null
+      ? `${r.durationMs} ms`
+      : 'None'} |`,
+  )
+  return [
+    `## HTTP Status Check (${res.summary.total} URLs, UA: ${res.userAgent})`,
+    '| Status | URL | Redirects | Time |',
+    '| --- | --- | --- | --- |',
+    ...rows,
+  ].join('\n')
+})
 </script>
 
 <template>
@@ -273,7 +465,7 @@ function exportJson() {
     <ToolPageHero
       title="HTTP Status"
       accent="Checker"
-      description="Inspect HTTP response codes, redirect destinations, latency, caching, and security headers for up to 10 URLs."
+      description="Inspect HTTP response codes, redirect destinations, User-Agent differences, full response headers, caching, and security headers for up to 10 URLs."
       color="amber"
     />
 
@@ -321,6 +513,29 @@ function exportJson() {
             :disabled="loading"
           />
 
+          <!-- User-Agent selector -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-medium text-muted">
+              User-Agent preset
+            </span>
+            <div role="group" aria-label="User-Agent preset" class="flex flex-wrap gap-1.5">
+              <button
+                v-for="opt in userAgentOptions"
+                :key="opt.value"
+                type="button"
+                :aria-pressed="userAgent === opt.value"
+                :disabled="loading"
+                class="min-h-11 sm:min-h-8 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer"
+                :class="userAgent === opt.value
+                  ? 'border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                  : 'border-default bg-default text-muted hover:text-highlighted'"
+                @click="userAgent = opt.value"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
+          </div>
+
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-4">
               <USwitch
@@ -347,49 +562,88 @@ function exportJson() {
         </form>
       </div>
 
+      <ToolLoadingPill
+        v-if="loading"
+        message="Checking HTTP status codes and response headers..."
+        color="amber"
+        :started-at="startedAt ?? undefined"
+      />
+
       <ToolError :error="error" />
 
-      <div v-if="result" class="divide-y divide-default">
+      <div v-if="result && !loading" class="divide-y divide-default">
         <!-- Summary Metrics -->
-        <div class="p-4 sm:p-6 grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div class="rounded-lg border border-default bg-default p-3">
-            <div class="text-xs text-muted">
-              2xx OK
+        <div class="p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+              <span class="font-mono">UA: <strong class="text-highlighted">{{ userAgentOptions.find(o => o.value === result?.userAgent)?.label || result.userAgent }}</strong></span>
+              <span class="font-mono">Redirects: <strong class="text-highlighted">{{ result.followRedirects ? 'Followed' : 'Manual' }}</strong></span>
             </div>
-            <div class="mt-1 text-xl font-bold font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">
-              {{ result.summary.ok2xx }}
-            </div>
-          </div>
-          <div class="rounded-lg border border-default bg-default p-3">
-            <div class="text-xs text-muted">
-              3xx Redirect
-            </div>
-            <div class="mt-1 text-xl font-bold font-mono text-sky-700 dark:text-sky-400 tabular-nums">
-              {{ result.summary.redirect3xx }}
-            </div>
-          </div>
-          <div class="rounded-lg border border-default bg-default p-3">
-            <div class="text-xs text-muted">
-              4xx Client
-            </div>
-            <div class="mt-1 text-xl font-bold font-mono text-amber-700 dark:text-amber-400 tabular-nums">
-              {{ result.summary.client4xx }}
-            </div>
-          </div>
-          <div class="rounded-lg border border-default bg-default p-3">
-            <div class="text-xs text-muted">
-              5xx / Error
-            </div>
-            <div class="mt-1 text-xl font-bold font-mono text-rose-700 dark:text-rose-400 tabular-nums">
-              {{ result.summary.server5xx + result.summary.errorCount }}
+            <div class="flex flex-wrap items-center gap-2">
+              <UButton
+                v-if="failedRows.length > 0"
+                type="button"
+                size="xs"
+                color="warning"
+                variant="soft"
+                icon="i-carbon-renew"
+                :loading="retryingFailed"
+                class="min-h-11 sm:min-h-8 cursor-pointer"
+                @click="retryFailed"
+              >
+                Retry failed ({{ failedRows.length }})
+              </UButton>
+              <ToolActionBar
+                :csv-content="statusCsv"
+                csv-filename="http-status-check.csv"
+                :json-data="result"
+                json-filename="http-status-check.json"
+                :markdown="markdownSummary"
+                markdown-label="Copy summary"
+              />
             </div>
           </div>
-          <div class="rounded-lg border border-default bg-default p-3">
-            <div class="text-xs text-muted">
-              Avg latency
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div class="rounded-lg border border-default bg-default p-3">
+              <div class="text-xs text-muted">
+                2xx OK
+              </div>
+              <div class="mt-1 text-xl font-bold font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">
+                {{ result.summary.ok2xx }}
+              </div>
             </div>
-            <div class="mt-1 text-xl font-bold font-mono text-highlighted tabular-nums">
-              {{ result.summary.avgDurationMs !== null ? `${result.summary.avgDurationMs} ms` : 'None' }}
+            <div class="rounded-lg border border-default bg-default p-3">
+              <div class="text-xs text-muted">
+                3xx Redirect
+              </div>
+              <div class="mt-1 text-xl font-bold font-mono text-sky-700 dark:text-sky-400 tabular-nums">
+                {{ result.summary.redirect3xx }}
+              </div>
+            </div>
+            <div class="rounded-lg border border-default bg-default p-3">
+              <div class="text-xs text-muted">
+                4xx Client
+              </div>
+              <div class="mt-1 text-xl font-bold font-mono text-amber-700 dark:text-amber-400 tabular-nums">
+                {{ result.summary.client4xx }}
+              </div>
+            </div>
+            <div class="rounded-lg border border-default bg-default p-3">
+              <div class="text-xs text-muted">
+                5xx / Error
+              </div>
+              <div class="mt-1 text-xl font-bold font-mono text-rose-700 dark:text-rose-400 tabular-nums">
+                {{ result.summary.server5xx + result.summary.errorCount }}
+              </div>
+            </div>
+            <div class="rounded-lg border border-default bg-default p-3">
+              <div class="text-xs text-muted">
+                Avg latency
+              </div>
+              <div class="mt-1 text-xl font-bold font-mono text-highlighted tabular-nums">
+                {{ result.summary.avgDurationMs !== null ? `${result.summary.avgDurationMs} ms` : 'None' }}
+              </div>
             </div>
           </div>
         </div>
@@ -460,6 +714,29 @@ function exportJson() {
                     <p v-if="row.error" class="mt-1 text-xs text-rose-700 dark:text-rose-400">
                       {{ row.error }}
                     </p>
+                    <!-- Per-row deep links -->
+                    <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+                      <NuxtLink
+                        v-if="isRedirectRow(row)"
+                        :to="{ path: '/tools/redirect-checker', query: { url: row.url } }"
+                        class="inline-flex items-center gap-1 font-medium text-sky-700 dark:text-sky-400 hover:underline"
+                      >
+                        <UIcon name="i-carbon-direction-fork" class="size-3" aria-hidden="true" />
+                        Trace redirects
+                      </NuxtLink>
+                      <NuxtLink
+                        :to="{ path: '/tools/ttfb-checker', query: { url: row.finalUrl || row.url } }"
+                        class="inline-flex items-center gap-1 text-muted hover:text-highlighted hover:underline"
+                      >
+                        TTFB
+                      </NuxtLink>
+                      <NuxtLink
+                        :to="{ path: '/tools/cwv-checker', query: { url: row.finalUrl || row.url } }"
+                        class="inline-flex items-center gap-1 text-muted hover:text-highlighted hover:underline"
+                      >
+                        CWV
+                      </NuxtLink>
+                    </div>
                   </td>
 
                   <td class="py-3.5 px-4 align-top whitespace-nowrap font-mono text-xs text-default tabular-nums">
@@ -488,14 +765,14 @@ function exportJson() {
 
                   <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
                     <UButton
-                      v-if="row.headers"
+                      v-if="row.headers || row.allHeaders.length"
                       type="button"
                       size="xs"
                       variant="ghost"
                       color="neutral"
                       :aria-expanded="Boolean(expandedUrls[row.url])"
                       :icon="expandedUrls[row.url] ? 'i-carbon-chevron-up' : 'i-carbon-chevron-down'"
-                      class="min-h-9"
+                      class="min-h-9 cursor-pointer"
                       @click="toggleRow(row.url)"
                     >
                       {{ expandedUrls[row.url] ? 'Hide' : 'Inspect' }}
@@ -503,7 +780,7 @@ function exportJson() {
                   </td>
                 </tr>
 
-                <tr v-if="expandedUrls[row.url] && row.headers" class="bg-muted/30">
+                <tr v-if="expandedUrls[row.url] && (row.headers || row.allHeaders.length)" class="bg-muted/30">
                   <td colspan="6" class="px-4 py-4 space-y-4">
                     <ul v-if="rowDiagnostics(row).length" class="space-y-1.5 text-xs">
                       <li
@@ -516,7 +793,57 @@ function exportJson() {
                         <span><strong>{{ diag.label }}:</strong> {{ diag.detail }}</span>
                       </li>
                     </ul>
-                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+
+                    <!-- Expanded Header Mode Toggle + Copy as cURL + Deep Links -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-default">
+                      <div role="group" aria-label="Header view mode" class="inline-flex rounded-lg border border-default p-0.5 bg-default">
+                        <button
+                          type="button"
+                          :aria-pressed="!showAllHeadersByUrl[row.url]"
+                          class="min-h-8 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer"
+                          :class="!showAllHeadersByUrl[row.url] ? 'bg-muted text-highlighted' : 'text-muted hover:text-highlighted'"
+                          @click="showAllHeadersByUrl[row.url] = false"
+                        >
+                          Key headers
+                        </button>
+                        <button
+                          type="button"
+                          :aria-pressed="Boolean(showAllHeadersByUrl[row.url])"
+                          class="min-h-8 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer"
+                          :class="showAllHeadersByUrl[row.url] ? 'bg-muted text-highlighted' : 'text-muted hover:text-highlighted'"
+                          @click="showAllHeadersByUrl[row.url] = true"
+                        >
+                          All headers ({{ row.allHeaders.length }})
+                        </button>
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-2">
+                        <UButton
+                          type="button"
+                          size="xs"
+                          variant="outline"
+                          color="neutral"
+                          :icon="copiedCurlUrl === row.url ? 'i-carbon-checkmark' : 'i-carbon-terminal'"
+                          class="min-h-9 sm:min-h-7 cursor-pointer"
+                          @click="copyRowCurl(row)"
+                        >
+                          {{ copiedCurlUrl === row.url ? 'cURL copied' : 'Copy as cURL' }}
+                        </UButton>
+                        <UButton
+                          :to="{ path: '/tools/redirect-checker', query: { url: row.url } }"
+                          size="xs"
+                          variant="ghost"
+                          color="neutral"
+                          icon="i-carbon-direction-fork"
+                          class="min-h-9 sm:min-h-7"
+                        >
+                          Redirect Checker
+                        </UButton>
+                      </div>
+                    </div>
+
+                    <!-- Key Security & Cache Headers -->
+                    <dl v-if="!showAllHeadersByUrl[row.url] && row.headers" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div>
                         <dt class="text-muted">
                           Cache-Control
@@ -582,35 +909,23 @@ function exportJson() {
                         </dd>
                       </div>
                     </dl>
+
+                    <!-- Full Response Headers -->
+                    <div v-else class="rounded-lg border border-default bg-default p-3 max-h-72 overflow-y-auto">
+                      <dl v-if="row.allHeaders.length" class="space-y-1.5 font-mono text-xs">
+                        <div v-for="hdr in row.allHeaders" :key="`${hdr.name}-${hdr.value}`" class="break-all">
+                          <span class="text-muted">{{ hdr.name }}:</span> <span class="text-highlighted">{{ hdr.value }}</span>
+                        </div>
+                      </dl>
+                      <p v-else class="text-xs text-muted">
+                        No response headers recorded for this URL.
+                      </p>
+                    </div>
                   </td>
                 </tr>
               </template>
             </tbody>
           </table>
-        </div>
-
-        <!-- Export actions -->
-        <div class="px-4 sm:px-6 py-3 bg-muted/40 flex flex-wrap items-center gap-2">
-          <UButton
-            size="sm"
-            variant="outline"
-            color="neutral"
-            icon="i-carbon-download"
-            class="min-h-11"
-            @click="exportCsv"
-          >
-            Export CSV
-          </UButton>
-          <UButton
-            size="sm"
-            variant="outline"
-            color="neutral"
-            icon="i-carbon-code"
-            class="min-h-11"
-            @click="exportJson"
-          >
-            Export JSON
-          </UButton>
         </div>
       </div>
 
@@ -618,40 +933,36 @@ function exportJson() {
         v-if="!result && !loading && !error"
         icon="i-carbon-http"
         message="Enter one or more URLs to check HTTP status codes"
-        hint="Checks response status, redirects, caching, compression, and security headers."
+        hint="Checks response status, redirects, User-Agent behavior, full headers, caching, compression, and security headers."
       />
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-5xl mx-auto">
-        <ToolFeedback tool-id="http-status-checker" :ready="!!result" :context="{ urlCount: result?.summary.total ?? 0 }" />
+        <ToolFeedback
+          tool-id="http-status-checker"
+          :ready="!!result"
+          :has-error="Boolean(error)"
+          :context="{ urlCount: result?.summary.total ?? 0 }"
+        />
         <ToolFaq :faqs="faqs" color="amber" />
       </div>
     </section>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-5xl mx-auto">
-        <div class="rounded-2xl bg-elevated border border-default p-6 sm:p-8">
-          <h2 class="text-xl font-bold text-highlighted mb-2">
-            Catch 4xx and 5xx pages across every route
-          </h2>
-          <p class="text-sm sm:text-base text-muted mb-5 max-w-2xl">
-            Unlighthouse scans your full sitemap and runs Lighthouse SEO and Best Practices audits on every URL.
-          </p>
-          <div class="rounded-lg bg-[var(--ul-ink)] dark:bg-[var(--ul-obsidian)] border border-default p-4 mb-5 font-mono text-sm overflow-x-auto">
-            <span class="text-emerald-400 font-bold">$</span>
-            <span class="text-[var(--ul-chalk)]"> npx unlighthouse@beta</span>
-            <span class="text-amber-400"> --site</span>
-            <span class="text-sky-400"> example.com</span>
-          </div>
-          <div class="flex flex-wrap gap-3">
-            <UButton to="/learn-lighthouse/seo/http-status-code" color="neutral" size="lg" trailing-icon="i-carbon-arrow-right" class="min-h-11">
-              HTTP status SEO guide
-            </UButton>
-            <UButton to="/v1/guide/getting-started/installation" variant="outline" color="neutral" size="lg" class="min-h-11">
-              Try Unlighthouse v1
-            </UButton>
-          </div>
+      <div class="max-w-5xl mx-auto space-y-4">
+        <ToolCliCommand
+          :site="firstSite"
+          label="Catch 4xx and 5xx pages across every route"
+          description="Unlighthouse scans your full sitemap and runs Lighthouse SEO and Best Practices audits on every URL."
+        />
+        <div class="flex flex-wrap gap-3">
+          <UButton to="/learn-lighthouse/seo/http-status-code" color="neutral" size="lg" trailing-icon="i-carbon-arrow-right" class="min-h-11">
+            HTTP status SEO guide
+          </UButton>
+          <UButton to="/v1/guide/getting-started/installation" variant="outline" color="neutral" size="lg" class="min-h-11">
+            Try Unlighthouse v1
+          </UButton>
         </div>
       </div>
     </section>
