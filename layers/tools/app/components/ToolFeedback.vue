@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { FormSubmitEvent } from '#ui/types'
 import type { CommentFeedbackSchemaOutput, ThumbsFeedbackResponse } from '../../../../types/schemas'
-import { useTimeoutFn } from '@vueuse/core'
+import { useSessionStorage } from '@vueuse/core'
 import { CommentFeedbackSchema } from '../../../../types/schemas'
 
-const props = defineProps<{
+const { toolId, ready, context } = defineProps<{
   toolId: string
   /**
    * Whether the tool has produced a result yet. The one comment this widget
@@ -16,6 +16,11 @@ const props = defineProps<{
   context?: Record<string, unknown>
 }>()
 
+// Defer the persisted read so SSR and the first client render both show the
+// default card state; applying a stored dismissal during setup mismatches the
+// server HTML during hydration.
+const hidden = useSessionStorage(() => `tool-feedback-hidden:${toolId}`, false, { initOnMounted: true })
+
 const thumbSubmissionStatus = ref<false | 'loading' | 'submitted'>(false)
 const commentSubmissionStatus = ref<false | 'loading' | 'submitted'>(false)
 
@@ -23,6 +28,7 @@ const toast = useToast()
 const route = useRoute()
 const thumbsResponse = ref<ThumbsFeedbackResponse>()
 const commentField = ref<HTMLElement | null>(null)
+const otherUpCount = computed(() => Math.max(0, (thumbsResponse.value?.stats.up ?? 0) - 1))
 
 const state = reactive<Partial<CommentFeedbackSchemaOutput>>({
   comment: undefined,
@@ -33,64 +39,70 @@ async function focusCommentField() {
   commentField.value?.querySelector('textarea')?.focus()
 }
 
-function thumbsNextStep(val: ThumbsFeedbackResponse) {
-  useTimeoutFn(() => {
-    thumbSubmissionStatus.value = 'submitted'
-    thumbsResponse.value = val
-  }, 300)
-}
-
-function thumbs(thumbs: 'up' | 'down') {
+function thumbs(vote: 'up' | 'down') {
   thumbSubmissionStatus.value = 'loading'
   $fetch<ThumbsFeedbackResponse>('/api/feedback-thumbs', {
     method: 'POST',
     body: {
-      thumbs,
+      thumbs: vote,
       path: route.path,
-      toolId: props.toolId,
-      context: props.context,
+      toolId,
+      context,
     },
   })
     .then((response) => {
-      thumbsNextStep(response)
-      if (thumbs === 'down') {
+      thumbSubmissionStatus.value = 'submitted'
+      thumbsResponse.value = response
+      if (vote === 'down') {
         state.comment = ''
         focusCommentField()
       }
     })
-    .catch((error) => {
+    .catch((error: unknown) => {
       thumbSubmissionStatus.value = false
-      toast.add({ title: 'Error', description: error.message, color: 'error' })
+      toast.add({
+        title: 'Feedback not sent',
+        description: error instanceof Error
+          ? error.message
+          : 'Try again in a moment.',
+        color: 'error',
+      })
     })
 }
 
 async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
   commentSubmissionStatus.value = 'loading'
-  $fetch('/api/feedback', {
-    method: 'POST',
-    body: JSON.stringify({
-      ...event.data,
-      path: route.path,
-      toolId: props.toolId,
-      thumbFeedbackId: thumbsResponse.value?.feedbackId,
-      context: props.context,
-    }),
-  })
-    .then(() => {
-      commentSubmissionStatus.value = 'submitted'
-      toast.add({ title: 'Feedback sent', description: 'Thanks for helping improve this tool.', color: 'success' })
+  try {
+    await $fetch('/api/feedback', {
+      method: 'POST',
+      body: {
+        ...event.data,
+        path: route.path,
+        toolId,
+        thumbFeedbackId: thumbsResponse.value?.feedbackId,
+        context,
+      },
     })
-    .catch((error) => {
-      commentSubmissionStatus.value = false
-      toast.add({ title: 'Error', description: error.message, color: 'error' })
+    commentSubmissionStatus.value = 'submitted'
+    toast.add({ title: 'Feedback sent', description: 'Thanks for helping us improve this tool.', color: 'success' })
+  }
+  catch (error: unknown) {
+    commentSubmissionStatus.value = false
+    toast.add({
+      title: 'Feedback not sent',
+      description: error instanceof Error
+        ? error.message
+        : 'Try again in a moment.',
+      color: 'error',
     })
+  }
 }
 </script>
 
 <template>
-  <UCard v-if="ready !== false" class="mt-6">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
+  <UCard v-if="ready !== false && !hidden" class="mt-6">
+    <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
+      <div class="min-w-0">
         <div class="text-sm font-medium text-highlighted">
           Was this tool helpful?
         </div>
@@ -99,18 +111,20 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
         </p>
       </div>
 
-      <div class="flex items-center gap-3">
-        <template v-if="thumbSubmissionStatus === 'loading'">
-          <UIcon name="i-carbon-in-progress" class="w-5 h-5 animate-spin motion-reduce:animate-none text-muted" />
-        </template>
-        <template v-else-if="thumbSubmissionStatus === 'submitted'">
-          <div v-if="thumbsResponse?.thumbs === 'up'" class="flex items-center gap-2 text-success">
+      <div class="col-span-2 row-start-2 flex flex-wrap items-center gap-3 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+        <template v-if="thumbSubmissionStatus === 'submitted'">
+          <div v-if="thumbsResponse?.thumbs === 'up'" class="flex items-center gap-2 text-success" role="status" aria-live="polite">
             <UIcon name="i-carbon-thumbs-up-filled" class="w-5 h-5" />
-            <span v-if="thumbsResponse.stats.up > 0" class="text-sm">
-              {{ thumbsResponse.stats.up }} {{ thumbsResponse.stats.up > 1 ? 'agree' : 'agrees' }}
+            <span class="text-sm">
+              <template v-if="otherUpCount > 0">
+                Thanks! {{ otherUpCount }} {{ otherUpCount > 1 ? 'others agree' : 'other agrees' }}
+              </template>
+              <template v-else>
+                Thanks for the feedback
+              </template>
             </span>
           </div>
-          <div v-else class="flex items-center gap-2 text-muted">
+          <div v-else class="flex items-center gap-2 text-muted" role="status" aria-live="polite">
             <UIcon name="i-carbon-thumbs-down-filled" class="w-5 h-5" />
             <span class="text-sm">Thanks for the feedback</span>
           </div>
@@ -118,48 +132,77 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
         <template v-else>
           <UButton
             type="button"
-            class="cursor-pointer min-h-11 sm:min-h-8"
-            size="sm"
-            color="success"
-            variant="soft"
-            @click="thumbs('up')"
-          >
-            <UIcon name="i-carbon-thumbs-up" class="w-4 h-4" />
-            <span>Yes</span>
-          </UButton>
-          <UButton
-            type="button"
-            class="cursor-pointer min-h-11 sm:min-h-8"
+            class="min-h-11 cursor-pointer sm:min-h-8"
             size="sm"
             color="neutral"
             variant="soft"
+            :loading="thumbSubmissionStatus === 'loading'"
+            @click="thumbs('up')"
+          >
+            <UIcon name="i-carbon-thumbs-up" class="w-4 h-4" />
+            <span>Useful</span>
+          </UButton>
+          <UButton
+            type="button"
+            class="min-h-11 cursor-pointer sm:min-h-8"
+            size="sm"
+            color="neutral"
+            variant="soft"
+            :loading="thumbSubmissionStatus === 'loading'"
             @click="thumbs('down')"
           >
             <UIcon name="i-carbon-thumbs-down" class="w-4 h-4" />
-            <span>No</span>
+            <span>Needs work</span>
           </UButton>
         </template>
       </div>
+
+      <UButton
+        type="button"
+        variant="ghost"
+        color="neutral"
+        size="xs"
+        icon="i-carbon-close"
+        aria-label="Dismiss feedback"
+        class="col-start-2 row-start-1 min-h-11 min-w-11 justify-center sm:col-start-3 sm:min-h-8 sm:min-w-8 cursor-pointer"
+        @click="hidden = true"
+      />
     </div>
 
-    <div v-if="commentSubmissionStatus !== 'submitted'" class="mt-4 pt-4 border-t border-default">
+    <div
+      v-if="thumbSubmissionStatus === 'submitted' && thumbsResponse?.thumbs === 'down' && commentSubmissionStatus !== 'submitted'"
+      class="mt-4 pt-4 border-t border-default"
+    >
       <UForm :schema="CommentFeedbackSchema" :state="state" class="space-y-3" :validate-on="['change']" @submit="onSubmit">
         <div ref="commentField">
-          <UFormField label="What could work better?" name="comment">
+          <UFormField label="What could be better?" name="comment">
             <UTextarea
               v-model="state.comment"
-              :placeholder="thumbsResponse?.thumbs === 'down' ? 'What went wrong?' : 'Tell us how we can improve this tool...'"
+              placeholder="Tell us how we can improve this tool…"
               class="w-full"
               :rows="2"
             />
           </UFormField>
         </div>
-        <div class="flex items-center gap-2">
-          <UButton type="submit" size="sm" color="primary" :loading="commentSubmissionStatus === 'loading'">
-            Submit feedback
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <UButton
+            type="submit"
+            size="xs"
+            color="primary"
+            :loading="commentSubmissionStatus === 'loading'"
+            class="min-h-11 w-full justify-center sm:min-h-8 sm:w-auto cursor-pointer"
+          >
+            {{ commentSubmissionStatus === 'loading' ? 'Submitting…' : 'Submit feedback' }}
           </UButton>
-          <UButton type="button" size="sm" variant="ghost" color="neutral" @click="commentSubmissionStatus = 'submitted'">
-            Dismiss
+          <UButton
+            type="button"
+            size="xs"
+            variant="ghost"
+            color="neutral"
+            class="min-h-11 w-full justify-center sm:min-h-8 sm:w-auto cursor-pointer"
+            @click="commentSubmissionStatus = 'submitted'"
+          >
+            Skip
           </UButton>
         </div>
       </UForm>
