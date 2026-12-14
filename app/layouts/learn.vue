@@ -240,32 +240,32 @@ const breadcrumbs = useBreadcrumbItems({
         <UPage :ui="{ left: 'lg:col-span-3 xl:col-span-2', center: 'col-span-5 lg:col-span-7 xl:col-span-8' }">
           <template #left>
             <UPageAside class="max-w-[280px]">
-              <div class="flex flex-col pt-4">
+              <div class="ul-sidebar-card flex flex-col mt-4">
                 <NuxtLink
                   to="/learn-lighthouse"
-                  class="flex items-center gap-2 mb-4 px-2 py-1 text-sm font-semibold text-highlighted hover:text-primary transition-colors"
+                  class="flex items-center gap-2 mb-3 px-2.5 py-1.5 text-sm font-semibold text-highlighted hover:text-primary transition-colors"
                 >
                   <UIcon name="i-carbon-book" class="size-4 text-muted" aria-hidden="true" />
                   <span>Learn Lighthouse</span>
                 </NuxtLink>
 
                 <!-- Section Switcher -->
-                <div class="mb-4 pb-4 border-b border-default space-y-0.5">
+                <div class="mb-3 pb-3 border-b border-default space-y-1">
                   <NuxtLink
                     v-for="section in allSections"
                     :key="section.key"
                     :to="section.items[0]?.to || section.items[0]?.path"
-                    class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors duration-150"
+                    class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm transition-all duration-150"
                     :class="[
                       activeSection === section.key
-                        ? 'bg-primary/10 text-primary font-medium'
-                        : 'text-muted hover:text-highlighted hover:bg-elevated',
+                        ? 'ul-sidebar-section-active'
+                        : 'text-toned hover:text-highlighted hover:bg-default/80',
                     ]"
                   >
                     <UIcon
                       :name="section.icon"
                       class="size-4 shrink-0"
-                      :class="activeSection === section.key ? 'text-primary' : 'text-dimmed'"
+                      :class="activeSection === section.key ? 'text-[#34D399] dark:text-[#047857]' : 'text-dimmed'"
                       aria-hidden="true"
                     />
                     <span class="truncate">{{ section.label }}</span>
@@ -273,16 +273,16 @@ const breadcrumbs = useBreadcrumbItems({
                 </div>
 
                 <!-- Current Section Navigation -->
-                <nav v-if="currentSectionNav" aria-label="Section" class="space-y-0.5">
+                <nav v-if="currentSectionNav" aria-label="Section" class="space-y-1">
                   <template v-for="item in currentSectionNav.items" :key="item.path">
                     <NuxtLink
                       v-if="!item.children?.length"
                       :to="item.to || item.path"
-                      class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm transition-colors duration-150"
+                      class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-all duration-150"
                       :class="[
                         isActive(item.to || item.path)
-                          ? 'bg-primary/10 text-primary font-medium'
-                          : 'text-muted hover:text-highlighted hover:bg-elevated',
+                          ? 'ul-sidebar-item-active'
+                          : 'text-toned hover:text-highlighted hover:bg-default/70',
                       ]"
                     >
                       <UIcon
@@ -298,13 +298,13 @@ const breadcrumbs = useBreadcrumbItems({
                       <NuxtLink
                         v-if="item.to"
                         :to="item.to"
-                        class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-sm transition-colors duration-150"
+                        class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-all duration-150"
                         :class="[
                           isActive(item.to)
-                            ? 'bg-primary/10 text-primary font-medium'
+                            ? 'ul-sidebar-item-active'
                             : isInSection(item.path)
                               ? 'text-highlighted font-medium'
-                              : 'text-muted hover:text-highlighted hover:bg-elevated',
+                              : 'text-toned hover:text-highlighted hover:bg-default/70',
                         ]"
                       >
                         <UIcon
@@ -324,11 +324,11 @@ const breadcrumbs = useBreadcrumbItems({
                           v-for="child in item.children"
                           :key="child.path"
                           :to="child.path"
-                          class="block px-2 py-1 text-[13px] rounded transition-colors"
+                          class="block px-2.5 py-1 text-[13px] rounded-md transition-colors"
                           :class="[
                             isActive(child.path)
-                              ? 'text-primary font-medium bg-primary/5'
-                              : 'text-muted hover:text-highlighted',
+                              ? 'ul-sidebar-item-active'
+                              : 'text-muted hover:text-highlighted hover:bg-default/70',
                           ]"
                         >
                           {{ child.title }}
@@ -364,10 +364,15 @@ const breadcrumbs = useBreadcrumbItems({
               v-for="section in allSections"
               :key="section.key"
               :to="section.items[0]?.to || section.items[0]?.path"
-              class="flex items-center gap-2.5 min-h-11 px-3 rounded-md text-sm transition-colors"
-              :class="activeSection === section.key ? 'bg-primary/10 text-primary font-medium' : 'text-muted hover:text-highlighted'"
+              class="flex items-center gap-2.5 min-h-11 px-3 rounded-lg text-sm transition-colors"
+              :class="activeSection === section.key ? 'ul-sidebar-section-active' : 'text-toned hover:text-highlighted'"
             >
-              <UIcon :name="section.icon" class="size-4 shrink-0" aria-hidden="true" />
+              <UIcon
+                :name="section.icon"
+                class="size-4 shrink-0"
+                :class="activeSection === section.key ? 'text-[#34D399] dark:text-[#047857]' : 'text-dimmed'"
+                aria-hidden="true"
+              />
               <span>{{ section.label }}</span>
             </NuxtLink>
           </div>
@@ -377,10 +382,15 @@ const breadcrumbs = useBreadcrumbItems({
               <NuxtLink
                 v-if="!item.children?.length"
                 :to="item.to || item.path"
-                class="flex items-center gap-2.5 min-h-11 px-3 rounded-md text-sm"
-                :class="isActive(item.to || item.path) ? 'bg-primary/10 text-primary font-medium' : 'text-muted hover:text-highlighted'"
+                class="flex items-center gap-2.5 min-h-11 px-3 rounded-lg text-sm"
+                :class="isActive(item.to || item.path) ? 'ul-sidebar-item-active' : 'text-toned hover:text-highlighted'"
               >
-                <UIcon :name="item.icon!" class="size-4 shrink-0" aria-hidden="true" />
+                <UIcon
+                  :name="item.icon!"
+                  class="size-4 shrink-0"
+                  :class="isActive(item.to || item.path) ? 'text-primary' : 'text-dimmed'"
+                  aria-hidden="true"
+                />
                 <span>{{ item.title }}</span>
               </NuxtLink>
 
@@ -388,10 +398,15 @@ const breadcrumbs = useBreadcrumbItems({
                 <NuxtLink
                   v-if="item.to"
                   :to="item.to"
-                  class="flex items-center gap-2.5 min-h-11 px-3 rounded-md text-sm"
-                  :class="isActive(item.to) ? 'bg-primary/10 text-primary font-medium' : isInSection(item.path) ? 'text-highlighted font-medium' : 'text-muted hover:text-highlighted'"
+                  class="flex items-center gap-2.5 min-h-11 px-3 rounded-lg text-sm"
+                  :class="isActive(item.to) ? 'ul-sidebar-item-active' : isInSection(item.path) ? 'text-highlighted font-medium' : 'text-toned hover:text-highlighted'"
                 >
-                  <UIcon :name="item.icon!" class="size-4 shrink-0" aria-hidden="true" />
+                  <UIcon
+                    :name="item.icon!"
+                    class="size-4 shrink-0"
+                    :class="isInSection(item.path) ? 'text-primary' : 'text-dimmed'"
+                    aria-hidden="true"
+                  />
                   <span>{{ item.title }}</span>
                 </NuxtLink>
 
@@ -403,8 +418,8 @@ const breadcrumbs = useBreadcrumbItems({
                     v-for="child in item.children"
                     :key="child.path"
                     :to="child.path"
-                    class="flex items-center min-h-11 px-2 text-sm rounded"
-                    :class="isActive(child.path) ? 'text-primary font-medium bg-primary/5' : 'text-muted hover:text-highlighted'"
+                    class="flex items-center min-h-11 px-2.5 text-sm rounded-md"
+                    :class="isActive(child.path) ? 'ul-sidebar-item-active' : 'text-muted hover:text-highlighted'"
                   >
                     {{ child.title }}
                   </NuxtLink>

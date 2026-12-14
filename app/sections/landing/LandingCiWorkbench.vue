@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { highlightCode } from '~~/shared/rangi'
+
 interface CiPreset {
   id: 'budgets' | 'cwv' | 'dual'
   label: string
@@ -67,6 +69,8 @@ export default defineUnlighthouseConfig({
 
 const activePresetId = ref<CiPreset['id']>('budgets')
 const activePreset = computed(() => presets.find(p => p.id === activePresetId.value) ?? presets[0]!)
+const highlightedCode = computed(() => highlightCode(activePreset.value.code, 'ts'))
+const highlightedCommand = computed(() => highlightCode(activePreset.value.command, 'bash'))
 
 const prState = ref<'blocked' | 'verified'>('blocked')
 const copyStatus = ref<'idle' | 'copied' | 'failed'>('idle')
@@ -102,13 +106,10 @@ async function copyCiCommand() {
 <template>
   <section class="bg-default px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
     <div class="max-w-7xl mx-auto">
-      <div class="max-w-2xl mb-10">
+      <div class="max-w-2xl mb-8">
         <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-highlighted">
           Fail pull requests when scores regress.
         </h2>
-        <p class="mt-3 text-base sm:text-lg text-muted leading-relaxed">
-          Set category budgets, metric ceilings, and regression limits in <code class="font-mono text-sm text-highlighted">unlighthouse.config.ts</code>. Compare every branch against your saved baseline in CI.
-        </p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -116,7 +117,10 @@ async function copyCiCommand() {
         <div class="lg:col-span-6 rounded-2xl bg-[#0D1016] text-[#F2EFE8] border border-white/12 overflow-hidden flex flex-col justify-between shadow-[0_24px_56px_-18px_rgba(17,19,22,0.28)]">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#0A0C11] border-b border-white/10">
-              <span class="font-mono text-xs text-[#A3A8B2]">unlighthouse.config.ts</span>
+              <div class="flex items-center gap-2 font-mono text-xs text-[#A3A8B2]">
+                <UIcon name="i-vscode-icons-file-type-typescript" class="size-3.5 shrink-0" aria-hidden="true" />
+                <span>unlighthouse.config.ts</span>
+              </div>
               <div class="inline-flex rounded-lg bg-white/[0.05] p-0.5 border border-white/10" role="group" aria-label="Config presets">
                 <button
                   v-for="preset in presets"
@@ -132,12 +136,14 @@ async function copyCiCommand() {
               </div>
             </div>
 
-            <pre class="p-5 font-mono text-xs sm:text-[13px] leading-relaxed text-[#F2EFE8]/92 overflow-x-auto"><code>{{ activePreset.code }}</code></pre>
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <pre class="p-5 font-mono text-xs sm:text-[13px] leading-relaxed text-[#F2EFE8]/92 overflow-x-auto [color-scheme:dark]"><code :class="highlightedCode.className" v-html="highlightedCode.html" /></pre>
           </div>
 
-          <div class="px-4 py-2.5 bg-[#090B10] border-t border-white/10 flex items-center justify-between gap-3">
+          <div class="px-4 py-2.5 bg-[#090B10] border-t border-white/10 flex items-center justify-between gap-3 [color-scheme:dark]">
             <code class="font-mono text-xs text-[#A3A8B2] truncate">
-              <span class="text-[#34D399] select-none">$ </span>{{ activePreset.command }}
+              <!-- eslint-disable-next-line vue/no-v-html -->
+              <span class="text-[#34D399] select-none">$ </span><span :class="highlightedCommand.className" v-html="highlightedCommand.html" />
             </code>
             <button
               type="button"
@@ -160,7 +166,10 @@ async function copyCiCommand() {
                   aria-hidden="true"
                 />
                 <span class="font-semibold text-highlighted">
-                  {{ prState === 'blocked' ? 'CI check failed · exit 1' : 'CI check passed · exit 0' }}
+                  {{ prState === 'blocked' ? 'CI check failed' : 'CI check passed' }}
+                </span>
+                <span class="text-muted">
+                  {{ prState === 'blocked' ? 'exit 1' : 'exit 0' }}
                 </span>
               </div>
 
@@ -188,15 +197,6 @@ async function copyCiCommand() {
 
             <!-- Real formatComparisonMarkdown table shape -->
             <div class="p-5 space-y-5">
-              <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                <span class="font-semibold text-highlighted">
-                  {{ prState === 'blocked' ? 'Regressions detected (illustrative)' : 'All budgets and baselines met (illustrative)' }}
-                </span>
-                <span class="font-mono text-xs text-muted">
-                  Base a1b2c3d4 → Current e5f6a7b8
-                </span>
-              </div>
-
               <div class="rounded-xl border border-default overflow-x-auto">
                 <table class="w-full text-left border-collapse font-mono text-xs">
                   <thead>
@@ -275,7 +275,7 @@ async function copyCiCommand() {
                   + &lt;img src="/pricing-hero.webp" fetchpriority="high"&gt;
                 </div>
                 <div class="pt-1.5 text-[#34D399]">
-                  ✔ 42 routes passed budgets and assertions · exit 0
+                  ✔ 42 routes passed budgets and assertions
                 </div>
               </div>
             </div>
