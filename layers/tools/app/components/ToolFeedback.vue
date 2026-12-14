@@ -237,8 +237,8 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
             :disabled="reasonStatus === 'saving'"
             class="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm transition-[color,background-color,border-color,scale] duration-150 ease-out motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-60"
             :class="selectedReason === option.value
-              ? 'border-primary bg-primary/10 text-highlighted font-medium'
-              : 'border-default bg-default text-toned hover:border-accented hover:bg-muted/50 hover:text-highlighted'"
+              ? 'border-accented bg-(--ui-bg-control) text-highlighted font-medium shadow-2xs'
+              : 'border-default bg-elevated text-toned hover:border-accented hover:bg-(--ui-bg-control) hover:text-highlighted'"
             @click="selectReason(option.value)"
           >
             <UIcon

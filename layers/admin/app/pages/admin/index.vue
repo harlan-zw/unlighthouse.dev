@@ -901,7 +901,7 @@ function toggleJourney(id: string) {
                     :class="{ 'rotate-90': expandedJourneys.has(journey.sessionId) }"
                   />
                   <code class="text-xs font-mono text-muted">{{ journey.sessionId.slice(0, 12) }}</code>
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono bg-primary/10 text-primary">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono bg-(--ui-bg-control) border border-primary/30 text-primary">
                     {{ journey.toolCount }} tools
                   </span>
                   <div class="flex items-center gap-1.5 flex-1 min-w-0">
