@@ -452,17 +452,76 @@ const SENSITIVE_HEADER_NAMES = new Set([
   'set-cookie',
   'authorization',
   'proxy-authorization',
+  'proxy-authenticate',
+  'www-authenticate',
+  'x-api-key',
+  'api-key',
+  'apikey',
+  'x-auth-token',
+  'x-access-token',
+  'x-csrf-token',
+  'x-xsrf-token',
+  'csrf-token',
+  'xsrf-token',
+  'x-session-token',
+  'x-session-id',
+  'x-amz-security-token',
+  'x-goog-api-key',
 ])
+
+const SENSITIVE_HEADER_RE = /(?:^|[-_])(?:auth|token|secret|api[-_]?key|csrf|xsrf|session|password|passwd|credential|signature|jwt|bearer)(?:$|[-_])/i
+const SENSITIVE_QUERY_PARAM_RE = /^(?:(?:access|id|refresh|auth|csrf|xsrf|session)_?token|api[-_]?key|key|token|secret|password|passwd|auth|jwt|session(?:_?id)?|sig|signature|code|x-amz-(?:signature|credential|security-token))$/i
+
+function isSensitiveHeader(name: string): boolean {
+  const normalized = name.trim().toLowerCase()
+  return SENSITIVE_HEADER_NAMES.has(normalized) || SENSITIVE_HEADER_RE.test(normalized)
+}
 
 function stripSensitiveHeaders(headers: unknown): unknown {
   if (!Array.isArray(headers))
     return headers
   return headers.filter((header) => {
     const name = typeof header?.name === 'string'
-      ? header.name.trim().toLowerCase()
+      ? header.name
       : ''
-    return !SENSITIVE_HEADER_NAMES.has(name)
+    return !isSensitiveHeader(name)
   })
+}
+
+function sanitizeQueryStringEntries(queryString: unknown): unknown {
+  if (!Array.isArray(queryString))
+    return queryString
+  return queryString.map((param) => {
+    if (!param || typeof param !== 'object')
+      return param
+    const name = typeof (param as { name?: unknown }).name === 'string'
+      ? (param as { name: string }).name
+      : ''
+    if (!SENSITIVE_QUERY_PARAM_RE.test(name.trim()))
+      return param
+    return { ...param, value: 'REDACTED' }
+  })
+}
+
+function sanitizeUrlSecrets(rawUrl: unknown): unknown {
+  if (typeof rawUrl !== 'string' || !rawUrl.includes('?'))
+    return rawUrl
+  try {
+    const parsed = new URL(rawUrl)
+    let changed = false
+    for (const key of Array.from(parsed.searchParams.keys())) {
+      if (SENSITIVE_QUERY_PARAM_RE.test(key.trim())) {
+        parsed.searchParams.set(key, 'REDACTED')
+        changed = true
+      }
+    }
+    return changed
+      ? parsed.toString()
+      : rawUrl
+  }
+  catch {
+    return rawUrl
+  }
 }
 
 function exportSanitizedHar() {
@@ -476,15 +535,24 @@ function exportSanitizedHar() {
       if (cloned?.log && Array.isArray(cloned.log.entries)) {
         for (const entry of cloned.log.entries) {
           if (entry?.request && typeof entry.request === 'object') {
+            entry.request.url = sanitizeUrlSecrets(entry.request.url)
             entry.request.headers = stripSensitiveHeaders(entry.request.headers)
+            if (Array.isArray(entry.request.queryString))
+              entry.request.queryString = sanitizeQueryStringEntries(entry.request.queryString)
             if (Array.isArray(entry.request.cookies))
               entry.request.cookies = []
             delete entry.request.postData
           }
           if (entry?.response && typeof entry.response === 'object') {
             entry.response.headers = stripSensitiveHeaders(entry.response.headers)
+            if (typeof entry.response.redirectURL === 'string')
+              entry.response.redirectURL = sanitizeUrlSecrets(entry.response.redirectURL)
             if (Array.isArray(entry.response.cookies))
               entry.response.cookies = []
+            if (entry.response.content && typeof entry.response.content === 'object') {
+              delete entry.response.content.text
+              delete entry.response.content.encoding
+            }
           }
         }
       }
@@ -509,16 +577,16 @@ function exportSanitizedHar() {
           timings: entry.timings,
           request: {
             method: entry.method,
-            url: entry.url,
+            url: sanitizeUrlSecrets(entry.url),
             headers: Object.entries(entry.headers.request)
-              .filter(([name]) => !SENSITIVE_HEADER_NAMES.has(name.toLowerCase()))
+              .filter(([name]) => !isSensitiveHeader(name))
               .map(([name, value]) => ({ name, value })),
             cookies: [],
           },
           response: {
             status: entry.status,
             headers: Object.entries(entry.headers.response)
-              .filter(([name]) => !SENSITIVE_HEADER_NAMES.has(name.toLowerCase()))
+              .filter(([name]) => !isSensitiveHeader(name))
               .map(([name, value]) => ({ name, value })),
             cookies: [],
             bodySize: entry.transferSize,
