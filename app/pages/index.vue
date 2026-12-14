@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HeroPulseMode } from '~/sections/landing/LandingHeroStage.vue'
-import { usePreferredReducedMotion } from '@vueuse/core'
+import { usePreferredReducedMotion, useTimeoutFn } from '@vueuse/core'
 import { highlightCode } from '~~/shared/rangi'
 import LandingAgentRack from '~/sections/landing/LandingAgentRack.vue'
 import LandingCiWorkbench from '~/sections/landing/LandingCiWorkbench.vue'
@@ -8,7 +8,22 @@ import LandingEcosystemFooter from '~/sections/landing/LandingEcosystemFooter.vu
 import LandingHeroFallback2D from '~/sections/landing/LandingHeroFallback2D.vue'
 import LandingScanShowcase from '~/sections/landing/LandingScanShowcase.vue'
 
-const LandingHeroStage = defineAsyncComponent(() => import('~/sections/landing/LandingHeroStage.vue'))
+// The 3D stage owns the first paint. The splash only appears when 3D cannot start.
+const heroStageMode = ref<'pending' | '3d' | '2d'>('pending')
+const HERO_3D_TIMEOUT_MS = 6000
+
+const LandingHeroStage = defineAsyncComponent({
+  loader: () => import('~/sections/landing/LandingHeroStage.vue'),
+  onError(_error, _retry, fail) {
+    heroStageMode.value = '2d'
+    fail()
+  },
+})
+
+useTimeoutFn(() => {
+  if (heroStageMode.value === 'pending')
+    heroStageMode.value = '2d'
+}, HERO_3D_TIMEOUT_MS, { immediate: import.meta.client })
 
 definePageMeta({
   breadcrumb: {
@@ -47,7 +62,6 @@ const heroPointerActive = ref(false)
 const heroPulseSeq = ref(0)
 const heroPulseMode = ref<HeroPulseMode>('sweep')
 const heroPulseOriginX = ref<number | undefined>(undefined)
-const heroStageMode = ref<'pending' | '3d' | '2d'>('pending')
 
 function onHeroPointerMove(event: PointerEvent) {
   const el = heroStageRef.value
@@ -205,14 +219,16 @@ async function copyCurrentCommand() {
         <div class="ul-hero-backdrop-bench" />
         <div class="ul-hero-backdrop-rail" />
       </div>
-      <LandingHeroFallback2D
-        v-show="heroStageMode !== '3d'"
-        :pointer-x="heroPointerX"
-        :pointer-y="heroPointerY"
-        :pointer-active="heroPointerActive"
-        :pulse-seq="heroPulseSeq"
-        :active="heroStageMode !== '3d'"
-      />
+      <Transition name="ul-hero-fallback">
+        <LandingHeroFallback2D
+          v-if="heroStageMode === '2d'"
+          :pointer-x="heroPointerX"
+          :pointer-y="heroPointerY"
+          :pointer-active="heroPointerActive"
+          :pulse-seq="heroPulseSeq"
+          active
+        />
+      </Transition>
       <ClientOnly>
         <LandingHeroStage
           :pointer-x="heroPointerX"
@@ -335,6 +351,16 @@ async function copyCurrentCommand() {
 }
 
 .ul-hero-backdrop--hidden {
+  opacity: 0;
+}
+
+.ul-hero-fallback-enter-active,
+.ul-hero-fallback-leave-active {
+  transition: opacity 0.6s ease;
+}
+
+.ul-hero-fallback-enter-from,
+.ul-hero-fallback-leave-to {
   opacity: 0;
 }
 
