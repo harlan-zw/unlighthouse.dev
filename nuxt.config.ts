@@ -218,8 +218,11 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       nuxt.options.nitro.publicAssets.push(...resources.publicAssets)
       nuxt.options.routeRules ||= {}
       for (const route of resources.routes) {
+        const existing = nuxt.options.routeRules[route]
         nuxt.options.routeRules[route] = {
+          ...existing,
           headers: {
+            ...existing?.headers,
             'Access-Control-Allow-Origin': '*',
             'Cache-Control': AGENT_SKILL_CACHE_CONTROL,
           },

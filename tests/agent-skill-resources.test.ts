@@ -23,18 +23,16 @@ test('stages skill references across all 3 base URLs and excludes source.json', 
     const result = await prepareAgentSkillResources({ sourceDir, outputDir })
 
     assert.deepEqual(result.publicAssets, [
-      { dir: outputDir, baseURL: '/', maxAge: 3600 },
-      { dir: outputDir, baseURL: '/skills/unlighthouse/', maxAge: 3600 },
-      { dir: outputDir, baseURL: '/.well-known/agent-skills/unlighthouse/', maxAge: 3600 },
+      { dir: outputDir, baseURL: '/' },
+      { dir: outputDir, baseURL: '/skills/unlighthouse/' },
+      { dir: outputDir, baseURL: '/.well-known/agent-skills/unlighthouse/' },
     ])
 
     assert.deepEqual(result.routes.sort(), [
-      '/.well-known/agent-skills/unlighthouse/SKILL.md',
-      '/.well-known/agent-skills/unlighthouse/references/**',
+      '/.well-known/agent-skills/unlighthouse/**',
       '/SKILL.md',
       '/references/**',
-      '/skills/unlighthouse/SKILL.md',
-      '/skills/unlighthouse/references/**',
+      '/skills/unlighthouse/**',
     ])
 
     const skillContent = await readFile(join(outputDir, 'SKILL.md'), 'utf8')

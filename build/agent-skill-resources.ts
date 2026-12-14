@@ -4,7 +4,6 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 export interface AgentSkillPublicAsset {
   dir: string
   baseURL: string
-  maxAge: number
 }
 
 export interface SkillFile {
@@ -77,9 +76,10 @@ export async function prepareAgentSkillResources(input: { sourceDir: string, out
   const bases = ['/', '/skills/unlighthouse/', '/.well-known/agent-skills/unlighthouse/']
   // Production serves these files from Cloudflare's asset layer, where only the
   // generated `_headers` file delivers route headers. That file drops every
-  // exact `.md` rule once it passes Cloudflare's 100-rule budget, so a
-  // directory glob carries the contract instead; a top-level file keeps its
-  // exact route.
+  // exact `.md` rule once it passes Cloudflare's 100-rule budget, so non-root
+  // bases use a base-wide glob and root files use directory globs plus exact
+  // top-level routes. Omit `maxAge` on `publicAssets` so Nitro does not inject
+  // an `immutable` rule that collides with `routeRules` on nested files.
   const directories = [
     ...new Set(files
       .filter(file => file.path.includes('/'))
@@ -87,10 +87,12 @@ export async function prepareAgentSkillResources(input: { sourceDir: string, out
   ]
   const standalone = files.filter(file => !file.path.includes('/')).map(file => file.path)
   return {
-    publicAssets: bases.map(baseURL => ({ dir: input.outputDir, baseURL, maxAge: 3600 })),
-    routes: bases.flatMap(base => [
-      ...directories,
-      ...standalone,
-    ].map(route => `${base}${route}`)),
+    publicAssets: bases.map(baseURL => ({ dir: input.outputDir, baseURL })),
+    routes: bases.flatMap(base => base === '/'
+      ? [
+          ...directories,
+          ...standalone,
+        ].map(route => `${base}${route}`)
+      : [`${base}**`]),
   }
 }
