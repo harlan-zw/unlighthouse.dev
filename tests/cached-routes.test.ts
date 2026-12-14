@@ -148,21 +148,28 @@ for (const tool of tools) {
 }
 
 test('an incomplete PageSpeed result returns 502 and leaves the URL retryable', async (t) => {
-  const validResult = state.psiResult
+  const validResult = {
+    lighthouseResult: {
+      audits: {},
+      categories: {
+        performance: { score: 1 },
+      },
+    },
+  }
   t.after(() => {
-    state.psiResult = validResult
+    state.psiResponse = undefined
   })
   const request = event('/raw')
   const url = 'https://example.com/incomplete'
   const before = state.psiCalls
 
-  state.psiResult = { loadingExperience: {} }
+  state.psiResponse = { loadingExperience: {} }
   await assert.rejects(fetchPSI(request, url), {
     statusCode: 502,
     message: /^PageSpeed Insights did not return a result/,
   })
 
-  state.psiResult = validResult
+  state.psiResponse = validResult
   assert.deepEqual(await fetchPSI(request, url), validResult)
   assert.equal(state.psiCalls - before, 2)
 })

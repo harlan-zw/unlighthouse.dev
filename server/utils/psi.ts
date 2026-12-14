@@ -5,8 +5,23 @@ import { useRuntimeConfig } from 'nuxt/server'
 import { $fetch } from 'ofetch'
 import { buildPsiRequestUrl, psiFailureErrorOptions } from '../../shared/psi-request'
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function parsePSIResponse(response: unknown): PSIResult {
+  const result = isRecord(response)
+    ? response.lighthouseResult
+    : undefined
+  if (!isRecord(result) || !isRecord(result.audits) || !isRecord(result.categories) || result.runtimeError) {
+    throw createError(psiFailureErrorOptions(undefined))
+  }
+
+  return response as PSIResult
+}
+
 const _fetchPSI = defineCachedFunction(async (url: string, strategy: 'mobile' | 'desktop', token: string) => {
-  const result = await $fetch<PSIResult | null>(buildPsiRequestUrl(url, strategy), {
+  const response = await $fetch<unknown>(buildPsiRequestUrl(url, strategy), {
     retry: 0,
     timeout: 120_000, // 2 min - PSI can be slow
     headers: { 'X-Goog-Api-Key': token },
@@ -14,11 +29,7 @@ const _fetchPSI = defineCachedFunction(async (url: string, strategy: 'mobile' | 
     // ofetch puts the full request URL in its message, so never forward it.
     throw createError(psiFailureErrorOptions(error))
   })
-
-  if (!result?.lighthouseResult?.audits || !result.lighthouseResult.categories)
-    throw createError(psiFailureErrorOptions(undefined))
-
-  return result
+  return parsePSIResponse(response)
 }, {
   // Leave time to store the result after the upstream deadline.
   maxResolveTime: 125,
