@@ -604,27 +604,28 @@ function formatChartDate(date: string) {
                 <path
                   :d="chartPath"
                   fill="none"
-                  stroke="rgb(14 165 233)"
-                  stroke-width="0.8"
+                  stroke="currentColor"
+                  class="text-sky-700 dark:text-sky-400"
+                  stroke-width="0.9"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                 />
 
                 <!-- Data points -->
-                <g v-for="(point, i) in chartData.points.filter(p => p.y !== null)" :key="i">
+                <g v-for="(point, i) in chartData.points.filter(p => p.y !== null)" :key="i" class="text-sky-700 dark:text-sky-400">
                   <circle
                     :cx="point.x"
                     :cy="point.y!"
                     r="1"
-                    fill="rgb(14 165 233)"
+                    fill="currentColor"
                   />
                 </g>
 
                 <!-- Gradient definition -->
                 <defs>
-                  <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="rgb(14 165 233)" stop-opacity="0.4" />
-                    <stop offset="100%" stop-color="rgb(14 165 233)" stop-opacity="0" />
+                  <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1" class="text-sky-700 dark:text-sky-400">
+                    <stop offset="0%" stop-color="currentColor" stop-opacity="0.35" />
+                    <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
                   </linearGradient>
                 </defs>
               </svg>
@@ -648,7 +649,7 @@ function formatChartDate(date: string) {
                 <span class="text-gray-500 dark:text-gray-400">Poor threshold</span>
               </div>
               <div class="flex items-center gap-1">
-                <div class="w-3 h-0.5 bg-sky-500" />
+                <div class="w-3 h-0.5 bg-sky-700 dark:bg-sky-400" />
                 <span class="text-gray-500 dark:text-gray-400">P75 value</span>
               </div>
             </div>

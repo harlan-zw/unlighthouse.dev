@@ -39,6 +39,9 @@ const otherTerms = computed(() =>
 <template>
   <div class="container max-w-5xl mx-auto px-6 py-12 lg:py-16">
     <header class="mb-12">
+      <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary mb-2">
+        Reference
+      </p>
       <h1 class="text-4xl lg:text-5xl font-extrabold tracking-tight text-highlighted mb-4">
         Web Performance Glossary
       </h1>

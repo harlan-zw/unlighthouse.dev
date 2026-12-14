@@ -62,10 +62,10 @@ function getRatingLabel(score: number | null): string {
       <span
         class="text-[10px] font-medium"
         :class="{
-          'text-green-600 dark:text-green-400': getScoreRating(cat.display.score) === 'pass',
-          'text-orange-600 dark:text-orange-400': getScoreRating(cat.display.score) === 'average',
-          'text-red-600 dark:text-red-400': getScoreRating(cat.display.score) === 'fail',
-          'text-gray-500': getScoreRating(cat.display.score) === 'unknown',
+          'text-emerald-700 dark:text-emerald-400': getScoreRating(cat.display.score) === 'pass',
+          'text-amber-700 dark:text-amber-400': getScoreRating(cat.display.score) === 'average',
+          'text-rose-700 dark:text-rose-400': getScoreRating(cat.display.score) === 'fail',
+          'text-dimmed': getScoreRating(cat.display.score) === 'unknown',
         }"
       >
         {{ getRatingLabel(cat.display.score) }}

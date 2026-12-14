@@ -23,6 +23,12 @@ useSeoMeta({
   description: 'Read the latest Unlighthouse release notes, improvements, fixes, and version history.',
 })
 
+defineOgImage('DocsSatori', {
+  title: 'Unlighthouse Releases',
+  description: 'Latest release notes, improvements, fixes, and version history.',
+  headline: 'Changelog',
+})
+
 const { data: releaseData } = await useFetch('/api/github/releases', {
   key: 'releases',
   query: {

@@ -40,7 +40,7 @@ const { elapsedLabel } = useToolElapsed(() => props.startedAt)
       :aria-valuenow="Math.round(progressValue)"
       aria-valuemin="0"
       aria-valuemax="100"
-      class="mx-auto mt-3 h-1 max-w-xs overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+      class="mx-auto mt-3 h-1 max-w-xs overflow-hidden rounded-full bg-muted"
     >
       <div
         class="h-full rounded-full transition-all duration-700 ease-out"

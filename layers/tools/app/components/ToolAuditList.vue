@@ -112,14 +112,14 @@ function getScoreIcon(audit: LighthouseAudit): string {
 
             <!-- Content -->
             <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 {{ audit.title }}
               </p>
               <div class="flex items-center gap-2 mt-0.5">
-                <span v-if="audit.displayValue" class="text-xs text-gray-600 dark:text-gray-400">
+                <span v-if="audit.displayValue" class="text-xs text-muted">
                   {{ audit.displayValue }}
                 </span>
-                <span v-if="getSavings(audit)" class="text-xs text-orange-600 dark:text-orange-400 font-medium">
+                <span v-if="getSavings(audit)" class="text-xs text-amber-700 dark:text-amber-400 font-medium">
                   Estimated savings by metric: {{ getSavings(audit) }}
                 </span>
               </div>
@@ -128,7 +128,7 @@ function getScoreIcon(audit: LighthouseAudit): string {
             <!-- Expand icon -->
             <UIcon
               name="i-heroicons-chevron-down"
-              class="w-4 h-4 text-gray-400 transition-transform shrink-0"
+              class="w-4 h-4 text-dimmed transition-transform shrink-0"
               :class="{ 'rotate-180': expanded.has(audit.id) }"
             />
           </div>
@@ -141,13 +141,13 @@ function getScoreIcon(audit: LighthouseAudit): string {
         >
           <div class="ml-9 space-y-3">
             <!-- Description -->
-            <p v-if="audit.description" class="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+            <p v-if="audit.description" class="text-xs text-muted leading-relaxed">
               {{ audit.description.split('[Learn more]')[0] }}
             </p>
-            <p v-if="audit.errorMessage" class="text-xs text-red-600 dark:text-red-400">
+            <p v-if="audit.errorMessage" class="text-xs text-rose-700 dark:text-rose-400">
               {{ audit.errorMessage }}
             </p>
-            <p v-if="audit.explanation" class="text-xs text-gray-600 dark:text-gray-400">
+            <p v-if="audit.explanation" class="text-xs text-muted">
               {{ audit.explanation }}
             </p>
 
@@ -158,11 +158,11 @@ function getScoreIcon(audit: LighthouseAudit): string {
             >
               <table class="w-full text-[10px] sm:text-xs">
                 <thead>
-                  <tr class="border-b border-gray-200 dark:border-gray-700">
+                  <tr class="border-b border-default">
                     <th
                       v-for="heading in (audit.details as any).headings?.slice(0, 3)"
                       :key="heading.key"
-                      class="text-left py-2 pr-2 sm:pr-4 font-medium text-gray-500"
+                      class="text-left py-2 pr-2 sm:pr-4 font-medium text-muted"
                     >
                       {{ heading.label || heading.text || heading.key }}
                     </th>
@@ -172,12 +172,12 @@ function getScoreIcon(audit: LighthouseAudit): string {
                   <tr
                     v-for="(item, idx) in (audit.details as any).items?.slice(0, 5)"
                     :key="idx"
-                    class="border-b border-gray-100 dark:border-gray-800"
+                    class="border-b border-default/60"
                   >
                     <td
                       v-for="heading in (audit.details as any).headings?.slice(0, 3)"
                       :key="heading.key"
-                      class="py-2 pr-2 sm:pr-4 text-gray-700 dark:text-gray-300 max-w-[120px] sm:max-w-[200px] truncate text-[10px] sm:text-xs"
+                      class="py-2 pr-2 sm:pr-4 text-toned max-w-[120px] sm:max-w-[200px] truncate text-[10px] sm:text-xs"
                     >
                       <template v-if="heading.key === 'url' || heading.key === 'node'">
                         <span v-if="item.url" class="text-primary">
@@ -203,7 +203,7 @@ function getScoreIcon(audit: LighthouseAudit): string {
               </table>
               <p
                 v-if="(audit.details as any).items?.length > 5"
-                class="text-[10px] text-gray-500 mt-2"
+                class="text-[10px] text-dimmed mt-2"
               >
                 + {{ (audit.details as any).items.length - 5 }} more items
               </p>
@@ -214,7 +214,7 @@ function getScoreIcon(audit: LighthouseAudit): string {
               <div
                 v-for="(warning, idx) in audit.warnings"
                 :key="idx"
-                class="flex items-start gap-2 text-xs text-orange-600 dark:text-orange-400"
+                class="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-400"
               >
                 <UIcon name="i-heroicons-exclamation-triangle" class="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>{{ warning }}</span>
@@ -227,8 +227,8 @@ function getScoreIcon(audit: LighthouseAudit): string {
 
     <!-- Empty state -->
     <div v-else class="p-6 text-center">
-      <UIcon name="i-heroicons-check-circle" class="w-8 h-8 text-green-500 mx-auto mb-2" />
-      <p class="text-sm text-gray-600 dark:text-gray-400">
+      <UIcon name="i-heroicons-check-circle" class="w-8 h-8 text-emerald-500 mx-auto mb-2" />
+      <p class="text-sm text-muted">
         {{ emptyMessage || 'No items to display' }}
       </p>
     </div>

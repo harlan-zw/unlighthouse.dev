@@ -99,6 +99,11 @@ watch(() => route.fullPath, () => {
   activeMegaMenu.value = ''
 })
 
+watch(openSearch, (isOpen) => {
+  if (isOpen)
+    mobileMenuOpen.value = false
+})
+
 const megaMenuItems = computed(() => [
   {
     value: 'get-started',

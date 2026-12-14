@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useClipboard, usePreferredReducedMotion } from '@vueuse/core'
+import { usePreferredReducedMotion } from '@vueuse/core'
 
 definePageMeta({
   breadcrumb: {
@@ -63,14 +63,54 @@ const runtimes: { id: RuntimeId, label: string, cmd: string }[] = [
 ]
 
 const currentCommand = computed(() => runtimes.find(r => r.id === activeRuntime.value)?.cmd ?? runtimes[0]!.cmd)
-const { copy, copied } = useClipboard({ source: currentCommand })
 const lastCopiedCommand = ref('')
-const isCurrentCommandCopied = computed(() => copied.value && lastCopiedCommand.value === currentCommand.value)
+const copyFailed = ref(false)
+const commandTextRef = ref<HTMLElement | null>(null)
+let copyResetTimer: ReturnType<typeof setTimeout> | undefined
+
+const isCurrentCommandCopied = computed(() => lastCopiedCommand.value === currentCommand.value && !copyFailed.value)
+
+watch(activeRuntime, () => {
+  copyFailed.value = false
+})
+
+onBeforeUnmount(() => {
+  if (copyResetTimer)
+    clearTimeout(copyResetTimer)
+})
+
+function selectCommandText() {
+  if (!import.meta.client || !commandTextRef.value)
+    return
+  const range = document.createRange()
+  range.selectNodeContents(commandTextRef.value)
+  const selection = window.getSelection()
+  selection?.removeAllRanges()
+  selection?.addRange(range)
+}
 
 async function copyCurrentCommand() {
   const command = currentCommand.value
-  await copy(command)
-  lastCopiedCommand.value = command
+  copyFailed.value = false
+  if (copyResetTimer)
+    clearTimeout(copyResetTimer)
+
+  try {
+    if (!import.meta.client || !navigator.clipboard?.writeText)
+      throw new Error('Clipboard API unavailable')
+    await navigator.clipboard.writeText(command)
+    lastCopiedCommand.value = command
+    copyResetTimer = setTimeout(() => {
+      if (lastCopiedCommand.value === command)
+        lastCopiedCommand.value = ''
+    }, 2000)
+  }
+  catch {
+    lastCopiedCommand.value = ''
+    copyFailed.value = true
+    await nextTick()
+    selectCommandText()
+  }
 }
 
 const exploreLinks = [
@@ -168,16 +208,21 @@ const exploreLinks = [
             </div>
           </div>
 
-          <button
-            type="button"
-            class="ul-cmd-pill"
-            :aria-label="`Copy command: ${currentCommand}`"
-            @click="copyCurrentCommand"
-          >
-            <span class="text-emerald-700 dark:text-emerald-400 font-bold" aria-hidden="true">$</span>
-            <span class="truncate">{{ currentCommand }}</span>
-            <span class="ul-cmd-copy">{{ isCurrentCommandCopied ? 'Copied' : 'Copy' }}</span>
-          </button>
+          <div class="flex flex-col items-end gap-1.5 max-w-full">
+            <button
+              type="button"
+              class="ul-cmd-pill"
+              :aria-label="`Copy command: ${currentCommand}`"
+              @click="copyCurrentCommand"
+            >
+              <span class="text-emerald-700 dark:text-emerald-400 font-bold" aria-hidden="true">$</span>
+              <span ref="commandTextRef" class="truncate select-all">{{ currentCommand }}</span>
+              <span class="ul-cmd-copy">{{ isCurrentCommandCopied ? 'Copied' : 'Copy' }}</span>
+            </button>
+            <p v-if="copyFailed" role="status" class="text-xs font-mono text-muted max-w-full break-all">
+              Copy manually: <code class="select-all text-highlighted">{{ currentCommand }}</code>
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -188,20 +233,26 @@ const exploreLinks = [
         <div class="relative">
           <!-- Browser frame -->
           <div class="relative bg-elevated rounded-2xl overflow-hidden shadow-xl ring-1 ring-default">
+            <div
+              class="h-[3px] w-full"
+              style="background: linear-gradient(90deg, #0EA5E9 0%, #10B981 35%, #F59E0B 68%, #F43F5E 100%);"
+              aria-hidden="true"
+            />
             <!-- Browser chrome -->
-            <div class="flex items-center gap-3 px-4 py-3 bg-muted border-b border-default">
+            <div class="flex items-center gap-3 px-4 py-3 bg-muted/70 border-b border-default">
               <div class="flex gap-2" aria-hidden="true">
-                <div class="w-3 h-3 rounded-full bg-red-500/85" />
+                <div class="w-3 h-3 rounded-full bg-rose-500/85" />
                 <div class="w-3 h-3 rounded-full bg-amber-400/85" />
                 <div class="w-3 h-3 rounded-full bg-emerald-500/85" />
               </div>
               <div class="flex-1 min-w-0 max-w-md mx-auto">
-                <div class="bg-default rounded-lg px-4 py-1.5 text-sm text-muted font-mono text-center truncate">
-                  Unlighthouse v1 beta
+                <div class="bg-default border border-default rounded-full px-4 py-1 text-xs text-muted font-mono text-center truncate">
+                  unlighthouse v1 beta
                 </div>
               </div>
-              <NuxtLink to="https://unlighthouse-demo.netlify.app/" external target="_blank" class="shrink-0 text-sm text-default underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-                Open demo
+              <NuxtLink to="https://unlighthouse-demo.netlify.app/" external target="_blank" class="shrink-0 inline-flex items-center gap-1 text-xs font-mono font-semibold text-default hover:text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary transition-colors">
+                <span>Open demo</span>
+                <UIcon name="i-carbon-launch" class="size-3.5" aria-hidden="true" />
               </NuxtLink>
             </div>
 
@@ -215,17 +266,23 @@ const exploreLinks = [
                 class="block w-full h-full bg-white"
                 title="Unlighthouse v1 beta demo"
               />
-              <div v-else class="flex h-full flex-col items-center justify-center gap-6 px-6 text-center">
-                <UIcon name="i-carbon-dashboard" class="size-12 text-primary" aria-hidden="true" />
-                <h2 class="text-2xl font-bold text-highlighted">
-                  Unlighthouse v1 beta demo
-                </h2>
-                <p class="text-muted">
-                  Explore a real scan of unlighthouse.dev. This demo is read-only.
-                </p>
-                <UButton size="xl" color="neutral" @click="loadDemo">
-                  Load v1 demo
-                </UButton>
+              <div v-else class="flex h-full flex-col items-center justify-center gap-5 px-6 text-center">
+                <Logo :size="48" :show-wordmark="false" :to="false" />
+                <div class="space-y-2 max-w-md">
+                  <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary">
+                    Live dashboard
+                  </p>
+                  <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-highlighted">
+                    Unlighthouse v1 beta demo
+                  </h2>
+                  <p class="text-muted">
+                    Explore a real scan of unlighthouse.dev. Read-only.
+                  </p>
+                </div>
+                <button type="button" class="ul-hero-pill-ink cursor-pointer" @click="loadDemo">
+                  <span class="size-2 rounded-full bg-emerald-400 inline-block" aria-hidden="true" />
+                  <span>Load v1 demo</span>
+                </button>
               </div>
             </div>
           </div>
@@ -234,14 +291,19 @@ const exploreLinks = [
     </section>
 
     <!-- Features -->
-    <section class="px-5 py-16 lg:py-20 bg-elevated/60 border-y border-default">
+    <section class="px-5 py-16 lg:py-20 bg-elevated/50 border-y border-default">
       <div class="max-w-6xl mx-auto">
-        <h2 class="text-2xl font-bold mb-8 text-center text-highlighted">
-          Why Unlighthouse
-        </h2>
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary mb-2">
+            Capabilities
+          </p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-highlighted">
+            Built for full-site audits
+          </h2>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="p-5 rounded-xl bg-elevated border border-default">
-            <div class="flex items-center gap-3 mb-2">
+          <div class="p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors">
+            <div class="flex items-center gap-3 mb-2.5">
               <div class="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <UIcon name="i-carbon-meter-alt" class="size-4" aria-hidden="true" />
               </div>
@@ -249,51 +311,51 @@ const exploreLinks = [
                 Lighthouse audits
               </h3>
             </div>
-            <p class="text-sm text-muted">
-              Run performance audits one at a time or in parallel.
+            <p class="text-sm text-muted leading-relaxed">
+              Run Google Lighthouse across every page, one at a time or in parallel.
             </p>
           </div>
-          <div class="p-5 rounded-xl bg-elevated border border-default">
-            <div class="flex items-center gap-3 mb-2">
-              <div class="flex size-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+          <div class="p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors">
+            <div class="flex items-center gap-3 mb-2.5">
+              <div class="flex size-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400">
                 <UIcon name="i-carbon-search-locate" class="size-4" aria-hidden="true" />
               </div>
               <h3 class="font-semibold text-highlighted">
                 URL discovery
               </h3>
             </div>
-            <p class="text-sm text-muted">
-              Crawl server-rendered links, use sitemaps, or supply explicit URLs.
+            <p class="text-sm text-muted leading-relaxed">
+              Crawl server-rendered links, read sitemaps, or pass explicit URLs.
             </p>
           </div>
-          <div class="p-5 rounded-xl bg-elevated border border-default">
-            <div class="flex items-center gap-3 mb-2">
-              <div class="flex size-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <div class="p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors">
+            <div class="flex items-center gap-3 mb-2.5">
+              <div class="flex size-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400">
                 <UIcon name="i-carbon-devices" class="size-4" aria-hidden="true" />
               </div>
               <h3 class="font-semibold text-highlighted">
                 Mobile and desktop
               </h3>
             </div>
-            <p class="text-sm text-muted">
-              Run mobile and desktop audits in one scan, with separate results for each.
+            <p class="text-sm text-muted leading-relaxed">
+              Audit mobile and desktop in one scan, with separate results for each.
             </p>
           </div>
-          <div class="p-5 rounded-xl bg-elevated border border-default">
-            <div class="flex items-center gap-3 mb-2">
-              <div class="flex size-8 items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400">
+          <div class="p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors">
+            <div class="flex items-center gap-3 mb-2.5">
+              <div class="flex size-8 items-center justify-center rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-400">
                 <UIcon name="i-carbon-time" class="size-4" aria-hidden="true" />
               </div>
               <h3 class="font-semibold text-highlighted">
                 Scan history
               </h3>
             </div>
-            <p class="text-sm text-muted">
-              Reopen scans saved on your machine without starting another scan.
+            <p class="text-sm text-muted leading-relaxed">
+              Reopen saved scans on your machine without running Chrome again.
             </p>
           </div>
-          <div class="p-5 rounded-xl bg-elevated border border-default">
-            <div class="flex items-center gap-3 mb-2">
+          <div class="p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors">
+            <div class="flex items-center gap-3 mb-2.5">
               <div class="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <UIcon name="i-carbon-flow" class="size-4" aria-hidden="true" />
               </div>
@@ -301,21 +363,21 @@ const exploreLinks = [
                 CI reports
               </h3>
             </div>
-            <p class="text-sm text-muted">
+            <p class="text-sm text-muted leading-relaxed">
               Export JSON or CSV reports and check performance budgets in CI.
             </p>
           </div>
-          <div class="p-5 rounded-xl bg-elevated border border-default">
-            <div class="flex items-center gap-3 mb-2">
-              <div class="flex size-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+          <div class="p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors">
+            <div class="flex items-center gap-3 mb-2.5">
+              <div class="flex size-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-400">
                 <UIcon name="i-carbon-bot" class="size-4" aria-hidden="true" />
               </div>
               <h3 class="font-semibold text-highlighted">
                 MCP for AI agents
               </h3>
             </div>
-            <p class="text-sm text-muted">
-              Connect your AI agent through MCP to run scans and read results.
+            <p class="text-sm text-muted leading-relaxed">
+              Connect your coding agent over MCP to run scans and inspect audits.
             </p>
           </div>
         </div>
@@ -326,25 +388,30 @@ const exploreLinks = [
     <section class="px-5 py-16 lg:py-20" aria-labelledby="explore-heading">
       <div class="max-w-6xl mx-auto">
         <div class="max-w-2xl mb-8">
-          <h2 id="explore-heading" class="text-2xl font-bold mb-3 text-highlighted">
+          <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary mb-2">
+            Guides and tools
+          </p>
+          <h2 id="explore-heading" class="text-2xl sm:text-3xl font-bold tracking-tight mb-3 text-highlighted">
             Improve every page
           </h2>
           <p class="text-muted">
-            Go from a site-wide audit to the tools and guidance needed to understand and fix each result.
+            Go from one site-wide scan to the tools and guides that fix each audit.
           </p>
         </div>
         <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <li v-for="link in exploreLinks" :key="link.to">
             <NuxtLink
               :to="link.to"
-              class="group flex h-full items-start gap-4 p-5 rounded-xl bg-elevated border border-default hover:border-accented transition-colors"
+              class="group flex h-full items-start gap-4 p-5 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors"
             >
-              <UIcon :name="link.icon" class="w-6 h-6 mt-0.5 text-primary shrink-0" aria-hidden="true" />
+              <div class="flex size-9 items-center justify-center rounded-lg bg-default text-primary shrink-0 group-hover:bg-primary/10 transition-colors">
+                <UIcon :name="link.icon" class="size-5" aria-hidden="true" />
+              </div>
               <span>
                 <span class="block font-semibold mb-1 text-highlighted group-hover:text-primary transition-colors">
                   {{ link.title }}
                 </span>
-                <span class="block text-sm text-muted">
+                <span class="block text-sm text-muted leading-relaxed">
                   {{ link.description }}
                 </span>
               </span>
@@ -355,56 +422,72 @@ const exploreLinks = [
     </section>
 
     <!-- Stats -->
-    <section class="px-5 py-16 lg:py-20">
+    <section class="px-5 py-16 lg:py-20 border-t border-default">
       <div class="max-w-6xl mx-auto">
-        <div class="flex flex-col lg:flex-row items-center justify-between gap-10 mb-10">
-          <div class="text-center lg:text-left">
-            <div class="text-4xl lg:text-5xl font-bold mb-2 text-highlighted tabular-nums">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+          <div class="p-6 rounded-2xl bg-elevated border border-default">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+              Daily installs
+            </p>
+            <div class="text-4xl font-bold text-highlighted tabular-nums tracking-tight">
               {{ humanNumber(stats?.downloads?.averageDownloads30 || 0) }}
             </div>
-            <p class="text-muted">
+            <p class="text-sm text-muted mt-1">
               downloads per day
             </p>
           </div>
-          <div class="flex gap-10 lg:gap-16">
-            <div class="text-center">
-              <div class="text-3xl lg:text-4xl font-light flex items-center gap-2 text-highlighted tabular-nums">
-                <UIcon name="i-carbon-chart-line-smooth" class="w-8 h-8 text-primary" aria-hidden="true" />
-                {{ humanNumber(stats?.downloads?.totalDownloads30 || 0) }}
-              </div>
-              <p class="text-sm text-muted mt-1">
-                monthly downloads
-              </p>
+          <div class="p-6 rounded-2xl bg-elevated border border-default">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+              30-day volume
+            </p>
+            <div class="text-4xl font-bold flex items-center gap-2.5 text-highlighted tabular-nums tracking-tight">
+              <UIcon name="i-carbon-chart-line-smooth" class="size-7 text-primary shrink-0" aria-hidden="true" />
+              <span>{{ humanNumber(stats?.downloads?.totalDownloads30 || 0) }}</span>
             </div>
-            <div class="text-center">
-              <div class="text-3xl lg:text-4xl font-light flex items-center gap-2 text-highlighted tabular-nums">
-                <UIcon name="i-carbon-star" class="w-8 h-8 text-amber-500" aria-hidden="true" />
-                {{ humanNumber(stats?.stars?.stars || 0) }}
-              </div>
-              <p class="text-sm text-muted mt-1">
-                GitHub stars
-              </p>
+            <p class="text-sm text-muted mt-1">
+              monthly downloads
+            </p>
+          </div>
+          <div class="p-6 rounded-2xl bg-elevated border border-default">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-muted mb-2">
+              Community
+            </p>
+            <div class="text-4xl font-bold flex items-center gap-2.5 text-highlighted tabular-nums tracking-tight">
+              <UIcon name="i-carbon-star" class="size-7 text-amber-500 shrink-0" aria-hidden="true" />
+              <span>{{ humanNumber(stats?.stars?.stars || 0) }}</span>
             </div>
+            <p class="text-sm text-muted mt-1">
+              GitHub stars
+            </p>
           </div>
         </div>
-        <LazyUnlighthouseDownloads hydrate-on-visible class="rounded-xl mx-auto max-w-2xl w-full overflow-hidden" />
+        <LazyUnlighthouseDownloads hydrate-on-visible class="rounded-2xl border border-default bg-elevated mx-auto max-w-3xl w-full overflow-hidden" />
       </div>
     </section>
 
     <!-- Sponsors -->
-    <section class="px-5 py-16 lg:py-20 bg-elevated/60 border-t border-default">
+    <section class="px-5 py-16 lg:py-20 bg-elevated/50 border-t border-default">
       <div class="max-w-6xl mx-auto">
         <div class="lg:grid grid-cols-2 gap-12">
           <div class="mb-10 lg:mb-0">
-            <h2 class="text-3xl lg:text-4xl font-bold mb-4 text-highlighted">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary mb-2">
+              Open source
+            </p>
+            <h2 class="text-3xl lg:text-4xl font-bold tracking-tight mb-4 text-highlighted">
               Community Funded
             </h2>
             <p class="text-muted text-lg mb-6 max-w-md">
-              Unlighthouse is free and open-source thanks to generous community sponsors.
+              Unlighthouse stays free and open source thanks to community sponsors.
             </p>
-            <UButton size="lg" color="neutral" to="https://github.com/sponsors/harlan-zw">
-              Become a sponsor
-            </UButton>
+            <a
+              href="https://github.com/sponsors/harlan-zw"
+              target="_blank"
+              rel="noopener"
+              class="ul-hero-pill-ink"
+            >
+              <span>Become a sponsor</span>
+              <UIcon name="i-carbon-arrow-right" class="size-3.5" aria-hidden="true" />
+            </a>
           </div>
           <div v-if="sponsors?._tag === 'available'">
             <div v-if="sponsors.tiers.top?.length" class="mb-6">

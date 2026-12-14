@@ -34,14 +34,9 @@ const isDark = computed({
     :aria-label="`Switch to ${isDark ? 'light' : 'dark'} mode`"
     @click="isDark = !isDark"
   >
-    <ClientOnly>
-      <UIcon v-if="isDark" name="i-ph-moon-stars-duotone" class="w-5 h-5" />
-      <UIcon v-else name="i-ph-sun-dim-duotone" class="w-5 h-5" />
-      <span v-if="verbose">{{ isDark ? 'Light mode' : 'Dark mode' }}</span>
-      <template #fallback>
-        <!-- this will be rendered on server side -->
-        <div class="w-5 h-5" />
-      </template>
-    </ClientOnly>
+    <UIcon name="i-carbon-sun" class="size-4.5 hidden dark:inline-block" aria-hidden="true" />
+    <UIcon name="i-carbon-moon" class="size-4.5 inline-block dark:hidden" aria-hidden="true" />
+    <span v-if="verbose" class="hidden dark:inline">Light mode</span>
+    <span v-if="verbose" class="inline dark:hidden">Dark mode</span>
   </UButton>
 </template>

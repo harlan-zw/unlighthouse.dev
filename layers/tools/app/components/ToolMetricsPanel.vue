@@ -81,7 +81,7 @@ function getThresholdPosition(metric: PerformanceMetric): number {
         >
           <div class="flex flex-col items-center">
             <div
-              class="w-3 h-3 rounded-full border-2 border-white dark:border-gray-800 shadow-md"
+              class="w-3 h-3 rounded-full border-2 border-[var(--ui-bg-elevated)] shadow-md"
               :class="getScoreBgClass(metric.score)"
             />
           </div>
@@ -89,11 +89,11 @@ function getThresholdPosition(metric: PerformanceMetric): number {
       </div>
 
       <!-- Threshold labels -->
-      <div v-if="thresholds[metric.id]" class="flex justify-between mt-1 text-[9px] text-gray-500">
+      <div v-if="thresholds[metric.id]" class="flex justify-between mt-1 text-[9px] text-dimmed">
         <span>0</span>
-        <span class="text-green-600">≤{{ thresholds[metric.id]!.good }}{{ thresholds[metric.id]!.unit }}</span>
-        <span class="text-orange-500">{{ thresholds[metric.id]!.poor }}{{ thresholds[metric.id]!.unit }}</span>
-        <span class="text-red-500">Poor</span>
+        <span class="text-emerald-700 dark:text-emerald-400">≤{{ thresholds[metric.id]!.good }}{{ thresholds[metric.id]!.unit }}</span>
+        <span class="text-amber-700 dark:text-amber-400">{{ thresholds[metric.id]!.poor }}{{ thresholds[metric.id]!.unit }}</span>
+        <span class="text-rose-700 dark:text-rose-400">Poor</span>
       </div>
     </div>
   </div>
