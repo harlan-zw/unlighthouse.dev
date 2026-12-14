@@ -24,7 +24,7 @@ export interface MetricDefinition {
 // Metric colors - optical spectrum palette
 const METRIC_COLORS: Record<MetricId, string> = {
   FCP: '#0EA5E9', // sky-500
-  SI: '#06B6D4', // cyan-500
+  SI: '#38BDF8', // sky-400
   LCP: '#10B981', // emerald-500
   TBT: '#F59E0B', // amber-500
   CLS: '#F43F5E', // rose-500

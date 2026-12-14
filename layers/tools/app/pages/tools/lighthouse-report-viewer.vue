@@ -3,7 +3,7 @@ import { useToolLighthouseReport } from '../../composables/useToolLighthouseRepo
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-document-chart-bar',
+    icon: 'i-carbon-document-view',
     ariaLabel: 'Lighthouse Report Viewer',
   },
 })
@@ -35,12 +35,12 @@ const faqs = [
   },
   {
     question: 'How do I view a Lighthouse report online?',
-    answer: 'Use this free Lighthouse report viewer to view reports online. Upload a JSON file, paste JSON content, or load a sample report. The viewer displays all scores, Performance metrics, Lighthouse insights, and audit results in an interactive format—no installation required.',
+    answer: 'Use this free Lighthouse report viewer to inspect reports online. Upload a JSON file, paste JSON content, or load a sample report. The viewer displays all scores, Performance metrics, Lighthouse insights, and audit results in your browser with no installation required.',
   },
 ]
 
 useToolSeo({
-  title: 'Lighthouse Report Viewer - Analyze JSON Reports Online Free',
+  title: 'Lighthouse Report Viewer: Analyze JSON Reports Online',
   description: 'Free Lighthouse JSON viewer and report analyzer. Upload or paste Lighthouse JSON to view scores, Performance metrics, and audit details. Works with PageSpeed Insights API output and Chrome DevTools exports.',
   faqs,
 })
@@ -108,37 +108,37 @@ const categoryDisplayData = computed(() => {
     {
       id: 'performance',
       label: 'Performance',
-      icon: 'i-heroicons-bolt',
+      icon: 'i-carbon-flash',
       category: report.value.categories.performance,
     },
     {
       id: 'accessibility',
       label: 'Accessibility',
-      icon: 'i-heroicons-eye',
+      icon: 'i-carbon-view',
       category: report.value.categories.accessibility,
     },
     {
       id: 'best-practices',
       label: 'Best Practices',
-      icon: 'i-heroicons-check-badge',
+      icon: 'i-carbon-checkmark-outline',
       category: report.value.categories.bestPractices,
     },
     {
       id: 'seo',
       label: 'SEO',
-      icon: 'i-heroicons-magnifying-glass',
+      icon: 'i-carbon-search',
       category: report.value.categories.seo,
     },
     {
       id: 'agentic-browsing',
       label: 'Agentic Browsing',
-      icon: 'i-heroicons-cpu-chip',
+      icon: 'i-carbon-chip',
       category: report.value.categories.agenticBrowsing,
     },
     {
       id: 'pwa',
       label: 'PWA',
-      icon: 'i-heroicons-device-phone-mobile',
+      icon: 'i-carbon-mobile',
       category: report.value.categories.pwa,
     },
   ].filter(c => c.category !== null).map(c => ({
@@ -153,7 +153,7 @@ const categoryDisplayData = computed(() => {
   <div class="min-h-screen">
     <ToolPageHero title="Lighthouse Report" accent="Viewer" description="Upload or paste a Lighthouse JSON report to analyze scores, Performance metrics, and audits interactively." color="emerald" />
 
-    <ToolCard icon="i-heroicons-document-chart-bar" title="Report Viewer" color="emerald" max-width="max-w-5xl">
+    <ToolCard icon="i-carbon-document-view" title="Report Viewer" color="emerald" max-width="max-w-5xl">
       <div v-if="report" class="flex items-center justify-end gap-1 sm:gap-2 px-4 sm:px-6 py-2">
         <span class="hidden sm:inline px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full">
           v{{ report.version }}
@@ -162,7 +162,7 @@ const categoryDisplayData = computed(() => {
           {{ report.device }}
         </span>
         <UButton variant="ghost" color="neutral" size="xs" @click="clear">
-          <UIcon name="i-heroicons-x-mark" class="w-4 h-4" />
+          <UIcon name="i-carbon-close" class="w-4 h-4" />
           <span class="hidden sm:inline">Clear</span>
         </UButton>
       </div>
@@ -190,9 +190,7 @@ const categoryDisplayData = computed(() => {
           >
 
           <div class="flex flex-col items-center">
-            <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center mb-4">
-              <UIcon name="i-heroicons-arrow-up-tray" class="w-8 h-8 text-primary" />
-            </div>
+            <UIcon name="i-carbon-upload" class="w-8 h-8 text-muted mb-3" aria-hidden="true" />
             <p class="text-base font-medium text-highlighted mb-2">
               Drop your Lighthouse JSON here
             </p>
@@ -201,11 +199,11 @@ const categoryDisplayData = computed(() => {
             </p>
             <div class="flex flex-wrap justify-center gap-2">
               <UButton variant="soft" size="sm" color="primary" @click.stop="showPasteModal = true">
-                <UIcon name="i-heroicons-clipboard-document" class="w-4 h-4 mr-1" />
+                <UIcon name="i-carbon-copy" class="w-4 h-4 mr-1" />
                 Paste JSON
               </UButton>
               <UButton variant="soft" size="sm" color="neutral" @click.stop="loadSample">
-                <UIcon name="i-heroicons-beaker" class="w-4 h-4 mr-1" />
+                <UIcon name="i-carbon-chemistry" class="w-4 h-4 mr-1" />
                 Load Sample
               </UButton>
             </div>
@@ -233,7 +231,7 @@ const categoryDisplayData = computed(() => {
         v-if="error"
         color="error"
         variant="subtle"
-        icon="i-heroicons-exclamation-circle"
+        icon="i-carbon-warning"
         class="mx-4 sm:mx-6 my-4"
       >
         <template #title>
@@ -246,7 +244,7 @@ const categoryDisplayData = computed(() => {
         <!-- URL & Time -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-lg bg-muted/60">
           <div class="flex items-center gap-2 min-w-0">
-            <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-dimmed shrink-0" />
+            <UIcon name="i-carbon-globe" class="w-4 h-4 text-dimmed shrink-0" />
             <a :href="report.url" target="_blank" class="text-sm text-primary hover:underline truncate">
               {{ report.url }}
             </a>
@@ -259,17 +257,17 @@ const categoryDisplayData = computed(() => {
         <!-- Category Scores -->
         <div>
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-primary" />
+            <UIcon name="i-carbon-chart-pie" class="w-4 h-4 text-primary" />
             Category Scores
           </h2>
           <ToolCategoryScores :categories="categoryDisplayData" />
         </div>
 
-        <!-- Performance Metrics -->
+        <!-- Performance metrics -->
         <div v-if="report.performanceMetrics.length">
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-clock" class="w-4 h-4 text-primary" />
-            Performance Metrics
+            <UIcon name="i-carbon-time" class="w-4 h-4 text-primary" />
+            Performance metrics
           </h2>
           <ToolMetricsPanel :metrics="report.performanceMetrics" />
         </div>
@@ -278,7 +276,7 @@ const categoryDisplayData = computed(() => {
           v-if="report.insights.length"
           :audits="report.insights"
           title="Insights"
-          icon="i-heroicons-light-bulb"
+          icon="i-carbon-idea"
         />
 
         <!-- Historical Opportunities -->
@@ -286,7 +284,7 @@ const categoryDisplayData = computed(() => {
           <ToolAuditList
             :audits="report.opportunities"
             title="Opportunities"
-            icon="i-heroicons-light-bulb"
+            icon="i-carbon-idea"
             empty-message="No optimization opportunities found"
           />
         </div>
@@ -296,7 +294,7 @@ const categoryDisplayData = computed(() => {
           <ToolAuditList
             :audits="report.diagnostics"
             title="Diagnostics"
-            icon="i-heroicons-wrench-screwdriver"
+            icon="i-carbon-tools"
             empty-message="No diagnostic issues found"
           />
         </div>
@@ -306,20 +304,20 @@ const categoryDisplayData = computed(() => {
           <ToolAuditList
             :audits="report.passedAudits"
             title="Passed audits"
-            icon="i-heroicons-check-circle"
+            icon="i-carbon-checkmark-outline"
             empty-message="No passed audits"
           />
         </div>
 
-        <ToolAuditList v-if="report.notApplicableAudits.length" :audits="report.notApplicableAudits" title="Not applicable" icon="i-heroicons-minus-circle" />
-        <ToolAuditList v-if="report.manualAudits.length" :audits="report.manualAudits" title="Additional items to manually check" icon="i-heroicons-eye" />
-        <ToolAuditList v-if="report.informativeAudits.length" :audits="report.informativeAudits" title="Informative audits" icon="i-heroicons-information-circle" />
-        <ToolAuditList v-if="report.errorAudits.length" :audits="report.errorAudits" title="Audit errors" icon="i-heroicons-exclamation-triangle" />
+        <ToolAuditList v-if="report.notApplicableAudits.length" :audits="report.notApplicableAudits" title="Not applicable" icon="i-carbon-subtract-alt" />
+        <ToolAuditList v-if="report.manualAudits.length" :audits="report.manualAudits" title="Additional items to manually check" icon="i-carbon-view" />
+        <ToolAuditList v-if="report.informativeAudits.length" :audits="report.informativeAudits" title="Informative audits" icon="i-carbon-information" />
+        <ToolAuditList v-if="report.errorAudits.length" :audits="report.errorAudits" title="Audit errors" icon="i-carbon-warning-alt" />
 
         <!-- Screenshot -->
         <div v-if="report.screenshot" class="pt-4 border-t border-default">
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-photo" class="w-4 h-4 text-primary" />
+            <UIcon name="i-carbon-image" class="w-4 h-4 text-primary" />
             Page Screenshot
           </h2>
           <div class="rounded-lg overflow-hidden border border-default max-h-[400px] overflow-y-auto">
@@ -374,20 +372,20 @@ const categoryDisplayData = computed(() => {
             Explore more Lighthouse tools
           </p>
           <div class="flex flex-wrap justify-center gap-3">
-            <UButton to="/tools/lighthouse-score-calculator" variant="outline" size="sm" icon="i-heroicons-calculator">
+            <UButton to="/tools/lighthouse-score-calculator" variant="outline" size="sm" icon="i-carbon-calculator">
               Performance Score Calculator
             </UButton>
-            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-heroicons-chart-bar">
+            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-carbon-chart-bar">
               PageSpeed Insights
             </UButton>
-            <UButton to="/learn-lighthouse" variant="outline" size="sm" icon="i-heroicons-academic-cap">
+            <UButton to="/learn-lighthouse" variant="outline" size="sm" icon="i-carbon-book">
               Learn Lighthouse
             </UButton>
-            <UButton to="/learn-lighthouse/core-web-vitals" variant="outline" size="sm" icon="i-heroicons-chart-bar">
+            <UButton to="/learn-lighthouse/core-web-vitals" variant="outline" size="sm" icon="i-carbon-chart-bar">
               Core Web Vitals Guide
             </UButton>
-            <UButton to="/learn-lighthouse/pagespeed-insights-vs-lighthouse" variant="outline" size="sm" icon="i-heroicons-scale">
-              PSI vs Lighthouse
+            <UButton to="/learn-lighthouse/pagespeed-insights-vs-lighthouse" variant="outline" size="sm" icon="i-carbon-compare">
+              PageSpeed Insights vs Lighthouse
             </UButton>
           </div>
         </div>
@@ -401,11 +399,12 @@ const categoryDisplayData = computed(() => {
           <h3 class="text-lg font-semibold mb-4">
             Paste Lighthouse JSON
           </h3>
-          <UTextarea
+          <textarea
             v-model="pasteText"
             placeholder="Paste your Lighthouse JSON here..."
-            :rows="10"
-            :ui="{ root: 'w-full', base: 'font-mono text-xs' }"
+            rows="10"
+            spellcheck="false"
+            class="w-full rounded-lg border border-default bg-default px-3 py-2 font-mono text-xs text-highlighted placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary resize-y"
           />
           <div class="flex justify-end gap-2 mt-4">
             <UButton variant="ghost" @click="showPasteModal = false">

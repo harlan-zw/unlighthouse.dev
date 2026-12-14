@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
+import { usePreferredReducedMotion } from '@vueuse/core'
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-chart-bar',
+    icon: 'i-carbon-chart-bar',
     ariaLabel: 'PageSpeed Insights Performance',
   },
 })
@@ -15,11 +16,11 @@ const faqs = [
   },
   {
     question: 'What is the difference between PageSpeed Insights and Lighthouse?',
-    answer: 'PageSpeed Insights runs Lighthouse audits on Google\'s servers and adds real user data from CrUX (Chrome User Experience Report). Lighthouse in Chrome DevTools runs locally. PSI also provides field data showing how real users experience your page.',
+    answer: 'PageSpeed Insights runs Lighthouse audits on Google\'s servers and adds real user data from the Chrome User Experience Report (CrUX). Lighthouse in Chrome DevTools runs locally. PageSpeed Insights also provides field data showing how real visitors experience your page.',
   },
   {
     question: 'Why is my mobile score lower than desktop?',
-    answer: 'PSI applies CPU throttling (4x slowdown) and network throttling for mobile tests, simulating a mid-range phone on 4G. Desktop tests use minimal throttling. This means JavaScript-heavy pages score significantly lower on mobile.',
+    answer: 'PageSpeed Insights applies CPU throttling (4x slowdown) and network throttling for mobile tests, simulating a mid-range phone on 4G. Desktop tests use minimal throttling, so JavaScript-heavy pages score lower on mobile.',
   },
   {
     question: 'How do I improve my PageSpeed Insights score?',
@@ -28,7 +29,7 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'PageSpeed Insights - Full Performance Report',
+  title: 'PageSpeed Insights: Full Performance Report',
   description: 'Comprehensive PageSpeed Insights performance report with Core Web Vitals, resource analysis, third-party breakdown, and actionable recommendations.',
   faqs,
 })
@@ -142,23 +143,23 @@ function analyze() {
 const resourceColors: Record<string, string> = {
   'script': 'bg-amber-500',
   'font': 'bg-rose-500',
-  'stylesheet': 'bg-blue-500',
-  'document': 'bg-green-500',
-  'image': 'bg-pink-500',
-  'other': 'bg-gray-400',
-  'media': 'bg-cyan-500',
-  'third-party': 'bg-red-400',
-  'total': 'bg-gray-600',
+  'stylesheet': 'bg-sky-500',
+  'document': 'bg-emerald-500',
+  'image': 'bg-rose-400',
+  'other': 'bg-zinc-400',
+  'media': 'bg-sky-400',
+  'third-party': 'bg-rose-600',
+  'total': 'bg-zinc-600',
 }
 
 const mainThreadColors: Record<string, string> = {
   scriptEvaluation: 'bg-amber-500',
-  styleLayout: 'bg-blue-500',
-  scriptParseCompile: 'bg-orange-500',
-  paintCompositeRender: 'bg-green-500',
+  styleLayout: 'bg-sky-500',
+  scriptParseCompile: 'bg-amber-600',
+  paintCompositeRender: 'bg-emerald-500',
   parseHTML: 'bg-rose-500',
-  garbageCollection: 'bg-red-400',
-  other: 'bg-gray-400',
+  garbageCollection: 'bg-rose-400',
+  other: 'bg-zinc-400',
 }
 
 function toggleThirdParty(entity: string) {
@@ -167,6 +168,8 @@ function toggleThirdParty(entity: string) {
   else
     expandedThirdParties.value.add(entity)
 }
+
+const reducedMotion = usePreferredReducedMotion()
 
 function scrollToLcpElement() {
   const container = screenshotRef.value
@@ -178,7 +181,12 @@ function scrollToLcpElement() {
   const scaledTop = val.lcp.element.boundingRect.top * scale
   const containerHeight = container.clientHeight
   const scrollTop = Math.max(0, scaledTop - containerHeight / 3)
-  container.scrollTo({ top: scrollTop, behavior: 'smooth' })
+  container.scrollTo({
+    top: scrollTop,
+    behavior: reducedMotion.value === 'reduce'
+      ? 'auto'
+      : 'smooth',
+  })
 }
 
 watch(() => result.value?.lcp.element, (el) => {
@@ -210,7 +218,7 @@ const totalResourceSize = computed(() => {
       color="blue"
     />
 
-    <ToolCard icon="i-heroicons-chart-bar" title="Performance Analysis" color="blue">
+    <ToolCard icon="i-carbon-chart-bar" title="Performance Analysis" color="blue">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
@@ -219,7 +227,7 @@ const totalResourceSize = computed(() => {
             placeholder="Enter URL (e.g., example.com)"
             size="lg"
             class="flex-1"
-            icon="i-heroicons-globe-alt"
+            icon="i-carbon-globe"
             :disabled="loading"
           />
           <div class="flex gap-2 justify-between sm:justify-start">
@@ -315,7 +323,7 @@ const totalResourceSize = computed(() => {
         <!-- Core Web Vitals Grid -->
         <div>
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-bolt" class="w-5 h-5 text-blue-500" />
+            <UIcon name="i-carbon-flash" class="w-5 h-5 text-blue-500" />
             <h3 class="text-lg font-semibold">
               Performance metrics
             </h3>
@@ -333,13 +341,13 @@ const totalResourceSize = computed(() => {
               <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-medium text-muted">{{ metric.shortTitle }}</span>
                 <div
-                  class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                  class="w-6 h-6 rounded-full flex items-center justify-center font-mono tabular-nums text-xs font-bold text-[#07080A]"
                   :class="getScoreBg(metric.score)"
                 >
                   {{ metric.score }}
                 </div>
               </div>
-              <div class="text-xl font-bold tabular-nums" :class="getScoreColor(metric.score)">
+              <div class="text-xl font-bold font-mono tabular-nums" :class="getScoreColor(metric.score)">
                 {{ metric.displayValue }}
               </div>
               <div class="text-xs text-muted mt-1 truncate">
@@ -347,9 +355,9 @@ const totalResourceSize = computed(() => {
               </div>
               <!-- Threshold bar -->
               <div class="mt-3 h-1.5 rounded-full overflow-hidden flex">
-                <div class="flex-[2.5] bg-green-400" />
-                <div class="flex-[1.5] bg-orange-400" />
-                <div class="flex-[2] bg-red-400" />
+                <div class="flex-[2.5] bg-emerald-500" />
+                <div class="flex-[1.5] bg-amber-500" />
+                <div class="flex-[2] bg-rose-500" />
               </div>
             </div>
           </div>
@@ -358,7 +366,7 @@ const totalResourceSize = computed(() => {
         <!-- Filmstrip Timeline -->
         <div v-if="result.filmstrip.length">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-film" class="w-5 h-5 text-blue-500" />
+            <UIcon name="i-carbon-video" class="w-5 h-5 text-blue-500" />
             <h3 class="text-lg font-semibold">
               Page Load Timeline
             </h3>
@@ -390,7 +398,7 @@ const totalResourceSize = computed(() => {
           <!-- Screenshot -->
           <div v-if="result.screenshot">
             <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-heroicons-photo" class="w-5 h-5 text-primary" />
+              <UIcon name="i-carbon-image" class="w-5 h-5 text-primary" />
               <h3 class="text-sm font-semibold">
                 LCP Element
               </h3>
@@ -431,7 +439,7 @@ const totalResourceSize = computed(() => {
             <div class="p-4 rounded-xl bg-muted/60">
               <div class="flex items-center gap-4 mb-4">
                 <div
-                  class="w-14 h-14 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg ring-4"
+                  class="w-14 h-14 rounded-full flex items-center justify-center text-[#07080A] font-mono tabular-nums text-xl font-bold ring-4"
                   :class="[getScoreBg(result.lcp.score), getScoreRing(result.lcp.score)]"
                 >
                   {{ result.lcp.score }}
@@ -501,7 +509,7 @@ const totalResourceSize = computed(() => {
               <div class="space-y-2">
                 <div class="flex items-center gap-2 text-xs">
                   <UIcon
-                    :name="result.lcp.discovery.eagerlyLoaded ? 'i-heroicons-check-circle' : 'i-heroicons-x-circle'"
+                    :name="result.lcp.discovery.eagerlyLoaded ? 'i-carbon-checkmark-outline' : 'i-carbon-close-outline'"
                     :class="result.lcp.discovery.eagerlyLoaded ? 'text-green-500' : 'text-red-500'"
                     class="w-4 h-4"
                   />
@@ -511,7 +519,7 @@ const totalResourceSize = computed(() => {
                 </div>
                 <div class="flex items-center gap-2 text-xs">
                   <UIcon
-                    :name="result.lcp.discovery.requestDiscoverable ? 'i-heroicons-check-circle' : 'i-heroicons-x-circle'"
+                    :name="result.lcp.discovery.requestDiscoverable ? 'i-carbon-checkmark-outline' : 'i-carbon-close-outline'"
                     :class="result.lcp.discovery.requestDiscoverable ? 'text-green-500' : 'text-red-500'"
                     class="w-4 h-4"
                   />
@@ -521,7 +529,7 @@ const totalResourceSize = computed(() => {
                 </div>
                 <div class="flex items-center gap-2 text-xs">
                   <UIcon
-                    :name="result.lcp.discovery.priorityHinted ? 'i-heroicons-check-circle' : 'i-heroicons-x-circle'"
+                    :name="result.lcp.discovery.priorityHinted ? 'i-carbon-checkmark-outline' : 'i-carbon-close-outline'"
                     :class="result.lcp.discovery.priorityHinted ? 'text-green-500' : 'text-orange-500'"
                     class="w-4 h-4"
                   />
@@ -538,7 +546,7 @@ const totalResourceSize = computed(() => {
         <div v-if="result.resources.length">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4">
             <div class="flex items-center gap-2">
-              <UIcon name="i-heroicons-cube" class="w-5 h-5 text-blue-500" />
+              <UIcon name="i-carbon-cube" class="w-5 h-5 text-blue-500" />
               <h3 class="text-lg font-semibold">
                 Resource Breakdown
               </h3>
@@ -586,7 +594,7 @@ const totalResourceSize = computed(() => {
         <div v-if="result.mainThread.items.length">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-4">
             <div class="flex items-center gap-2">
-              <UIcon name="i-heroicons-cpu-chip" class="w-5 h-5 text-blue-500" />
+              <UIcon name="i-carbon-chip" class="w-5 h-5 text-blue-500" />
               <h3 class="text-lg font-semibold">
                 Main Thread Work
               </h3>
@@ -619,7 +627,7 @@ const totalResourceSize = computed(() => {
         <!-- Third Parties -->
         <div v-if="result.thirdParties.length">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-globe-alt" class="w-5 h-5 text-blue-500" />
+            <UIcon name="i-carbon-globe" class="w-5 h-5 text-blue-500" />
             <h3 class="text-lg font-semibold">
               Third-Party Resources
             </h3>
@@ -641,7 +649,7 @@ const totalResourceSize = computed(() => {
                   <span class="text-xs text-muted hidden sm:inline">{{ formatBytes(tp.size) }}</span>
                   <span class="text-xs text-muted">{{ formatMs(tp.mainThreadTime) }}</span>
                   <UIcon
-                    name="i-heroicons-chevron-down"
+                    name="i-carbon-chevron-down"
                     class="w-4 h-4 text-dimmed transition-transform"
                     :class="{ 'rotate-180': expandedThirdParties.has(tp.entity) }"
                   />
@@ -669,7 +677,7 @@ const totalResourceSize = computed(() => {
         <!-- Opportunities -->
         <div v-if="result.opportunities.length">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-light-bulb" class="w-5 h-5 text-orange-500" />
+            <UIcon name="i-carbon-idea" class="w-5 h-5 text-orange-500" />
             <h3 class="text-lg font-semibold">
               Opportunities
             </h3>
@@ -706,7 +714,7 @@ const totalResourceSize = computed(() => {
         <!-- Diagnostics -->
         <div v-if="result.diagnostics">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-clipboard-document-list" class="w-5 h-5 text-blue-500" />
+            <UIcon name="i-carbon-report" class="w-5 h-5 text-blue-500" />
             <h3 class="text-lg font-semibold">
               Diagnostics
             </h3>
@@ -764,7 +772,7 @@ const totalResourceSize = computed(() => {
               target="_blank"
               variant="outline"
               size="sm"
-              trailing-icon="i-heroicons-arrow-top-right-on-square"
+              trailing-icon="i-carbon-launch"
             >
               Open
             </UButton>
@@ -773,10 +781,8 @@ const totalResourceSize = computed(() => {
 
         <!-- Upsell -->
         <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
-          <div class="flex items-start gap-4">
-            <div class="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-              <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-primary" />
-            </div>
+          <div class="flex items-start gap-3">
+            <UIcon name="i-carbon-search" class="w-5 h-5 text-muted shrink-0 mt-0.5" aria-hidden="true" />
             <div class="flex-1">
               <h3 class="font-semibold text-highlighted">
                 This tests ONE page
@@ -817,30 +823,30 @@ const totalResourceSize = computed(() => {
           </h3>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/learn-lighthouse/core-web-vitals" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               Core Web Vitals Guide
             </UButton>
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-photo" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-image" class="w-4 h-4 mr-1" />
               Fix LCP
             </UButton>
             <UButton to="/learn-lighthouse/cls" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-arrows-pointing-out" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-fit-to-screen" class="w-4 h-4 mr-1" />
               Fix CLS
             </UButton>
             <UButton to="/learn-lighthouse/inp" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-cursor-arrow-rays" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-touch-interaction" class="w-4 h-4 mr-1" />
               Fix INP
             </UButton>
             <UButton to="/learn-lighthouse/pagespeed-insights-vs-lighthouse" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-scale" class="w-4 h-4 mr-1" />
-              PSI vs Lighthouse
+              <UIcon name="i-carbon-compare" class="w-4 h-4 mr-1" />
+              PageSpeed Insights vs Lighthouse
             </UButton>
           </div>
         </div>
       </div>
 
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-chart-bar" message="Enter a URL to generate a full performance report" />
+      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-chart-bar" message="Enter a URL to generate a full performance report" />
     </ToolCard>
 
     <!-- FAQ Section -->

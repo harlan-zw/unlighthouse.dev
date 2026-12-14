@@ -3,7 +3,7 @@ import type { PsiFieldData } from '../../../server/utils/web-vitals'
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-cursor-arrow-rays',
+    icon: 'i-carbon-touch-interaction',
     ariaLabel: 'INP Analyzer',
   },
 })
@@ -11,19 +11,19 @@ definePageMeta({
 const faqs = [
   {
     question: 'What is Interaction to Next Paint (INP)?',
-    answer: 'Interaction to Next Paint (INP) is a Core Web Vital that measures responsiveness. It tracks the delay between user interactions (clicks, taps, key presses) and the visual feedback. A good INP score is 200 milliseconds or less, indicating a responsive experience.',
+    answer: 'Interaction to Next Paint (INP) is a Core Web Vital that measures responsiveness. It tracks the delay between user interactions (clicks, taps, key presses) and visual feedback. A good INP is 200 milliseconds or less.',
   },
   {
     question: 'How is INP different from First Input Delay (FID)?',
-    answer: 'INP replaced FID as a Core Web Vital in March 2024. While FID only measured the first interaction, INP measures ALL interactions throughout the page lifecycle and reports the worst one. This makes INP a more comprehensive measure of real-world interactivity.',
+    answer: 'INP replaced FID as a Core Web Vital in March 2024. While FID only measured the first interaction, INP measures all interactions throughout the page lifecycle and reports the worst one.',
   },
   {
-    question: 'What causes poor INP scores?',
-    answer: 'Poor INP is typically caused by: long JavaScript tasks blocking the main thread, heavy third-party scripts (analytics, ads, widgets), unoptimized event handlers, layout thrashing from DOM manipulation, and large JavaScript bundles that take time to parse and execute.',
+    question: 'What causes poor INP?',
+    answer: 'Poor INP is typically caused by long JavaScript tasks blocking the main thread, heavy third-party scripts (analytics, ads, widgets), unoptimized event handlers, layout thrashing from DOM manipulation, and large JavaScript bundles.',
   },
   {
-    question: 'How do I improve my INP score?',
-    answer: 'To improve INP: break long tasks into smaller chunks using yield patterns, defer non-critical JavaScript, use code splitting to reduce bundle size, optimize event handlers to avoid forced layouts, move heavy computation to web workers, and audit third-party scripts for performance impact.',
+    question: 'How do I improve INP?',
+    answer: 'To improve INP: break long tasks into smaller chunks using yield patterns, defer non-critical JavaScript, use code splitting to reduce bundle size, optimize event handlers to avoid forced layouts, move heavy computation to web workers, and audit third-party scripts.',
   },
   {
     question: 'Why does lab data show TBT instead of INP?',
@@ -32,8 +32,8 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'INP Analyzer - Test Interaction to Next Paint',
-  description: 'Free INP testing tool. Analyze your Interaction to Next Paint score, find long tasks blocking the main thread, and improve responsiveness.',
+  title: 'INP Analyzer: Test Interaction to Next Paint',
+  description: 'Free INP testing tool. Analyze Interaction to Next Paint, find long tasks blocking the main thread, and improve responsiveness.',
   faqs,
 })
 
@@ -169,13 +169,13 @@ const thresholdPosition = computed(() => {
 
 // Main thread category colors
 const categoryColors: Record<string, string> = {
-  scriptEvaluation: 'bg-cyan-500',
-  other: 'bg-slate-400',
+  scriptEvaluation: 'bg-sky-500',
+  other: 'bg-zinc-400',
   styleLayout: 'bg-rose-500',
-  paintCompositeRender: 'bg-green-500',
-  scriptParseCompile: 'bg-orange-500',
-  parseHTML: 'bg-blue-500',
-  garbageCollection: 'bg-red-400',
+  paintCompositeRender: 'bg-emerald-500',
+  scriptParseCompile: 'bg-amber-500',
+  parseHTML: 'bg-sky-400',
+  garbageCollection: 'bg-rose-400',
 }
 
 function getCategoryColor(group: string) {
@@ -197,7 +197,7 @@ const insights = computed<ToolInsight[]>(() => {
   if (tbtScore >= 90) {
     items.push({
       type: 'positive',
-      icon: 'i-heroicons-check-circle',
+      icon: 'i-carbon-checkmark-outline',
       title: 'Excellent responsiveness',
       description: 'Your page has minimal main thread blocking. Users will experience smooth interactions.',
     })
@@ -205,7 +205,7 @@ const insights = computed<ToolInsight[]>(() => {
   else if (tbtScore >= 50) {
     items.push({
       type: 'info',
-      icon: 'i-heroicons-information-circle',
+      icon: 'i-carbon-information',
       title: 'Moderate blocking time',
       description: 'Some interactions may feel slightly delayed. Consider optimizing JavaScript execution.',
     })
@@ -213,7 +213,7 @@ const insights = computed<ToolInsight[]>(() => {
   else {
     items.push({
       type: 'warning',
-      icon: 'i-heroicons-exclamation-triangle',
+      icon: 'i-carbon-warning-alt',
       title: 'High blocking time detected',
       description: 'Users may experience noticeable delays when interacting with your page. Focus on reducing long tasks.',
     })
@@ -224,7 +224,7 @@ const insights = computed<ToolInsight[]>(() => {
     if (taskMetrics.numTasksOver500ms > 0) {
       items.push({
         type: 'warning',
-        icon: 'i-heroicons-clock',
+        icon: 'i-carbon-time',
         title: `${taskMetrics.numTasksOver500ms} extremely long task${taskMetrics.numTasksOver500ms > 1
           ? 's'
           : ''} (>500ms)`,
@@ -234,7 +234,7 @@ const insights = computed<ToolInsight[]>(() => {
     else if (taskMetrics.numTasksOver100ms > 3) {
       items.push({
         type: 'warning',
-        icon: 'i-heroicons-queue-list',
+        icon: 'i-carbon-list',
         title: `${taskMetrics.numTasksOver100ms} long tasks (>100ms)`,
         description: 'Multiple long tasks are blocking the main thread. Consider code splitting and lazy loading.',
       })
@@ -246,7 +246,7 @@ const insights = computed<ToolInsight[]>(() => {
   if (totalThirdPartyBlocking > 200) {
     items.push({
       type: 'warning',
-      icon: 'i-heroicons-cube-transparent',
+      icon: 'i-carbon-cube',
       title: `Third-party scripts blocking for ${formatMs(totalThirdPartyBlocking)}`,
       description: 'Consider loading non-critical scripts with async/defer, using Partytown, or replacing heavy widgets.',
     })
@@ -276,16 +276,16 @@ const insights = computed<ToolInsight[]>(() => {
 
 <template>
   <div class="min-h-screen">
-    <ToolFloatingLoader :show="loading && showFloatingLoader" :message="loadingMessage" :started-at="startedAt" color="cyan" />
+    <ToolFloatingLoader :show="loading && showFloatingLoader" :message="loadingMessage" :started-at="startedAt" color="sky" />
 
     <ToolPageHero
       title="INP"
       accent="Analyzer"
       description="Find what's blocking your main thread and slowing down interactions."
-      color="cyan"
+      color="sky"
     />
 
-    <ToolCard icon="i-heroicons-cursor-arrow-rays" title="INP Analysis" color="cyan" max-width="max-w-5xl">
+    <ToolCard icon="i-carbon-touch-interaction" title="INP Analysis" color="sky" max-width="max-w-5xl">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
@@ -294,7 +294,7 @@ const insights = computed<ToolInsight[]>(() => {
             placeholder="Enter URL (e.g., example.com)"
             size="lg"
             class="flex-1"
-            icon="i-heroicons-globe-alt"
+            icon="i-carbon-globe"
             :disabled="loading"
           />
           <div class="flex gap-2 justify-between sm:justify-start">
@@ -314,13 +314,13 @@ const insights = computed<ToolInsight[]>(() => {
       </div>
 
       <!-- Loading State -->
-      <ToolLoadingPill v-if="loading" ref="loadingContainerRef" :message="loadingMessage" color="cyan" :started-at="startedAt" expected="Usually 10 to 30 seconds." background />
+      <ToolLoadingPill v-if="loading" ref="loadingContainerRef" :message="loadingMessage" color="sky" :started-at="startedAt" expected="Usually 10 to 30 seconds." background />
 
       <!-- Error -->
       <ToolError :error="error" />
 
       <!-- Empty State -->
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-cursor-arrow-rays" message="Enter a URL to analyze INP" />
+      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-touch-interaction" message="Enter a URL to analyze INP" />
 
       <!-- Results -->
       <div v-if="result" class="p-4 sm:p-6">
@@ -366,32 +366,22 @@ const insights = computed<ToolInsight[]>(() => {
           <div class="sm:w-1/2 p-4 rounded-xl bg-muted/60 space-y-4">
             <div class="flex items-center gap-3 sm:gap-4">
               <div
-                class="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white text-lg sm:text-xl font-bold shadow-lg shrink-0 relative"
+                class="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-[#07080A] font-mono tabular-nums text-lg sm:text-xl font-bold shrink-0"
                 :class="{
-                  'bg-green-500': result.tbt.score >= 90,
-                  'bg-orange-500': result.tbt.score >= 50 && result.tbt.score < 90,
-                  'bg-red-500': result.tbt.score < 50,
+                  'bg-emerald-500': result.tbt.score >= 90,
+                  'bg-amber-500': result.tbt.score >= 50 && result.tbt.score < 90,
+                  'bg-rose-500': result.tbt.score < 50,
                 }"
               >
-                <!-- Pulse ring for emphasis -->
-                <div
-                  class="absolute inset-0 rounded-full animate-ping opacity-20"
-                  :class="{
-                    'bg-green-500': result.tbt.score >= 90,
-                    'bg-orange-500': result.tbt.score >= 50 && result.tbt.score < 90,
-                    'bg-red-500': result.tbt.score < 50,
-                  }"
-                  style="animation-duration: 2s;"
-                />
                 {{ Math.round(result.tbt.score) }}
               </div>
               <div class="min-w-0">
                 <div
-                  class="text-xl sm:text-2xl font-bold tabular-nums"
+                  class="text-xl sm:text-2xl font-bold font-mono tabular-nums"
                   :class="{
-                    'text-green-600 dark:text-green-400': result.tbt.score >= 90,
-                    'text-orange-600 dark:text-orange-400': result.tbt.score >= 50 && result.tbt.score < 90,
-                    'text-red-600 dark:text-red-400': result.tbt.score < 50,
+                    'text-emerald-700 dark:text-emerald-400': result.tbt.score >= 90,
+                    'text-amber-700 dark:text-amber-400': result.tbt.score >= 50 && result.tbt.score < 90,
+                    'text-rose-700 dark:text-rose-400': result.tbt.score < 50,
                   }"
                 >
                   {{ result.tbt.displayValue }}
@@ -399,7 +389,7 @@ const insights = computed<ToolInsight[]>(() => {
                 <div class="text-xs text-muted">
                   Total Blocking Time
                 </div>
-                <div class="text-[10px] text-dimmed mt-0.5">
+                <div class="text-xs text-muted mt-0.5">
                   Lab proxy for INP
                 </div>
               </div>
@@ -450,40 +440,40 @@ const insights = computed<ToolInsight[]>(() => {
           <!-- Threshold Bar -->
           <div class="sm:w-1/2 p-4 rounded-xl bg-muted/60">
             <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-cyan-500" />
+              <UIcon name="i-carbon-chart-bar" class="w-4 h-4 text-muted" />
               <span class="text-sm font-semibold">TBT Threshold</span>
             </div>
             <div class="relative">
-              <div class="flex h-3 rounded-full overflow-hidden shadow-inner">
-                <div class="flex-[2] bg-gradient-to-r from-green-400 to-green-500" />
-                <div class="flex-[4] bg-gradient-to-r from-orange-400 to-orange-500" />
-                <div class="flex-[3] bg-gradient-to-r from-red-400 to-red-500" />
+              <div class="flex h-3 rounded-full overflow-hidden">
+                <div class="flex-[2] bg-emerald-500" />
+                <div class="flex-[4] bg-amber-500" />
+                <div class="flex-[3] bg-rose-500" />
               </div>
               <!-- Position indicator -->
               <div
-                class="absolute top-0 -translate-x-1/2 transition-all duration-500"
+                class="absolute top-0 -translate-x-1/2 transition-all duration-500 motion-reduce:transition-none"
                 :style="{ left: `${thresholdPosition}%` }"
               >
                 <div class="flex flex-col items-center">
                   <div
-                    class="w-4 h-4 rounded-full border-2 border-white dark:border-gray-800 shadow-md"
+                    class="w-4 h-4 rounded-full border-2 border-[var(--ui-bg)] shadow-xs"
                     :class="{
-                      'bg-green-500': result.tbt.score >= 90,
-                      'bg-orange-500': result.tbt.score >= 50 && result.tbt.score < 90,
-                      'bg-red-500': result.tbt.score < 50,
+                      'bg-emerald-500': result.tbt.score >= 90,
+                      'bg-amber-500': result.tbt.score >= 50 && result.tbt.score < 90,
+                      'bg-rose-500': result.tbt.score < 50,
                     }"
                   />
                   <div class="w-0.5 h-2 bg-accented" />
-                  <span class="text-[10px] font-bold tabular-nums mt-0.5">{{ result.tbt.displayValue }}</span>
+                  <span class="text-xs font-mono font-bold tabular-nums mt-0.5">{{ result.tbt.displayValue }}</span>
                 </div>
               </div>
             </div>
-            <div class="flex justify-between mt-6 text-[10px] text-muted">
+            <div class="flex justify-between mt-7 text-xs font-mono text-muted">
               <span>0ms</span>
-              <span class="text-green-600 font-medium hidden sm:inline">≤200ms Good</span>
-              <span class="text-green-600 font-medium sm:hidden">Good</span>
-              <span class="text-orange-500">600ms</span>
-              <span class="text-red-500">Poor</span>
+              <span class="text-emerald-700 dark:text-emerald-400 font-medium hidden sm:inline">≤200ms Good</span>
+              <span class="text-emerald-700 dark:text-emerald-400 font-medium sm:hidden">Good</span>
+              <span class="text-amber-700 dark:text-amber-400">600ms</span>
+              <span class="text-rose-700 dark:text-rose-400">Poor</span>
             </div>
           </div>
         </div>
@@ -495,13 +485,13 @@ const insights = computed<ToolInsight[]>(() => {
           <div class="px-4 py-3 bg-default border-b border-default">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <UIcon name="i-heroicons-cpu-chip" class="w-4 h-4 text-cyan-500" />
+                <UIcon name="i-carbon-chip" class="w-4 h-4 text-muted" />
                 <span class="text-sm font-semibold">Main Thread Breakdown</span>
               </div>
-              <span class="text-xs text-muted tabular-nums">{{ formatMs(result.mainThread.total) }} total</span>
+              <span class="text-xs font-mono text-muted tabular-nums">{{ formatMs(result.mainThread.total) }} total</span>
             </div>
           </div>
-          <div class="p-4 bg-[#0D1016]">
+          <div class="p-4 bg-[#0D1016] text-[#F5F2EB]">
             <!-- Oscilloscope-style stacked bar -->
             <div class="relative">
               <!-- Grid lines -->
@@ -511,16 +501,13 @@ const insights = computed<ToolInsight[]>(() => {
               <!-- Stacked bar -->
               <div class="relative flex h-8 rounded overflow-hidden">
                 <div
-                  v-for="(item, idx) in result.mainThread.items"
+                  v-for="item in result.mainThread.items"
                   :key="item.group"
-                  v-motion="{}"
-                  :initial="{ width: 0 }"
-                  :animate="{ width: `${(item.duration / result.mainThread.total) * 100}%` }"
-                  :transition="{ duration: 0.5, delay: idx * 0.05 }"
+                  :style="{ width: `${(item.duration / result.mainThread.total) * 100}%` }"
                   :class="getCategoryColor(item.group)"
-                  class="min-w-[2px] relative group cursor-pointer"
+                  class="min-w-[2px] relative group cursor-pointer transition-all duration-300 motion-reduce:transition-none"
                 >
-                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-[10px] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                  <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-[#181D27] border border-white/15 text-[#F5F2EB] text-xs font-mono rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
                     {{ item.label }}: {{ formatMs(item.duration) }}
                   </div>
                 </div>
@@ -534,8 +521,8 @@ const insights = computed<ToolInsight[]>(() => {
                 class="flex items-center gap-1.5 text-xs min-w-0"
               >
                 <span :class="getCategoryColor(item.group)" class="w-2 h-2 rounded-sm shrink-0" />
-                <span class="text-dimmed truncate flex-1 text-[10px] sm:text-xs">{{ item.label }}</span>
-                <span class="text-gray-300 font-medium tabular-nums shrink-0 text-[10px] sm:text-xs">{{ formatMs(item.duration) }}</span>
+                <span class="text-white/70 truncate flex-1">{{ item.label }}</span>
+                <span class="text-[#F5F2EB] font-mono font-medium tabular-nums shrink-0">{{ formatMs(item.duration) }}</span>
               </div>
             </div>
           </div>
@@ -554,12 +541,12 @@ const insights = computed<ToolInsight[]>(() => {
           <!-- Left: Third-Party Impact -->
           <div>
             <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-heroicons-cube-transparent" class="w-4 h-4 text-orange-500" />
+              <UIcon name="i-carbon-cube" class="w-4 h-4 text-orange-500" />
               <span class="text-sm font-semibold">Third-Party Blocking</span>
             </div>
 
             <div v-if="result.thirdParties.length === 0" class="text-center py-8 rounded-xl border border-default bg-muted/40">
-              <UIcon name="i-heroicons-check-circle" class="w-8 h-8 text-green-500 mx-auto mb-2" />
+              <UIcon name="i-carbon-checkmark-outline" class="w-8 h-8 text-green-500 mx-auto mb-2" />
               <p class="text-sm text-muted">
                 No significant third-party blocking
               </p>
@@ -603,12 +590,12 @@ const insights = computed<ToolInsight[]>(() => {
           <!-- Right: Heavy Scripts -->
           <div>
             <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-heroicons-code-bracket" class="w-4 h-4 text-cyan-500" />
+              <UIcon name="i-carbon-code" class="w-4 h-4 text-muted" />
               <span class="text-sm font-semibold">Script Evaluation</span>
             </div>
 
             <div v-if="result.scripts.length === 0" class="text-center py-8 rounded-xl border border-default bg-muted/40">
-              <UIcon name="i-heroicons-check-circle" class="w-8 h-8 text-green-500 mx-auto mb-2" />
+              <UIcon name="i-carbon-checkmark-outline" class="w-8 h-8 text-green-500 mx-auto mb-2" />
               <p class="text-sm text-muted">
                 No heavy scripts detected
               </p>
@@ -630,7 +617,7 @@ const insights = computed<ToolInsight[]>(() => {
                       {{ shortenUrl(script.url) }}
                     </p>
                     <div class="flex items-center gap-2 mt-1">
-                      <span class="text-[10px] text-cyan-600 dark:text-cyan-400">
+                      <span class="text-xs font-mono text-sky-700 dark:text-sky-400">
                         {{ formatMs(script.scripting) }} eval
                       </span>
                       <span class="text-[10px] text-dimmed">•</span>
@@ -651,7 +638,7 @@ const insights = computed<ToolInsight[]>(() => {
         <!-- Opportunities -->
         <div v-if="result.opportunities.length > 0" class="mt-6">
           <div class="flex items-center gap-2 mb-3">
-            <UIcon name="i-heroicons-rocket-launch" class="w-4 h-4 text-cyan-500" />
+            <UIcon name="i-carbon-rocket" class="w-4 h-4 text-muted" />
             <span class="text-sm font-semibold">Optimization Opportunities</span>
           </div>
           <div class="grid sm:grid-cols-2 gap-2">
@@ -662,14 +649,14 @@ const insights = computed<ToolInsight[]>(() => {
               :initial="{ opacity: 0, y: 10 }"
               :animate="{ opacity: 1, y: 0 }"
               :transition="{ duration: 0.2, delay: idx * 0.03 }"
-              class="p-3 rounded-lg border border-default hover:border-cyan-300 dark:hover:border-cyan-800 transition-colors"
+              class="p-3 rounded-lg border border-default hover:border-sky-500/50 transition-colors"
             >
               <div class="flex items-start gap-3">
                 <div
                   v-if="opp.savings?.ms"
-                  class="shrink-0 px-2 py-1 rounded-md bg-cyan-100 dark:bg-cyan-900/30 border border-cyan-200 dark:border-cyan-800/50"
+                  class="shrink-0 px-2 py-1 rounded-md bg-sky-500/10 border border-sky-500/25"
                 >
-                  <span class="text-sm font-bold text-cyan-700 dark:text-cyan-300 tabular-nums">
+                  <span class="text-sm font-mono font-bold text-sky-700 dark:text-sky-300 tabular-nums">
                     -{{ formatMs(opp.savings.ms) }}
                   </span>
                 </div>
@@ -711,7 +698,7 @@ const insights = computed<ToolInsight[]>(() => {
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-6xl mx-auto">
         <!-- FAQ Section -->
-        <ToolFaq :faqs="faqs" color="cyan" />
+        <ToolFaq :faqs="faqs" color="sky" />
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
@@ -720,27 +707,27 @@ const insights = computed<ToolInsight[]>(() => {
           </h3>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/tools/lcp-finder" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-photo" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-image" class="w-4 h-4 mr-1" />
               LCP Finder
             </UButton>
             <UButton to="/tools/lighthouse-score-calculator" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-calculator" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-calculator" class="w-4 h-4 mr-1" />
               Performance Score Calculator
             </UButton>
             <UButton to="/learn-lighthouse/inp" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               INP Optimization Guide
             </UButton>
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               LCP Guide
             </UButton>
             <UButton to="/learn-lighthouse/cls" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               CLS Guide
             </UButton>
             <UButton to="/glossary/inp" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-book-open" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               INP Glossary
             </UButton>
           </div>

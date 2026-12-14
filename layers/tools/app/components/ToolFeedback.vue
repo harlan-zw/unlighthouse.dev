@@ -77,13 +77,12 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
     }),
   })
     .then(() => {
-      toast.add({ title: 'Thanks!', description: 'Your feedback helps us improve this tool.', color: 'success' })
+      commentSubmissionStatus.value = 'submitted'
+      toast.add({ title: 'Feedback sent', description: 'Thanks for helping improve this tool.', color: 'success' })
     })
     .catch((error) => {
+      commentSubmissionStatus.value = false
       toast.add({ title: 'Error', description: error.message, color: 'error' })
-    })
-    .finally(() => {
-      commentSubmissionStatus.value = 'submitted'
     })
 }
 </script>
@@ -102,7 +101,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
 
       <div class="flex items-center gap-3">
         <template v-if="thumbSubmissionStatus === 'loading'">
-          <UIcon name="i-carbon-in-progress" class="w-5 h-5 animate-spin text-muted" />
+          <UIcon name="i-carbon-in-progress" class="w-5 h-5 animate-spin motion-reduce:animate-none text-muted" />
         </template>
         <template v-else-if="thumbSubmissionStatus === 'submitted'">
           <div v-if="thumbsResponse?.thumbs === 'up'" class="flex items-center gap-2 text-success">
@@ -119,7 +118,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
         <template v-else>
           <UButton
             type="button"
-            class="cursor-pointer"
+            class="cursor-pointer min-h-11 sm:min-h-8"
             size="sm"
             color="success"
             variant="soft"
@@ -130,7 +129,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
           </UButton>
           <UButton
             type="button"
-            class="cursor-pointer"
+            class="cursor-pointer min-h-11 sm:min-h-8"
             size="sm"
             color="neutral"
             variant="soft"
@@ -146,7 +145,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
     <div v-if="commentSubmissionStatus !== 'submitted'" class="mt-4 pt-4 border-t border-default">
       <UForm :schema="CommentFeedbackSchema" :state="state" class="space-y-3" :validate-on="['change']" @submit="onSubmit">
         <div ref="commentField">
-          <UFormField label="Anything that could be done better? :)" name="comment">
+          <UFormField label="What could work better?" name="comment">
             <UTextarea
               v-model="state.comment"
               :placeholder="thumbsResponse?.thumbs === 'down' ? 'What went wrong?' : 'Tell us how we can improve this tool...'"
@@ -156,11 +155,11 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
           </UFormField>
         </div>
         <div class="flex items-center gap-2">
-          <UButton type="submit" size="xs" color="primary" :loading="commentSubmissionStatus === 'loading'">
-            Submit Feedback
+          <UButton type="submit" size="sm" color="primary" :loading="commentSubmissionStatus === 'loading'">
+            Submit feedback
           </UButton>
-          <UButton type="button" size="xs" variant="ghost" color="neutral" @click="commentSubmissionStatus = 'submitted'">
-            Dismiss feedback
+          <UButton type="button" size="sm" variant="ghost" color="neutral" @click="commentSubmissionStatus = 'submitted'">
+            Dismiss
           </UButton>
         </div>
       </UForm>

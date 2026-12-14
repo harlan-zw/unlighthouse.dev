@@ -4,7 +4,7 @@ import { createRunGate } from '~~/shared/run-gate'
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-scale',
+    icon: 'i-carbon-compare',
     ariaLabel: 'Page Size Checker',
   },
 })
@@ -12,32 +12,32 @@ definePageMeta({
 const faqs = [
   {
     question: 'What is a good page size?',
-    answer: 'Under 1 MB total transfer size is excellent. 1-2 MB is acceptable for content-rich pages. 2-3 MB is heavy and will impact mobile users. Over 3 MB is considered poor — the median web page is around 2.5 MB on mobile, but that doesn\'t mean it\'s good. Aim to be in the bottom 25th percentile.',
+    answer: 'Under 1 MB total transfer size is fast on mobile connections. Between 1 and 2 MB is typical for content-rich pages. Over 3 MB slows mobile loads significantly. Aim to keep your transfer size as lean as your content allows.',
   },
   {
     question: 'How does page size affect performance?',
-    answer: 'Larger pages take longer to download (hurting LCP) and require more CPU to parse JavaScript (hurting TBT and INP). 50% of mobile sites take over 14s to become interactive, with a median mobile Total Blocking Time (TBT) of 1,916ms. Every 100 KB of JavaScript costs roughly 100ms of parse time on mid-range phones. Images are less CPU-expensive than JavaScript byte-for-byte.',
+    answer: 'Larger pages take longer to download (hurting LCP) and require more CPU to parse JavaScript (hurting TBT and INP). Images generally cost less CPU time than JavaScript byte-for-byte.',
   },
   {
-    question: 'What is the average web page size in 2026?',
-    answer: 'According to HTTP Archive data, the median mobile page weighs about 2,559 KB (~2.5 MB), growing roughly 10% year-over-year. Desktop median is about 2,862 KB. At the 90th percentile, pages exceed 8 MB. JavaScript and images are the two largest contributors.',
+    question: 'What is the median web page size?',
+    answer: 'HTTP Archive reports a median mobile page weight around 2.5 MB and desktop around 2.8 MB, with JavaScript and images making up the largest share.',
   },
   {
     question: 'Does page size affect SEO?',
-    answer: 'Indirectly, yes. Page size impacts Core Web Vitals (LCP, INP, CLS). While only 48% of mobile sites pass all CWVs and speed has a weak direct correlation to organic rank, a 1-second delay can lead to a 7% drop in conversions. Very large pages also affect crawl budget and have a larger carbon footprint — a median 2.5MB page correlates linearly with higher energy use in data transfer.',
+    answer: 'Indirectly, yes. Page weight affects Core Web Vitals (LCP, INP, and CLS), which Google includes among its page experience signals, and heavier pages increase crawl and bandwidth overhead.',
   },
   {
     question: 'What is the difference between transfer size and uncompressed size?',
-    answer: 'Transfer size is the actual bytes sent over the network after gzip or brotli compression. Uncompressed size is the raw content before compression. Text-based resources (HTML, CSS, JS, JSON) typically compress 3-5x. Images are already compressed so transfer and uncompressed sizes are similar.',
+    answer: 'Transfer size is the actual bytes sent over the network after gzip or brotli compression. Uncompressed size is the raw content before compression. Text-based resources (HTML, CSS, JS, JSON) typically compress 3 to 5x. Images are already compressed so transfer and uncompressed sizes are similar.',
   },
   {
     question: 'How do I reduce my page size?',
-    answer: 'Compress images with AVIF/WebP (30-50% savings over JPEG). Tree-shake and code-split JavaScript. Remove unused CSS. Enable brotli compression on your server. Lazy-load images below the fold. Audit third-party scripts — they often account for 30-50% of total page weight.',
+    answer: 'Compress images with AVIF or WebP, code-split JavaScript, remove unused CSS, enable brotli compression on your server, lazy-load below-the-fold images, and audit third-party scripts.',
   },
 ]
 
 useToolSeo({
-  title: 'Page Size Checker - Test Page Weight & Resource Breakdown Free',
+  title: 'Page Size Checker: Test Page Weight and Resource Breakdown',
   description: 'Free page size checker. Analyze total page weight, resource breakdown by type, third-party script weight, unused code, and compression efficiency. Compare against HTTP Archive percentiles.',
   faqs,
 })
@@ -143,18 +143,18 @@ function analyze() {
 
 function getWeightColor(bytes: number): string {
   if (bytes < 1048576)
-    return 'text-green-500' // < 1MB
+    return 'text-emerald-700 dark:text-emerald-400' // < 1MB
   if (bytes < 3145728)
-    return 'text-orange-500' // < 3MB
-  return 'text-red-500'
+    return 'text-amber-700 dark:text-amber-400' // < 3MB
+  return 'text-rose-700 dark:text-rose-400'
 }
 
 function getWeightBg(bytes: number): string {
   if (bytes < 1048576)
-    return 'bg-green-500'
+    return 'bg-emerald-500'
   if (bytes < 3145728)
-    return 'bg-orange-500'
-  return 'bg-red-500'
+    return 'bg-amber-500'
+  return 'bg-rose-500'
 }
 
 function getWeightLabel(bytes: number): string {
@@ -236,12 +236,12 @@ function truncateUrl(url: string, maxLen = 60): string {
 const resourceColors: Record<string, string> = {
   'script': 'bg-amber-500',
   'font': 'bg-rose-500',
-  'stylesheet': 'bg-blue-500',
-  'document': 'bg-green-500',
-  'image': 'bg-pink-500',
-  'other': 'bg-gray-400',
-  'media': 'bg-cyan-500',
-  'third-party': 'bg-red-400',
+  'stylesheet': 'bg-sky-500',
+  'document': 'bg-emerald-500',
+  'image': 'bg-rose-400',
+  'other': 'bg-zinc-400',
+  'media': 'bg-sky-400',
+  'third-party': 'bg-rose-600',
 }
 
 const visualResources = computed(() => {
@@ -262,7 +262,7 @@ const visualResources = computed(() => {
       color="green"
     />
 
-    <ToolCard icon="i-heroicons-scale" title="Page Size Analysis" color="green" max-width="max-w-5xl">
+    <ToolCard icon="i-carbon-compare" title="Page Size Analysis" color="green" max-width="max-w-5xl">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
@@ -271,13 +271,13 @@ const visualResources = computed(() => {
             placeholder="Enter URL (e.g., example.com)"
             size="lg"
             class="flex-1"
-            icon="i-heroicons-globe-alt"
+            icon="i-carbon-globe"
             :disabled="loading"
           />
           <div class="flex gap-2 justify-between sm:justify-start">
             <ToolDeviceToggle v-model="strategy" :disabled="loading" />
-            <UButton type="submit" :loading="loading" color="primary" size="sm">
-              <UIcon name="i-heroicons-magnifying-glass" class="w-4 h-4 mr-1" />
+            <UButton type="submit" :loading="loading" color="primary" size="lg">
+              <UIcon name="i-carbon-search" class="w-4 h-4 mr-1" />
               Check Size
             </UButton>
           </div>
@@ -291,7 +291,7 @@ const visualResources = computed(() => {
       <ToolError :error="error" />
 
       <!-- Empty State -->
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-scale" message="Enter a URL to check page size" />
+      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-compare" message="Enter a URL to check page size" />
 
       <!-- Results -->
       <!--
@@ -305,7 +305,7 @@ const visualResources = computed(() => {
       -->
       <div v-if="fastResult && !result" class="p-4 sm:p-6 space-y-4">
         <div class="flex items-center gap-2 text-xs text-muted">
-          <UIcon name="i-heroicons-bolt" class="w-4 h-4 text-green-500" />
+          <UIcon name="i-carbon-flash" class="w-4 h-4 text-green-500" />
           <span v-if="error">Read directly from the page. The full Lighthouse audit failed, so the panels it fills are unavailable.</span>
           <span v-else>Read directly from the page. The full Lighthouse audit is still running.</span>
         </div>
@@ -337,7 +337,7 @@ const visualResources = computed(() => {
           </div>
         </div>
 
-        <p v-if="!fastResult.complete" class="text-xs text-orange-500">
+        <p v-if="!fastResult.complete" class="text-xs text-amber-700 dark:text-amber-400">
           Measured {{ fastResult.measured }} of {{ fastResult.discovered }} resources. The rest could not be read this run, so no total is shown. Lighthouse will report the full weight.
         </p>
 
@@ -346,16 +346,16 @@ const visualResources = computed(() => {
             <span class="w-24 text-xs text-muted capitalize">{{ group.type }}</span>
             <div class="flex-1 h-2 rounded-full bg-muted overflow-hidden">
               <div
-                class="h-full rounded-full bg-green-500"
+                class="h-full rounded-full bg-emerald-500"
                 :style="{ width: `${Math.max(2, (group.size / Math.max(fastResult.groups[0]!.size, 1)) * 100)}%` }"
               />
             </div>
-            <span class="w-20 text-right text-xs text-muted">{{ formatBytes(group.size) }}</span>
-            <span class="w-10 text-right text-xs text-dimmed">{{ group.count }}</span>
+            <span class="w-20 text-right text-xs font-mono text-muted">{{ formatBytes(group.size) }}</span>
+            <span class="w-10 text-right text-xs font-mono text-muted">{{ group.count }}</span>
           </div>
         </div>
 
-        <p class="text-xs text-dimmed">
+        <p class="text-xs text-muted">
           No JavaScript runs in this pass, so anything a script loads later is not counted here.
         </p>
       </div>
@@ -363,7 +363,7 @@ const visualResources = computed(() => {
       <div v-if="result" class="p-4 sm:p-6 space-y-6">
         <!-- URL info -->
         <div class="p-3 rounded-lg bg-muted/60 flex items-center gap-2 min-w-0">
-          <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-dimmed shrink-0" />
+          <UIcon name="i-carbon-globe" class="w-4 h-4 text-dimmed shrink-0" />
           <span class="text-sm text-default truncate">{{ result.fetchedUrl }}</span>
           <span class="px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full shrink-0">
             {{ result.strategy }}
@@ -386,7 +386,7 @@ const visualResources = computed(() => {
           </p>
           <div class="mt-3 inline-flex items-center gap-2">
             <span
-              class="px-3 py-1 rounded-full text-xs font-semibold text-white"
+              class="px-3 py-1 rounded-full text-xs font-semibold text-[#07080A]"
               :class="getWeightBg(result.totalSize)"
             >
               {{ getWeightLabel(result.totalSize) }}
@@ -398,14 +398,9 @@ const visualResources = computed(() => {
         </div>
 
         <!-- Percentile Comparison -->
-        <div
-          v-motion="{}"
-          :initial="{ opacity: 0, y: 20 }"
-          :animate="{ opacity: 1, y: 0 }"
-          :transition="{ duration: 0.3, delay: 0.1 }"
-        >
+        <div>
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-cyan-500" />
+            <UIcon name="i-carbon-chart-bar" class="w-4 h-4 text-muted" />
             HTTP Archive Comparison
           </h2>
           <div class="p-4 rounded-lg bg-muted/60">
@@ -460,7 +455,7 @@ const visualResources = computed(() => {
             </p>
           </div>
           <div class="p-3 rounded-lg bg-muted/60 text-center">
-            <p class="text-lg font-bold" :class="result.performanceScore >= 90 ? 'text-green-500' : result.performanceScore >= 50 ? 'text-orange-500' : 'text-red-500'">
+            <p class="text-lg font-bold font-mono tabular-nums" :class="result.performanceScore >= 90 ? 'text-emerald-700 dark:text-emerald-400' : result.performanceScore >= 50 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-700 dark:text-rose-400'">
               {{ result.performanceScore }}
             </p>
             <p class="text-xs text-muted">
@@ -470,14 +465,9 @@ const visualResources = computed(() => {
         </div>
 
         <!-- Resource Breakdown -->
-        <div
-          v-motion="{}"
-          :initial="{ opacity: 0, y: 20 }"
-          :animate="{ opacity: 1, y: 0 }"
-          :transition="{ duration: 0.3, delay: 0.2 }"
-        >
+        <div>
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-cyan-500" />
+            <UIcon name="i-carbon-chart-pie" class="w-4 h-4 text-muted" />
             Resource Breakdown
           </h2>
 
@@ -522,7 +512,7 @@ const visualResources = computed(() => {
           :transition="{ duration: 0.3, delay: 0.25 }"
         >
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-arrow-trending-up" class="w-4 h-4 text-cyan-500" />
+            <UIcon name="i-carbon-chart-line" class="w-4 h-4 text-muted" />
             Largest Resources
           </h2>
           <div class="rounded-lg border border-default overflow-x-auto">
@@ -564,7 +554,7 @@ const visualResources = computed(() => {
           :transition="{ duration: 0.3, delay: 0.3 }"
         >
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-server-stack" class="w-4 h-4 text-cyan-500" />
+            <UIcon name="i-carbon-data-base" class="w-4 h-4 text-muted" />
             Third-Party Weight
             <span class="text-xs font-normal text-muted">{{ result.thirdPartyPercent.toFixed(0) }}% of total</span>
           </h2>
@@ -606,7 +596,7 @@ const visualResources = computed(() => {
           class="p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800"
         >
           <div class="flex items-start gap-3">
-            <UIcon name="i-heroicons-exclamation-triangle" class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <UIcon name="i-carbon-warning-alt" class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
               <p class="text-sm font-medium text-amber-900 dark:text-amber-200">
                 {{ formatBytes(result.unusedBytes) }} of unused code shipped ({{ result.unusedPercent.toFixed(0) }}% of transfer)
@@ -628,7 +618,7 @@ const visualResources = computed(() => {
           class="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800"
         >
           <div class="flex items-start gap-3">
-            <UIcon name="i-heroicons-archive-box-arrow-down" class="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+            <UIcon name="i-carbon-package" class="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
             <div>
               <p class="text-sm font-medium text-blue-900 dark:text-blue-200">
                 Compression saving {{ formatBytes(result.totalUncompressedSize - result.totalSize) }} ({{ result.compressionRatio.toFixed(1) }}x ratio)
@@ -641,7 +631,7 @@ const visualResources = computed(() => {
         </div>
 
         <!-- Related Tools CTA -->
-        <div class="p-4 rounded-xl bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-950/30 dark:to-blue-950/30 border border-cyan-200 dark:border-cyan-800">
+        <div class="p-4 rounded-xl bg-default border border-default">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
               <p class="text-sm font-medium text-highlighted">
@@ -653,7 +643,7 @@ const visualResources = computed(() => {
             </div>
             <div class="flex flex-wrap gap-2">
               <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm">
-                Full PSI Report
+                PageSpeed Insights Report
               </UButton>
               <UButton to="/tools/har-viewer" variant="outline" size="sm">
                 HAR Viewer
@@ -670,7 +660,7 @@ const visualResources = computed(() => {
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-6xl mx-auto">
         <ToolFeedback tool-id="page-size" :ready="!!result" :context="{ hasResult: !!result }" />
-        <ToolFaq :faqs="faqs" color="cyan" />
+        <ToolFaq :faqs="faqs" color="emerald" />
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
@@ -678,16 +668,16 @@ const visualResources = computed(() => {
             Explore more performance tools
           </p>
           <div class="flex flex-wrap justify-center gap-3">
-            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-heroicons-chart-bar">
-              Full PSI Report
+            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-carbon-chart-bar">
+              PageSpeed Insights Report
             </UButton>
-            <UButton to="/tools/lcp-finder" variant="outline" size="sm" icon="i-heroicons-photo">
+            <UButton to="/tools/lcp-finder" variant="outline" size="sm" icon="i-carbon-image">
               LCP Finder
             </UButton>
-            <UButton to="/tools/har-viewer" variant="outline" size="sm" icon="i-heroicons-document-magnifying-glass">
+            <UButton to="/tools/har-viewer" variant="outline" size="sm" icon="i-carbon-search">
               HAR Viewer
             </UButton>
-            <UButton to="/tools/json-size" variant="outline" size="sm" icon="i-heroicons-code-bracket-square">
+            <UButton to="/tools/json-size" variant="outline" size="sm" icon="i-carbon-json">
               JSON Size
             </UButton>
           </div>

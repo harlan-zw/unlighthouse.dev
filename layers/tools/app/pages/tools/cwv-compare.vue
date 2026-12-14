@@ -4,7 +4,7 @@ import { useUrlSearchParams, watchDebounced } from '@vueuse/core'
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-scale',
+    icon: 'i-carbon-compare',
     ariaLabel: 'Core Web Vitals Comparison',
   },
 })
@@ -12,7 +12,7 @@ definePageMeta({
 const faqs = [
   {
     question: 'What data is being compared?',
-    answer: 'This tool compares real user performance data from the Chrome User Experience Report (CrUX). It shows P75 values—the experience of 75% of your users.',
+    answer: 'This tool compares real user performance data from the Chrome User Experience Report (CrUX). It shows P75 values representing the experience of 75% of your visitors.',
   },
   {
     question: 'Why is there no data for a site?',
@@ -29,7 +29,7 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'Bulk Core Web Vitals Test - Compare CWV Across Sites',
+  title: 'Core Web Vitals Compare: Benchmark Multiple Sites',
   description: 'Bulk test and compare Core Web Vitals across multiple websites. See how your LCP, CLS, and INP stack up against competitors with real Chrome user data.',
   faqs,
 })
@@ -282,21 +282,21 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
     <ToolFloatingLoader :show="loading && showFloatingLoader" message="Comparing real-user Core Web Vitals..." :started-at="startedAt" color="amber" />
 
     <ToolPageHero
-      title="CWV"
+      title="Core Web Vitals"
       accent="Compare"
-      description="Pit your site against competitors. Real Chrome user data. Clear winners."
+      description="Compare Chrome UX Report (CrUX) field metrics across up to four sites."
       color="amber"
     />
 
-    <ToolCard icon="i-heroicons-scale" title="Core Web Vitals Comparison" color="amber" max-width="max-w-5xl">
+    <ToolCard icon="i-carbon-compare" title="Core Web Vitals Comparison" color="amber" max-width="max-w-5xl">
       <template #header-extra>
         <UPopover>
           <button
             type="button"
-            class="inline-flex items-center justify-center min-w-9 min-h-9 -my-2 rounded-full text-dimmed hover:text-highlighted hover:bg-muted transition-colors cursor-pointer"
+            class="inline-flex items-center justify-center min-w-11 min-h-11 sm:min-w-9 sm:min-h-9 -my-2 rounded-full text-muted hover:text-highlighted hover:bg-muted transition-colors cursor-pointer"
             aria-label="About this comparison"
           >
-            <UIcon name="i-heroicons-question-mark-circle" class="w-4 h-4" />
+            <UIcon name="i-carbon-help" class="w-4 h-4" />
           </button>
           <template #content>
             <div class="p-4 max-w-xs space-y-2 text-xs text-muted">
@@ -329,7 +329,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
             >
               <div class="flex items-center gap-2">
                 <div
-                  class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 text-white"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center font-mono font-bold text-sm shrink-0 text-[#07080A]"
                   :class="siteColors[index % siteColors.length]?.bg"
                 >
                   {{ index + 1 }}
@@ -339,17 +339,18 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                   :placeholder="index === 0 ? 'Your site (e.g., mysite.com)' : `Competitor ${index} (e.g., competitor${index}.com)`"
                   size="lg"
                   class="flex-1"
-                  icon="i-heroicons-globe-alt"
+                  icon="i-carbon-globe"
                   :disabled="loading"
                 />
                 <button
                   v-if="urls.length > 2"
                   type="button"
-                  class="p-2 rounded-lg text-dimmed hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  aria-label="Remove site"
+                  class="inline-flex items-center justify-center min-w-11 min-h-11 rounded-lg text-muted hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
                   :disabled="loading"
                   @click="removeUrl(index)"
                 >
-                  <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
+                  <UIcon name="i-carbon-close" class="w-5 h-5" />
                 </button>
               </div>
             </div>
@@ -363,7 +364,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
               :disabled="loading"
               @click="addUrl"
             >
-              <UIcon name="i-heroicons-plus-circle" class="w-5 h-5" />
+              <UIcon name="i-carbon-add-alt" class="w-5 h-5" />
               Add Competitor ({{ 4 - urls.length }} remaining)
             </button>
           </div>
@@ -380,7 +381,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
               type="submit"
               size="lg"
               color="primary"
-              icon="i-heroicons-play"
+              icon="i-carbon-play-filled-alt"
               :disabled="urls.filter(u => u.trim()).length < 2 || loading"
               :loading="loading"
               class="w-full sm:w-auto justify-center"
@@ -404,36 +405,24 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
         <!-- Overall Winner Banner -->
         <div
           v-if="result.winners.overall"
-          v-motion="{}"
-          :initial="{ opacity: 0, scale: 0.95 }"
-          :animate="{ opacity: 1, scale: 1 }"
-          :transition="{ duration: 0.4, delay: 0.1 }"
-          class="relative p-6 rounded-2xl overflow-hidden"
+          class="p-5 sm:p-6 rounded-xl border border-amber-500/40 bg-elevated"
         >
-          <!-- Trophy pattern background -->
-          <div class="absolute inset-0 bg-gradient-to-br from-amber-400 via-orange-500 to-red-500" />
-          <div class="absolute inset-0 opacity-10">
-            <div class="absolute inset-0" style="background-image: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,0.1) 20px, rgba(255,255,255,0.1) 40px);" />
-          </div>
-
-          <div class="relative flex items-center justify-between gap-4 flex-wrap">
-            <div class="flex items-center gap-4">
-              <div class="p-3 rounded-xl bg-white/20 backdrop-blur-sm">
-                <UIcon name="i-heroicons-trophy-solid" class="w-10 h-10 text-white" />
-              </div>
+          <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div class="flex items-center gap-3.5">
+              <UIcon name="i-carbon-trophy-filled" class="w-7 h-7 text-amber-700 dark:text-amber-400 shrink-0" aria-hidden="true" />
               <div>
-                <div class="text-xs font-medium text-white/85">
+                <div class="text-xs font-mono text-muted">
                   Overall winner
                 </div>
-                <div class="text-2xl sm:text-3xl font-black text-white">
+                <div class="text-xl sm:text-2xl font-bold text-highlighted">
                   {{ getDomain(result.winners.overall) }}
                 </div>
               </div>
             </div>
             <div class="flex items-center gap-2">
               <template v-for="comp in result.comparisons.filter(c => c.url === result!.winners.overall)" :key="comp.url">
-                <div class="px-4 py-2 rounded-xl bg-white/20 backdrop-blur-sm text-white text-sm font-bold">
-                  Good Core Web Vitals metrics: {{ comp.cwvScore }} of {{ comp.assessment.measuredMetricCount }}
+                <div class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-800 dark:text-amber-300 text-sm font-mono font-semibold tabular-nums">
+                  Good Core Web Vitals: {{ comp.cwvScore }} of {{ comp.assessment.measuredMetricCount }}
                 </div>
               </template>
             </div>
@@ -442,14 +431,14 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
 
         <!-- Collection Period -->
         <div v-if="result.collectionPeriod" class="text-center text-xs text-muted">
-          <UIcon name="i-heroicons-calendar" class="w-3.5 h-3.5 inline mr-1" />
+          <UIcon name="i-carbon-calendar" class="w-3.5 h-3.5 inline mr-1" />
           Data from {{ formatCollectionDate(result.collectionPeriod.start) }} to {{ formatCollectionDate(result.collectionPeriod.end) }}
         </div>
 
         <!-- CWV Metric Comparisons -->
         <div class="space-y-6">
           <div class="flex items-center gap-2">
-            <UIcon name="i-heroicons-bolt" class="w-5 h-5 text-orange-500" />
+            <UIcon name="i-carbon-flash" class="w-5 h-5 text-orange-500" />
             <h3 class="text-lg font-bold text-highlighted">
               Core Web Vitals
             </h3>
@@ -489,9 +478,8 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                   <div class="flex items-center gap-3">
                     <!-- Site indicator -->
                     <div
-                      class="w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0"
+                      class="w-6 h-6 rounded-md flex items-center justify-center font-mono text-xs font-bold shrink-0 text-[#07080A]"
                       :class="siteColors[idx % siteColors.length]?.bg"
-                      style="color: white;"
                     >
                       {{ idx + 1 }}
                     </div>
@@ -510,24 +498,21 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                           :style="{ left: `${(metricDefinitions[metric].good / (metricDefinitions[metric].poor * 1.5)) * 100}%` }"
                         />
                         <div
-                          class="absolute top-0 bottom-0 w-px bg-red-500 z-10"
+                          class="absolute top-0 bottom-0 w-px bg-rose-500 z-10"
                           :style="{ left: `${(metricDefinitions[metric].poor / (metricDefinitions[metric].poor * 1.5)) * 100}%` }"
                         />
 
                         <!-- Value bar -->
                         <div
                           v-if="comp.hasData && getMetricValue(comp, metric) !== undefined"
-                          v-motion="{}"
-                          :initial="{ width: 0 }"
-                          :animate="{ width: `${getBarWidth(comp, metric)}%` }"
-                          :transition="{ duration: 0.6, delay: idx * 0.1 }"
-                          class="absolute inset-y-0 left-0 rounded-lg flex items-center justify-end pr-2"
+                          class="absolute inset-y-0 left-0 rounded-lg flex items-center justify-end pr-2 transition-all duration-300 motion-reduce:transition-none"
                           :class="[
                             ratingColors[getMetricRating(metric, getMetricValue(comp, metric)!)].badge,
-                            isWinner(comp, metric) ? 'ring-2 ring-yellow-400 ring-offset-1' : '',
+                            isWinner(comp, metric) ? 'ring-2 ring-amber-500 ring-offset-1' : '',
                           ]"
+                          :style="{ width: `${getBarWidth(comp, metric)}%` }"
                         >
-                          <span class="text-xs font-bold text-white drop-shadow-sm">
+                          <span class="text-xs font-mono font-bold text-[#07080A] tabular-nums">
                             {{ formatCruxMetricValue(metric, getMetricValue(comp, metric)) }}
                           </span>
                         </div>
@@ -543,8 +528,8 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                     <div class="w-8 flex justify-center">
                       <UIcon
                         v-if="isWinner(comp, metric) && comp.hasData"
-                        name="i-heroicons-trophy-solid"
-                        class="w-5 h-5 text-yellow-500"
+                        name="i-carbon-trophy-filled"
+                        class="w-5 h-5 text-amber-700 dark:text-amber-400"
                       />
                     </div>
                   </div>
@@ -576,7 +561,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
         <!-- Supporting Metrics -->
         <div class="space-y-4">
           <div class="flex items-center gap-2">
-            <UIcon name="i-heroicons-beaker" class="w-5 h-5 text-muted" />
+            <UIcon name="i-carbon-chemistry" class="w-5 h-5 text-muted" />
             <h3 class="text-lg font-bold text-highlighted">
               Supporting Metrics
             </h3>
@@ -602,9 +587,8 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                   class="flex items-center gap-2"
                 >
                   <div
-                    class="w-5 h-5 rounded flex items-center justify-center text-[10px] font-bold shrink-0"
+                    class="w-5 h-5 rounded flex items-center justify-center font-mono text-[10px] font-bold shrink-0 text-[#07080A]"
                     :class="siteColors[idx % siteColors.length]?.bg"
-                    style="color: white;"
                   >
                     {{ idx + 1 }}
                   </div>
@@ -612,17 +596,17 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                     {{ getDomain(comp.url) }}
                   </div>
                   <div
-                    class="text-sm font-bold"
+                    class="text-sm font-mono font-bold tabular-nums"
                     :class="comp.hasData && getMetricValue(comp, metric) !== undefined
                       ? ratingColors[getMetricRating(metric, getMetricValue(comp, metric)!)].text
-                      : 'text-dimmed'"
+                      : 'text-muted'"
                   >
                     {{ comp.hasData ? formatCruxMetricValue(metric, getMetricValue(comp, metric)) : '-' }}
                   </div>
                   <UIcon
                     v-if="isWinner(comp, metric) && comp.hasData"
-                    name="i-heroicons-trophy-solid"
-                    class="w-4 h-4 text-yellow-500"
+                    name="i-carbon-trophy-filled"
+                    class="w-4 h-4 text-amber-700 dark:text-amber-400"
                   />
                 </div>
               </div>
@@ -634,7 +618,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
         <div v-if="trendChartData" class="space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="flex items-center gap-2">
-              <UIcon name="i-heroicons-chart-bar" class="w-5 h-5 text-primary" />
+              <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-primary" />
               <h3 class="text-lg font-bold text-highlighted">
                 Trend Comparison
               </h3>
@@ -643,9 +627,10 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
               <button
                 v-for="m in allMetrics"
                 :key="m"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap"
+                type="button"
+                class="min-h-11 sm:min-h-8 px-3 rounded-lg text-xs font-mono font-semibold transition-colors whitespace-nowrap cursor-pointer"
                 :class="selectedTrendMetric === m
-                  ? 'bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300'
+                  ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
                   : 'text-muted hover:text-highlighted hover:bg-muted'"
                 @click="selectedTrendMetric = m"
               >
@@ -726,23 +711,22 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
           <div
             v-for="(comp, idx) in result.comparisons"
             :key="comp.url"
-            class="relative p-4 rounded-xl border-2 transition-all"
+            class="relative p-4 rounded-xl border transition-colors"
             :class="[
               isOverallWinner(comp)
-                ? 'border-yellow-400 bg-yellow-50 dark:bg-yellow-900/20'
+                ? 'border-amber-500 bg-amber-500/8'
                 : 'border-default bg-elevated/50',
             ]"
           >
             <!-- Winner crown -->
             <div v-if="isOverallWinner(comp)" class="absolute -top-3 -right-2">
-              <UIcon name="i-heroicons-trophy-solid" class="w-6 h-6 text-yellow-500" />
+              <UIcon name="i-carbon-trophy-filled" class="w-6 h-6 text-amber-700 dark:text-amber-400" />
             </div>
 
             <div class="flex items-center gap-2 mb-3">
               <div
-                class="w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold"
+                class="w-6 h-6 rounded-md flex items-center justify-center font-mono text-xs font-bold text-[#07080A]"
                 :class="siteColors[idx % siteColors.length]?.bg"
-                style="color: white;"
               >
                 {{ idx + 1 }}
               </div>
@@ -787,10 +771,8 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
 
         <!-- Upsell -->
         <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
-          <div class="flex items-start gap-4">
-            <div class="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-              <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-primary" />
-            </div>
+          <div class="flex items-start gap-3">
+            <UIcon name="i-carbon-search" class="w-5 h-5 text-muted shrink-0 mt-0.5" aria-hidden="true" />
             <div class="flex-1">
               <h3 class="font-semibold text-highlighted">
                 Go deeper with full-site audits
@@ -828,7 +810,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
       <!-- Empty state -->
       <ToolEmptyState
         v-if="!result && !loading && !error"
-        icon="i-heroicons-scale"
+        icon="i-carbon-compare"
         message="Enter domains to compare"
         hint="Compare 2 to 4 sites using real Chrome user data"
       />
@@ -846,19 +828,19 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
           </h3>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-photo" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-image" class="w-4 h-4 mr-1" />
               Fix LCP
             </UButton>
             <UButton to="/learn-lighthouse/cls" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-arrows-pointing-out" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-fit-to-screen" class="w-4 h-4 mr-1" />
               Fix CLS
             </UButton>
             <UButton to="/learn-lighthouse/inp" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-cursor-arrow-rays" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-touch-interaction" class="w-4 h-4 mr-1" />
               Fix INP
             </UButton>
             <UButton to="/learn-lighthouse/core-web-vitals" variant="ghost" size="sm">
-              <UIcon name="i-heroicons-academic-cap" class="w-4 h-4 mr-1" />
+              <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               Full Guide
             </UButton>
           </div>

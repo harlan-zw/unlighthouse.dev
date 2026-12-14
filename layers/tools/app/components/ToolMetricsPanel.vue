@@ -49,39 +49,39 @@ function getThresholdPosition(metric: PerformanceMetric): number {
           <span class="text-xs sm:text-sm font-semibold text-highlighted">{{ metric.name }}</span>
           <span
             v-if="metric.isCoreWebVital"
-            class="px-1.5 py-0.5 text-[9px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 rounded-full"
+            class="px-1.5 py-0.5 text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 rounded"
           >
-            CWV
+            Core Web Vital
           </span>
         </div>
         <div class="flex items-center gap-2">
-          <span :class="getScoreColorClass(metric.score)" class="text-xs sm:text-sm font-bold tabular-nums">
+          <span :class="getScoreColorClass(metric.score)" class="text-xs sm:text-sm font-mono font-bold tabular-nums">
             {{ metric.displayValue }}
           </span>
           <div
-            class="w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-white text-[9px] sm:text-[10px] font-bold"
+            class="w-6 h-6 rounded-full flex items-center justify-center text-[#07080A] font-mono tabular-nums text-[10px] font-bold"
             :class="getScoreBgClass(metric.score)"
           >
-            {{ metric.score !== null ? Math.round(metric.score * 100) : '—' }}
+            {{ metric.score !== null ? Math.round(metric.score * 100) : '-' }}
           </div>
         </div>
       </div>
 
       <!-- Threshold Bar -->
       <div class="relative">
-        <div class="flex h-2 rounded-full overflow-hidden shadow-inner">
-          <div class="flex-[4] bg-gradient-to-r from-green-400 to-green-500" />
-          <div class="flex-[2.5] bg-gradient-to-r from-orange-400 to-orange-500" />
-          <div class="flex-[3.5] bg-gradient-to-r from-red-400 to-red-500" />
+        <div class="flex h-2 rounded-full overflow-hidden">
+          <div class="flex-[4] bg-emerald-500" />
+          <div class="flex-[2.5] bg-amber-500" />
+          <div class="flex-[3.5] bg-rose-500" />
         </div>
         <!-- Position indicator -->
         <div
-          class="absolute top-0 -translate-x-1/2 transition-all duration-500"
+          class="absolute top-0 -translate-x-1/2 transition-all duration-500 motion-reduce:transition-none"
           :style="{ left: `${Math.min(getThresholdPosition(metric), 100)}%` }"
         >
           <div class="flex flex-col items-center">
             <div
-              class="w-3 h-3 rounded-full border-2 border-[var(--ui-bg-elevated)] shadow-md"
+              class="w-3 h-3 rounded-full border-2 border-[var(--ui-bg-elevated)] shadow-xs"
               :class="getScoreBgClass(metric.score)"
             />
           </div>
@@ -89,7 +89,7 @@ function getThresholdPosition(metric: PerformanceMetric): number {
       </div>
 
       <!-- Threshold labels -->
-      <div v-if="thresholds[metric.id]" class="flex justify-between mt-1 text-[9px] text-dimmed">
+      <div v-if="thresholds[metric.id]" class="flex justify-between mt-1.5 text-xs font-mono tabular-nums text-muted">
         <span>0</span>
         <span class="text-emerald-700 dark:text-emerald-400">≤{{ thresholds[metric.id]!.good }}{{ thresholds[metric.id]!.unit }}</span>
         <span class="text-amber-700 dark:text-amber-400">{{ thresholds[metric.id]!.poor }}{{ thresholds[metric.id]!.unit }}</span>
