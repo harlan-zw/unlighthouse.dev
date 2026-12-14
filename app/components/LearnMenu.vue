@@ -41,7 +41,7 @@ const learnCategories = [
 </script>
 
 <template>
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-0 p-0 min-w-[680px] lg:min-w-[840px] max-w-[calc(100vw-2rem)]">
+  <div class="grid w-max grid-cols-[repeat(2,max-content)] lg:grid-cols-[repeat(4,max-content)] gap-0 p-0 max-w-[calc(100vw-2rem)]">
     <div
       v-for="(category, catIdx) in learnCategories"
       :key="category.label"

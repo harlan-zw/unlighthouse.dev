@@ -51,7 +51,7 @@ const toolCategories: ToolCategory[] = [
 </script>
 
 <template>
-  <div class="grid grid-cols-3 gap-0 p-0 min-w-[680px] max-w-[calc(100vw-2rem)]">
+  <div class="grid w-max grid-cols-[repeat(3,max-content)] gap-0 p-0 max-w-[calc(100vw-2rem)]">
     <div
       v-for="(category, catIdx) in toolCategories"
       :key="category.label"
