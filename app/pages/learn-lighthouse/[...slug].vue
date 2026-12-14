@@ -127,7 +127,7 @@ const humanUpdatedDate = computed(() => page.value?.updatedAt
           <NuxtLink to="https://harlanzw.com" external target="_blank" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-default hover:border-accented transition">
             <img
               alt=""
-              src="https://avatars.githubusercontent.com/u/5326365?v=4&s=32"
+              src="/images/harlan-avatar.jpg"
               width="16"
               height="16"
               decoding="async"

@@ -31,7 +31,7 @@ function isActiveTool(to: string): boolean {
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 flex h-full items-center justify-between gap-3">
         <button
           type="button"
-          aria-label="Open tools navigation"
+          :aria-label="`${activeMatch?.tool.label || 'Performance Tools'} navigation`"
           :aria-expanded="navOpen"
           class="inline-flex items-center gap-2 min-h-11 min-w-0 text-sm font-medium text-highlighted cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-primary"
           @click="navOpen = true"

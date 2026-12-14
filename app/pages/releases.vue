@@ -33,11 +33,33 @@ const { data: releaseData, error: releaseError } = await useFetch('/api/github/r
   },
 })
 
+function normalizeReleaseHeadings(markdown: string): string {
+  // Releases render each tag as an <h2>. Keep embedded markdown headings sequential
+  // (never jumping straight to <h4>/<h5> such as changelogithub's "View changes on GitHub").
+  let currentLevel = 2
+  let inFence = false
+  return markdown.split('\n').map((line) => {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence
+      return line
+    }
+    if (inFence)
+      return line
+    const match = line.match(/^(#{1,6})(\s+(?:\S.*)?)$/)
+    if (!match)
+      return line
+    const rawLevel = match[1]!.length
+    const targetLevel = Math.min(Math.max(rawLevel, 3), Math.min(currentLevel + 1, 4))
+    currentLevel = targetLevel
+    return `${'#'.repeat(targetLevel)}${match[2]}`
+  }).join('\n')
+}
+
 const releases = computed(() => Array.isArray(releaseData.value?.releases)
   ? releaseData.value.releases.map(release => ({
       name: release.name || 'release',
       publishedAt: release.publishedAt || null,
-      body: release.body || '',
+      body: normalizeReleaseHeadings(release.body || ''),
     }))
   : [])
 
@@ -86,14 +108,16 @@ function formatIsoDate(iso: string) {
       >
         <div class="lg:col-span-3 lg:sticky lg:top-24 flex flex-wrap lg:flex-col items-baseline gap-2">
           <div class="flex items-center gap-2">
-            <a
-              :href="`https://github.com/harlan-zw/unlighthouse/releases/tag/${release.name}`"
-              target="_blank"
-              rel="noopener"
-              class="font-mono text-lg font-bold text-highlighted hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
-            >
-              {{ release.name }}
-            </a>
+            <h2 class="font-mono text-lg font-bold text-highlighted">
+              <a
+                :href="`https://github.com/harlan-zw/unlighthouse/releases/tag/${release.name}`"
+                target="_blank"
+                rel="noopener"
+                class="hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
+              >
+                {{ release.name }}
+              </a>
+            </h2>
             <span
               v-if="idx === 0"
               class="px-2 py-0.5 rounded-full bg-inverted text-inverted font-mono text-[11px] font-semibold"

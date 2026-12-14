@@ -82,6 +82,8 @@ const stageVars = computed(() => {
       alt=""
       width="1344"
       height="756"
+      fetchpriority="high"
+      decoding="sync"
       class="ul-fb-photo"
     >
 

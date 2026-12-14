@@ -24,7 +24,7 @@ const ratingColor = computed(() => {
 const ratingBadgeClass = computed(() => {
   switch (rating.value) {
     case 'pass': return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-    case 'average': return 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+    case 'average': return 'bg-amber-500/15 text-amber-800 dark:text-amber-400'
     case 'fail': return 'bg-rose-500/15 text-rose-700 dark:text-rose-400'
     default: return 'bg-muted text-muted'
   }

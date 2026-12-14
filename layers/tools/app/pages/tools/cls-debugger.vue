@@ -703,7 +703,7 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
                     class="px-2 py-1 text-xs font-medium rounded flex items-center gap-1.5" :class="{
                       'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300': result.framework === 'nuxt',
                       'bg-muted text-default': result.framework === 'next',
-                      'bg-amber-500/15 text-amber-700 dark:text-amber-300': result.framework === 'vite',
+                      'bg-amber-500/15 text-amber-800 dark:text-amber-300': result.framework === 'vite',
                     }"
                   >
                     <UIcon v-if="result.framework === 'nuxt'" name="i-logos-nuxt-icon" class="w-3.5 h-3.5" />

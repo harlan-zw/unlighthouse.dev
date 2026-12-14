@@ -222,7 +222,7 @@ const breadcrumbs = useBreadcrumbItems({
       <div class="max-w-[1400px] px-5 mx-auto flex h-full items-center justify-between gap-3">
         <button
           type="button"
-          aria-label="Open Learn Navigation"
+          :aria-label="`${currentSectionNav?.label || 'Learn Lighthouse'} navigation`"
           class="inline-flex items-center gap-2 min-h-11 text-sm font-medium text-highlighted cursor-pointer"
           @click="navOpen = true"
         >

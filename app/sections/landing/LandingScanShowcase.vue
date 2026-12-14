@@ -49,7 +49,7 @@ onMounted(() => {
   observer = new IntersectionObserver((entries) => {
     if (entries.some(entry => entry.isIntersecting))
       activateEmbed()
-  }, { rootMargin: '900px 0px' })
+  }, { rootMargin: '0px' })
 
   observer.observe(sectionRef.value)
 })
