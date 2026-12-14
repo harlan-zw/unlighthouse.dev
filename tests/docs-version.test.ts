@@ -20,13 +20,13 @@ test('uses installation when the other version has no matching document', () => 
 
 test('does not treat similarly named URLs as beta docs', () => {
   assert.equal(docsVersion('/v10/example'), 'stable')
-  assert.equal(docsBranch('/v1/api-doc'), 'v1')
+  assert.equal(docsBranch('/v1/api-doc'), 'main')
   assert.equal(docsBranch('/guide'), '0.x')
 })
 
 test('loads commit metadata only for repository-backed documentation', () => {
   assert.equal(commitMetadataBranch('root'), '0.x')
-  assert.equal(commitMetadataBranch('beta'), 'v1')
+  assert.equal(commitMetadataBranch('beta'), 'main')
   assert.equal(commitMetadataBranch('glossary'), null)
   assert.equal(commitMetadataBranch('learnLighthouse'), null)
 })

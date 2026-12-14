@@ -18,17 +18,17 @@ export function versionedDocPath(path: string, version: DocsVersion): string {
     : base
 }
 
-export function docsBranch(path: string): '0.x' | 'v1' {
+export function docsBranch(path: string): '0.x' | 'main' {
   return docsVersion(path) === 'beta'
-    ? 'v1'
+    ? 'main'
     : '0.x'
 }
 
-export function commitMetadataBranch(collection: DocsCollection): '0.x' | 'v1' | null {
+export function commitMetadataBranch(collection: DocsCollection): '0.x' | 'main' | null {
   if (collection === 'root')
     return '0.x'
   if (collection === 'beta')
-    return 'v1'
+    return 'main'
   return null
 }
 

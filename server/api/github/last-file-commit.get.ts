@@ -5,6 +5,12 @@ import { initOctokitRequestHandler } from '~~/server/utils/github'
 
 const PR_NUMBER_RE = /#(\d+)/
 
+function resolveDocsBranch(branch: unknown): '0.x' | 'main' {
+  return branch === 'main' || branch === 'v1'
+    ? 'main'
+    : '0.x'
+}
+
 export default defineCachedHandler(async (e) => {
   setHeader(e, 'Content-Type', 'application/json')
   const { octokit, repo, owner } = initOctokitRequestHandler(e)
@@ -12,9 +18,7 @@ export default defineCachedHandler(async (e) => {
   if (!path.endsWith('.md')) {
     path = `${path}.md`
   }
-  const branch = getQuery(e).branch === 'v1'
-    ? 'v1'
-    : '0.x'
+  const branch = resolveDocsBranch(getQuery(e).branch)
   const { data } = await octokit.request('GET /repos/{owner}/{repo}/commits', {
     owner,
     repo,
@@ -88,7 +92,5 @@ export default defineCachedHandler(async (e) => {
   allowQuery: ['file', 'branch'],
   name: 'github-last-commit',
   maxAge: 60 * 60 * 24, // 1 day
-  getKey: e => `${getQuery(e).branch === 'v1'
-    ? 'v1'
-    : '0.x'}:${String(getQuery(e)?.file || '')}`,
+  getKey: e => `${resolveDocsBranch(getQuery(e).branch)}:${String(getQuery(e)?.file || '')}`,
 })
