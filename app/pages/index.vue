@@ -16,7 +16,7 @@ definePageMeta({
   },
 })
 
-const seoDescription = 'Scan every route with Google Lighthouse 13 or fast Rust static checks. Review scores, CI score budgets, and regressions in one dashboard.'
+const seoDescription = 'Scan every page of your site with Google Lighthouse audits. Review scores, CI score budgets, and regressions in one dashboard.'
 
 useSeoMeta({
   // The title already names the brand, so skip the site name suffix.
@@ -243,7 +243,7 @@ async function copyCurrentCommand() {
 
           <div class="ul-poster-aside">
             <p class="ul-poster-copy">
-              Scan every route with Google Lighthouse 13 or fast Rust static checks.
+              Scan every page of your site with Google Lighthouse audits.
             </p>
             <div class="ul-poster-actions">
               <NuxtLink to="/v1/guide/getting-started/installation" class="ul-hero-pill-ink">

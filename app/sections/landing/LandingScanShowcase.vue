@@ -12,7 +12,7 @@ const RIPLH_COUNT = 173
 
 useHead({
   link: [
-    { rel: 'preconnect', href: 'https://demo.unlighthouse.dev', crossorigin: '' },
+    { rel: 'preconnect', href: 'https://demo.unlighthouse.dev' },
     { rel: 'dns-prefetch', href: 'https://demo.unlighthouse.dev' },
   ],
 })
