@@ -119,6 +119,18 @@ fn getPrismColor(idx: i32) -> vec3<f32> {
   return vec3<f32>(0.957, 0.247, 0.369);
 }
 
+// Thin-film dichroic interference restricted to Unlighthouse's optical spectrum
+fn dichroicSpectrum(t: f32) -> vec3<f32> {
+  let c0 = vec3<f32>(0.055, 0.647, 0.914);
+  let c1 = vec3<f32>(0.063, 0.725, 0.506);
+  let c2 = vec3<f32>(0.961, 0.620, 0.043);
+  let c3 = vec3<f32>(0.957, 0.247, 0.369);
+  let f = fract(t) * 3.0;
+  if (f < 1.0) { return mix(c0, c1, f); }
+  if (f < 2.0) { return mix(c1, c2, f - 1.0); }
+  return mix(c2, c3, f - 2.0);
+}
+
 fn getPrismBoost(idx: i32) -> f32 {
   if (idx == 0) { return u.boostA.x; }
   if (idx == 1) { return u.boostA.y; }
@@ -503,12 +515,22 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     }
 
     let hitP = curRo + curRd * t;
-    let N = calcGlassNormal(hitP, hitId);
+    let rawN = calcGlassNormal(hitP, hitId);
+    // Subtle hand-cast molten glass striae normal perturbation
+    let striae = fbm2(hitP.xy * 2.4 + vec2<f32>(0.4, -0.2));
+    let striaeX = fbm2(hitP.xy * 2.4 + vec2<f32>(0.43, -0.2));
+    let striaeY = fbm2(hitP.xy * 2.4 + vec2<f32>(0.4, -0.17));
+    let N = normalize(rawN + vec3<f32>((striae - striaeX) * 1.6, (striae - striaeY) * 1.6, 0.0));
     let V = -curRd;
     let ndv = clamp(dot(N, V), 0.0, 1.0);
-    let fresnel = 0.05 + 0.95 * pow(1.0 - ndv, 3.5);
+    let fresnel = 0.05 + 0.95 * pow(1.0 - ndv, 3.3);
 
-    let pCol = getPrismColor(hitId);
+    // Dichroic thin-film interference shift inside the Unlighthouse spectrum
+    let baseCol = getPrismColor(hitId);
+    let filmPhase = (1.0 - ndv) * 1.15 + striae * 0.42 + dot(hitP.xy, vec2<f32>(0.22, -0.18)) + u.lightPos.x * 0.04;
+    let filmCol = dichroicSpectrum(filmPhase);
+    let shiftAmt = mix(0.24, 0.76, pow(1.0 - ndv, 1.35)) * select(0.84, 0.62, hitId == 0);
+    let pCol = mix(baseCol, filmCol, shiftAmt * 0.82);
     let boost = getPrismBoost(hitId);
     let ldir = normalize(u.lightPos.xyz - hitP);
     let H = normalize(ldir + V);

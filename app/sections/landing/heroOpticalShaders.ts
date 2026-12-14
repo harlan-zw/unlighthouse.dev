@@ -28,6 +28,8 @@ export const PRISM_FRAGMENT_SHADER = /* glsl */ `
 uniform vec3 uColor;
 uniform vec3 uDeepColor;
 uniform vec3 uLightPos;
+uniform sampler2D uGlassMap;
+uniform float uHasGlassMap;
 uniform float uDarkMode;
 uniform float uBoost;
 uniform float uIsObsidian;
@@ -41,6 +43,18 @@ varying vec3 vLocalNormal;
 float softboxSpec(vec3 R, vec3 boxDir, float sharpness) {
   float d = max(dot(R, normalize(boxDir)), 0.0);
   return pow(d, sharpness);
+}
+
+// Thin-film dichroic interference restricted to Unlighthouse's optical spectrum (cyan, emerald, amber, coral)
+vec3 dichroicSpectrum(float t) {
+  vec3 c0 = vec3(0.055, 0.647, 0.914); // Cyan
+  vec3 c1 = vec3(0.063, 0.725, 0.506); // Emerald
+  vec3 c2 = vec3(0.961, 0.620, 0.043); // Amber
+  vec3 c3 = vec3(0.957, 0.247, 0.369); // Coral
+  float f = fract(t) * 3.0;
+  if (f < 1.0) return mix(c0, c1, f);
+  if (f < 2.0) return mix(c1, c2, f - 1.0);
+  return mix(c2, c3, f - 2.0);
 }
 
 vec3 sampleRefractedGallery(vec3 origin, vec3 dir, float darkMode) {
@@ -67,100 +81,121 @@ void main() {
     N = -N;
   }
   vec3 V = normalize(cameraPosition - vWorldPos);
-  float ndv = clamp(dot(N, V), 0.0, 1.0);
 
   float faceFlatness = abs(vLocalNormal.z);
   float isRim = 1.0 - smoothstep(0.32, 0.88, faceFlatness);
   float isBevel = smoothstep(0.18, 0.55, faceFlatness) * (1.0 - smoothstep(0.55, 0.94, faceFlatness));
   float frostedFoot = (1.0 - smoothstep(-0.78, -0.58, vLocalPos.y)) * (1.0 - isRim * 0.5);
 
-  float fresnel = 0.045 + 0.955 * pow(1.0 - ndv, 3.4);
+  // Sample Nano Banana molten optical crystal striae relief map (/brand/textures/glass-striae.webp)
+  float hC = 0.5;
+  vec3 perturbedN = N;
+  if (uHasGlassMap > 0.5) {
+    vec2 gUv = vLocalPos.xy * 0.62 + 0.5;
+    float eps = 0.006;
+    hC = texture2D(uGlassMap, gUv).r;
+    float hX = texture2D(uGlassMap, gUv + vec2(eps, 0.0)).r;
+    float hY = texture2D(uGlassMap, gUv + vec2(0.0, eps)).r;
+    vec2 striaeGrad = vec2(hC - hX, hC - hY) * 18.0;
+    vec3 T = normalize(cross(vec3(0.0, 1.0, 0.0), N + vec3(0.0001, 0.0, 0.0)));
+    vec3 B = normalize(cross(N, T));
+    perturbedN = normalize(N + (T * striaeGrad.x + B * striaeGrad.y) * 0.55 * (1.0 - isRim * 0.5));
+  }
+
+  float ndv = clamp(dot(perturbedN, V), 0.0, 1.0);
+  float fresnel = 0.045 + 0.955 * pow(1.0 - ndv, 3.3);
 
   vec3 L = normalize(uLightPos - vWorldPos);
   vec3 H = normalize(L + V);
-  vec3 R = reflect(-V, N);
+  vec3 R = reflect(-V, perturbedN);
 
-  // High-contrast cut-crystal specular flashes (blaze vividly as prisms turn & spin!)
-  float keySpec = pow(max(dot(N, H), 0.0), 125.0) * (1.65 + uBoost * 0.85);
-  float keyBroad = pow(max(dot(N, H), 0.0), 16.0) * 0.34;
+  // High-contrast cut-crystal specular flashes (blaze vividly as prisms turn & spin)
+  float keySpec = pow(max(dot(perturbedN, H), 0.0), 128.0) * (1.70 + uBoost * 0.92);
+  float keyBroad = pow(max(dot(perturbedN, H), 0.0), 16.0) * 0.34;
 
-  float stripTop = softboxSpec(R, vec3(0.25 + uLightPos.x * 0.09, 0.88, 0.35), 26.0);
+  float stripTop = softboxSpec(R, vec3(0.25 + uLightPos.x * 0.09, 0.88, 0.35), 28.0);
   float stripLeft = softboxSpec(R, vec3(-0.82, 0.42, 0.38), 36.0);
   float stripRight = softboxSpec(R, vec3(0.84, 0.38, 0.34), 32.0);
   float warmBounce = softboxSpec(R, vec3(0.0, -0.78, 0.45), 6.0);
 
-  // Multi-wavelength Snell refraction (R: 1.50, G: 1.54, B: 1.59)
-  vec3 refrR = refract(-V, N, 1.0 / 1.50);
-  vec3 refrG = refract(-V, N, 1.0 / 1.54);
-  vec3 refrB = refract(-V, N, 1.0 / 1.59);
+  // Multi-wavelength Snell refraction (R: 1.49, G: 1.54, B: 1.60)
+  vec3 refrR = refract(-V, perturbedN, 1.0 / 1.49);
+  vec3 refrG = refract(-V, perturbedN, 1.0 / 1.54);
+  vec3 refrB = refract(-V, perturbedN, 1.0 / 1.60);
   vec3 refrEnv = vec3(
     sampleRefractedGallery(vWorldPos, refrR, uDarkMode).r,
     sampleRefractedGallery(vWorldPos, refrG, uDarkMode).g,
     sampleRefractedGallery(vWorldPos, refrB, uDarkMode).b
   );
 
-  float opticalDepth = mix(0.26, 1.0, max(isRim, 1.0 - ndv));
-  vec3 glassTint = mix(uColor, uDeepColor, clamp(opticalDepth * 0.86 + isRim * 0.34, 0.0, 1.0));
+  // Angle-shifting dichroic thin-film interference inside Unlighthouse's optical spectrum
+  float filmPhase = (1.0 - ndv) * 1.15 + hC * 0.42 + dot(vLocalPos.xy, vec2(0.22, -0.18)) + uLightPos.x * 0.04;
+  vec3 filmCol = dichroicSpectrum(filmPhase);
+  float shiftAmt = mix(0.24, 0.76, pow(1.0 - ndv, 1.35)) * (uIsObsidian > 0.5 ? 0.62 : 0.84);
+  vec3 activeColor = mix(uColor, filmCol, shiftAmt * 0.82);
+  vec3 activeDeep = mix(uDeepColor, filmCol * 0.55, shiftAmt * 0.60);
 
-  float backLight = pow(max(dot(-V, L), 0.0), 2.1);
-  float internalTrans = (0.36 + backLight * 0.72 + uBoost * 0.78) * (1.0 - uIsObsidian * 0.70);
+  float opticalDepth = mix(0.26, 1.0, max(isRim, 1.0 - ndv));
+  vec3 glassTint = mix(activeColor, activeDeep, clamp(opticalDepth * 0.84 + isRim * 0.34, 0.0, 1.0));
+
+  float backLight = pow(max(dot(-V, L), 0.0), 2.0);
+  float internalTrans = (0.36 + backLight * 0.72 + uBoost * 0.80) * (1.0 - uIsObsidian * 0.68);
 
   if (uShell < 0.5) {
     vec3 innerCol = glassTint * mix(0.56, 0.96, internalTrans);
-    float tirEdge = (isBevel * 0.95 + isRim * 0.65) * (0.48 + stripTop * 0.8 + keySpec * 0.95 + uBoost * 0.72);
-    vec3 tirTint = mix(uColor, vec3(1.0, 0.985, 0.95), uIsObsidian > 0.5 ? 0.60 : 0.50);
-    innerCol += tirTint * tirEdge * mix(0.68, 1.10, uDarkMode);
+    float tirEdge = (isBevel * 0.96 + isRim * 0.65) * (0.48 + stripTop * 0.80 + keySpec * 0.92 + uBoost * 0.75);
+    vec3 tirTint = mix(activeColor, vec3(1.0, 0.985, 0.95), uIsObsidian > 0.5 ? 0.60 : 0.50);
+    innerCol += tirTint * tirEdge * mix(0.68, 1.12, uDarkMode);
 
     float darkRim = smoothstep(0.45, 0.95, isRim) * (1.0 - keySpec) * mix(0.38, 0.14, uDarkMode);
     innerCol *= (1.0 - darkRim);
 
-    float innerAlpha = mix(0.16, 0.76, isRim * 0.88 + isBevel * 0.58);
+    float innerAlpha = mix(0.16, 0.78, isRim * 0.88 + isBevel * 0.58);
     innerAlpha = mix(innerAlpha, min(innerAlpha + 0.24, 0.90), uIsObsidian);
     gl_FragColor = vec4(innerCol, innerAlpha);
     return;
   }
 
-  vec3 baseBody = mix(refrEnv * mix(uColor, vec3(1.0), 0.18), glassTint, mix(0.50, 0.82, uDarkMode));
-  baseBody += uColor * (internalTrans * mix(0.26, 0.50, uDarkMode) + warmBounce * (1.0 - uIsObsidian * 0.8) * 0.18);
-  baseBody += mix(uColor, vec3(0.95, 0.93, 0.88), 0.35) * frostedFoot * mix(0.18, 0.30, uDarkMode) * (1.0 + uBoost * 0.5);
+  vec3 baseBody = mix(refrEnv * mix(activeColor, vec3(1.0), 0.20), glassTint, mix(0.50, 0.82, uDarkMode));
+  baseBody += activeColor * (internalTrans * mix(0.26, 0.52, uDarkMode) + warmBounce * (1.0 - uIsObsidian * 0.8) * 0.18);
+  baseBody += mix(activeColor, vec3(0.96, 0.94, 0.90), 0.38) * frostedFoot * mix(0.18, 0.32, uDarkMode) * (1.0 + uBoost * 0.5);
 
-  // Diagonal studio reflection streak gliding smoothly across flat crystal face as prism turns
+  // Diagonal studio reflection streak gliding across molten striae as prism turns
   float faceSheen = smoothstep(-0.3, 0.8, vLocalPos.y * 0.7 + vLocalPos.x * 0.35 + uLightPos.x * 0.08) * (1.0 - isRim);
-  float glassDiag = vLocalPos.x * 1.15 - vLocalPos.y * 0.55 - uLightPos.x * 0.14 + dot(N.xz, vec2(0.45, 0.2));
+  float glassDiag = vLocalPos.x * 1.15 - vLocalPos.y * 0.55 - uLightPos.x * 0.14 + dot(perturbedN.xz, vec2(0.45, 0.2));
   float windowStripeA = smoothstep(0.18, 0.015, abs(glassDiag - 0.16)) * (1.0 - isRim) * 0.42;
   float windowStripeB = smoothstep(0.09, 0.01, abs(glassDiag + 0.26)) * (1.0 - isRim) * 0.20;
   float crystalGloss = (windowStripeA + windowStripeB) * (0.68 + uBoost * 0.72);
 
-  baseBody += mix(uColor, vec3(1.0), 0.60) * faceSheen * mix(0.12, 0.18, uDarkMode) * (1.0 - uIsObsidian * 0.48);
+  baseBody += mix(activeColor, vec3(1.0), 0.60) * faceSheen * mix(0.12, 0.18, uDarkMode) * (1.0 - uIsObsidian * 0.48);
 
-  vec3 specColor = mix(vec3(1.0, 0.99, 0.96), mix(uColor, vec3(1.0), 0.78), 0.22);
+  vec3 specColor = mix(vec3(1.0, 0.99, 0.96), mix(activeColor, vec3(1.0), 0.76), 0.24);
   float specTotal = keySpec * (1.25 + isBevel * 1.65)
-    + keyBroad * (0.55 + isBevel * 0.98)
+    + keyBroad * (0.55 + isBevel * 0.96)
     + stripTop * (0.52 + isBevel * 1.25 + fresnel * 0.82)
     + stripLeft * (0.36 + isRim * 0.92 + fresnel * 0.72)
     + stripRight * (0.32 + isRim * 0.80 + fresnel * 0.62)
     + crystalGloss * (uIsObsidian > 0.5 ? 0.96 : 0.82);
 
-  // Vivid prismatic RGB edge dispersion along curved star facets when angled
+  // Vivid prismatic RGB edge dispersion along curved dichroic star facets
   vec3 dispFringe = vec3(
-    pow(1.0 - ndv, 3.6) * 0.28,
-    pow(1.0 - ndv, 4.4) * 0.16,
-    pow(1.0 - ndv, 3.0) * 0.36
-  ) * (isBevel + isRim) * (1.0 - uIsObsidian * 0.52) * (1.0 + uBoost * 0.68);
+    pow(1.0 - ndv, 3.5) * 0.30,
+    pow(1.0 - ndv, 4.3) * 0.16,
+    pow(1.0 - ndv, 2.9) * 0.38
+  ) * (isBevel + isRim) * (1.0 - uIsObsidian * 0.48) * (1.0 + uBoost * 0.70);
 
-  // Active internal lens ignition when cursor beam or flip-wave excites this prism
-  vec3 focusRim = mix(uColor, vec3(1.0, 0.985, 0.94), 0.56)
-    * (isBevel * 0.90 + fresnel * 0.72)
+  vec3 focusRim = mix(activeColor, vec3(1.0, 0.985, 0.94), 0.56)
+    * (isBevel * 0.92 + fresnel * 0.74)
     * uBoost
-    * mix(0.68, 1.18, uDarkMode);
+    * mix(0.68, 1.22, uDarkMode);
 
   vec3 finalCol = baseBody + specColor * specTotal + dispFringe + focusRim;
 
   float faceAlpha = uIsObsidian > 0.5
     ? mix(0.68, 0.62, uDarkMode)
-    : mix(0.45, 0.41, uDarkMode);
+    : mix(0.46, 0.42, uDarkMode);
 
-  float edgeAlpha = mix(faceAlpha, 0.94, clamp(isRim * 0.85 + isBevel * 0.48 + fresnel * 0.60 + frostedFoot * 0.18, 0.0, 1.0));
+  float edgeAlpha = mix(faceAlpha, 0.95, clamp(isRim * 0.86 + isBevel * 0.48 + fresnel * 0.60 + frostedFoot * 0.18, 0.0, 1.0));
   float finalAlpha = clamp(edgeAlpha + specTotal * 0.42, 0.0, 0.98);
 
   gl_FragColor = vec4(finalCol, finalAlpha);
