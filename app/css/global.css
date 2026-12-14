@@ -324,3 +324,22 @@ html.dark {
     animation: none;
   }
 }
+
+/* Alternating landing bands: a warm stone shade in light mode, obsidian in dark mode. */
+:root {
+  --ul-band-bg: #ECE9E1;
+  --ul-band-fg: #111316;
+  --ul-band-muted: rgba(17, 19, 22, 0.7);
+  --ul-band-border: rgba(17, 19, 22, 0.1);
+  --ul-band-card: #F7F6F2;
+  --ul-band-shadow: rgba(17, 19, 22, 0.22);
+}
+
+.dark {
+  --ul-band-bg: #07080A;
+  --ul-band-fg: #F2EFE8;
+  --ul-band-muted: #A3A8B2;
+  --ul-band-border: rgba(255, 255, 255, 0.1);
+  --ul-band-card: #0D1016;
+  --ul-band-shadow: rgba(0, 0, 0, 0.65);
+}

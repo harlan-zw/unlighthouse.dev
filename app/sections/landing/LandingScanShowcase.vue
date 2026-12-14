@@ -64,24 +64,24 @@ onBeforeUnmount(() => {
   <section
     id="demo"
     ref="sectionRef"
-    class="bg-[#07080A] text-[#F2EFE8] border-y border-white/10 px-4 sm:px-6 lg:px-8 py-14 lg:py-20"
+    class="bg-[var(--ul-band-bg)] text-[var(--ul-band-fg)] border-y border-[var(--ul-band-border)] px-4 sm:px-6 lg:px-8 py-14 lg:py-20"
   >
     <div class="max-w-7xl mx-auto">
       <!-- Single factual header row -->
       <div class="flex flex-wrap items-baseline justify-between gap-4 mb-6">
-        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#F2EFE8]">
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ul-band-fg)]">
           Live scan of unlighthouse.dev
         </h2>
 
-        <div class="flex flex-wrap items-center gap-5 font-mono text-xs text-[#A3A8B2]">
-          <span class="tabular-nums text-[#F2EFE8]">{{ TOTAL_ROUTES }} routes</span>
-          <span class="tabular-nums text-[#F2EFE8]">{{ DURATION_SEC }}</span>
-          <span class="tabular-nums text-[#34D399]">Avg {{ PERFORMANCE_AVG }}</span>
+        <div class="flex flex-wrap items-center gap-5 font-mono text-xs text-[var(--ul-band-muted)]">
+          <span class="tabular-nums text-[var(--ul-band-fg)]">{{ TOTAL_ROUTES }} routes</span>
+          <span class="tabular-nums text-[var(--ul-band-fg)]">{{ DURATION_SEC }}</span>
+          <span class="tabular-nums text-emerald-700 dark:text-[#34D399]">Avg {{ PERFORMANCE_AVG }}</span>
           <NuxtLink
             :to="DEMO_URL"
             external
             target="_blank"
-            class="inline-flex items-center gap-1 min-h-11 sm:min-h-9 text-[#F2EFE8] hover:text-[#34D399] transition-colors focus-visible:outline-2 focus-visible:outline-emerald-400 rounded"
+            class="inline-flex items-center gap-1 min-h-11 sm:min-h-9 text-[var(--ul-band-fg)] hover:text-emerald-700 dark:hover:text-[#34D399] transition-colors focus-visible:outline-2 focus-visible:outline-emerald-400 rounded"
           >
             <span>demo.unlighthouse.dev</span>
             <UIcon name="i-carbon-launch" class="size-3.5" aria-hidden="true" />
@@ -90,7 +90,7 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Full-width live v1 report bezel -->
-      <div class="rounded-2xl bg-[#0D1016] border border-white/12 overflow-hidden shadow-[0_24px_56px_-18px_rgba(0,0,0,0.65)]">
+      <div class="rounded-2xl bg-[#0D1016] border border-white/12 overflow-hidden shadow-[0_24px_56px_-18px_var(--ul-band-shadow)]">
         <div class="relative w-full h-[560px] sm:h-[660px] min-h-[520px] bg-[#0D1016]">
           <!-- Matching dark report skeleton while iframe loads -->
           <div

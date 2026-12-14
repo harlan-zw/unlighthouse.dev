@@ -195,12 +195,12 @@ const rackItems = [
 </script>
 
 <template>
-  <section class="bg-[#07080A] text-[#F2EFE8] border-y border-white/10 px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+  <section class="bg-[var(--ul-band-bg)] text-[var(--ul-band-fg)] border-y border-[var(--ul-band-border)] px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
     <div class="max-w-7xl mx-auto space-y-16">
       <!-- Top split: MCP Agent Seat + Setup Card -->
       <div>
         <div class="max-w-2xl mb-8">
-          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#F2EFE8]">
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ul-band-fg)]">
             Give your coding agent 26 audit tools.
           </h2>
         </div>
@@ -313,24 +313,24 @@ const rackItems = [
       </div>
 
       <!-- Bottom: Unified 3x2 Hairline Hardware Rack (clean gap-px grid avoids responsive border collisions) -->
-      <div class="pt-12 border-t border-white/10">
+      <div class="pt-12 border-t border-[var(--ul-band-border)]">
         <div class="max-w-2xl mb-8">
-          <h3 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2EFE8]">
+          <h3 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ul-band-fg)]">
             Built into one package.
           </h3>
         </div>
 
-        <div class="rounded-2xl border border-white/10 overflow-hidden bg-white/10">
+        <div class="rounded-2xl border border-[var(--ul-band-border)] overflow-hidden bg-[var(--ul-band-border)]">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px">
             <div
               v-for="item in rackItems"
               :key="item.title"
-              class="p-6 bg-[#0D1016] space-y-2"
+              class="p-6 bg-[var(--ul-band-card)] space-y-2"
             >
-              <h4 class="font-semibold text-base text-[#F2EFE8]">
+              <h4 class="font-semibold text-base text-[var(--ul-band-fg)]">
                 {{ item.title }}
               </h4>
-              <p class="text-sm text-[#A3A8B2] leading-relaxed">
+              <p class="text-sm text-[var(--ul-band-muted)] leading-relaxed">
                 {{ item.body }}
               </p>
             </div>
