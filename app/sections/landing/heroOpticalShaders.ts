@@ -299,9 +299,11 @@ void main() {
     float sAcross = dot(sRel, sPerp);
 
     // Sharp chromatic prism slash with subtle RGB dispersion offset across the blade
+    float sAcrossR = sAcross - 0.10;
+    float sAcrossB = sAcross + 0.10;
     float slashCore = exp(-sAlong * sAlong * 0.48) * exp(-sAcross * sAcross * 18.0);
-    float slashR = exp(-sAlong * sAlong * 0.48) * exp(-pow(sAcross - 0.10, 2.0) * 14.0);
-    float slashB = exp(-sAlong * sAlong * 0.48) * exp(-pow(sAcross + 0.10, 2.0) * 14.0);
+    float slashR = exp(-sAlong * sAlong * 0.48) * exp(-sAcrossR * sAcrossR * 14.0);
+    float slashB = exp(-sAlong * sAlong * 0.48) * exp(-sAcrossB * sAcrossB * 14.0);
     vec3 dispersed = mix(uPrismColor[i], vec3(slashR, slashCore, slashB), 0.38);
 
     float streakEnergy = (0.35 + boost * 1.15) * headlineGuard;
@@ -352,13 +354,15 @@ void main() {
   vec2 railB = uRailCenter.xz + uRailDir * uRailHalfLen;
 
   float dRail = sdSegment(xz, railA, railB);
-  float railContactAo = exp(-pow(max(dRail - 0.13, 0.0), 2.0) * 19.0) * 0.60;
+  float railGap = max(dRail - 0.13, 0.0);
+  float railContactAo = exp(-railGap * railGap * 19.0) * 0.60;
 
   vec2 lightToRail = uRailCenter.xz - uLightPos.xz;
   float railHeight = 0.14;
   vec2 railShadowShift = lightToRail * (railHeight / max(uLightPos.y - railHeight, 1.1)) * 1.25;
   float dRailShadow = sdSegment(xz - railShadowShift, railA, railB);
-  float railCast = exp(-pow(max(dRailShadow - 0.12, 0.0), 2.0) * 4.6) * 0.28;
+  float railShadowGap = max(dRailShadow - 0.12, 0.0);
+  float railCast = exp(-railShadowGap * railShadowGap * 4.6) * 0.28;
 
   float prismShadow = 0.0;
   for (int i = 0; i < 5; i++) {
@@ -411,6 +415,10 @@ uniform float uIntensity;
 uniform float uPassMode;
 
 varying vec3 vWorldPos;
+
+float sq(float x) {
+  return x * x;
+}
 
 // Fast analytical 2-layer crystal interference caustic pattern (looks like real refracted glass optics)
 float crystalCausticWeb(vec2 p, float phase) {
@@ -472,8 +480,8 @@ void evalPrismCaustic(
 
   // Curved cusp filaments + crisp cellular crystal caustic lattice
   float cuspOffset = 0.22 + 0.14 * sin(u * 2.3 + prismIndex * 0.95 + yaw * 0.8);
-  float cuspA = exp(-pow((abs(v) - cuspOffset) * 4.8, 2.0)) * exp(-u * u * 1.65);
-  float centerSpine = exp(-pow(v * 5.4, 2.0)) * exp(-pow((u - 0.08) * 1.42, 2.0));
+  float cuspA = exp(-sq((abs(v) - cuspOffset) * 4.8)) * exp(-sq(u) * 1.65);
+  float centerSpine = exp(-sq(v * 5.4)) * exp(-sq((u - 0.08) * 1.42));
   float cellular = crystalCausticWeb(vec2(u * 1.2, v * 1.4), uTime * 0.9 + yaw * 1.6 + prismIndex)
     * exp(-radial2 * 1.6)
     * (0.45 + boost * 0.55);
@@ -484,8 +492,8 @@ void evalPrismCaustic(
     * (0.28 + boost * 0.48);
 
   float dispShift = 0.062;
-  float cuspR = exp(-pow((abs(v - dispShift) - cuspOffset) * 4.2, 2.0)) * exp(-u * u * 1.65);
-  float cuspB = exp(-pow((abs(v + dispShift) - cuspOffset) * 4.2, 2.0)) * exp(-u * u * 1.65);
+  float cuspR = exp(-sq((abs(v - dispShift) - cuspOffset) * 4.2)) * exp(-sq(u) * 1.65);
+  float cuspB = exp(-sq((abs(v + dispShift) - cuspOffset) * 4.2)) * exp(-sq(u) * 1.65);
   vec3 dispersedCusp = vec3(cuspR, cuspA, cuspB);
 
   if (prismIndex < 0.5) {
@@ -539,10 +547,10 @@ void main() {
   // Expanding Fresnel Lighthouse scan wavefront radiating across the stone bench on click/runtime pulse
   if (uRingStrength > 0.001) {
     float dRing = length(xz - uRingOrigin);
-    float mainBand = exp(-pow((dRing - uRingRadius) * 6.5, 2.0));
-    float innerEcho = exp(-pow((dRing - (uRingRadius - 0.34)) * 9.0, 2.0)) * 0.42;
-    float dispR = exp(-pow((dRing - (uRingRadius + 0.06)) * 6.5, 2.0));
-    float dispB = exp(-pow((dRing - (uRingRadius - 0.06)) * 6.5, 2.0));
+    float mainBand = exp(-sq((dRing - uRingRadius) * 6.5));
+    float innerEcho = exp(-sq((dRing - (uRingRadius - 0.34)) * 9.0)) * 0.42;
+    float dispR = exp(-sq((dRing - (uRingRadius + 0.06)) * 6.5));
+    float dispB = exp(-sq((dRing - (uRingRadius - 0.06)) * 6.5));
     vec3 ringDisp = vec3(dispR, mainBand, dispB);
     vec3 ringTint = mix(uRingColor, vec3(1.0, 0.98, 0.94), 0.35);
 

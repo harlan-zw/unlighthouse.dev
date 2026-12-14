@@ -50,6 +50,10 @@ fn vs_main(@builtin(vertex_index) vid: u32) -> VSOut {
   return out;
 }
 
+fn sq(x: f32) -> f32 {
+  return x * x;
+}
+
 fn rot2(a: f32) -> mat2x2<f32> {
   let c = cos(a);
   let s = sin(a);
@@ -267,9 +271,9 @@ fn shadeBackWall(wp: vec3<f32>) -> vec3<f32> {
     let sAlong = dot(sRel, sd);
     let sAcross = dot(sRel, sp);
 
-    let core = exp(-sAlong * sAlong * 0.48) * exp(-sAcross * sAcross * 18.0);
-    let sR = exp(-sAlong * sAlong * 0.48) * exp(-pow(sAcross - 0.10, 2.0) * 14.0);
-    let sB = exp(-sAlong * sAlong * 0.48) * exp(-pow(sAcross + 0.10, 2.0) * 14.0);
+    let core = exp(-sq(sAlong) * 0.48) * exp(-sq(sAcross) * 18.0);
+    let sR = exp(-sq(sAlong) * 0.48) * exp(-sq(sAcross - 0.10) * 14.0);
+    let sB = exp(-sq(sAlong) * 0.48) * exp(-sq(sAcross + 0.10) * 14.0);
     let disp = mix(pCol, vec3<f32>(sR, core, sB), 0.38);
     col += disp * (core * 0.85 + (sR + sB) * 0.25) * (0.35 + boost * 1.15) * headlineGuard * mix(0.068, 0.26, u.darkMode);
   }
@@ -351,8 +355,8 @@ fn shadeStoneBench(wp: vec3<f32>, isFrontFace: bool) -> vec3<f32> {
     let slotGlow = exp(-dot(slotRel, slotRel) * 9.5) * lift * 4.5;
 
     let cuspOff = 0.22 + 0.14 * sin(lu * 2.3 + f32(i) * 0.95 + yaw * 0.8);
-    let cusp = exp(-pow((abs(lv) - cuspOff) * 4.8, 2.0)) * exp(-lu * lu * 1.65);
-    let spine = exp(-pow(lv * 5.4, 2.0)) * exp(-pow((lu - 0.08) * 1.42, 2.0));
+    let cusp = exp(-sq((abs(lv) - cuspOff) * 4.8)) * exp(-sq(lu) * 1.65);
+    let spine = exp(-sq(lv * 5.4)) * exp(-sq((lu - 0.08) * 1.42));
     let cellular = crystalCausticWeb(vec2<f32>(lu * 1.2, lv * 1.4), u.time * 0.9 + yaw * 1.6 + f32(i)) * exp(-r2 * 1.6);
 
     let lensR = length(vec2<f32>(lu * 0.85 + 0.55, lv * 0.95));
@@ -378,8 +382,8 @@ fn shadeStoneBench(wp: vec3<f32>, isFrontFace: bool) -> vec3<f32> {
   // Expanding Fresnel Lighthouse scan ring wavefront across the stone bench
   if (u.ring.w > 0.001) {
     let dRing = length(wp.xz - u.ring.xy);
-    let mainBand = exp(-pow((dRing - u.ring.z) * 6.5, 2.0));
-    let innerEcho = exp(-pow((dRing - (u.ring.z - 0.34)) * 9.0, 2.0)) * 0.42;
+    let mainBand = exp(-sq((dRing - u.ring.z) * 6.5));
+    let innerEcho = exp(-sq((dRing - (u.ring.z - 0.34)) * 9.0)) * 0.42;
     let ringCol = getPrismColor(i32(u.yawB.z + 0.5));
     let ringHot = mix(ringCol, vec3<f32>(1.0, 0.98, 0.94), 0.35);
     causticTintSum += ringCol * mainBand * 0.55 * u.ring.w;
@@ -645,51 +649,74 @@ export async function createWebGPUOpticalStage(
     })
   }
 
+  // 40 floats = 160 bytes (exact 16-byte aligned WGSL Uniforms struct: 10 vec4 slots)
+  const uniformData = new Float32Array(40)
+  let shader: ReturnType<Device['createShader']> | null = null
+  let uniformBuffer: ReturnType<Device['createBuffer']> | null = null
+  let pipeline: GPURenderPipeline
+  let bindGroup: GPUBindGroup
+
   device.pushErrorScope('validation')
-  const shader = device.createShader(HERO_OPTICAL_WGSL)
-  const compileErr = await device.popErrorScope()
-  if (compileErr) {
+  try {
+    shader = device.createShader(HERO_OPTICAL_WGSL)
+    uniformBuffer = device.createBuffer({
+      size: uniformData.byteLength,
+      usage: ['uniform', 'copy_dst'],
+      label: 'hero-optical-uniforms',
+    })
+
+    pipeline = device.gpu.createRenderPipeline({
+      layout: 'auto',
+      vertex: {
+        module: shader.gpu,
+        entryPoint: 'vs_main',
+      },
+      fragment: {
+        module: shader.gpu,
+        entryPoint: 'fs_main',
+        targets: [
+          { format },
+        ],
+      },
+      primitive: {
+        topology: 'triangle-list',
+      },
+    })
+
+    bindGroup = device.gpu.createBindGroup({
+      layout: pipeline.getBindGroupLayout(0),
+      entries: [
+        {
+          binding: 0,
+          resource: { buffer: uniformBuffer.gpu },
+        },
+      ],
+    })
+  }
+  catch {
+    // WebGPU shader/pipeline creation threw; tear down partial resources and fall through to Tier 2 WebGL2.
+    await device.popErrorScope().catch(() => {
+      // Ignore secondary scope pop error while cleaning up a failed WebGPU init.
+      return null
+    })
     disposed = true
-    shader.dispose()
+    uniformBuffer?.dispose()
+    shader?.dispose()
     device.dispose()
     return null
   }
 
-  // 40 floats = 160 bytes (exact 16-byte aligned WGSL Uniforms struct: 10 vec4 slots)
-  const uniformData = new Float32Array(40)
-  const uniformBuffer = device.createBuffer({
-    size: uniformData.byteLength,
-    usage: ['uniform', 'copy_dst'],
-    label: 'hero-optical-uniforms',
+  const initErr = await device.popErrorScope().catch(() => {
+    // Scope pop rejected on a broken/lost WebGPU device; treat as init failure so caller falls back.
+    return new Error('WebGPU validation scope failed')
   })
-
-  const pipeline = device.gpu.createRenderPipeline({
-    layout: 'auto',
-    vertex: {
-      module: shader.gpu,
-      entryPoint: 'vs_main',
-    },
-    fragment: {
-      module: shader.gpu,
-      entryPoint: 'fs_main',
-      targets: [
-        { format },
-      ],
-    },
-    primitive: {
-      topology: 'triangle-list',
-    },
-  })
-
-  const bindGroup = device.gpu.createBindGroup({
-    layout: pipeline.getBindGroupLayout(0),
-    entries: [
-      {
-        binding: 0,
-        resource: { buffer: uniformBuffer.gpu },
-      },
-    ],
-  })
+  if (initErr) {
+    disposed = true
+    uniformBuffer.dispose()
+    shader.dispose()
+    device.dispose()
+    return null
+  }
 
   let pixelWidth = Math.max(1, canvas.width)
   let pixelHeight = Math.max(1, canvas.height)
