@@ -227,14 +227,14 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
             :disabled="reasonStatus === 'saving'"
             class="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm transition-[color,background-color,border-color,scale] duration-150 ease-out motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-60"
             :class="selectedReason === option.value
-              ? 'border-primary bg-primary/10 text-highlighted font-medium'
+              ? 'border-transparent bg-inverted text-inverted font-medium shadow-2xs'
               : 'border-default bg-default text-toned hover:border-accented hover:bg-muted/50 hover:text-highlighted'"
             @click="selectReason(option.value)"
           >
             <UIcon
               v-if="selectedReason === option.value"
               name="i-carbon-checkmark"
-              class="size-3.5 shrink-0 text-primary"
+              class="size-3.5 shrink-0 text-[#34D399] dark:text-[#047857]"
               aria-hidden="true"
             />
             <span>{{ option.label }}</span>

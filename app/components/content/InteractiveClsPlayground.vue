@@ -227,7 +227,7 @@ function toggleProtectedMode() {
                 <div
                   v-if="activeShifts.font"
                   class="absolute bottom-2 right-2 px-2 py-1 rounded text-xs inline-flex items-center gap-1"
-                  :class="protectedMode ? 'bg-accented text-muted' : 'bg-primary/10 text-primary'"
+                  :class="protectedMode ? 'bg-accented text-muted' : 'border border-warning/40 bg-elevated text-warning font-medium'"
                 >
                   <UIcon name="i-carbon-text-font" class="size-3.5 shrink-0" aria-hidden="true" />
                   <span>{{ protectedMode ? 'Font (metrics matched)' : 'Font swapped' }}</span>
