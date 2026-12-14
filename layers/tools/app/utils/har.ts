@@ -348,3 +348,337 @@ export function parseHar(input: string | object): ParseHarResult {
     },
   }
 }
+
+const SENSITIVE_HEADER_NAMES = new Set([
+  'cookie',
+  'set-cookie',
+  'authorization',
+  'proxy-authorization',
+  'proxy-authenticate',
+  'www-authenticate',
+  'x-api-key',
+  'api-key',
+  'apikey',
+  'x-auth-token',
+  'x-access-token',
+  'x-csrf-token',
+  'x-xsrf-token',
+  'csrf-token',
+  'xsrf-token',
+  'x-session-token',
+  'x-session-id',
+  'x-amz-security-token',
+  'x-goog-api-key',
+])
+
+const URL_HEADER_NAMES = new Set([
+  ':path',
+  'location',
+  'referer',
+  'content-location',
+])
+
+const SENSITIVE_HEADER_RE = /(?:^|[-_])(?:auth|token|secret|api[-_]?key|csrf|xsrf|session|password|passwd|credential|signature|jwt|bearer)(?:$|[-_])/i
+const SENSITIVE_QUERY_PARAM_RE = /^(?:(?:access|id|refresh|auth|csrf|xsrf|session)[-_]?token|api[-_]?key|key|token|(?:client[-_]?)?secret|password|passwd|auth|jwt|session(?:[-_]?id)?|sig|signature|code|x-amz-(?:signature|credential|security-token))$/i
+const SCHEME_PREFIX_RE = /^[a-z][a-z\d+\-.]*:/i
+const USERINFO_DELIMITER_RE = /^(?:[a-z][a-z\d+\-.]*:)?\/\/[^/?#]*@/i
+const DUMMY_HAR_ORIGIN = 'https://har.invalid'
+
+export function isSensitiveHarHeader(name: string): boolean {
+  const normalized = name.trim().toLowerCase()
+  return SENSITIVE_HEADER_NAMES.has(normalized) || SENSITIVE_HEADER_RE.test(normalized)
+}
+
+function sanitizeHashFragment(hash: string): { hash: string, changed: boolean } {
+  if (!hash || hash.length <= 1)
+    return { hash, changed: false }
+
+  const rawFragment = hash.slice(1)
+  if (!rawFragment.includes('='))
+    return { hash, changed: false }
+
+  const qIdx = rawFragment.indexOf('?')
+  const hasRoutePrefix = qIdx !== -1 && !rawFragment.slice(0, qIdx).includes('=')
+  const prefix = hasRoutePrefix
+    ? rawFragment.slice(0, qIdx + 1)
+    : ''
+  const queryPart = hasRoutePrefix
+    ? rawFragment.slice(qIdx + 1)
+    : rawFragment
+
+  if (!queryPart.includes('='))
+    return { hash, changed: false }
+
+  const params = new URLSearchParams(queryPart)
+  let changed = false
+  for (const key of new Set(params.keys())) {
+    if (SENSITIVE_QUERY_PARAM_RE.test(key.trim())) {
+      params.set(key, 'REDACTED')
+      changed = true
+    }
+  }
+
+  return changed
+    ? { hash: `#${prefix}${params.toString()}`, changed: true }
+    : { hash, changed: false }
+}
+
+/**
+ * Strip URL userinfo and redact sensitive query or hash parameters while
+ * preserving relative and protocol-relative URL forms.
+ */
+export function sanitizeUrlSecrets(rawUrl: unknown): unknown {
+  if (typeof rawUrl !== 'string')
+    return rawUrl
+
+  const trimmed = rawUrl.trim()
+  if (!trimmed)
+    return rawUrl
+
+  const isProtocolRelative = trimmed.startsWith('//')
+  const isAbsolute = !isProtocolRelative && SCHEME_PREFIX_RE.test(trimmed)
+  const isRelative = !isAbsolute && !isProtocolRelative
+
+  try {
+    const parsed = isAbsolute
+      ? new URL(trimmed)
+      : new URL(trimmed, DUMMY_HAR_ORIGIN)
+
+    let changed = false
+
+    if (parsed.username || parsed.password || USERINFO_DELIMITER_RE.test(trimmed))
+      changed = true
+    parsed.username = ''
+    parsed.password = ''
+
+    for (const key of new Set(parsed.searchParams.keys())) {
+      if (SENSITIVE_QUERY_PARAM_RE.test(key.trim())) {
+        parsed.searchParams.set(key, 'REDACTED')
+        changed = true
+      }
+    }
+
+    const sanitizedHash = sanitizeHashFragment(parsed.hash)
+    if (sanitizedHash.changed) {
+      parsed.hash = sanitizedHash.hash
+      changed = true
+    }
+
+    if (!changed)
+      return rawUrl
+
+    const serialized = parsed.toString()
+    if (isRelative && serialized.startsWith(DUMMY_HAR_ORIGIN))
+      return serialized.slice(DUMMY_HAR_ORIGIN.length)
+    if (isProtocolRelative && serialized.startsWith('https:'))
+      return serialized.slice('https:'.length)
+    return serialized
+  }
+  catch {
+    return rawUrl
+  }
+}
+
+function sanitizeHeaderValue(name: string, value: unknown): unknown {
+  if (typeof value !== 'string')
+    return value
+  if (URL_HEADER_NAMES.has(name.trim().toLowerCase()))
+    return sanitizeUrlSecrets(value)
+  return value
+}
+
+export function sanitizeHarHeaders(headers: unknown): unknown {
+  if (!Array.isArray(headers))
+    return headers
+
+  const out: unknown[] = []
+  for (const header of headers) {
+    if (!header || typeof header !== 'object') {
+      out.push(header)
+      continue
+    }
+    const record = header as Record<string, unknown>
+    const name = typeof record.name === 'string'
+      ? record.name
+      : ''
+    if (isSensitiveHarHeader(name))
+      continue
+
+    const sanitizedValue = sanitizeHeaderValue(name, record.value)
+    if (sanitizedValue !== record.value)
+      out.push({ ...record, value: sanitizedValue })
+    else
+      out.push(header)
+  }
+  return out
+}
+
+export function sanitizeHarQueryString(queryString: unknown): unknown {
+  if (!Array.isArray(queryString))
+    return queryString
+  return queryString.map((param) => {
+    if (!param || typeof param !== 'object')
+      return param
+    const name = typeof (param as { name?: unknown }).name === 'string'
+      ? (param as { name: string }).name
+      : ''
+    if (!SENSITIVE_QUERY_PARAM_RE.test(name.trim()))
+      return param
+    return { ...param, value: 'REDACTED' }
+  })
+}
+
+function sanitizeInitiatorStack(stack: unknown): void {
+  let current = stack as Record<string, any> | undefined
+  const visited = new Set<unknown>()
+  while (current && typeof current === 'object' && !visited.has(current)) {
+    visited.add(current)
+    if (Array.isArray(current.callFrames)) {
+      for (const frame of current.callFrames) {
+        if (frame && typeof frame === 'object' && typeof frame.url === 'string')
+          frame.url = sanitizeUrlSecrets(frame.url)
+      }
+    }
+    current = current.parent as Record<string, any> | undefined
+  }
+}
+
+export function sanitizeRawHarDocument(rawText: string): unknown | null {
+  try {
+    const cloned = JSON.parse(rawText) as { log?: { pages?: Array<Record<string, any>>, entries?: Array<Record<string, any>> } }
+    if (cloned?.log && Array.isArray(cloned.log.pages)) {
+      for (const page of cloned.log.pages) {
+        if (page && typeof page === 'object' && typeof page.title === 'string')
+          page.title = sanitizeUrlSecrets(page.title)
+      }
+    }
+    if (cloned?.log && Array.isArray(cloned.log.entries)) {
+      for (const entry of cloned.log.entries) {
+        if (entry?.request && typeof entry.request === 'object') {
+          entry.request.url = sanitizeUrlSecrets(entry.request.url)
+          entry.request.headers = sanitizeHarHeaders(entry.request.headers)
+          if (Array.isArray(entry.request.queryString))
+            entry.request.queryString = sanitizeHarQueryString(entry.request.queryString)
+          if (Array.isArray(entry.request.cookies))
+            entry.request.cookies = []
+          delete entry.request.postData
+        }
+        if (entry?.response && typeof entry.response === 'object') {
+          entry.response.headers = sanitizeHarHeaders(entry.response.headers)
+          if (typeof entry.response.redirectURL === 'string')
+            entry.response.redirectURL = sanitizeUrlSecrets(entry.response.redirectURL)
+          if (Array.isArray(entry.response.cookies))
+            entry.response.cookies = []
+          if (entry.response.content && typeof entry.response.content === 'object') {
+            delete entry.response.content.text
+            delete entry.response.content.encoding
+          }
+        }
+        if (entry?._initiator && typeof entry._initiator === 'object') {
+          if (typeof entry._initiator.url === 'string')
+            entry._initiator.url = sanitizeUrlSecrets(entry._initiator.url)
+          sanitizeInitiatorStack(entry._initiator.stack)
+        }
+        if (entry && typeof entry === 'object')
+          delete entry._webSocketMessages
+      }
+    }
+    return cloned
+  }
+  catch {
+    return null
+  }
+}
+
+export function buildSanitizedHarSummary(report: ParsedHar): Record<string, unknown> {
+  const sanitizeRecordHeaders = (headers: Record<string, string>) =>
+    Object.entries(headers)
+      .filter(([name]) => !isSensitiveHarHeader(name))
+      .map(([name, value]) => ({
+        name,
+        value: String(sanitizeHeaderValue(name, value)),
+      }))
+
+  return {
+    log: {
+      version: report.version,
+      entries: report.entries.map(entry => ({
+        time: entry.time,
+        timings: entry.timings,
+        request: {
+          method: entry.method,
+          url: sanitizeUrlSecrets(entry.url),
+          headers: sanitizeRecordHeaders(entry.headers.request),
+          cookies: [],
+        },
+        response: {
+          status: entry.status,
+          headers: sanitizeRecordHeaders(entry.headers.response),
+          cookies: [],
+          bodySize: entry.transferSize,
+          content: { size: entry.size },
+        },
+      })),
+    },
+  }
+}
+
+export function quoteShellArg(value: string): string {
+  return `'${value.replace(/'/g, '\'\\\'\'')}'`
+}
+
+export type BuildCurlResult
+  = | { _tag: 'Ok', command: string }
+    | { _tag: 'Err', reason: 'invalid-url' | 'unsupported-scheme', message: string }
+
+const CONTROL_CHARS_RE = /[\r\n\0]+/g
+
+/**
+ * Build a shell-quoted cURL command for an HTTP or HTTPS HAR entry.
+ * Places all flags before `--` and emits the URL after `--` to prevent option injection.
+ */
+export function buildCurlCommand(entry: Pick<ParsedHarEntry, 'url' | 'method' | 'headers'>): BuildCurlResult {
+  const trimmedUrl = typeof entry.url === 'string'
+    ? entry.url.trim()
+    : ''
+  let parsed: URL
+  try {
+    parsed = new URL(trimmedUrl)
+  }
+  catch {
+    return {
+      _tag: 'Err',
+      reason: 'invalid-url',
+      message: 'Cannot copy as cURL because this entry does not have a valid http or https URL.',
+    }
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return {
+      _tag: 'Err',
+      reason: 'unsupported-scheme',
+      message: `Cannot copy as cURL for ${parsed.protocol} URLs. Only http and https URLs are supported.`,
+    }
+  }
+
+  const parts: string[] = ['curl', '--globoff']
+  const method = (entry.method || 'GET').replace(CONTROL_CHARS_RE, '').trim().toUpperCase()
+  if (method && method !== 'GET')
+    parts.push(`-X ${quoteShellArg(method)}`)
+
+  const skippedHeaders = new Set(['content-length', 'host'])
+  for (const [name, value] of Object.entries(entry.headers.request)) {
+    const lower = name.toLowerCase()
+    if (lower.startsWith(':') || skippedHeaders.has(lower))
+      continue
+    const cleanName = name.replace(CONTROL_CHARS_RE, '')
+    const cleanValue = value.replace(CONTROL_CHARS_RE, ' ')
+    parts.push(`-H ${quoteShellArg(`${cleanName}: ${cleanValue}`)}`)
+  }
+
+  parts.push('--', quoteShellArg(parsed.toString()))
+  return {
+    _tag: 'Ok',
+    command: parts.join(' \\\n  '),
+  }
+}
