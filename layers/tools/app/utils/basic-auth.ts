@@ -92,30 +92,42 @@ function sanitizeTargetUrl(rawUrl?: string): string {
     ? trimmed
     : `https://${trimmed}`
   try {
-    return new URL(withScheme).toString().replace(/\/$/, '')
+    const parsed = new URL(withScheme)
+    const serialized = parsed.toString()
+    if (parsed.pathname === '/' && !parsed.search && !parsed.hash && !trimmed.endsWith('/'))
+      return serialized.slice(0, -1)
+    return serialized
   }
   catch {
     return 'https://staging.example.com'
   }
 }
 
+function quoteShellArg(value: string): string {
+  return `'${value.replace(/'/g, '\'\\\'\'')}'`
+}
+
+function escapeJsSingleQuoted(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/'/g, '\\\'')
+}
+
 /** Build ready-to-copy header and config snippets from a `Basic <token>` header value. */
 export function buildBasicAuthSnippets(headerValue: string, targetUrl?: string): BasicAuthSnippets {
   const url = sanitizeTargetUrl(targetUrl)
-  const escapedSingle = url.replace(/'/g, '\\\'')
-  const escapedDouble = url.replace(/"/g, '\\"')
+  const escapedUrlJs = escapeJsSingleQuoted(url)
+  const escapedHeaderJs = escapeJsSingleQuoted(headerValue)
 
   return {
     raw: `Authorization: ${headerValue}`,
-    curl: `curl -H "Authorization: ${headerValue}" "${escapedDouble}"`,
-    fetch: `fetch('${escapedSingle}', {\n  headers: {\n    Authorization: '${headerValue}',\n  },\n})`,
+    curl: `curl -H ${quoteShellArg(`Authorization: ${headerValue}`)} ${quoteShellArg(url)}`,
+    fetch: `fetch('${escapedUrlJs}', {\n  headers: {\n    Authorization: '${escapedHeaderJs}',\n  },\n})`,
     unlighthouse: [
       `import { defineUnlighthouseConfig } from 'unlighthouse/config'`,
       '',
       'export default defineUnlighthouseConfig({',
-      `  site: '${escapedSingle}',`,
+      `  site: '${escapedUrlJs}',`,
       '  extraHeaders: {',
-      `    Authorization: '${headerValue}',`,
+      `    Authorization: '${escapedHeaderJs}',`,
       '  },',
       '})',
     ].join('\n'),

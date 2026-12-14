@@ -70,9 +70,37 @@ test('generates copyable snippets including unlighthouse.config.ts extraHeaders'
   const snippets = buildBasicAuthSnippets(headerValue, 'staging.example.com')
 
   assert.equal(snippets.raw, `Authorization: ${headerValue}`)
-  assert.equal(snippets.curl, `curl -H "Authorization: ${headerValue}" "https://staging.example.com"`)
+  assert.equal(snippets.curl, `curl -H 'Authorization: ${headerValue}' 'https://staging.example.com'`)
   assert.ok(snippets.fetch.includes(`Authorization: '${headerValue}'`))
   assert.ok(snippets.unlighthouse.includes('defineUnlighthouseConfig'))
   assert.ok(snippets.unlighthouse.includes(`site: 'https://staging.example.com'`))
   assert.ok(snippets.unlighthouse.includes(`Authorization: '${headerValue}'`))
+})
+
+test('single-quotes cURL arguments to block shell command substitution and escapes single quotes', () => {
+  const { headerValue } = encodeBasicAuth('qa', 'preview')
+  const dangerousUrl = 'https://staging.example.com/it\'s/$(id)/`whoami`/$HOME'
+  const snippets = buildBasicAuthSnippets(headerValue, dangerousUrl)
+
+  assert.equal(
+    snippets.curl,
+    `curl -H 'Authorization: ${headerValue}' 'https://staging.example.com/it'\\''s/$(id)/%60whoami%60/$HOME'`,
+  )
+  assert.ok(!snippets.curl.includes('"'))
+
+  const trickyHeader = `Basic $(id)\`whoami\`'token'`
+  const headerSnippets = buildBasicAuthSnippets(trickyHeader, 'https://staging.example.com/a?y=`whoami`')
+  assert.equal(
+    headerSnippets.curl,
+    `curl -H 'Authorization: Basic $(id)\`whoami\`'\\''token'\\''' 'https://staging.example.com/a?y=\`whoami\`'`,
+  )
+})
+
+test('preserves trailing slashes on slash-sensitive target URLs in snippets', () => {
+  const { headerValue } = encodeBasicAuth('qa', 'preview')
+  const snippets = buildBasicAuthSnippets(headerValue, 'https://staging.example.com/api/')
+
+  assert.equal(snippets.curl, `curl -H 'Authorization: ${headerValue}' 'https://staging.example.com/api/'`)
+  assert.ok(snippets.fetch.includes(`fetch('https://staging.example.com/api/'`))
+  assert.ok(snippets.unlighthouse.includes(`site: 'https://staging.example.com/api/'`))
 })
