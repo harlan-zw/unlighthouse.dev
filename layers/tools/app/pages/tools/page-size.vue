@@ -659,7 +659,7 @@ const visualResources = computed(() => {
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-6xl mx-auto">
-        <ToolFeedback tool-id="page-size" :ready="!!result" :context="{ hasResult: !!result }" />
+        <ToolFeedback tool-id="page-size" :ready="!!result" :has-error="!!error" :context="{ url: urlInput, strategy, hasResult: !!result, hasError: !!error }" />
         <ToolFaq :faqs="faqs" color="emerald" />
 
         <!-- Related Tools -->

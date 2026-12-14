@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { CommentFeedbackSchema, ThumbsFeedbackSchema } from '../types/schemas.ts'
+import { CommentFeedbackSchema, FeedbackReasonSchema, ThumbsFeedbackSchema } from '../types/schemas.ts'
 
 test('comment feedback schema truncates long metadata values instead of rejecting', () => {
   const url = `https://example.test/?q=${'a'.repeat(301)}`
@@ -141,4 +141,37 @@ test('thumbs feedback schema bounds the context record', () => {
     }).success,
     false,
   )
+})
+
+test('feedback reason schema accepts canonical tool and doc reasons and rejects unknown values', () => {
+  for (const reason of [
+    'wrong-result',
+    'too-slow',
+    'failed-to-load',
+    'missing-feature',
+    'hard-to-install',
+    'outdated',
+    'missing-example',
+    'unclear',
+  ]) {
+    assert.equal(FeedbackReasonSchema.safeParse(reason).success, true, reason)
+    assert.equal(ThumbsFeedbackSchema.safeParse({ thumbs: 'down', feedbackId: 'fb-1', reason }).success, true, reason)
+    assert.equal(CommentFeedbackSchema.safeParse({ comment: 'Needs clearer steps', reason }).success, true, reason)
+  }
+
+  for (const invalid of [
+    '',
+    'something-else',
+    'WRONG-RESULT',
+    123,
+  ]) {
+    assert.equal(FeedbackReasonSchema.safeParse(invalid).success, false)
+    assert.equal(ThumbsFeedbackSchema.safeParse({ thumbs: 'down', reason: invalid }).success, false)
+    assert.equal(CommentFeedbackSchema.safeParse({ comment: 'Needs clearer steps', reason: invalid }).success, false)
+  }
+
+  assert.equal(ThumbsFeedbackSchema.safeParse({
+    thumbs: 'down',
+    feedbackId: 'x'.repeat(101),
+  }).success, false)
 })

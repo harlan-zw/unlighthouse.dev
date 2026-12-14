@@ -331,6 +331,9 @@ function fetchFromUrl() {
           </div>
         </section>
 
+        <!-- Feedback -->
+        <ToolFeedback tool-id="lighthouse-score-calculator" :context="{ device, overallScore, hasError: !!fetchError }" />
+
         <!-- CTAs -->
         <div class="mt-16 sm:mt-24 p-6 sm:p-10 rounded-2xl bg-elevated border border-default text-center">
           <h2 class="text-2xl sm:text-3xl font-bold text-highlighted mb-4">

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { FEEDBACK_REASON_LABELS } from '../../types/schemas.ts'
 
 // The operator alert for one feedback report: the email that tells the operator
 // a visitor left a note.
@@ -87,6 +88,7 @@ export interface FeedbackAlertEmailInput {
   path: string
   comment: string | null
   toolId?: string | null
+  reason?: string | null
   context?: Record<string, unknown> | null
 }
 
@@ -182,7 +184,12 @@ function readString(metadata: Record<string, unknown> | null, key: string): stri
 function extractSafeContextFacts(metadata: Record<string, unknown> | null): Array<{ label: string, value: string }> {
   if (!metadata)
     return []
-  const reserved = new Set(['operatorAlert', 'toolId', 'thumbFeedbackId'])
+  const reserved = new Set([
+    'operatorAlert',
+    'toolId',
+    'thumbFeedbackId',
+    'reason',
+  ])
   const facts: Array<{ label: string, value: string }> = []
   for (const [key, value] of Object.entries(metadata)) {
     if (reserved.has(key) || value === null || value === undefined)
@@ -208,6 +215,15 @@ function extractSafeContextFacts(metadata: Record<string, unknown> | null): Arra
   return facts
 }
 
+function formatFeedbackReason(reason?: string | null): string | null {
+  const trimmed = reason?.trim()
+  if (!trimmed)
+    return null
+  return Object.hasOwn(FEEDBACK_REASON_LABELS, trimmed)
+    ? FEEDBACK_REASON_LABELS[trimmed as keyof typeof FEEDBACK_REASON_LABELS]
+    : trimmed
+}
+
 /** Renders sanitized HTML and plain-text email bodies for one feedback submission. */
 export function renderFeedbackAlertEmail(input: FeedbackAlertEmailInput): { subject: string, html: string, text: string } {
   const isTool = input.source === 'tool'
@@ -222,12 +238,18 @@ export function renderFeedbackAlertEmail(input: FeedbackAlertEmailInput): { subj
     ? 'New tool feedback on Unlighthouse'
     : 'New site feedback on Unlighthouse'
   const commentText = input.comment?.trim() || 'No comment provided.'
+  const reasonLabel = formatFeedbackReason(input.reason ?? readString(input.context ?? null, 'reason'))
 
   const facts: Array<{ label: string, value: string }> = [
     { label: 'Page', value: input.path },
     ...(input.toolId
       ? [
           { label: 'Tool', value: input.toolId },
+        ]
+      : []),
+    ...(reasonLabel
+      ? [
+          { label: 'Reason', value: reasonLabel },
         ]
       : []),
     { label: 'Feedback ID', value: input.feedbackId },
@@ -367,6 +389,7 @@ async function sendAlertEmail(input: {
     path: input.row.path,
     comment: input.row.comment,
     toolId: readString(input.metadata, 'toolId'),
+    reason: readString(input.metadata, 'reason'),
     context: input.metadata,
   })
 

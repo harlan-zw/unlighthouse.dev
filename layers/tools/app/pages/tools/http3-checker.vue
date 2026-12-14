@@ -366,7 +366,7 @@ const hstsBadge = computed(() => {
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-4xl mx-auto">
-        <ToolFeedback tool-id="http3-checker" :ready="!!result" :context="{ supportsHttp3: result?.altSvc.supportsHttp3 ?? false }" />
+        <ToolFeedback tool-id="http3-checker" :ready="!!result" :has-error="!!error" :context="{ url: urlInput, supportsHttp3: result?.altSvc.supportsHttp3 ?? false, hasError: !!error }" />
         <ToolFaq :faqs="faqs" color="sky" />
       </div>
     </section>

@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import type { FormSubmitEvent } from '#ui/types'
-import type { CommentFeedbackSchemaOutput, ThumbsFeedbackResponse } from '../../../../types/schemas'
+import type { CommentFeedbackSchemaOutput, FeedbackReason, ThumbsFeedbackResponse } from '../../../../types/schemas'
 import { useSessionStorage } from '@vueuse/core'
-import { CommentFeedbackSchema } from '../../../../types/schemas'
+import { CommentFeedbackSchema, TOOL_FEEDBACK_REASONS } from '../../../../types/schemas'
 
-const { toolId, ready, hasError, context } = defineProps<{
+const { toolId, ready, hasError = false, context } = defineProps<{
   toolId: string
   /**
    * Whether the tool has produced a result yet. The one comment this widget
@@ -13,6 +13,7 @@ const { toolId, ready, hasError, context } = defineProps<{
    * happened yet cannot say anything useful about it, so the widget waits.
    */
   ready?: boolean
+  /** Shows the widget after a failed run so visitors can report load errors. */
   hasError?: boolean
   context?: Record<string, unknown>
 }>()
@@ -24,6 +25,8 @@ const hidden = useSessionStorage(() => `tool-feedback-hidden:${toolId}`, false, 
 
 const thumbSubmissionStatus = ref<false | 'loading' | 'submitted'>(false)
 const commentSubmissionStatus = ref<false | 'loading' | 'submitted'>(false)
+const selectedReason = ref<FeedbackReason | undefined>(undefined)
+const reasonStatus = ref<'idle' | 'saving' | 'saved'>('idle')
 
 const toast = useToast()
 const route = useRoute()
@@ -65,10 +68,46 @@ function thumbs(vote: 'up' | 'down') {
         title: 'Feedback not sent',
         description: error instanceof Error
           ? error.message
-          : 'Try again in a moment.',
+          : 'Could not save feedback. Try again in a moment.',
         color: 'error',
       })
     })
+}
+
+async function selectReason(reason: FeedbackReason) {
+  if (selectedReason.value === reason || reasonStatus.value === 'saving')
+    return
+
+  const previous = selectedReason.value
+  selectedReason.value = reason
+  reasonStatus.value = 'saving'
+
+  try {
+    const response = await $fetch<ThumbsFeedbackResponse>('/api/feedback-thumbs', {
+      method: 'POST',
+      body: {
+        thumbs: 'down',
+        path: route.path,
+        toolId,
+        feedbackId: thumbsResponse.value?.feedbackId,
+        reason,
+        context,
+      },
+    })
+    thumbsResponse.value = response
+    reasonStatus.value = 'saved'
+  }
+  catch (error: unknown) {
+    selectedReason.value = previous
+    reasonStatus.value = previous ? 'saved' : 'idle'
+    toast.add({
+      title: 'Feedback not sent',
+      description: error instanceof Error
+        ? error.message
+        : 'Could not save feedback. Try again in a moment.',
+      color: 'error',
+    })
+  }
 }
 
 async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
@@ -81,11 +120,12 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
         path: route.path,
         toolId,
         thumbFeedbackId: thumbsResponse.value?.feedbackId,
+        reason: selectedReason.value,
         context,
       },
     })
     commentSubmissionStatus.value = 'submitted'
-    toast.add({ title: 'Feedback sent', description: 'Thanks for helping us improve this tool.', color: 'success' })
+    toast.add({ title: 'Feedback sent', description: 'Thanks for helping improve this tool.', color: 'success' })
   }
   catch (error: unknown) {
     commentSubmissionStatus.value = false
@@ -93,7 +133,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
       title: 'Feedback not sent',
       description: error instanceof Error
         ? error.message
-        : 'Try again in a moment.',
+        : 'Could not save feedback. Try again in a moment.',
       color: 'error',
     })
   }
@@ -172,14 +212,52 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
 
     <div
       v-if="thumbSubmissionStatus === 'submitted' && thumbsResponse?.thumbs === 'down' && commentSubmissionStatus !== 'submitted'"
-      class="mt-4 pt-4 border-t border-default"
+      class="mt-4 pt-4 border-t border-default space-y-4"
     >
+      <fieldset class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <legend class="text-xs font-medium text-muted">
+            What went wrong?
+          </legend>
+          <span
+            v-if="reasonStatus === 'saved'"
+            class="text-xs font-medium text-primary"
+            role="status"
+            aria-live="polite"
+          >
+            Saved
+          </span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="option in TOOL_FEEDBACK_REASONS"
+            :key="option.value"
+            type="button"
+            :aria-pressed="selectedReason === option.value"
+            :disabled="reasonStatus === 'saving'"
+            class="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm transition-[color,background-color,border-color,scale] duration-150 ease-out motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-60"
+            :class="selectedReason === option.value
+              ? 'border-primary bg-primary/10 text-highlighted font-medium'
+              : 'border-default bg-default text-toned hover:border-accented hover:bg-muted/50 hover:text-highlighted'"
+            @click="selectReason(option.value)"
+          >
+            <UIcon
+              v-if="selectedReason === option.value"
+              name="i-carbon-checkmark"
+              class="size-3.5 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            <span>{{ option.label }}</span>
+          </button>
+        </div>
+      </fieldset>
+
       <UForm :schema="CommentFeedbackSchema" :state="state" class="space-y-3" :validate-on="['change']" @submit="onSubmit">
         <div ref="commentField">
-          <UFormField label="What could be better?" name="comment">
+          <UFormField label="Details (optional)" name="comment">
             <UTextarea
               v-model="state.comment"
-              placeholder="Tell us how we can improve this tool…"
+              placeholder="Add context if you want…"
               class="w-full"
               :rows="2"
             />
