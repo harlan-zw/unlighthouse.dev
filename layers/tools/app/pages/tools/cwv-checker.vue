@@ -158,7 +158,7 @@ interface CwvCardItem {
   fullLabel: string
   description: string
   primaryValue: string
-  primaryRating: 'good' | 'needs-improvement' | 'poor'
+  primaryRating: 'good' | 'needs-improvement' | 'poor' | 'unknown'
   primarySource: 'field' | 'lab'
   fieldValue?: string
   fieldRating?: 'good' | 'needs-improvement' | 'poor' | 'unknown'
@@ -169,10 +169,10 @@ interface CwvCardItem {
   isProxy?: boolean
 }
 
-function normalizeRating(rating: string | undefined): 'good' | 'needs-improvement' | 'poor' {
+function normalizeRating(rating: string | undefined): 'good' | 'needs-improvement' | 'poor' | 'unknown' {
   if (rating === 'good' || rating === 'needs-improvement' || rating === 'poor')
     return rating
-  return 'poor'
+  return 'unknown'
 }
 
 // Get CWV cards showing Field and Lab side by side whenever both exist
@@ -387,12 +387,12 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
             v-for="item in previewMetrics"
             :key="item.key"
             class="p-4 rounded-xl border text-center"
-            :class="[ratingColors[item.metric.rating]?.bg || ratingColors.poor.bg, ratingColors[item.metric.rating]?.border || ratingColors.poor.border]"
+            :class="[ratingColors[item.metric.rating]?.bg || ratingColors.unknown.bg, ratingColors[item.metric.rating]?.border || ratingColors.unknown.border]"
           >
             <div class="text-xs font-medium text-muted mb-1">
               {{ item.label }} (estimated)
             </div>
-            <div class="text-2xl font-bold font-mono tabular-nums" :class="ratingColors[item.metric.rating]?.text || ratingColors.poor.text">
+            <div class="text-2xl font-bold font-mono tabular-nums" :class="ratingColors[item.metric.rating]?.text || ratingColors.unknown.text">
               {{ item.metric.displayValue }}
             </div>
             <div class="text-xs text-muted mt-1">
@@ -447,7 +447,7 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
               :animate="{ opacity: 1, y: 0 }"
               :transition="{ duration: 0.3, delay: idx * 0.1 }"
               class="relative p-5 rounded-xl border-2 text-center flex flex-col justify-between"
-              :class="[ratingColors[metric.primaryRating]?.bg || ratingColors.poor.bg, ratingColors[metric.primaryRating]?.border || ratingColors.poor.border]"
+              :class="[ratingColors[metric.primaryRating]?.bg || ratingColors.unknown.bg, ratingColors[metric.primaryRating]?.border || ratingColors.unknown.border]"
             >
               <!-- Source badge -->
               <span
@@ -464,15 +464,15 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
                   {{ metric.label }}
                   <span v-if="metric.isProxy" class="text-[10px]">(proxy for INP)</span>
                 </div>
-                <div class="text-3xl font-bold font-mono tabular-nums mb-2" :class="ratingColors[metric.primaryRating]?.text || ratingColors.poor.text">
+                <div class="text-3xl font-bold font-mono tabular-nums mb-2" :class="ratingColors[metric.primaryRating]?.text || ratingColors.unknown.text">
                   {{ metric.primaryValue }}
                 </div>
                 <UIcon
                   :name="getRatingIcon(metric.primaryRating)"
                   class="w-7 h-7 mx-auto mb-1"
-                  :class="ratingColors[metric.primaryRating]?.text || ratingColors.poor.text"
+                  :class="ratingColors[metric.primaryRating]?.text || ratingColors.unknown.text"
                 />
-                <div class="text-xs font-medium" :class="ratingColors[metric.primaryRating]?.text || ratingColors.poor.text">
+                <div class="text-xs font-medium" :class="ratingColors[metric.primaryRating]?.text || ratingColors.unknown.text">
                   {{ formatCruxRatingLabel(metric.primaryRating) }}
                 </div>
                 <div class="text-[11px] text-muted mt-1">
@@ -578,7 +578,7 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
               <div
                 v-if="metric"
                 class="text-lg font-bold font-mono tabular-nums"
-                :class="ratingColors[metric.rating]?.text || ratingColors.poor.text"
+                :class="ratingColors[metric.rating]?.text || ratingColors.unknown.text"
               >
                 {{ metric.displayValue }}
               </div>
@@ -629,7 +629,7 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
               <div class="flex items-start gap-3">
                 <span
                   class="shrink-0 w-9 h-9 rounded-lg flex items-center justify-center font-mono text-xs font-bold text-[#07080A]"
-                  :class="ratingColors[result.lab[rec.metric as keyof typeof result.lab]?.rating || 'poor'].badge"
+                  :class="ratingColors[result.lab[rec.metric as keyof typeof result.lab]?.rating || 'unknown'].badge"
                 >
                   {{ rec.metric.toUpperCase() }}
                 </span>

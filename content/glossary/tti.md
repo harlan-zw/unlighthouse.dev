@@ -17,35 +17,35 @@ relatedPages:
 ---
 
 ::warning
-Time to Interactive (TTI) was **removed from Lighthouse 10** in February 2023. Use [TBT](/glossary/tbt) for lab measurement and [INP](/glossary/inp) for field measurement.
+Time to Interactive (TTI) was **removed from the Lighthouse Performance score in Lighthouse 10** (February 2023), and its 10% weight moved to [CLS](/glossary/cls). Use [TBT](/glossary/tbt) for load-time lab blocking and [INP](/glossary/inp) for field responsiveness.
 ::
 
-Time to Interactive measured when a page became fully interactive - displaying useful content, event handlers registered, and responding within 50ms. It identified a 5-second "quiet window" with no Long Tasks.
+Time to Interactive measured when a page became fully interactive: displaying useful content, event handlers registered, and responding within 50ms. It identified a 5-second "quiet window" with no Long Tasks.
 
 ## Why TTI was deprecated
 
 [Google removed TTI](https://developer.chrome.com/blog/lighthouse-10-0) because:
 
-- **Overly sensitive to outliers** - A single late network request could inflate TTI
-- **Better alternatives exist** - [TBT](/glossary/tbt) measures blocking more robustly
-- **Poor correlation with real experience** - Terrible TTI could still feel responsive
+- **Overly sensitive to outliers:** a single late network request could inflate TTI
+- **Better alternatives exist:** [TBT](/glossary/tbt) measures blocking more robustly
+- **Poor correlation with real experience:** a slow TTI could still feel responsive
 
 ## What replaced TTI
 
 ### Lab testing
 
-[Total Blocking Time (TBT)](/glossary/tbt) - Measures cumulative main thread blocking. Now has 30% Lighthouse weight.
+[Total Blocking Time (TBT)](/glossary/tbt): measures cumulative main-thread blocking during load. TBT already held 30% of the Lighthouse Performance score; when TTI was removed in Lighthouse 10, its 10% weight moved to [CLS](/glossary/cls) (raising CLS from 15% to 25%).
 
 ### Field measurement
 
-[Interaction to Next Paint (INP)](/glossary/inp) - Measures actual interaction responsiveness. Core Web Vital since March 2024.
+[Interaction to Next Paint (INP)](/glossary/inp): measures actual interaction responsiveness. Core Web Vital since March 2024.
 
-## Historical thresholds
+## Historical mobile thresholds
 
-| TTI | Rating |
+| TTI (mobile) | Rating |
 |-------|--------|
 | ≤ 3.8s | Good |
-| 3.8s - 7.3s | Needs Improvement |
+| > 3.8s and ≤ 7.3s | Needs improvement |
 | > 7.3s | Poor |
 
 ## Migration
@@ -53,5 +53,5 @@ Time to Interactive measured when a page became fully interactive - displaying u
 | Old | New |
 |----|-----|
 | TTI in Lighthouse | Use [TBT](/glossary/tbt) |
-| TTI in field/RUM | Use [INP](/glossary/inp) |
+| Interactivity in field/RUM | Use [INP](/glossary/inp) (replaced FID) |
 | TTI CI assertions | Switch to TBT thresholds |

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
-import type { CommentFeedbackSchemaOutput, ThumbsFeedbackResponse } from '~~/types/schemas'
+import type { CommentFeedbackSchemaOutput, FeedbackReason, ThumbsFeedbackResponse } from '~~/types/schemas'
 import type { FormSubmitEvent } from '#ui/types'
-import { CommentFeedbackSchema } from '~~/types/schemas'
+import { CommentFeedbackSchema, DOC_FEEDBACK_REASONS } from '~~/types/schemas'
 
 const { editLink } = defineProps<{
   editLink: string
@@ -10,6 +10,8 @@ const { editLink } = defineProps<{
 const thumbSubmissionStatus = ref<false | 'loading' | 'submitted'>(false)
 const commentSubmissionStatus = ref<false | 'loading' | 'submitted'>(false)
 const showCommentForm = ref(false)
+const selectedReason = ref<FeedbackReason | undefined>(undefined)
+const reasonStatus = ref<'idle' | 'saving' | 'saved'>('idle')
 
 const toast = useToast()
 const route = useRoute()
@@ -25,6 +27,8 @@ watch(() => route.path, () => {
   thumbSubmissionStatus.value = false
   commentSubmissionStatus.value = false
   showCommentForm.value = false
+  selectedReason.value = undefined
+  reasonStatus.value = 'idle'
   thumbsResponse.value = undefined
   state.comment = undefined
 })
@@ -53,10 +57,44 @@ function thumbs(vote: 'up' | 'down') {
         title: 'Feedback not sent',
         description: error instanceof Error
           ? error.message
-          : 'Could not submit feedback',
+          : 'Could not save feedback. Try again in a moment.',
         color: 'error',
       })
     })
+}
+
+async function selectReason(reason: FeedbackReason) {
+  if (selectedReason.value === reason || reasonStatus.value === 'saving')
+    return
+
+  const previous = selectedReason.value
+  selectedReason.value = reason
+  reasonStatus.value = 'saving'
+
+  try {
+    const response = await $fetch<ThumbsFeedbackResponse>('/api/feedback-thumbs', {
+      method: 'POST',
+      body: {
+        thumbs: 'down',
+        path: route.path,
+        feedbackId: thumbsResponse.value?.feedbackId,
+        reason,
+      },
+    })
+    thumbsResponse.value = response
+    reasonStatus.value = 'saved'
+  }
+  catch (error: unknown) {
+    selectedReason.value = previous
+    reasonStatus.value = previous ? 'saved' : 'idle'
+    toast.add({
+      title: 'Feedback not sent',
+      description: error instanceof Error
+        ? error.message
+        : 'Could not save feedback. Try again in a moment.',
+      color: 'error',
+    })
+  }
 }
 
 async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
@@ -68,6 +106,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
         ...event.data,
         path: route.path,
         thumbFeedbackId: thumbsResponse.value?.feedbackId,
+        reason: selectedReason.value,
       },
     })
     commentSubmissionStatus.value = 'submitted'
@@ -80,7 +119,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
       title: 'Feedback not sent',
       description: error instanceof Error
         ? error.message
-        : 'Could not submit feedback',
+        : 'Could not save feedback. Try again in a moment.',
       color: 'error',
     })
   }
@@ -152,8 +191,8 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
       </button>
     </div>
 
-    <div v-if="showCommentForm && commentSubmissionStatus !== 'submitted'" class="mt-5 rounded-xl border border-default bg-elevated p-4 sm:p-5">
-      <div class="flex items-center justify-between gap-2 mb-2">
+    <div v-if="showCommentForm && commentSubmissionStatus !== 'submitted'" class="mt-5 rounded-xl border border-default bg-elevated p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
         <span class="text-sm font-semibold text-highlighted">Anything we could improve?</span>
         <button
           aria-label="Dismiss feedback form"
@@ -164,16 +203,55 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
           <UIcon name="i-carbon-close" class="size-4" aria-hidden="true" />
         </button>
       </div>
-      <p class="text-sm text-muted mb-4">
-        Help us improve this page.
+
+      <fieldset v-if="thumbsResponse?.thumbs === 'down'" class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <legend class="text-xs font-medium text-muted">
+            What missed the mark?
+          </legend>
+          <span
+            v-if="reasonStatus === 'saved'"
+            class="text-xs font-medium text-primary"
+            role="status"
+            aria-live="polite"
+          >
+            Saved
+          </span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="option in DOC_FEEDBACK_REASONS"
+            :key="option.value"
+            type="button"
+            :aria-pressed="selectedReason === option.value"
+            :disabled="reasonStatus === 'saving'"
+            class="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm transition-[color,background-color,border-color,scale] duration-150 ease-out motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-60"
+            :class="selectedReason === option.value
+              ? 'border-primary bg-primary/10 text-highlighted font-medium'
+              : 'border-default bg-default text-toned hover:border-accented hover:bg-muted/50 hover:text-highlighted'"
+            @click="selectReason(option.value)"
+          >
+            <UIcon
+              v-if="selectedReason === option.value"
+              name="i-carbon-checkmark"
+              class="size-3.5 shrink-0 text-primary"
+              aria-hidden="true"
+            />
+            <span>{{ option.label }}</span>
+          </button>
+        </div>
+      </fieldset>
+
+      <p class="text-sm text-muted">
         <NuxtLink :to="editLink" target="_blank" class="text-highlighted underline underline-offset-4">
           Edit this page on GitHub
         </NuxtLink>
-        or provide anonymous feedback below.
+        or leave an anonymous note below.
       </p>
+
       <UForm :schema="CommentFeedbackSchema" :state="state" class="space-y-3" :validate-on="['change']" @submit="onSubmit">
         <div ref="commentField">
-          <UFormField label="Comments" name="comment">
+          <UFormField :label="thumbsResponse?.thumbs === 'down' ? 'Details (optional)' : 'Comment'" name="comment">
             <UTextarea v-model="state.comment" class="w-full" />
           </UFormField>
         </div>

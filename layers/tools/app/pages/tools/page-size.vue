@@ -935,7 +935,7 @@ const nextToolLinks = [
           tool-id="page-size"
           :ready="Boolean(result || hasFastPreview)"
           :has-error="Boolean(error)"
-          :context="{ url: activeUrl, strategy, hasResult: Boolean(result) }"
+          :context="{ url: activeUrl || urlInput, strategy, hasResult: Boolean(result), hasError: Boolean(error) }"
         />
       </div>
     </ToolCard>

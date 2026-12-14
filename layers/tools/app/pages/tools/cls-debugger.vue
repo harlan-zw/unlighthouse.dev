@@ -248,7 +248,30 @@ function formatRectDelta(prev?: RectBox, curr?: RectBox): string {
     : `(${Math.round(prev.left)}, ${Math.round(prev.top)}) to (${Math.round(curr.left)}, ${Math.round(curr.top)})`
 }
 
-const activeUrl = computed(() => result.value?.url || preview.value?.url || '')
+const HTTP_PROTOCOL_RE = /^https?:\/\//i
+
+function normalizeCruxUrl(raw: string): string {
+  const trimmed = raw.trim()
+  if (!trimmed)
+    return ''
+  try {
+    const withProtocol = HTTP_PROTOCOL_RE.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`
+    return new URL(withProtocol).toString()
+  }
+  catch {
+    return trimmed
+  }
+}
+
+const activeUrl = computed(() => normalizeCruxUrl(result.value?.url || preview.value?.url || ''))
+const cruxFormFactor = computed<'PHONE' | 'DESKTOP'>(() => {
+  const activeStrategy = result.value?.strategy || preview.value?.strategy || strategy.value
+  return activeStrategy === 'mobile'
+    ? 'PHONE'
+    : 'DESKTOP'
+})
 
 const visibleShiftElements = computed(() => {
   if (!result.value)
@@ -499,639 +522,628 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
       <!-- Empty State -->
       <ToolEmptyState v-if="!result && !preview && !loading && !error" icon="i-carbon-fit-to-screen" message="Enter a URL to debug layout shifts" />
 
-      <!-- Stage 1 Fast riplh Preview -->
-      <div v-if="preview && !result" class="p-4 sm:p-6 space-y-6">
-        <div class="rounded-xl border border-amber-500/30 bg-amber-500/8 p-4 space-y-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 text-sm font-medium text-amber-800 dark:text-amber-300">
-              <UIcon name="i-carbon-flash" class="size-4 shrink-0" aria-hidden="true" />
-              <span v-if="error">Showing fast static CLS scan (riplh). Full Lighthouse audit failed, so runtime shift clusters and filmstrips are unavailable.</span>
-              <span v-else>Fast static CLS scan (riplh). Waiting for Chrome layout-shift clusters and filmstrip.</span>
-            </div>
-            <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">
-              Stage 1 preview
-            </span>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="text-xs font-mono text-muted truncate max-w-md">
-            {{ preview.fetchedUrl }}
-          </div>
-          <ToolActionBar
-            :markdown="reportMarkdown"
-            :json-data="exportPayload"
-            json-filename="cls-preview.json"
-          />
-        </div>
-
-        <!-- Preview stats -->
-        <div class="grid grid-cols-3 gap-3">
-          <div class="p-4 rounded-xl bg-muted/60 text-center">
-            <div class="text-2xl font-bold font-mono tabular-nums text-highlighted">
-              {{ preview.clsFloor !== null ? formatScore(preview.clsFloor) : 'N/A' }}
-            </div>
-            <div class="text-xs text-muted mt-1">
-              Static CLS floor
-            </div>
-          </div>
-          <div class="p-4 rounded-xl bg-muted/60 text-center">
-            <div class="text-2xl font-bold font-mono tabular-nums" :class="preview.unsizedImages.length ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'">
-              {{ preview.unsizedImages.length }}
-            </div>
-            <div class="text-xs text-muted mt-1">
-              Unsized images
-            </div>
-          </div>
-          <div class="p-4 rounded-xl bg-muted/60 text-center">
-            <div class="text-2xl font-bold font-mono tabular-nums" :class="preview.fontDisplayIssues.length ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'">
-              {{ preview.fontDisplayIssues.length }}
-            </div>
-            <div class="text-xs text-muted mt-1">
-              Font-display issues
-            </div>
-          </div>
-        </div>
-
-        <!-- CrUX Field Data -->
-        <ToolCruxFieldDataCard
-          metric="cls"
-          :url="activeUrl"
-          :form-factor="strategy === 'mobile' ? 'PHONE' : 'DESKTOP'"
-        />
-
-        <!-- Preview Unsized Images -->
-        <div v-if="preview.unsizedImages.length" class="rounded-xl border border-default overflow-hidden">
-          <div class="px-4 py-3 bg-default border-b border-default flex items-center gap-2">
-            <UIcon name="i-carbon-image" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span class="text-sm font-semibold">Images Missing Dimensions ({{ preview.unsizedImages.length }})</span>
-          </div>
-          <div class="p-3 space-y-2">
-            <div
-              v-for="(img, idx) in preview.unsizedImages"
-              :key="idx"
-              class="p-2.5 rounded-lg bg-amber-500/8 border border-amber-500/30 flex items-start justify-between gap-2"
-            >
-              <div class="min-w-0 flex-1">
-                <code class="block text-xs text-default truncate">{{ img.snippet || img.url }}</code>
-                <code v-if="img.selector" class="block text-[11px] text-sky-700 dark:text-sky-400 truncate mt-0.5">{{ img.selector }}</code>
+      <!-- Shared Preview & Full PSI Results Container -->
+      <div v-if="result || preview" class="p-4 sm:p-6 space-y-6">
+        <!-- Stage 1 Fast riplh Preview Header -->
+        <template v-if="preview && !result">
+          <div class="rounded-xl border border-amber-500/30 bg-amber-500/8 p-4 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-sm font-medium text-amber-800 dark:text-amber-300">
+                <UIcon name="i-carbon-flash" class="size-4 shrink-0" aria-hidden="true" />
+                <span v-if="error">Showing fast static CLS scan (riplh). Full Lighthouse audit failed, so runtime shift clusters and filmstrips are unavailable.</span>
+                <span v-else>Fast static CLS scan (riplh). Waiting for Chrome layout-shift clusters and filmstrip.</span>
               </div>
-              <UButton
-                type="button"
-                size="xs"
-                variant="ghost"
-                color="neutral"
-                class="shrink-0 cursor-pointer"
-                :icon="copiedKey === `p-img-${idx}` ? 'i-carbon-checkmark' : 'i-carbon-copy'"
-                @click="copyValue(`p-img-${idx}`, img.selector || img.snippet || img.url)"
-              />
+              <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                Stage 1 preview
+              </span>
             </div>
           </div>
-        </div>
 
-        <!-- Copyable aspect-ratio fix -->
-        <div v-if="unsizedImageFixSnippet" class="rounded-xl border border-amber-500/30 bg-elevated p-4 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-semibold text-highlighted">Copyable width, height, and aspect-ratio fix</span>
-            <UButton
-              type="button"
-              size="xs"
-              variant="soft"
-              color="neutral"
-              class="cursor-pointer"
-              :icon="copiedKey === 'unsized-fix' ? 'i-carbon-checkmark' : 'i-carbon-copy'"
-              @click="copyValue('unsized-fix', unsizedImageFixSnippet)"
-            >
-              {{ copiedKey === 'unsized-fix' ? 'Copied' : 'Copy fix' }}
-            </UButton>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs font-mono text-muted truncate max-w-md">
+              {{ preview.fetchedUrl }}
+            </div>
+            <ToolActionBar
+              :markdown="reportMarkdown"
+              :json-data="exportPayload"
+              json-filename="cls-preview.json"
+            />
           </div>
-          <pre class="p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-xs text-amber-300 overflow-x-auto"><code>{{ unsizedImageFixSnippet }}</code></pre>
-        </div>
 
-        <!-- Preview Font Display Issues -->
-        <div v-if="preview.fontDisplayIssues.length" class="rounded-xl border border-default overflow-hidden">
-          <div class="px-4 py-3 bg-default border-b border-default flex items-center gap-2">
-            <UIcon name="i-carbon-text-font" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span class="text-sm font-semibold">Font-Display Issues</span>
-          </div>
-          <div class="divide-y divide-default">
-            <div
-              v-for="(font, idx) in preview.fontDisplayIssues"
-              :key="idx"
-              class="px-4 py-2.5 flex items-center justify-between text-xs gap-2"
-            >
-              <span class="font-medium text-highlighted truncate">{{ font.fontFamily || 'Unnamed font' }}</span>
-              <span class="font-mono text-amber-700 dark:text-amber-400 shrink-0">font-display: {{ font.fontDisplay || 'auto' }}</span>
+          <!-- Preview stats -->
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-4 rounded-xl bg-muted/60 text-center">
+              <div class="text-2xl font-bold font-mono tabular-nums text-highlighted">
+                {{ preview.clsFloor !== null ? formatScore(preview.clsFloor) : 'N/A' }}
+              </div>
+              <div class="text-xs text-muted mt-1">
+                Static CLS floor
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-muted/60 text-center">
+              <div class="text-2xl font-bold font-mono tabular-nums" :class="preview.unsizedImages.length ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'">
+                {{ preview.unsizedImages.length }}
+              </div>
+              <div class="text-xs text-muted mt-1">
+                Unsized images
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-muted/60 text-center">
+              <div class="text-2xl font-bold font-mono tabular-nums" :class="preview.fontDisplayIssues.length ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'">
+                {{ preview.fontDisplayIssues.length }}
+              </div>
+              <div class="text-xs text-muted mt-1">
+                Font-display issues
+              </div>
             </div>
           </div>
-        </div>
+        </template>
 
-        <ToolNextLinks
-          :url="activeUrl"
-          :strategy="strategy"
-          current-tool-id="cls"
-          :links="nextToolLinks"
-        />
-
-        <ToolCliCommand
-          :site="preview.fetchedUrl"
-          description="Catch layout shifts across every route on your site before shipping."
-        />
-      </div>
-
-      <!-- Full PSI Results -->
-      <div v-if="result" class="p-4 sm:p-6 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="text-xs font-mono text-muted truncate max-w-md">
-            {{ result.fetchedUrl }}
+        <!-- Full PSI Results Header -->
+        <template v-else-if="result">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs font-mono text-muted truncate max-w-md">
+              {{ result.fetchedUrl }}
+            </div>
+            <ToolActionBar
+              :markdown="reportMarkdown"
+              :json-data="exportPayload"
+              json-filename="cls-report.json"
+            />
           </div>
-          <ToolActionBar
-            :markdown="reportMarkdown"
-            :json-data="exportPayload"
-            json-filename="cls-report.json"
-          />
-        </div>
 
-        <!-- Hero: Screenshot + CLS Info side by side -->
-        <div class="flex flex-col sm:flex-row gap-4">
-          <!-- Screenshot with shift overlays -->
-          <div v-if="result.screenshot" class="sm:w-1/2 flex justify-center">
-            <div
-              ref="screenshotRef"
-              class="rounded-xl overflow-hidden border border-default bg-muted max-h-[350px] overflow-y-auto w-full"
-              :style="{ maxWidth: `${result.screenshot.width}px` }"
-            >
-              <div class="relative w-full">
-                <img
-                  :src="result.screenshot.data"
-                  alt="Page screenshot"
-                  :width="result.screenshot.width"
-                  :height="result.screenshot.height"
-                  class="w-full h-auto block"
-                >
-                <!-- Shift Element Overlays -->
-                <div
-                  v-for="(element, idx) in result.shiftElements.filter(e => e.boundingRect)"
-                  :key="idx"
-                  class="absolute border-2 rounded-sm pointer-events-none transition-all duration-300"
-                  :class="[
-                    selectedElement === idx
-                      ? 'border-sky-500 bg-sky-500/25 ring-2 ring-sky-500 ring-offset-1'
-                      : 'border-rose-500/80 bg-rose-500/20',
-                  ]"
-                  :style="{
-                    top: `${(element.boundingRect!.top / result.screenshot!.height) * 100}%`,
-                    left: `${(element.boundingRect!.left / result.screenshot!.width) * 100}%`,
-                    width: `${(element.boundingRect!.width / result.screenshot!.width) * 100}%`,
-                    height: `${(element.boundingRect!.height / result.screenshot!.height) * 100}%`,
-                  }"
-                >
-                  <span
-                    class="absolute -top-5 left-0 px-1.5 py-0.5 text-[10px] font-mono font-bold text-[#07080A] rounded whitespace-nowrap"
-                    :class="selectedElement === idx ? 'bg-sky-500' : 'bg-rose-500'"
+          <!-- Hero: Screenshot + CLS Info side by side -->
+          <div class="flex flex-col sm:flex-row gap-4">
+            <!-- Screenshot with shift overlays -->
+            <div v-if="result.screenshot" class="sm:w-1/2 flex justify-center">
+              <div
+                ref="screenshotRef"
+                class="rounded-xl overflow-hidden border border-default bg-muted max-h-[350px] overflow-y-auto w-full"
+                :style="{ maxWidth: `${result.screenshot.width}px` }"
+              >
+                <div class="relative w-full">
+                  <img
+                    :src="result.screenshot.data"
+                    alt="Page screenshot"
+                    :width="result.screenshot.width"
+                    :height="result.screenshot.height"
+                    class="w-full h-auto block"
                   >
-                    {{ formatScore(element.score) }}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- CLS Info Card -->
-          <div class="sm:w-1/2 flex flex-col justify-center">
-            <div class="p-4 rounded-xl bg-muted/60 space-y-4">
-              <!-- Score + Value -->
-              <div class="flex items-center gap-4">
-                <div
-                  class="w-14 h-14 rounded-full flex items-center justify-center text-[#07080A] font-mono tabular-nums text-xl font-bold shrink-0"
-                  :class="{
-                    'bg-emerald-500': result.cls.score >= 90,
-                    'bg-amber-500': result.cls.score >= 50 && result.cls.score < 90,
-                    'bg-rose-500': result.cls.score < 50,
-                  }"
-                >
-                  {{ Math.round(result.cls.score) }}
-                </div>
-                <div>
+                  <!-- Shift Element Overlays -->
                   <div
-                    class="text-2xl font-bold font-mono tabular-nums"
-                    :class="{
-                      'text-emerald-700 dark:text-emerald-400': result.cls.score >= 90,
-                      'text-amber-700 dark:text-amber-400': result.cls.score >= 50 && result.cls.score < 90,
-                      'text-rose-700 dark:text-rose-400': result.cls.score < 50,
+                    v-for="(element, idx) in result.shiftElements.filter(e => e.boundingRect)"
+                    :key="idx"
+                    class="absolute border-2 rounded-sm pointer-events-none transition-all duration-300"
+                    :class="[
+                      selectedElement === idx
+                        ? 'border-sky-500 bg-sky-500/25 ring-2 ring-sky-500 ring-offset-1'
+                        : 'border-rose-500/80 bg-rose-500/20',
+                    ]"
+                    :style="{
+                      top: `${(element.boundingRect!.top / result.screenshot!.height) * 100}%`,
+                      left: `${(element.boundingRect!.left / result.screenshot!.width) * 100}%`,
+                      width: `${(element.boundingRect!.width / result.screenshot!.width) * 100}%`,
+                      height: `${(element.boundingRect!.height / result.screenshot!.height) * 100}%`,
                     }"
                   >
-                    {{ result.cls.displayValue }}
-                  </div>
-                  <div class="text-xs text-muted">
-                    Cumulative Layout Shift
-                  </div>
-                </div>
-              </div>
-
-              <!-- Quick Stats -->
-              <div class="grid grid-cols-3 gap-2 border-t border-default pt-3">
-                <div class="text-center p-2 rounded-lg bg-elevated">
-                  <div class="text-lg font-bold font-mono tabular-nums text-highlighted">
-                    {{ result.shiftElements.length }}
-                  </div>
-                  <div class="text-[10px] text-muted">
-                    Shifting Elements
-                  </div>
-                </div>
-                <div class="text-center p-2 rounded-lg bg-elevated">
-                  <div class="text-lg font-bold font-mono tabular-nums text-highlighted">
-                    {{ result.shiftClusters.length }}
-                  </div>
-                  <div class="text-[10px] text-muted">
-                    Shift Clusters
-                  </div>
-                </div>
-                <div class="text-center p-2 rounded-lg bg-elevated">
-                  <div class="text-lg font-bold font-mono tabular-nums text-highlighted">
-                    {{ result.unsizedImages.length }}
-                  </div>
-                  <div class="text-[10px] text-muted">
-                    Unsized Images
-                  </div>
-                </div>
-              </div>
-
-              <!-- Framework badge -->
-              <div v-if="result.framework" class="flex items-center gap-2">
-                <span
-                  class="px-2 py-1 text-xs font-medium rounded flex items-center gap-1.5" :class="{
-                    'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300': result.framework === 'nuxt',
-                    'bg-muted text-default': result.framework === 'next',
-                    'bg-amber-500/15 text-amber-700 dark:text-amber-300': result.framework === 'vite',
-                  }"
-                >
-                  <UIcon v-if="result.framework === 'nuxt'" name="i-logos-nuxt-icon" class="w-3.5 h-3.5" />
-                  <UIcon v-else-if="result.framework === 'next'" name="i-logos-nextjs-icon" class="w-3.5 h-3.5" />
-                  <UIcon v-else-if="result.framework === 'vite'" name="i-logos-vitejs" class="w-3.5 h-3.5" />
-                  {{ result.framework === 'nuxt' ? 'Nuxt' : result.framework === 'next' ? 'Next.js' : 'Vite' }} detected
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <ToolInsightList :insights="insights" />
-
-        <!-- CrUX Field Data -->
-        <div>
-          <ToolCruxFieldDataCard
-            metric="cls"
-            :url="activeUrl"
-            :form-factor="strategy === 'mobile' ? 'PHONE' : 'DESKTOP'"
-            :lab-value="result.cls.value"
-            :lab-display-value="result.cls.displayValue"
-          />
-        </div>
-
-        <!-- Filmstrip Timeline -->
-        <div v-if="result.filmstrip.length">
-          <div class="flex items-center gap-2 mb-3">
-            <UIcon name="i-carbon-video" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span class="text-sm font-semibold text-highlighted">Page Load Filmstrip</span>
-          </div>
-          <div class="overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
-            <div class="flex gap-2 min-w-max">
-              <div
-                v-for="(frame, idx) in result.filmstrip"
-                :key="idx"
-                class="flex flex-col items-center"
-              >
-                <div class="w-16 h-28 sm:w-20 sm:h-36 rounded-lg overflow-hidden border border-default bg-muted">
-                  <img
-                    :src="frame.data"
-                    :alt="`Frame at ${formatMs(frame.timing)}`"
-                    width="80"
-                    height="144"
-                    class="w-full h-full object-cover object-top"
-                  >
-                </div>
-                <span class="text-[10px] font-mono text-muted mt-1 tabular-nums">{{ formatMs(frame.timing) }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid lg:grid-cols-2 gap-6">
-          <!-- Left: Threshold & Shift Elements -->
-          <div class="space-y-5">
-            <!-- Threshold Bar -->
-            <div class="p-4 rounded-xl bg-muted/60">
-              <div class="flex items-center gap-2 mb-3">
-                <UIcon name="i-carbon-chart-bar" class="w-4 h-4 text-muted" />
-                <span class="text-sm font-semibold">CLS Threshold</span>
-              </div>
-              <div class="relative">
-                <div class="flex h-3 rounded-full overflow-hidden shadow-inner">
-                  <div class="flex-[1] bg-emerald-500" />
-                  <div class="flex-[1.5] bg-amber-500" />
-                  <div class="flex-[2.5] bg-rose-500" />
-                </div>
-                <!-- Position indicator -->
-                <div
-                  class="absolute top-0 -translate-x-1/2 transition-all duration-500"
-                  :style="{ left: `${thresholdPosition}%` }"
-                >
-                  <div class="flex flex-col items-center">
-                    <div
-                      class="w-4 h-4 rounded-full border-2 border-[var(--ui-bg)] shadow-md flex items-center justify-center"
-                      :class="{
-                        'bg-emerald-500': result.cls.score >= 90,
-                        'bg-amber-500': result.cls.score >= 50 && result.cls.score < 90,
-                        'bg-rose-500': result.cls.score < 50,
-                      }"
-                    />
-                    <div class="w-0.5 h-2 bg-accented" />
-                    <span class="text-[10px] font-mono font-bold tabular-nums mt-0.5">{{ result.cls.displayValue }}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="flex justify-between mt-6 text-[10px] font-mono text-muted">
-                <span>0</span>
-                <span class="text-emerald-700 dark:text-emerald-400 font-medium">≤0.1 Good</span>
-                <span class="text-amber-700 dark:text-amber-400">0.25</span>
-                <span class="text-rose-700 dark:text-rose-400">Poor</span>
-              </div>
-            </div>
-
-            <!-- Shift Elements List (with Show All toggle + Copy selector) -->
-            <div v-if="result.shiftElements.length" class="rounded-xl border border-default overflow-hidden">
-              <div class="px-4 py-3 bg-default border-b border-default flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <UIcon name="i-carbon-fit-to-screen" class="w-4 h-4 text-muted" />
-                  <span class="text-sm font-semibold">Elements Causing Shifts ({{ result.shiftElements.length }})</span>
-                </div>
-                <UButton
-                  v-if="result.shiftElements.length > 5"
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  color="neutral"
-                  class="cursor-pointer"
-                  @click="showAllShiftElements = !showAllShiftElements"
-                >
-                  {{ showAllShiftElements ? 'Show top 5' : `Show all (${result.shiftElements.length})` }}
-                </UButton>
-              </div>
-              <div class="divide-y divide-default">
-                <div
-                  v-for="(element, idx) in visibleShiftElements"
-                  :key="idx"
-                  class="p-3 transition-colors"
-                  :class="{ 'bg-sky-500/10': selectedElement === idx }"
-                >
-                  <div class="flex items-start gap-2.5">
-                    <button
-                      type="button"
-                      class="flex-1 min-w-0 text-left flex items-start gap-3 cursor-pointer hover:opacity-90"
-                      @click="scrollToShiftElement(idx)"
-                    >
-                      <div
-                        class="shrink-0 px-2 py-1 rounded-md border"
-                        :class="element.score > 0.1 ? 'bg-rose-500/12 border-rose-500/30' : 'bg-amber-500/12 border-amber-500/30'"
-                      >
-                        <span
-                          class="text-sm font-mono font-bold tabular-nums"
-                          :class="element.score > 0.1 ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'"
-                        >
-                          {{ formatScore(element.score) }}
-                        </span>
-                      </div>
-                      <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-highlighted truncate">
-                          {{ element.nodeLabel || 'Unknown element' }}
-                        </p>
-                        <code v-if="element.selector" class="block text-xs text-sky-700 dark:text-sky-400 truncate mt-0.5">
-                          {{ element.selector }}
-                        </code>
-                        <code v-if="element.node" class="block text-[11px] text-muted truncate mt-0.5">
-                          {{ element.node }}
-                        </code>
-                      </div>
-                    </button>
-                    <UButton
-                      v-if="element.selector || element.node"
-                      type="button"
-                      size="xs"
-                      variant="ghost"
-                      color="neutral"
-                      class="shrink-0 cursor-pointer"
-                      :icon="copiedKey === `el-${idx}` ? 'i-carbon-checkmark' : 'i-carbon-copy'"
-                      aria-label="Copy selector"
-                      @click="copyValue(`el-${idx}`, element.selector || element.node)"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- No shifts message -->
-            <div v-else class="text-center py-8 rounded-xl border border-default bg-muted/40">
-              <UIcon name="i-carbon-checkmark-outline" class="w-8 h-8 text-emerald-600 dark:text-emerald-400 mx-auto mb-2" />
-              <p class="text-sm text-muted">
-                No significant layout shifts detected!
-              </p>
-              <p class="text-xs text-muted mt-1">
-                Your page has excellent visual stability.
-              </p>
-            </div>
-          </div>
-
-          <!-- Right: Causes, Culprits & Fixes -->
-          <div class="space-y-5">
-            <!-- CLS Culprits Insight -->
-            <div v-if="result.clsCulprits.length" class="rounded-xl border border-default overflow-hidden">
-              <div class="px-4 py-3 bg-default border-b border-default flex items-center gap-2">
-                <UIcon name="i-carbon-search" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                <span class="text-sm font-semibold">Root Cause Culprits</span>
-              </div>
-              <div class="divide-y divide-default">
-                <div
-                  v-for="(culprit, idx) in result.clsCulprits"
-                  :key="idx"
-                  class="p-3 space-y-1.5"
-                >
-                  <p class="text-sm font-medium text-highlighted">
-                    {{ culprit.cause }}
-                  </p>
-                  <div class="flex flex-wrap gap-1.5">
                     <span
-                      v-for="(el, elIdx) in culprit.elements"
-                      :key="elIdx"
-                      class="px-2 py-0.5 rounded bg-muted text-xs font-mono text-default"
+                      class="absolute -top-5 left-0 px-1.5 py-0.5 text-[10px] font-mono font-bold text-[#07080A] rounded whitespace-nowrap"
+                      :class="selectedElement === idx ? 'bg-sky-500' : 'bg-rose-500'"
                     >
-                      {{ el }}
+                      {{ formatScore(element.score) }}
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Common Causes -->
-            <div v-if="result.clsCauses.length">
-              <div class="flex items-center gap-2 mb-3">
-                <UIcon name="i-carbon-warning-alt" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                <span class="text-sm font-semibold">Common Causes Found</span>
-              </div>
-              <div class="space-y-2">
-                <div
-                  v-for="cause in result.clsCauses"
-                  :key="cause.id"
-                  class="p-3 rounded-lg border"
-                  :class="getSeverityBg(cause.severity)"
-                >
-                  <div class="flex items-start gap-2">
-                    <UIcon
-                      name="i-carbon-warning"
-                      class="w-4 h-4 shrink-0 mt-0.5"
-                      :class="getSeverityColor(cause.severity)"
-                    />
-                    <div>
-                      <p class="text-sm font-medium text-highlighted">
-                        {{ cause.title }}
-                      </p>
-                      <p class="text-xs text-muted mt-0.5">
-                        {{ cause.description }}
-                      </p>
+            <!-- CLS Info Card -->
+            <div class="sm:w-1/2 flex flex-col justify-center">
+              <div class="p-4 rounded-xl bg-muted/60 space-y-4">
+                <!-- Score + Value -->
+                <div class="flex items-center gap-4">
+                  <div
+                    class="w-14 h-14 rounded-full flex items-center justify-center text-[#07080A] font-mono tabular-nums text-xl font-bold shrink-0"
+                    :class="{
+                      'bg-emerald-500': result.cls.score >= 90,
+                      'bg-amber-500': result.cls.score >= 50 && result.cls.score < 90,
+                      'bg-rose-500': result.cls.score < 50,
+                    }"
+                  >
+                    {{ Math.round(result.cls.score) }}
+                  </div>
+                  <div>
+                    <div
+                      class="text-2xl font-bold font-mono tabular-nums"
+                      :class="{
+                        'text-emerald-700 dark:text-emerald-400': result.cls.score >= 90,
+                        'text-amber-700 dark:text-amber-400': result.cls.score >= 50 && result.cls.score < 90,
+                        'text-rose-700 dark:text-rose-400': result.cls.score < 50,
+                      }"
+                    >
+                      {{ result.cls.displayValue }}
+                    </div>
+                    <div class="text-xs text-muted">
+                      Cumulative Layout Shift
                     </div>
                   </div>
                 </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-3 gap-2 border-t border-default pt-3">
+                  <div class="text-center p-2 rounded-lg bg-elevated">
+                    <div class="text-lg font-bold font-mono tabular-nums text-highlighted">
+                      {{ result.shiftElements.length }}
+                    </div>
+                    <div class="text-[10px] text-muted">
+                      Shifting Elements
+                    </div>
+                  </div>
+                  <div class="text-center p-2 rounded-lg bg-elevated">
+                    <div class="text-lg font-bold font-mono tabular-nums text-highlighted">
+                      {{ result.shiftClusters.length }}
+                    </div>
+                    <div class="text-[10px] text-muted">
+                      Shift Clusters
+                    </div>
+                  </div>
+                  <div class="text-center p-2 rounded-lg bg-elevated">
+                    <div class="text-lg font-bold font-mono tabular-nums text-highlighted">
+                      {{ result.unsizedImages.length }}
+                    </div>
+                    <div class="text-[10px] text-muted">
+                      Unsized Images
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Framework badge -->
+                <div v-if="result.framework" class="flex items-center gap-2">
+                  <span
+                    class="px-2 py-1 text-xs font-medium rounded flex items-center gap-1.5" :class="{
+                      'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300': result.framework === 'nuxt',
+                      'bg-muted text-default': result.framework === 'next',
+                      'bg-amber-500/15 text-amber-700 dark:text-amber-300': result.framework === 'vite',
+                    }"
+                  >
+                    <UIcon v-if="result.framework === 'nuxt'" name="i-logos-nuxt-icon" class="w-3.5 h-3.5" />
+                    <UIcon v-else-if="result.framework === 'next'" name="i-logos-nextjs-icon" class="w-3.5 h-3.5" />
+                    <UIcon v-else-if="result.framework === 'vite'" name="i-logos-vitejs" class="w-3.5 h-3.5" />
+                    {{ result.framework === 'nuxt' ? 'Nuxt' : result.framework === 'next' ? 'Next.js' : 'Vite' }} detected
+                  </span>
+                </div>
               </div>
             </div>
+          </div>
 
-            <!-- Unsized Images -->
-            <div v-if="result.unsizedImages.length" class="rounded-xl border border-default overflow-hidden">
-              <div class="px-4 py-3 bg-default border-b border-default flex items-center gap-2">
-                <UIcon name="i-carbon-image" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                <span class="text-sm font-semibold">Images Missing Dimensions</span>
+          <ToolInsightList :insights="insights" />
+        </template>
+
+        <!-- Shared CrUX Field Data (persists from preview to full PSI result) -->
+        <ToolCruxFieldDataCard
+          v-if="activeUrl"
+          metric="cls"
+          :url="activeUrl"
+          :form-factor="cruxFormFactor"
+          :lab-value="result?.cls.value"
+          :lab-display-value="result?.cls.displayValue"
+        />
+
+        <!-- Stage 1 Preview Details -->
+        <template v-if="preview && !result">
+          <!-- Preview Unsized Images -->
+          <div v-if="preview.unsizedImages.length" class="rounded-xl border border-default overflow-hidden">
+            <div class="px-4 py-3 bg-default border-b border-default flex items-center gap-2">
+              <UIcon name="i-carbon-image" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <span class="text-sm font-semibold">Images Missing Dimensions ({{ preview.unsizedImages.length }})</span>
+            </div>
+            <div class="p-3 space-y-2">
+              <div
+                v-for="(img, idx) in preview.unsizedImages"
+                :key="idx"
+                class="p-2.5 rounded-lg bg-amber-500/8 border border-amber-500/30 flex items-start justify-between gap-2"
+              >
+                <div class="min-w-0 flex-1">
+                  <code class="block text-xs text-default truncate">{{ img.snippet || img.url }}</code>
+                  <code v-if="img.selector" class="block text-[11px] text-sky-700 dark:text-sky-400 truncate mt-0.5">{{ img.selector }}</code>
+                </div>
+                <UButton
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  color="neutral"
+                  class="shrink-0 cursor-pointer"
+                  :icon="copiedKey === `p-img-${idx}` ? 'i-carbon-checkmark' : 'i-carbon-copy'"
+                  @click="copyValue(`p-img-${idx}`, img.selector || img.snippet || img.url)"
+                />
               </div>
-              <div class="p-3 space-y-2">
+            </div>
+          </div>
+
+          <!-- Copyable aspect-ratio fix -->
+          <div v-if="unsizedImageFixSnippet" class="rounded-xl border border-amber-500/30 bg-elevated p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-highlighted">Copyable width, height, and aspect-ratio fix</span>
+              <UButton
+                type="button"
+                size="xs"
+                variant="soft"
+                color="neutral"
+                class="cursor-pointer"
+                :icon="copiedKey === 'unsized-fix' ? 'i-carbon-checkmark' : 'i-carbon-copy'"
+                @click="copyValue('unsized-fix', unsizedImageFixSnippet)"
+              >
+                {{ copiedKey === 'unsized-fix' ? 'Copied' : 'Copy fix' }}
+              </UButton>
+            </div>
+            <pre class="p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-xs text-amber-300 overflow-x-auto"><code>{{ unsizedImageFixSnippet }}</code></pre>
+          </div>
+
+          <!-- Preview Font Display Issues -->
+          <div v-if="preview.fontDisplayIssues.length" class="rounded-xl border border-default overflow-hidden">
+            <div class="px-4 py-3 bg-default border-b border-default flex items-center gap-2">
+              <UIcon name="i-carbon-text-font" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <span class="text-sm font-semibold">Font-Display Issues</span>
+            </div>
+            <div class="divide-y divide-default">
+              <div
+                v-for="(font, idx) in preview.fontDisplayIssues"
+                :key="idx"
+                class="px-4 py-2.5 flex items-center justify-between text-xs gap-2"
+              >
+                <span class="font-medium text-highlighted truncate">{{ font.fontFamily || 'Unnamed font' }}</span>
+                <span class="font-mono text-amber-700 dark:text-amber-400 shrink-0">font-display: {{ font.fontDisplay || 'auto' }}</span>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <!-- Full PSI Results Details -->
+        <template v-else-if="result">
+          <!-- Filmstrip Timeline -->
+          <div v-if="result.filmstrip.length">
+            <div class="flex items-center gap-2 mb-3">
+              <UIcon name="i-carbon-video" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
+              <span class="text-sm font-semibold text-highlighted">Page Load Filmstrip</span>
+            </div>
+            <div class="overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
+              <div class="flex gap-2 min-w-max">
                 <div
-                  v-for="(img, idx) in result.unsizedImages"
+                  v-for="(frame, idx) in result.filmstrip"
                   :key="idx"
-                  class="p-2.5 rounded-lg bg-amber-500/8 border border-amber-500/30 flex items-start justify-between gap-2"
+                  class="flex flex-col items-center"
                 >
-                  <div class="min-w-0 flex-1">
-                    <code class="block text-xs text-default truncate">
-                      {{ img.snippet || img.url }}
-                    </code>
-                    <p class="text-[10px] text-amber-700 dark:text-amber-400 mt-1">
-                      Add width and height attributes
-                    </p>
+                  <div class="w-16 h-28 sm:w-20 sm:h-36 rounded-lg overflow-hidden border border-default bg-muted">
+                    <img
+                      :src="frame.data"
+                      :alt="`Frame at ${formatMs(frame.timing)}`"
+                      width="80"
+                      height="144"
+                      class="w-full h-full object-cover object-top"
+                    >
+                  </div>
+                  <span class="text-[10px] font-mono text-muted mt-1 tabular-nums">{{ formatMs(frame.timing) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-6">
+            <!-- Left: Threshold & Shift Elements -->
+            <div class="space-y-5">
+              <!-- Threshold Bar -->
+              <div class="p-4 rounded-xl bg-muted/60">
+                <div class="flex items-center gap-2 mb-3">
+                  <UIcon name="i-carbon-chart-bar" class="w-4 h-4 text-muted" />
+                  <span class="text-sm font-semibold">CLS Threshold</span>
+                </div>
+                <div class="relative">
+                  <div class="flex h-3 rounded-full overflow-hidden shadow-inner">
+                    <div class="flex-[1] bg-emerald-500" />
+                    <div class="flex-[1.5] bg-amber-500" />
+                    <div class="flex-[2.5] bg-rose-500" />
+                  </div>
+                  <!-- Position indicator -->
+                  <div
+                    class="absolute top-0 -translate-x-1/2 transition-all duration-500"
+                    :style="{ left: `${thresholdPosition}%` }"
+                  >
+                    <div class="flex flex-col items-center">
+                      <div
+                        class="w-4 h-4 rounded-full border-2 border-[var(--ui-bg)] shadow-md flex items-center justify-center"
+                        :class="{
+                          'bg-emerald-500': result.cls.score >= 90,
+                          'bg-amber-500': result.cls.score >= 50 && result.cls.score < 90,
+                          'bg-rose-500': result.cls.score < 50,
+                        }"
+                      />
+                      <div class="w-0.5 h-2 bg-accented" />
+                      <span class="text-[10px] font-mono font-bold tabular-nums mt-0.5">{{ result.cls.displayValue }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex justify-between mt-6 text-[10px] font-mono text-muted">
+                  <span>0</span>
+                  <span class="text-emerald-700 dark:text-emerald-400 font-medium">≤0.1 Good</span>
+                  <span class="text-amber-700 dark:text-amber-400">0.25</span>
+                  <span class="text-rose-700 dark:text-rose-400">Poor</span>
+                </div>
+              </div>
+
+              <!-- Shift Elements List (with Show All toggle + Copy selector) -->
+              <div v-if="result.shiftElements.length" class="rounded-xl border border-default overflow-hidden">
+                <div class="px-4 py-3 bg-default border-b border-default flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <UIcon name="i-carbon-fit-to-screen" class="w-4 h-4 text-muted" />
+                    <span class="text-sm font-semibold">Elements Causing Shifts ({{ result.shiftElements.length }})</span>
                   </div>
                   <UButton
+                    v-if="result.shiftElements.length > 5"
                     type="button"
                     size="xs"
                     variant="ghost"
                     color="neutral"
-                    class="shrink-0 cursor-pointer"
-                    :icon="copiedKey === `img-${idx}` ? 'i-carbon-checkmark' : 'i-carbon-copy'"
-                    aria-label="Copy image snippet"
-                    @click="copyValue(`img-${idx}`, img.snippet || img.url)"
-                  />
+                    class="cursor-pointer"
+                    @click="showAllShiftElements = !showAllShiftElements"
+                  >
+                    {{ showAllShiftElements ? 'Show top 5' : `Show all (${result.shiftElements.length})` }}
+                  </UButton>
                 </div>
-              </div>
-            </div>
-
-            <!-- Copyable aspect-ratio fix snippet -->
-            <div v-if="unsizedImageFixSnippet" class="rounded-xl border border-amber-500/30 bg-elevated p-4 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-highlighted">Copyable width, height, and aspect-ratio fix</span>
-                <UButton
-                  type="button"
-                  size="xs"
-                  variant="soft"
-                  color="neutral"
-                  class="cursor-pointer"
-                  :icon="copiedKey === 'unsized-fix-full' ? 'i-carbon-checkmark' : 'i-carbon-copy'"
-                  @click="copyValue('unsized-fix-full', unsizedImageFixSnippet)"
-                >
-                  {{ copiedKey === 'unsized-fix-full' ? 'Copied' : 'Copy fix' }}
-                </UButton>
-              </div>
-              <pre class="p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-xs text-amber-300 overflow-x-auto"><code>{{ unsizedImageFixSnippet }}</code></pre>
-            </div>
-
-            <!-- No causes found -->
-            <div v-if="!result.clsCauses.length && !result.unsizedImages.length && result.cls.score >= 90" class="text-center py-8 rounded-xl border border-default bg-muted/40">
-              <UIcon name="i-carbon-meter" class="w-8 h-8 text-emerald-600 dark:text-emerald-400 mx-auto mb-2" />
-              <p class="text-sm text-muted">
-                No common CLS issues detected!
-              </p>
-              <p class="text-xs text-muted mt-1">
-                Your layout stability is excellent.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Shift Clusters Timeline -->
-        <div v-if="result.shiftClusters.length" class="rounded-xl border border-default overflow-hidden">
-          <div class="px-4 py-3 bg-default border-b border-default flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <UIcon name="i-carbon-layers" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              <span class="text-sm font-semibold">Layout Shift Clusters ({{ result.shiftClusters.length }})</span>
-            </div>
-            <span class="text-xs text-muted">Grouped by 1s session windows</span>
-          </div>
-          <div class="divide-y divide-default">
-            <div
-              v-for="(cluster, cIdx) in result.shiftClusters"
-              :key="cIdx"
-              class="p-4 space-y-3"
-            >
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 text-xs font-mono text-muted">
-                  <span class="font-semibold text-highlighted">Cluster {{ cIdx + 1 }}</span>
-                  <span>{{ formatMs(cluster.clusterStartTime) }} to {{ formatMs(cluster.clusterEndTime) }}</span>
-                  <span v-if="cluster.clusterDuration">({{ formatMs(cluster.clusterDuration) }})</span>
-                </div>
-                <span
-                  class="px-2 py-0.5 rounded font-mono text-xs font-bold tabular-nums"
-                  :class="cluster.clusterScore > 0.1 ? 'bg-rose-500/12 text-rose-700 dark:text-rose-400' : 'bg-amber-500/12 text-amber-700 dark:text-amber-400'"
-                >
-                  CLS {{ formatScore(cluster.clusterScore) }}
-                </span>
-              </div>
-
-              <div v-if="cluster.shifts.length" class="space-y-2 pl-3 border-l-2 border-default">
-                <div
-                  v-for="(shift, sIdx) in cluster.shifts"
-                  :key="sIdx"
-                  class="space-y-1.5"
-                >
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-mono text-muted">Shift at {{ formatMs(shift.startTime) }}</span>
-                    <span class="font-mono font-semibold text-highlighted tabular-nums">+{{ formatScore(shift.score) }}</span>
-                  </div>
-                  <div v-if="shift.impactedNodes.length" class="space-y-1">
-                    <div
-                      v-for="(node, nIdx) in shift.impactedNodes"
-                      :key="nIdx"
-                      class="p-2 rounded bg-muted/50 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
-                    >
-                      <div class="min-w-0 flex-1">
-                        <span class="font-medium text-highlighted">{{ node.nodeLabel || node.selector || 'Element' }}</span>
-                        <code v-if="node.selector" class="block text-[11px] text-sky-700 dark:text-sky-400 truncate">{{ node.selector }}</code>
-                      </div>
-                      <span
-                        v-if="node.previousRect && node.currentRect"
-                        class="font-mono text-[11px] text-amber-700 dark:text-amber-400 shrink-0 tabular-nums"
+                <div class="divide-y divide-default">
+                  <div
+                    v-for="(element, idx) in visibleShiftElements"
+                    :key="idx"
+                    class="p-3 transition-colors"
+                    :class="{ 'bg-sky-500/10': selectedElement === idx }"
+                  >
+                    <div class="flex items-start gap-2.5">
+                      <button
+                        type="button"
+                        class="flex-1 min-w-0 text-left flex items-start gap-3 cursor-pointer hover:opacity-90"
+                        @click="scrollToShiftElement(idx)"
                       >
-                        {{ formatRectDelta(node.previousRect, node.currentRect) }}
+                        <div
+                          class="shrink-0 px-2 py-1 rounded-md border"
+                          :class="element.score > 0.1 ? 'bg-rose-500/12 border-rose-500/30' : 'bg-amber-500/12 border-amber-500/30'"
+                        >
+                          <span
+                            class="text-sm font-mono font-bold tabular-nums"
+                            :class="element.score > 0.1 ? 'text-rose-700 dark:text-rose-300' : 'text-amber-700 dark:text-amber-300'"
+                          >
+                            {{ formatScore(element.score) }}
+                          </span>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <p class="text-sm font-medium text-highlighted truncate">
+                            {{ element.nodeLabel || 'Unknown element' }}
+                          </p>
+                          <code v-if="element.selector" class="block text-xs text-sky-700 dark:text-sky-400 truncate mt-0.5">
+                            {{ element.selector }}
+                          </code>
+                          <code v-if="element.node" class="block text-[11px] text-muted truncate mt-0.5">
+                            {{ element.node }}
+                          </code>
+                        </div>
+                      </button>
+                      <UButton
+                        v-if="element.selector || element.node"
+                        type="button"
+                        size="xs"
+                        variant="ghost"
+                        color="neutral"
+                        class="shrink-0 cursor-pointer"
+                        :icon="copiedKey === `el-${idx}` ? 'i-carbon-checkmark' : 'i-carbon-copy'"
+                        aria-label="Copy selector"
+                        @click="copyValue(`el-${idx}`, element.selector || element.node)"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- No shifts message -->
+              <div v-else class="text-center py-8 rounded-xl border border-default bg-muted/40">
+                <UIcon name="i-carbon-checkmark-outline" class="w-8 h-8 text-emerald-600 dark:text-emerald-400 mx-auto mb-2" />
+                <p class="text-sm text-muted">
+                  No significant layout shifts detected!
+                </p>
+                <p class="text-xs text-muted mt-1">
+                  Your page has excellent visual stability.
+                </p>
+              </div>
+            </div>
+
+            <!-- Right: Causes, Culprits & Fixes -->
+            <div class="space-y-5">
+              <!-- CLS Culprits Insight -->
+              <div v-if="result.clsCulprits.length" class="rounded-xl border border-default overflow-hidden">
+                <div class="px-4 py-3 bg-default border-b border-default flex items-center gap-2">
+                  <UIcon name="i-carbon-search" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                  <span class="text-sm font-semibold">Root Cause Culprits</span>
+                </div>
+                <div class="divide-y divide-default">
+                  <div
+                    v-for="(culprit, idx) in result.clsCulprits"
+                    :key="idx"
+                    class="p-3 space-y-1.5"
+                  >
+                    <p class="text-sm font-medium text-highlighted">
+                      {{ culprit.cause }}
+                    </p>
+                    <div class="flex flex-wrap gap-1.5">
+                      <span
+                        v-for="(el, elIdx) in culprit.elements"
+                        :key="elIdx"
+                        class="px-2 py-0.5 rounded bg-muted text-xs font-mono text-default"
+                      >
+                        {{ el }}
                       </span>
                     </div>
                   </div>
                 </div>
               </div>
+
+              <!-- Common Causes -->
+              <div v-if="result.clsCauses.length">
+                <div class="flex items-center gap-2 mb-3">
+                  <UIcon name="i-carbon-warning-alt" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                  <span class="text-sm font-semibold">Common Causes Found</span>
+                </div>
+                <div class="space-y-2">
+                  <div
+                    v-for="cause in result.clsCauses"
+                    :key="cause.id"
+                    class="p-3 rounded-lg border"
+                    :class="getSeverityBg(cause.severity)"
+                  >
+                    <div class="flex items-start gap-2">
+                      <UIcon
+                        name="i-carbon-warning"
+                        class="w-4 h-4 shrink-0 mt-0.5"
+                        :class="getSeverityColor(cause.severity)"
+                      />
+                      <div>
+                        <p class="text-sm font-medium text-highlighted">
+                          {{ cause.title }}
+                        </p>
+                        <p class="text-xs text-muted mt-0.5">
+                          {{ cause.description }}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Unsized Images -->
+              <div v-if="result.unsizedImages.length" class="rounded-xl border border-default overflow-hidden">
+                <div class="px-4 py-3 bg-default border-b border-default flex items-center gap-2">
+                  <UIcon name="i-carbon-image" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                  <span class="text-sm font-semibold">Images Missing Dimensions</span>
+                </div>
+                <div class="p-3 space-y-2">
+                  <div
+                    v-for="(img, idx) in result.unsizedImages"
+                    :key="idx"
+                    class="p-2.5 rounded-lg bg-amber-500/8 border border-amber-500/30 flex items-start justify-between gap-2"
+                  >
+                    <div class="min-w-0 flex-1">
+                      <code class="block text-xs text-default truncate">
+                        {{ img.snippet || img.url }}
+                      </code>
+                      <p class="text-[10px] text-amber-700 dark:text-amber-400 mt-1">
+                        Add width and height attributes
+                      </p>
+                    </div>
+                    <UButton
+                      type="button"
+                      size="xs"
+                      variant="ghost"
+                      color="neutral"
+                      class="shrink-0 cursor-pointer"
+                      :icon="copiedKey === `img-${idx}` ? 'i-carbon-checkmark' : 'i-carbon-copy'"
+                      aria-label="Copy image snippet"
+                      @click="copyValue(`img-${idx}`, img.snippet || img.url)"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Copyable aspect-ratio fix snippet -->
+              <div v-if="unsizedImageFixSnippet" class="rounded-xl border border-amber-500/30 bg-elevated p-4 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-highlighted">Copyable width, height, and aspect-ratio fix</span>
+                  <UButton
+                    type="button"
+                    size="xs"
+                    variant="soft"
+                    color="neutral"
+                    class="cursor-pointer"
+                    :icon="copiedKey === 'unsized-fix-full' ? 'i-carbon-checkmark' : 'i-carbon-copy'"
+                    @click="copyValue('unsized-fix-full', unsizedImageFixSnippet)"
+                  >
+                    {{ copiedKey === 'unsized-fix-full' ? 'Copied' : 'Copy fix' }}
+                  </UButton>
+                </div>
+                <pre class="p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-xs text-amber-300 overflow-x-auto"><code>{{ unsizedImageFixSnippet }}</code></pre>
+              </div>
+
+              <!-- No causes found -->
+              <div v-if="!result.clsCauses.length && !result.unsizedImages.length && result.cls.score >= 90" class="text-center py-8 rounded-xl border border-default bg-muted/40">
+                <UIcon name="i-carbon-meter" class="w-8 h-8 text-emerald-600 dark:text-emerald-400 mx-auto mb-2" />
+                <p class="text-sm text-muted">
+                  No common CLS issues detected!
+                </p>
+                <p class="text-xs text-muted mt-1">
+                  Your layout stability is excellent.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+
+          <!-- Shift Clusters Timeline -->
+          <div v-if="result.shiftClusters.length" class="rounded-xl border border-default overflow-hidden">
+            <div class="px-4 py-3 bg-default border-b border-default flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <UIcon name="i-carbon-layers" class="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <span class="text-sm font-semibold">Layout Shift Clusters ({{ result.shiftClusters.length }})</span>
+              </div>
+              <span class="text-xs text-muted">Grouped by 1s session windows</span>
+            </div>
+            <div class="divide-y divide-default">
+              <div
+                v-for="(cluster, cIdx) in result.shiftClusters"
+                :key="cIdx"
+                class="p-4 space-y-3"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 text-xs font-mono text-muted">
+                    <span class="font-semibold text-highlighted">Cluster {{ cIdx + 1 }}</span>
+                    <span>{{ formatMs(cluster.clusterStartTime) }} to {{ formatMs(cluster.clusterEndTime) }}</span>
+                    <span v-if="cluster.clusterDuration">({{ formatMs(cluster.clusterDuration) }})</span>
+                  </div>
+                  <span
+                    class="px-2 py-0.5 rounded font-mono text-xs font-bold tabular-nums"
+                    :class="cluster.clusterScore > 0.1 ? 'bg-rose-500/12 text-rose-700 dark:text-rose-400' : 'bg-amber-500/12 text-amber-700 dark:text-amber-400'"
+                  >
+                    CLS {{ formatScore(cluster.clusterScore) }}
+                  </span>
+                </div>
+
+                <div v-if="cluster.shifts.length" class="space-y-2 pl-3 border-l-2 border-default">
+                  <div
+                    v-for="(shift, sIdx) in cluster.shifts"
+                    :key="sIdx"
+                    class="space-y-1.5"
+                  >
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-mono text-muted">Shift at {{ formatMs(shift.startTime) }}</span>
+                      <span class="font-mono font-semibold text-highlighted tabular-nums">+{{ formatScore(shift.score) }}</span>
+                    </div>
+                    <div v-if="shift.impactedNodes.length" class="space-y-1">
+                      <div
+                        v-for="(node, nIdx) in shift.impactedNodes"
+                        :key="nIdx"
+                        class="p-2 rounded bg-muted/50 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
+                      >
+                        <div class="min-w-0 flex-1">
+                          <span class="font-medium text-highlighted">{{ node.nodeLabel || node.selector || 'Element' }}</span>
+                          <code v-if="node.selector" class="block text-[11px] text-sky-700 dark:text-sky-400 truncate">{{ node.selector }}</code>
+                        </div>
+                        <span
+                          v-if="node.previousRect && node.currentRect"
+                          class="font-mono text-[11px] text-amber-700 dark:text-amber-400 shrink-0 tabular-nums"
+                        >
+                          {{ formatRectDelta(node.previousRect, node.currentRect) }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
 
         <ToolNextLinks
           :url="activeUrl"
@@ -1141,8 +1153,10 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
         />
 
         <ToolCliCommand
-          :site="result.fetchedUrl"
-          description="Catch layout shift regressions across every page on your site."
+          :site="result?.fetchedUrl || preview?.fetchedUrl || ''"
+          :description="result
+            ? 'Catch layout shift regressions across every page on your site.'
+            : 'Catch layout shifts across every route on your site before shipping.'"
         />
       </div>
 

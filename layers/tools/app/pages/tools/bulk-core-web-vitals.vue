@@ -597,7 +597,7 @@ function exportJson() {
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-5xl mx-auto">
-        <ToolFeedback tool-id="bulk-core-web-vitals" :ready="!!result" :context="{ device, urlCount: result?.summary.total ?? 0 }" />
+        <ToolFeedback tool-id="bulk-core-web-vitals" :ready="!!result" :has-error="!!error" :context="{ device, urlCount: result?.summary.total ?? 0, hasError: !!error }" />
         <ToolFaq :faqs="faqs" color="emerald" />
       </div>
     </section>

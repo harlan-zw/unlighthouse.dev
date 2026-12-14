@@ -1048,8 +1048,8 @@ https://example.com/pricing"
         <ToolFeedback
           tool-id="bulk-pagespeed"
           :ready="!!summary"
-          :has-error="Boolean(error)"
-          :context="{ device, urlCount: summary?.totalUrls ?? urlCount }"
+          :has-error="Boolean(error) || (summary?.errorCount ?? 0) > 0"
+          :context="{ device, urlCount: summary?.totalUrls ?? urlCount, errorCount: summary?.errorCount ?? 0, hasError: Boolean(error) || (summary?.errorCount ?? 0) > 0 }"
         />
       </div>
 

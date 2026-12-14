@@ -808,7 +808,9 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
                     ? 'text-emerald-700 dark:text-emerald-400'
                     : item.metric.rating === 'needs-improvement'
                       ? 'text-amber-700 dark:text-amber-400'
-                      : 'text-rose-700 dark:text-rose-400'"
+                      : item.metric.rating === 'poor'
+                        ? 'text-rose-700 dark:text-rose-400'
+                        : 'text-muted'"
                 >
                   {{ formatCruxRatingLabel(item.metric.rating) }}
                 </span>
@@ -819,7 +821,9 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
                   ? 'text-emerald-700 dark:text-emerald-400'
                   : item.metric.rating === 'needs-improvement'
                     ? 'text-amber-700 dark:text-amber-400'
-                    : 'text-rose-700 dark:text-rose-400'"
+                    : item.metric.rating === 'poor'
+                      ? 'text-rose-700 dark:text-rose-400'
+                      : 'text-muted'"
               >
                 {{ item.metric.displayValue }}
               </div>

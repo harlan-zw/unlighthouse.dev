@@ -333,9 +333,14 @@ const activeUrl = computed(() => result.value?.url || preview.value?.url || '')
 const activeFramework = computed(() => result.value?.framework ?? preview.value?.framework ?? null)
 
 const lcpImageSrc = computed(() => {
-  const fullEl = result.value?.element
-  if (fullEl?.type === 'image') {
-    return extractSrcFromSnippet(fullEl.snippet) || preview.value?.lcp.element?.src || null
+  if (result.value) {
+    const fullEl = result.value.element
+    if (fullEl?.type !== 'image')
+      return null
+    const previewSrc = preview.value?.lcp.element?.type === 'image'
+      ? preview.value.lcp.element.src
+      : null
+    return extractSrcFromSnippet(fullEl.snippet) || previewSrc || null
   }
   const previewEl = preview.value?.lcp.element
   if (previewEl?.type === 'image') {
