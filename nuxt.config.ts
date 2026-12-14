@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { defineNuxtConfig } from 'nuxt/config'
 import { resolve } from 'pathe'
+import { prepareAgentSkillResources } from './build/agent-skill-resources.ts'
 import { gray, logger } from './logger.ts'
 import { CLOUDFLARE_REQUIRED_SECRETS } from './shared/cloudflare.ts'
 import { disableEntryDynamicPrefetch } from './shared/deferred-prefetch.ts'
@@ -31,6 +32,19 @@ import { BETA_DUPLICATE_SITEMAP_EXCLUDES } from './utils/docs-version.ts'
 // Wrapped in an IIFE: a bare `var` at chunk scope collides with Terser's own
 // minified bindings and fails the build.
 const workerdConsoleTaskFix = `;(function(){try{var c=globalThis.console;if(c&&typeof c.createTask==="function"&&!c.__ctProbed){c.__ctProbed=1;try{c.createTask("probe")}catch(e){c.createTask=void 0}}}catch(e){}})();`
+
+// nuxt-ai-ready registers its own route rules for the agent skill artifact
+// routes. Its default Cache-Control carries `s-maxage`, and Cloudflare
+// disables stale serving while `s-maxage` is present. The host entries below
+// reuse the module's exact header key, so defu precedence in
+// `extendRouteRules` keeps this value over the module's.
+const AGENT_SKILL_CACHE_CONTROL = 'public, max-age=3600, stale-while-revalidate=86400'
+const AGENT_SKILL_CACHE_ROUTES = [
+  '/SKILL.md',
+  '/skills/unlighthouse/SKILL.md',
+  '/.well-known/agent-skills/unlighthouse/SKILL.md',
+  '/.well-known/agent-skills/index.json',
+] as const
 
 export default defineNuxtConfig({
   extends: ['./layers/tools', './layers/admin'],
@@ -194,6 +208,24 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     '@harlan-zw/nuxt-sentry',
     // '@nuxtjs/mcp-toolkit',
     'nuxt-auth-utils',
+    async (_, nuxt) => {
+      const resources = await prepareAgentSkillResources({
+        sourceDir: resolve(nuxt.options.rootDir, 'skills/unlighthouse'),
+        // Nuxt clears buildDir before Nitro copies public assets.
+        outputDir: resolve(nuxt.options.rootDir, 'node_modules/.cache/unlighthouse/agent-skill-resources'),
+      })
+      nuxt.options.nitro.publicAssets ||= []
+      nuxt.options.nitro.publicAssets.push(...resources.publicAssets)
+      nuxt.options.routeRules ||= {}
+      for (const route of resources.routes) {
+        nuxt.options.routeRules[route] = {
+          headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Cache-Control': AGENT_SKILL_CACHE_CONTROL,
+          },
+        }
+      }
+    },
     async (_, nuxt) => {
       nuxt.hooks.hook('nitro:init', (nitro) => {
         nitro.hooks.hook('compiled', async (_nitro) => {
@@ -659,6 +691,14 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       headers: { 'cache-control': 'no-store' },
     },
     '/api/debug/**': { prerender: false },
+    ...Object.fromEntries(AGENT_SKILL_CACHE_ROUTES.map(
+      route => [
+        route,
+        {
+          headers: { 'Cache-Control': AGENT_SKILL_CACHE_CONTROL },
+        },
+      ],
+    )),
   },
 
   css: [
