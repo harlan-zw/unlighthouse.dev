@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import type { RedirectHopRecord, RedirectTraceResult } from '../../../server/utils/http-inspect'
 import type { ToolNextLinkItem } from '../../components/ToolNextLinks.vue'
+import type { CanonicalVariantRow, FixSnippetTab } from '../../utils/redirect-rules'
 import { useClipboard } from '@vueuse/core'
+import {
+  buildRedirectFixSnippets,
+  getRedirectMatrixRowStatusColor,
+  summarizeRedirectMatrix,
+} from '../../utils/redirect-rules'
 
 definePageMeta({
   breadcrumb: {
@@ -53,18 +59,11 @@ const result = ref<RedirectTraceResult | null>(null)
 const copiedKey = ref<string | null>(null)
 
 // 4-variant canonical matrix state
-interface CanonicalVariantRow {
-  label: string
-  url: string
-  result: RedirectTraceResult | null
-  error: string | null
-}
 const matrixLoading = ref(false)
 const matrixStartedAt = ref<number | null>(null)
 const matrixRows = ref<CanonicalVariantRow[] | null>(null)
 
 // Fix snippet tab state
-type FixSnippetTab = 'cloudflare' | 'nginx' | 'vercel' | 'nuxt'
 const activeFixTab = ref<FixSnippetTab>('cloudflare')
 const fixTabs: Array<{ id: FixSnippetTab, label: string }> = [
   { id: 'cloudflare', label: 'Cloudflare _redirects' },
@@ -200,28 +199,9 @@ async function runCanonicalMatrix() {
 
 const matrixSummary = computed(() => {
   const rows = matrixRows.value
-  if (!rows)
-    return null
-  const successful = rows.filter(r => r.result && !r.result.loopDetected && !r.result.blockedHop)
-  const finalUrls = [
-    ...new Set(successful.map(r => r.result!.finalUrl)),
-  ]
-  const maxHops = successful.reduce((max, r) => Math.max(max, r.result!.redirectCount), 0)
-  const hasErrors = rows.some(r => Boolean(r.error) || Boolean(r.result?.loopDetected) || Boolean(r.result?.blockedHop))
-  const hasTemp = successful.some(r => r.result!.hasTemporaryRedirect)
-  const allSingleTarget = !hasErrors && finalUrls.length === 1
-  const clean = allSingleTarget && maxHops <= 1 && !hasTemp
-
-  return {
-    canonicalUrl: finalUrls.length === 1
-      ? finalUrls[0]!
-      : null,
-    uniqueTargets: finalUrls,
-    maxHops,
-    hasErrors,
-    hasTemp,
-    clean,
-  }
+  return rows
+    ? summarizeRedirectMatrix(rows)
+    : null
 })
 
 function loadSample(sampleUrl: string) {
@@ -369,98 +349,9 @@ const diagnoses = computed<RedirectDiagnosis[]>(() => {
   return items
 })
 
-const shouldShowFixRules = computed(() => {
-  const r = result.value
-  if (!r || r.loopDetected || r.blockedHop)
-    return false
-  return r.redirectCount > 1 || r.hasTemporaryRedirect
-})
-
-const fixSnippets = computed<Record<FixSnippetTab, string> | null>(() => {
-  const r = result.value
-  if (!r || !shouldShowFixRules.value)
-    return null
-
-  let sourceUrl: URL
-  let destUrl: URL
-  try {
-    sourceUrl = new URL(r.requestedUrl)
-    destUrl = new URL(r.finalUrl)
-  }
-  catch {
-    return null
-  }
-
-  const sameOrigin = sourceUrl.origin === destUrl.origin
-  const sameHost = sourceUrl.host === destUrl.host
-  const sourcePath = sourceUrl.pathname || '/'
-  const destPath = `${destUrl.pathname || '/'}${destUrl.search}`
-  const finalHref = destUrl.toString()
-
-  if (sameOrigin && sourcePath === destPath)
-    return null
-
-  const cloudflare = sameOrigin
-    ? `${sourcePath} ${destPath} 301`
-    : `${sourceUrl.origin}${sourcePath} ${finalHref} 301`
-
-  const nginx = sameOrigin
-    ? [
-        `location = ${sourcePath} {`,
-        `  return 301 ${finalHref};`,
-        '}',
-      ].join('\n')
-    : [
-        'server {',
-        `  listen ${sourceUrl.protocol === 'http:'
-          ? '80'
-          : '443 ssl'};`,
-        `  server_name ${sourceUrl.hostname};`,
-        `  return 301 ${destUrl.origin}$request_uri;`,
-        '}',
-      ].join('\n')
-
-  const vercelRule = sameOrigin
-    ? { source: sourcePath, destination: destPath, statusCode: 301 }
-    : sameHost && sourceUrl.protocol === 'http:' && destUrl.protocol === 'https:'
-      ? {
-          source: '/:path*',
-          has: [
-            { type: 'header', key: 'x-forwarded-proto', value: 'http' },
-          ],
-          destination: `${destUrl.origin}/:path*`,
-          statusCode: 301,
-        }
-      : {
-          source: '/:path*',
-          has: [
-            { type: 'host', value: sourceUrl.hostname },
-          ],
-          destination: `${destUrl.origin}/:path*`,
-          statusCode: 301,
-        }
-
-  const vercel = JSON.stringify({
-    redirects: [vercelRule],
-  }, null, 2)
-
-  const nuxt = !sameOrigin && sameHost
-    ? [
-        '// nuxt.config.ts',
-        '// Enforce HTTP to HTTPS at your CDN or reverse proxy (Cloudflare Always Use HTTPS, Nginx, or Vercel).',
-        '// Nuxt routeRules match paths regardless of scheme, so redirecting "/" to "https://..." here would loop.',
-      ].join('\n')
-    : [
-        '// nuxt.config.ts',
-        'export default defineNuxtConfig({',
-        '  routeRules: {',
-        `    ${JSON.stringify(sourcePath)}: { redirect: { to: ${JSON.stringify(sameOrigin ? destPath : finalHref)}, statusCode: 301 } },`,
-        '  },',
-        '})',
-      ].join('\n')
-
-  return { cloudflare, nginx, vercel, nuxt }
-})
+const fixSnippets = computed<Record<FixSnippetTab, string> | null>(() =>
+  buildRedirectFixSnippets(result.value),
+)
 
 const markdownSummary = computed(() => {
   const r = result.value
@@ -622,16 +513,16 @@ function formatHopTrail(res: RedirectTraceResult): string {
           </div>
           <UBadge
             v-if="matrixSummary"
-            :color="matrixSummary.clean ? 'success' : 'warning'"
+            :color="matrixSummary.clean ? 'success' : (matrixSummary.hasErrors ? 'error' : 'warning')"
             variant="subtle"
             size="sm"
           >
             {{ matrixSummary.clean
               ? 'All 4 variants resolve cleanly in at most 1 hop'
-              : matrixSummary.uniqueTargets.length > 1
-                ? `Canonical split (${matrixSummary.uniqueTargets.length} targets)`
-                : matrixSummary.hasErrors
-                  ? 'One or more variants failed'
+              : matrixSummary.hasErrors
+                ? 'One or more variants failed'
+                : matrixSummary.uniqueTargets.length > 1
+                  ? `Canonical split (${matrixSummary.uniqueTargets.length} targets)`
                   : 'Multi-hop or temporary redirect detected' }}
           </UBadge>
         </div>
@@ -669,7 +560,7 @@ function formatHopTrail(res: RedirectTraceResult): string {
                 <td class="py-2.5 px-3 whitespace-nowrap">
                   <UBadge
                     v-if="row.result"
-                    :color="row.result.loopDetected || row.result.blockedHop ? 'error' : (row.result.redirectCount > 1 || row.result.hasTemporaryRedirect ? 'warning' : 'success')"
+                    :color="getRedirectMatrixRowStatusColor(row.result)"
                     variant="subtle"
                     size="xs"
                     class="tabular-nums"

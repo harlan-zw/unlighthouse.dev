@@ -2,6 +2,11 @@
 import type { ParsedHarEntry } from '../../utils/har'
 import { useClipboard } from '@vueuse/core'
 import { serializeCsv } from '../../utils/csv'
+import {
+  buildCurlCommand,
+  buildSanitizedHarSummary,
+  sanitizeRawHarDocument,
+} from '../../utils/har'
 
 definePageMeta({
   breadcrumb: {
@@ -407,30 +412,19 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
     }))
 }
 
-function quoteShellArg(value: string): string {
-  return `'${value.replace(/'/g, '\'\\\'\'')}'`
-}
-
-function buildCurlCommand(entry: ParsedHarEntry): string {
-  const parts: string[] = ['curl']
-  const method = (entry.method || 'GET').toUpperCase()
-  if (method !== 'GET')
-    parts.push('-X', quoteShellArg(method))
-  parts.push('--globoff', quoteShellArg(entry.url))
-
-  const skippedHeaders = new Set(['content-length', 'host'])
-  for (const [name, value] of Object.entries(entry.headers.request)) {
-    const lower = name.toLowerCase()
-    if (lower.startsWith(':') || skippedHeaders.has(lower))
-      continue
-    parts.push('-H', quoteShellArg(`${name}: ${value}`))
-  }
-  return parts.join(' \\\n  ')
-}
-
 async function copyAsCurl(key: string, entry: ParsedHarEntry) {
+  const built = buildCurlCommand(entry)
+  if (built._tag === 'Err') {
+    toast.add({
+      title: 'Unsupported URL for cURL',
+      description: built.message,
+      color: 'warning',
+    })
+    return
+  }
+
   try {
-    await copyToClipboard(buildCurlCommand(entry))
+    await copyToClipboard(built.command)
     copiedCurlKey.value = key
     setTimeout(() => {
       if (copiedCurlKey.value === key)
@@ -447,155 +441,24 @@ async function copyAsCurl(key: string, entry: ParsedHarEntry) {
   }
 }
 
-const SENSITIVE_HEADER_NAMES = new Set([
-  'cookie',
-  'set-cookie',
-  'authorization',
-  'proxy-authorization',
-  'proxy-authenticate',
-  'www-authenticate',
-  'x-api-key',
-  'api-key',
-  'apikey',
-  'x-auth-token',
-  'x-access-token',
-  'x-csrf-token',
-  'x-xsrf-token',
-  'csrf-token',
-  'xsrf-token',
-  'x-session-token',
-  'x-session-id',
-  'x-amz-security-token',
-  'x-goog-api-key',
-])
-
-const SENSITIVE_HEADER_RE = /(?:^|[-_])(?:auth|token|secret|api[-_]?key|csrf|xsrf|session|password|passwd|credential|signature|jwt|bearer)(?:$|[-_])/i
-const SENSITIVE_QUERY_PARAM_RE = /^(?:(?:access|id|refresh|auth|csrf|xsrf|session)_?token|api[-_]?key|key|token|secret|password|passwd|auth|jwt|session(?:_?id)?|sig|signature|code|x-amz-(?:signature|credential|security-token))$/i
-
-function isSensitiveHeader(name: string): boolean {
-  const normalized = name.trim().toLowerCase()
-  return SENSITIVE_HEADER_NAMES.has(normalized) || SENSITIVE_HEADER_RE.test(normalized)
-}
-
-function stripSensitiveHeaders(headers: unknown): unknown {
-  if (!Array.isArray(headers))
-    return headers
-  return headers.filter((header) => {
-    const name = typeof header?.name === 'string'
-      ? header.name
-      : ''
-    return !isSensitiveHeader(name)
-  })
-}
-
-function sanitizeQueryStringEntries(queryString: unknown): unknown {
-  if (!Array.isArray(queryString))
-    return queryString
-  return queryString.map((param) => {
-    if (!param || typeof param !== 'object')
-      return param
-    const name = typeof (param as { name?: unknown }).name === 'string'
-      ? (param as { name: string }).name
-      : ''
-    if (!SENSITIVE_QUERY_PARAM_RE.test(name.trim()))
-      return param
-    return { ...param, value: 'REDACTED' }
-  })
-}
-
-function sanitizeUrlSecrets(rawUrl: unknown): unknown {
-  if (typeof rawUrl !== 'string' || !rawUrl.includes('?'))
-    return rawUrl
-  try {
-    const parsed = new URL(rawUrl)
-    let changed = false
-    for (const key of Array.from(parsed.searchParams.keys())) {
-      if (SENSITIVE_QUERY_PARAM_RE.test(key.trim())) {
-        parsed.searchParams.set(key, 'REDACTED')
-        changed = true
-      }
-    }
-    return changed
-      ? parsed.toString()
-      : rawUrl
-  }
-  catch {
-    return rawUrl
-  }
-}
-
 function exportSanitizedHar() {
   if (!import.meta.client || !report.value)
     return
 
-  let sanitizedPayload: unknown
+  let sanitizedPayload: unknown = null
   if (rawHarText.value) {
-    try {
-      const cloned = JSON.parse(rawHarText.value) as { log?: { entries?: Array<Record<string, any>> } }
-      if (cloned?.log && Array.isArray(cloned.log.entries)) {
-        for (const entry of cloned.log.entries) {
-          if (entry?.request && typeof entry.request === 'object') {
-            entry.request.url = sanitizeUrlSecrets(entry.request.url)
-            entry.request.headers = stripSensitiveHeaders(entry.request.headers)
-            if (Array.isArray(entry.request.queryString))
-              entry.request.queryString = sanitizeQueryStringEntries(entry.request.queryString)
-            if (Array.isArray(entry.request.cookies))
-              entry.request.cookies = []
-            delete entry.request.postData
-          }
-          if (entry?.response && typeof entry.response === 'object') {
-            entry.response.headers = stripSensitiveHeaders(entry.response.headers)
-            if (typeof entry.response.redirectURL === 'string')
-              entry.response.redirectURL = sanitizeUrlSecrets(entry.response.redirectURL)
-            if (Array.isArray(entry.response.cookies))
-              entry.response.cookies = []
-            if (entry.response.content && typeof entry.response.content === 'object') {
-              delete entry.response.content.text
-              delete entry.response.content.encoding
-            }
-          }
-        }
-      }
-      sanitizedPayload = cloned
-    }
-    catch {
+    sanitizedPayload = sanitizeRawHarDocument(rawHarText.value)
+    if (!sanitizedPayload) {
       toast.add({
         title: 'Could not sanitize raw HAR',
         description: 'Falling back to sanitized summary export.',
         color: 'warning',
       })
-      sanitizedPayload = null
     }
   }
 
-  if (!sanitizedPayload) {
-    sanitizedPayload = {
-      log: {
-        version: report.value.version,
-        entries: report.value.entries.map(entry => ({
-          time: entry.time,
-          timings: entry.timings,
-          request: {
-            method: entry.method,
-            url: sanitizeUrlSecrets(entry.url),
-            headers: Object.entries(entry.headers.request)
-              .filter(([name]) => !isSensitiveHeader(name))
-              .map(([name, value]) => ({ name, value })),
-            cookies: [],
-          },
-          response: {
-            status: entry.status,
-            headers: Object.entries(entry.headers.response)
-              .filter(([name]) => !isSensitiveHeader(name))
-              .map(([name, value]) => ({ name, value })),
-            cookies: [],
-            bodySize: entry.transferSize,
-            content: { size: entry.size },
-          },
-        })),
-      },
-    }
-  }
+  if (!sanitizedPayload)
+    sanitizedPayload = buildSanitizedHarSummary(report.value)
 
   const blob = new Blob([
     JSON.stringify(sanitizedPayload, null, 2),

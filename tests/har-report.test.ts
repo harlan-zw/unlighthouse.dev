@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseHar } from '../layers/tools/app/utils/har.ts'
+import {
+  buildCurlCommand,
+  buildSanitizedHarSummary,
+  parseHar,
+  sanitizeRawHarDocument,
+  sanitizeUrlSecrets,
+} from '../layers/tools/app/utils/har.ts'
 
 function harEntry(overrides: Record<string, unknown> = {}) {
   return {
@@ -102,4 +108,185 @@ test('keeps an entry with no request object out of the report instead of failing
 
   assert.equal(result._tag, 'Ok')
   assert.equal(result._tag === 'Ok' && result.report.totalRequests, 1)
+})
+
+test('sanitizeUrlSecrets strips userinfo, redacts query and hash secrets, and preserves relative URLs', () => {
+  assert.equal(
+    sanitizeUrlSecrets('https://alice:hunter2@api.example.com/v1/items'),
+    'https://api.example.com/v1/items',
+  )
+  assert.equal(
+    sanitizeUrlSecrets('https://alice@api.example.com/v1/items'),
+    'https://api.example.com/v1/items',
+  )
+  assert.equal(
+    sanitizeUrlSecrets('/oauth/callback?code=secret123&state=ok'),
+    '/oauth/callback?code=REDACTED&state=ok',
+  )
+  assert.equal(
+    sanitizeUrlSecrets('/app/cb#access_token=eyJ123&id_token=eyJ456&token_type=bearer'),
+    '/app/cb#access_token=REDACTED&id_token=REDACTED&token_type=bearer',
+  )
+  assert.equal(
+    sanitizeUrlSecrets('https://app.example.com/#/auth?refresh_token=secret&next=/home'),
+    'https://app.example.com/#/auth?refresh_token=REDACTED&next=%2Fhome',
+  )
+  assert.equal(
+    sanitizeUrlSecrets('//alice:secret@cdn.example.com/a.js?api_key=xyz#token=abc'),
+    '//cdn.example.com/a.js?api_key=REDACTED#token=REDACTED',
+  )
+  assert.equal(
+    sanitizeUrlSecrets('https://example.com/docs#section-2'),
+    'https://example.com/docs#section-2',
+  )
+})
+
+test('sanitizes location, referer, and content-location URLs in both raw HAR and fallback summary exports', () => {
+  const rawHar = JSON.stringify({
+    log: {
+      version: '1.2',
+      entries: [
+        {
+          startedDateTime: '2026-08-17T20:59:00.000Z',
+          time: 120,
+          request: {
+            url: 'https://user:pass@example.com/auth?token=abc#access_token=def',
+            method: 'POST',
+            httpVersion: 'h2',
+            headers: [
+              { name: 'Authorization', value: 'Bearer top-secret' },
+              { name: 'Referer', value: 'https://user:pass@example.com/login?code=secret#id_token=jwt123' },
+              { name: 'Accept', value: 'application/json' },
+            ],
+            cookies: [
+              { name: 'sid', value: 'secret' },
+            ],
+            postData: { mimeType: 'application/json', text: '{"password":"secret"}' },
+          },
+          response: {
+            status: 302,
+            redirectURL: '/next?token=secret#access_token=abc',
+            headers: [
+              { name: 'Set-Cookie', value: 'sid=secret; HttpOnly' },
+              { name: 'Location', value: '/oauth/done?code=secret#access_token=xyz' },
+              { name: 'Content-Location', value: 'https://alice:pw@example.com/resource?api_key=k123' },
+              { name: 'Content-Type', value: 'application/json' },
+            ],
+            cookies: [
+              { name: 'sid', value: 'secret' },
+            ],
+            content: {
+              size: 42,
+              mimeType: 'application/json',
+              text: '{"secret":true}',
+              encoding: 'utf8',
+            },
+          },
+        },
+      ],
+    },
+  })
+
+  // Raw HAR export path
+  const rawSanitized = sanitizeRawHarDocument(rawHar) as any
+  assert.ok(rawSanitized)
+  const rawEntry = rawSanitized.log.entries[0]
+  assert.equal(rawEntry.request.url, 'https://example.com/auth?token=REDACTED#access_token=REDACTED')
+  assert.equal(rawEntry.request.postData, undefined)
+  assert.deepEqual(rawEntry.request.cookies, [])
+  assert.deepEqual(rawEntry.request.headers, [
+    { name: 'Referer', value: 'https://example.com/login?code=REDACTED#id_token=REDACTED' },
+    { name: 'Accept', value: 'application/json' },
+  ])
+  assert.equal(rawEntry.response.redirectURL, '/next?token=REDACTED#access_token=REDACTED')
+  assert.equal(rawEntry.response.content.text, undefined)
+  assert.equal(rawEntry.response.content.encoding, undefined)
+  assert.deepEqual(rawEntry.response.headers, [
+    { name: 'Location', value: '/oauth/done?code=REDACTED#access_token=REDACTED' },
+    { name: 'Content-Location', value: 'https://example.com/resource?api_key=REDACTED' },
+    { name: 'Content-Type', value: 'application/json' },
+  ])
+
+  // Fallback summary export path
+  const parsed = parseHar(rawHar)
+  assert.equal(parsed._tag, 'Ok')
+  if (parsed._tag !== 'Ok')
+    return
+
+  const summary = buildSanitizedHarSummary(parsed.report) as any
+  const summaryEntry = summary.log.entries[0]
+  assert.equal(summaryEntry.request.url, 'https://example.com/auth?token=REDACTED#access_token=REDACTED')
+  assert.deepEqual(summaryEntry.request.headers, [
+    { name: 'referer', value: 'https://example.com/login?code=REDACTED#id_token=REDACTED' },
+    { name: 'accept', value: 'application/json' },
+  ])
+  assert.deepEqual(summaryEntry.response.headers, [
+    { name: 'location', value: '/oauth/done?code=REDACTED#access_token=REDACTED' },
+    { name: 'content-location', value: 'https://example.com/resource?api_key=REDACTED' },
+    { name: 'content-type', value: 'application/json' },
+  ])
+})
+
+test('buildCurlCommand places flags before --, emits quoted URL after --, and rejects unsafe schemes', () => {
+  const ok = buildCurlCommand({
+    url: 'https://example.com/api/items?a=1&b=2',
+    method: 'POST',
+    headers: {
+      request: {
+        ':authority': 'example.com',
+        'host': 'example.com',
+        'content-length': '12',
+        'accept': 'application/json',
+        'x-test': 'o\'reilly',
+      },
+      response: {},
+    },
+  })
+
+  assert.equal(ok._tag, 'Ok')
+  if (ok._tag !== 'Ok')
+    return
+
+  const lines = ok.command.split(' \\\n  ')
+  const separatorIndex = lines.indexOf('--')
+  assert.ok(separatorIndex > 0, 'expected -- option terminator')
+  assert.equal(lines[separatorIndex + 1], '\'https://example.com/api/items?a=1&b=2\'')
+  assert.equal(lines.length, separatorIndex + 2, 'URL should be the only argument after --')
+
+  const flagsBefore = lines.slice(0, separatorIndex)
+  assert.ok(flagsBefore.includes('-X \'POST\''))
+  assert.ok(flagsBefore.includes('-H \'accept: application/json\''))
+  assert.ok(flagsBefore.includes('-H \'x-test: o\'\\\'\'reilly\''))
+  assert.ok(!flagsBefore.some(flag => flag.includes('content-length') || flag.includes('host:') || flag.includes(':authority')))
+
+  for (const unsafeUrl of [
+    'file:///etc/passwd',
+    'ftp://example.com/archive.tar',
+    'data:text/plain;base64,SGVsbG8=',
+    'javascript:alert(1)',
+    'chrome-extension://abcdef/popup.html',
+  ]) {
+    const res = buildCurlCommand({
+      url: unsafeUrl,
+      method: 'GET',
+      headers: { request: {}, response: {} },
+    })
+    assert.equal(res._tag, 'Err', `expected ${unsafeUrl} to be rejected`)
+    assert.equal(res._tag === 'Err' && res.reason, 'unsupported-scheme')
+  }
+
+  for (const invalidUrl of [
+    '--config=/etc/passwd',
+    '-K /etc/passwd',
+    '/relative/path',
+    '',
+  ]) {
+    const res = buildCurlCommand({
+      url: invalidUrl,
+      method: 'GET',
+      headers: { request: {}, response: {} },
+    })
+    assert.equal(res._tag, 'Err', `expected ${invalidUrl} to be rejected`)
+    assert.equal(res._tag === 'Err' && res.reason, 'invalid-url')
+  }
 })
