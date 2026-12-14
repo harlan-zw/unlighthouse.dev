@@ -1,17 +1,16 @@
 ---
-title: "GTmetrix Alternatives: Free, Bulk, and Open-Source Tools"
-description: "Compare GTmetrix alternatives including Unlighthouse, PageSpeed Insights, WebPageTest, DebugBear, SpeedVitals, and Lighthouse CLI by free limits, bulk crawling, and field data."
+title: "GTmetrix Alternatives: Open-Source, Bulk, and Waterfall Tools"
+description: "Compare GTmetrix alternatives (Unlighthouse, PageSpeed Insights, WebPageTest, DebugBear, SpeedVitals, and Lighthouse CLI) by data type, waterfalls, crawl scope, and CI support."
 navigation:
   title: GTmetrix Alternatives
 icon: i-heroicons-arrows-right-left
 publishedAt: "2026-12-14"
 updatedAt: "2026-12-14"
-readTime: "7 min"
+readTime: "6 min"
 keywords:
   - gtmetrix alternative
   - gtmetrix alternatives
   - free gtmetrix alternative
-  - gtmetrix free limit
   - bulk website speed test
   - lighthouse alternatives
   - open source website speed test
@@ -37,83 +36,94 @@ relatedPages:
     title: TTFB Checker
 ---
 
-**If you hit GTmetrix's free account cap or need bulk crawling, real-user field data, or local CI runs, six tools cover distinct workflows: Unlighthouse, PageSpeed Insights, WebPageTest, DebugBear, SpeedVitals, and Lighthouse CLI.** GTmetrix runs Google Lighthouse under the hood, so every alternative below measures the same core lab metrics (LCP, CLS, TBT) without locking you into a 5-test monthly free quota.
+**GTmetrix runs Google Lighthouse on hosted servers and pairs it with a waterfall chart and a proprietary GTmetrix Grade.** Pick your replacement based on what pushed you off GTmetrix: free-account test caps, single-URL limits, missing Chrome UX Report (CrUX) field data, or private staging URLs.
 
-## Why developers look for a GTmetrix alternative
+## Quick decision guide
 
-GTmetrix wraps Lighthouse in a hosted waterfall viewer and computes a proprietary GTmetrix Grade (60% Lighthouse Performance score, 40% Structure score). Three constraints push teams to look elsewhere:
+| What you need | Tool | Data type | Execution |
+| --- | --- | --- | --- |
+| Crawl and audit every page on a site with no per-test limits | [Unlighthouse](/integrations/cli) | Lab (Lighthouse) | Local CLI or CI |
+| Check official 28-day field Core Web Vitals + lab diagnostics | [PageSpeed Insights](https://pagespeed.web.dev/) | Lab + CrUX field | Hosted by Google |
+| Deep network waterfalls, filmstrips, and overseas test regions | [WebPageTest](https://www.webpagetest.org/) | Lab (real browsers) | Hosted regions or private instance |
+| Spot-check up to 10 public URLs for lab performance in a browser | [Bulk PageSpeed Test](/tools/bulk-pagespeed) | Lab only (PSI Lighthouse) | Hosted via PSI API |
+| One-off terminal audits on `localhost` or behind auth headers | [Lighthouse CLI](/learn-lighthouse/lighthouse-cli) | Lab (Lighthouse) | Local CLI |
+| Managed scheduled monitoring, waterfalls, CrUX trends, and RUM | [DebugBear](https://www.debugbear.com/) or [SpeedVitals](https://speedvitals.com/) | Lab + CrUX + optional RUM | Hosted SaaS |
 
-- **Account gate and tight free quota:** GTmetrix requires a free account to run tests, caps free accounts at 5 on-demand tests per month with 1-week report retention and 1 daily monitored slot, and gates extra test locations behind paid plans (starting around $5/month for Micro and $14.50+/month for Pro tiers, as of late 2026).
-- **Single-URL testing:** You enter one public URL at a time. Auditing an entire site template by template requires paid API credits or manual repetition.
-- **No Chrome UX Report (CrUX) field data:** GTmetrix produces lab data only. Passing a GTmetrix lab test does not tell you whether eligible Chrome users pass the [Core Web Vitals assessment](/learn-lighthouse/core-web-vitals).
+## Why teams look past GTmetrix
 
-## Comparison matrix
+GTmetrix layers a hosted UI over Lighthouse and computes a weighted GTmetrix Grade from its Performance and Structure scores. Three architectural limits lead developers to other tools:
 
-Pricing and limits reflect published tiers as of late 2026; check each vendor's pricing page for current quotas.
+- **Account-gated free usage and location caps:** Running tests requires an account, free accounts face tight monthly test and retention caps, and additional test regions require paid plans.
+- **Single-URL workflow:** Testing one public URL at a time does not scale when you need to find which template across dozens or hundreds of routes causes a regression.
+- **Lab data only:** GTmetrix does not report Google's Chrome UX Report (CrUX) field data. A high lab score in GTmetrix does not establish that eligible Chrome users pass the [Core Web Vitals assessment](/learn-lighthouse/core-web-vitals).
 
-| Tool | Engine & data type | Free tier / cost | Multi-URL / site crawl | Best use case |
-| --- | --- | --- | --- | --- |
-| **[Unlighthouse](/integrations/cli)** | Local Lighthouse (lab) | Free, open-source CLI | Automatic site-wide crawl via sitemap and links | Auditing every page and template locally or in CI with zero per-test cost |
-| **[PageSpeed Insights](https://pagespeed.web.dev/)** | Hosted Lighthouse (lab) + CrUX (field) | Free (web UI + API quota) | One URL per test (use [Bulk PageSpeed Test](/tools/bulk-pagespeed) for lists) | Checking Google's official 28-day field Core Web Vitals alongside lab diagnostics |
-| **[WebPageTest](https://www.webpagetest.org/)** | Real browsers + Lighthouse (lab) | Free Starter account (~150 to 300 runs/mo); Pro ~$15+/mo | Single URL on free tier; bulk via paid API | Deep network waterfalls, filmstrips, multi-step scripts, and global test regions |
-| **[DebugBear](https://www.debugbear.com/)** | Hosted Lighthouse + CrUX + RUM | 14-day trial; paid plans ~$49+/mo (free single-check tools on site) | Scheduled multi-page monitoring on paid plans | Ongoing team monitoring that pairs synthetic waterfalls, CrUX trends, and RUM |
-| **[SpeedVitals](https://speedvitals.com/)** | Hosted Lighthouse + CrUX + optional RUM | Free tier with weekly credits; paid plans ~$19+/mo | Batch tests and multi-location TTFB checks | Testing one URL across many global locations or running quick hosted batch tests |
-| **[Lighthouse CLI](/learn-lighthouse/lighthouse-cli)** | Local Lighthouse (lab) | Free, open-source (`npx lighthouse`) | One URL or manual `--url-file` | Scripting raw JSON/HTML reports on `localhost`, staging, or authenticated routes |
+## Architectural comparison
 
-## Tool-by-tool breakdown
+Hosted plan limits and prices change frequently; check each vendor's site for current quotas. Compare tools on capabilities that stay stable:
 
-### 1. Unlighthouse (open-source site-wide crawling)
+| Tool | Engine and data type | Multi-URL / crawl support | Waterfalls and regions | `localhost` / CI | Distribution |
+| --- | --- | --- | --- | --- | --- |
+| **[Unlighthouse](/integrations/cli)** | Local Lighthouse (lab) | Automatic site-wide crawl via sitemap and links | Local runner only (no remote PoPs) | Yes | Open-source CLI |
+| **[PageSpeed Insights](https://pagespeed.web.dev/)** | Hosted Lighthouse (lab) + CrUX (field) | One URL per run | No waterfall or region selector | No | Free Google service |
+| **[WebPageTest](https://www.webpagetest.org/)** | Real browsers + Lighthouse (lab) | Single URL in UI; bulk via API | Full connection waterfall, filmstrips, global regions | Public URLs (or private instance) | Hosted freemium / commercial |
+| **[DebugBear](https://www.debugbear.com/)** | Hosted Lighthouse + CrUX + RUM | Scheduled multi-page monitoring | Request waterfalls and global test regions | Hosted + CI hooks | Commercial SaaS |
+| **[SpeedVitals](https://speedvitals.com/)** | Hosted Lighthouse + CrUX + optional RUM | Batch tests and multi-location TTFB | Multi-region probes and waterfalls | Public URLs | Hosted freemium / commercial |
+| **[Lighthouse CLI](/learn-lighthouse/lighthouse-cli)** | Local Lighthouse (lab) | One URL or manual `--url-file` | Local runner only | Yes | Open-source CLI |
 
-Unlighthouse crawls your `robots.txt`, sitemap, and internal links, then runs Google Lighthouse across every discovered route on your own machine or CI runner. Because it runs locally, there are no monthly test caps, no login walls, and full support for `localhost` and staging URLs.
+## Tool breakdown
+
+### 1. Unlighthouse (site-wide local and CI crawling)
+
+Unlighthouse reads `robots.txt`, your sitemap, and internal links, then runs Lighthouse across every discovered route on your machine or CI runner. There are no account walls, no per-test credits, and full support for `localhost` and staging environments:
 
 ```bash
 npx unlighthouse --site https://example.com
 ```
 
-**Trade-off:** Results are lab data from your machine or CI runner, not hosted multi-region probes or CrUX field data. For fixed URL lists in CI with historical dashboards, see [LHCI vs Unlighthouse](/learn-lighthouse/lhci-vs-unlighthouse).
+#### When Unlighthouse does not replace GTmetrix
+
+Unlighthouse is not a drop-in replacement if you rely on GTmetrix for:
+
+- **Hosted network request waterfalls and video filmstrips:** Use WebPageTest for connection-level waterfalls (DNS, TCP, TLS, TTFB) and visual frame playback.
+- **Testing from overseas regions:** Unlighthouse tests from the machine or CI runner where you invoke it.
+- **Zero-maintenance scheduled email alerts:** Unlighthouse runs on demand or inside your CI workflow. Choose a hosted monitor if you want managed scheduling and alerting without operating CI.
+
+For guarding a fixed list of key routes in CI with a self-hosted dashboard, compare [LHCI vs Unlighthouse](/learn-lighthouse/lhci-vs-unlighthouse).
 
 ### 2. PageSpeed Insights (free official lab + CrUX field data)
 
-PageSpeed Insights (PSI) is the direct source for checking whether eligible Chrome users pass the trailing 28-day Core Web Vitals assessment (LCP, INP, CLS) while also displaying a hosted Lighthouse lab report. See [PageSpeed Insights vs Lighthouse](/learn-lighthouse/pagespeed-insights-vs-lighthouse) for reading both sections without mixing lab scores and field results.
+PageSpeed Insights (PSI) is the direct interface for checking whether eligible Chrome users pass the trailing 28-day Core Web Vitals assessment (LCP, INP, CLS) alongside a hosted Lighthouse lab audit. Read [PageSpeed Insights vs Lighthouse](/learn-lighthouse/pagespeed-insights-vs-lighthouse) before comparing its field and lab sections.
 
-**Trade-off:** PSI tests one public URL at a time, offers no network waterfall chart, and does not let you pick custom test regions. To inspect several URLs through the PSI API without writing a script, use [Bulk PageSpeed Test](/tools/bulk-pagespeed) or check field data directly in the [Core Web Vitals Checker](/tools/cwv-checker).
+**Limit:** PSI tests one public URL at a time, omits a network waterfall, and does not let you pick test regions. To run lab Lighthouse Performance checks on up to 10 public URLs in your browser, use [Bulk PageSpeed Test](/tools/bulk-pagespeed). To inspect CrUX field data directly, use [Core Web Vitals Checker](/tools/cwv-checker).
 
-### 3. WebPageTest (deep network waterfalls and filmstrips)
+### 3. WebPageTest (waterfalls, filmstrips, and remote regions)
 
-WebPageTest excels at the exact diagnostic GTmetrix users rely on most: detailed request waterfalls, connection setup breakdowns (DNS, TLS, TTFB), frame-by-frame visual filmstrips, and real browser runs from dozens of regions. Its free Starter account provides far more monthly runs than GTmetrix's free tier.
+WebPageTest is the strongest direct replacement for GTmetrix's diagnostic depth. It gives you full request waterfalls, DNS/TLS/TTFB breakdowns, visual filmstrips, real mobile and desktop browsers across global regions, and scripted multi-step journeys.
 
-**Trade-off:** The interface is dense for quick checks, and free queues can wait during peak traffic. It focuses on single-URL deep dives rather than whole-site discovery.
+**Limit:** The interface is denser than GTmetrix for quick spot checks, free public queues can wait during peak load, and it targets single-URL deep dives rather than whole-site discovery.
 
-### 4. DebugBear (continuous monitoring with lab, CrUX, and RUM)
+### 4. DebugBear (scheduled synthetic + CrUX + RUM)
 
-DebugBear targets teams that want scheduled synthetic monitoring, regression alerts, detailed request waterfalls, historical CrUX tracking, and optional Real User Monitoring (RUM) in one dashboard. It also publishes standalone public utilities for spot checks.
+DebugBear targets teams that want recurring synthetic waterfalls, regression alerts, historical CrUX tracking, and Real User Monitoring (RUM) in one hosted product.
 
-**Trade-off:** There is no permanent free monitoring tier after the 14-day trial, and starting pricing (~$49/month) is aimed at commercial teams rather than hobby sites.
+**Limit:** Commercial SaaS aimed at teams paying for ongoing monitoring rather than free ad-hoc checks.
 
 ### 5. SpeedVitals (multi-region checks and hosted batch runs)
 
-SpeedVitals provides hosted Lighthouse tests across global locations, a multi-region TTFB test, CrUX lookups, and batch testing on a free tier with weekly credits and paid plans starting around $19/month.
+SpeedVitals offers hosted Lighthouse runs across global locations, multi-region TTFB comparisons, CrUX lookups, and batch URL testing.
 
-**Trade-off:** Free accounts have credit and location caps, and local or private staging sites cannot be tested from hosted probes. For quick single-URL server latency checks without an account, you can also use our free [TTFB Checker](/tools/ttfb-checker).
+**Limit:** Hosted probes cannot reach `localhost` or private staging servers, and free accounts carry usage and location caps. For quick single-URL server response checks without an account, you can also use [TTFB Checker](/tools/ttfb-checker).
 
-### 6. Lighthouse CLI (zero-dependency terminal audits)
+### 6. Lighthouse CLI (scriptable single-URL audits)
 
-If you want raw Lighthouse JSON or HTML output from a single command on `localhost` or behind custom auth headers, run Google's `lighthouse` package directly:
+When you want raw Lighthouse JSON or HTML output from a single command on `localhost` or behind custom auth headers, run Google's `lighthouse` package directly:
 
 ```bash
 npx lighthouse https://example.com --view
 ```
 
-Read the [Lighthouse CLI guide](/learn-lighthouse/lighthouse-cli) for desktop presets, `--only-categories`, and `--url-file` batch scripts.
+See the [Lighthouse CLI guide](/learn-lighthouse/lighthouse-cli) for desktop presets, `--only-categories`, and `--url-file` batch scripts.
 
-## How to choose the right tool
+## Next step
 
-Match the tool to the question you are answering:
-
-- **Find which templates across an entire site fail Lighthouse:** Run `npx unlighthouse --site https://example.com` locally or in CI.
-- **Check real-user Core Web Vitals for search and UX:** Open PageSpeed Insights or the [Core Web Vitals Checker](/tools/cwv-checker).
-- **Debug a complex network waterfall, TLS handshake, or filmstrip:** Run WebPageTest.
-- **Test 10 to 50 public URLs quickly in your browser:** Use [Bulk PageSpeed Test](/tools/bulk-pagespeed).
-- **Monitor production regressions with alerts and RUM:** Evaluate DebugBear or SpeedVitals paid plans.
-
-Looking specifically to replace Google's PageSpeed Insights workflow at scale? Read [PageSpeed Insights Alternatives for Bulk and Site-Wide Audits](/learn-lighthouse/pagespeed-insights-alternatives).
+Looking specifically to replace Google's PageSpeed Insights workflow across many URLs or in CI? Read [PageSpeed Insights Alternatives](/learn-lighthouse/pagespeed-insights-alternatives).

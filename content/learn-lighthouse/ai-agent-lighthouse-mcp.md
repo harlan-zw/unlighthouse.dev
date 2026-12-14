@@ -126,7 +126,7 @@ To give the same agent live single-URL browser inspection via Google's official 
 Packs turn a full-site scan into focused, token-efficient reports for specific audit areas. Call `pack_list` to see every pack available in your project; built-in packs include:
 
 - `overview` and `insights`: High-level site health and Lighthouse 13 Insights rollups
-- `cwv` and `crux`: Lab Core Web Vitals breakdowns and Chrome UX Report field lookups
+- `cwv` and `crux`: Lab loading and layout metrics (LCP, CLS, TBT) and Chrome UX Report (CrUX) field lookups
 - `images` and `js-bundle`: Oversized media and JavaScript payload offenders
 - `a11y-quick-wins`, `seo-basics`, `best-practices`, and `agentic-browsing`: Category-focused issue lists
 
@@ -147,6 +147,11 @@ Example prompt for Claude Code or Cursor:
 Check history_list for https://example.com. If there is no recent scan, run scan_start and wait for scan_status to complete. Read scan_summary, then run the cwv and seo-basics packs. List the top 3 failing route templates with their exact audit IDs before editing any code.
 ```
 
+## When not to use MCP
+
+- **Deterministic pull-request gates:** Run `unlighthouse-ci` or `@lhci/cli` directly in CI instead of routing pass/fail budgets through an AI agent. See [LHCI vs Unlighthouse](/learn-lighthouse/lhci-vs-unlighthouse).
+- **One-off single-URL checks:** Running `npx lighthouse https://example.com --view` in a terminal is faster when you already know the exact failing route.
+
 ## Operational caveats
 
 Keep three real constraints in mind before letting autonomous loops run scans:
@@ -154,5 +159,3 @@ Keep three real constraints in mind before letting autonomous loops run scans:
 - **No rate limit on `scan_start`:** A looping agent can trigger repeated full-site crawls against production. Restrict scope in `unlighthouse.config.ts` with `scanner.maxRoutes` and `scanner.exclude`, or point the agent at a local preview server.
 - **One active scan per host process:** Calling `scan_start` while another scan is still running returns `ACTIVE_SCAN_CONFLICT`. Wait for `scan_status` to finish before starting a new run.
 - **Cached pack reports:** Pack outputs cache by `(scanId, packName, packVersion)`. Pass `refresh: true` to `pack_run` when recomputing after config or pack updates.
-
-For automated pull-request gates outside an interactive AI session, pair your agent workflow with [Lighthouse CI or Unlighthouse CI](/learn-lighthouse/lhci-vs-unlighthouse).

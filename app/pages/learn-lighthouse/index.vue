@@ -92,7 +92,7 @@ const comparisons = [
   },
   {
     title: 'GTmetrix Alternatives',
-    description: 'Compare free, bulk, and open-source tools including Unlighthouse, PSI, WebPageTest, DebugBear, and SpeedVitals.',
+    description: 'Compare open-source, bulk, and waterfall tools including Unlighthouse, PSI, WebPageTest, DebugBear, and SpeedVitals.',
     icon: 'i-carbon-arrows-horizontal',
     to: '/learn-lighthouse/gtmetrix-alternatives',
   },
@@ -134,7 +134,7 @@ const categories = [
 const tools = [
   {
     title: 'Bulk PageSpeed Test',
-    description: 'Audit multiple URLs at once through the PageSpeed Insights API.',
+    description: 'Test up to 10 public URLs at once for Lighthouse lab performance metrics.',
     icon: 'i-carbon-grid',
     to: '/tools/bulk-pagespeed',
   },

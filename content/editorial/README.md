@@ -57,7 +57,7 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/2.bulk-lighthouse-testing.md | /learn-lighthouse/bulk-lighthouse-testing | Bulk lighthouse testing & --maxRoutes config | sources needed |
 | content/learn-lighthouse/3.pagespeed-insights-vs-lighthouse.md | /learn-lighthouse/pagespeed-insights-vs-lighthouse | PageSpeed Insights vs Lighthouse: Key Differences & Why Scores Differ | refreshed (2026-12-14) |
 | content/learn-lighthouse/4.lighthouse-cli.md | /learn-lighthouse/lighthouse-cli | Lighthouse CLI: Install, Flags, and JSON/HTML Output | refreshed (2026-12-14) |
-| content/learn-lighthouse/accessibility/0.index.md | /learn-lighthouse/accessibility | Lighthouse Accessibility Audit Guide: Scoring & All 16 Fixes | refreshed (2026-12-14) |
+| content/learn-lighthouse/accessibility/0.index.md | /learn-lighthouse/accessibility | Lighthouse Accessibility Audit: Scoring and All 16 Fixes | refreshed (2026-12-14) |
 | content/learn-lighthouse/accessibility/1.aria-hidden-focus.md | /learn-lighthouse/accessibility/aria-hidden-focus | Fix Focusable Elements Inside aria-hidden | sources needed |
 | content/learn-lighthouse/accessibility/10.html-has-lang.md | /learn-lighthouse/accessibility/html-has-lang | Fix Missing HTML Lang Attribute for Better Accessibility | sources needed |
 | content/learn-lighthouse/accessibility/11.image-alt.md | /learn-lighthouse/accessibility/image-alt | Fix Missing Image Alt Text for Better Accessibility | sources needed |
@@ -118,16 +118,16 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/lcp/8.lazy-loading-above-fold.md | /learn-lighthouse/lcp/lazy-loading-above-fold | Fix Lazy-Loading Above the Fold for Better LCP | sources needed |
 | content/learn-lighthouse/lcp/9.redirects.md | /learn-lighthouse/lcp/redirects | Fix Page Redirects for Better LCP | sources needed |
 | content/learn-lighthouse/ai-agent-lighthouse-mcp.md | /learn-lighthouse/ai-agent-lighthouse-mcp | Site-Wide Lighthouse Audits with MCP and AI Agents | added (2026-12-14) |
-| content/learn-lighthouse/gtmetrix-alternatives.md | /learn-lighthouse/gtmetrix-alternatives | GTmetrix Alternatives: Free, Bulk, and Open-Source Tools | added (2026-12-14) |
+| content/learn-lighthouse/gtmetrix-alternatives.md | /learn-lighthouse/gtmetrix-alternatives | GTmetrix Alternatives: Open-Source, Bulk, and Waterfall Tools | added (2026-12-14) |
 | content/learn-lighthouse/lhci-vs-unlighthouse.md | /learn-lighthouse/lhci-vs-unlighthouse | LHCI vs Unlighthouse: Which Lighthouse CI Tool Should You Use? | indexed in nav (2026-12-14) |
-| content/learn-lighthouse/lighthouse-ci/0.index.md | /learn-lighthouse/lighthouse-ci | Lighthouse CI (LHCI): Complete Setup Guide for @lhci/cli | refreshed (2026-12-14) |
+| content/learn-lighthouse/lighthouse-ci/0.index.md | /learn-lighthouse/lighthouse-ci | Lighthouse CI (@lhci/cli): Setup, Config, and GitHub Actions | refreshed (2026-12-14) |
 | content/learn-lighthouse/lighthouse-ci/1.github-actions.md | /learn-lighthouse/lighthouse-ci/github-actions | Lighthouse CI GitHub Actions: Setup Guide & Documentation | sources needed |
 | content/learn-lighthouse/lighthouse-ci/2.gitlab-ci.md | /learn-lighthouse/lighthouse-ci/gitlab-ci | Lighthouse CI with GitLab CI/CD: Setup Guide | sources needed |
 | content/learn-lighthouse/lighthouse-ci/3.configuration.md | /learn-lighthouse/lighthouse-ci/configuration | Lighthouse CI Configuration Reference | sources needed |
 | content/learn-lighthouse/lighthouse-ci/4.budgets.md | /learn-lighthouse/lighthouse-ci/budgets | Performance Budgets with Lighthouse CI: Assertions & budget.json | sources needed |
 | content/learn-lighthouse/lighthouse-ci/5.server.md | /learn-lighthouse/lighthouse-ci/server | LHCI Server: Self-Host Lighthouse CI Dashboard | sources needed |
 | content/learn-lighthouse/lighthouse-ci/6.troubleshooting.md | /learn-lighthouse/lighthouse-ci/troubleshooting | Lighthouse CI Troubleshooting Guide | sources needed |
-| content/learn-lighthouse/pagespeed-insights-alternatives.md | /learn-lighthouse/pagespeed-insights-alternatives | PageSpeed Insights Alternatives for Bulk and Site-Wide Audits | added (2026-12-14) |
+| content/learn-lighthouse/pagespeed-insights-alternatives.md | /learn-lighthouse/pagespeed-insights-alternatives | PageSpeed Insights Alternatives: Bulk, Site-Wide, and CI Tools | added (2026-12-14) |
 | content/learn-lighthouse/pagespeed-insights-api/0.index.md | /learn-lighthouse/pagespeed-insights-api | PageSpeed Insights API Guide: Setup, Node.js Fetch & Rate Limits | refreshed (2026-12-14) |
 | content/learn-lighthouse/pagespeed-insights-api/1.get-api-key.md | /learn-lighthouse/pagespeed-insights-api/get-api-key | Get a PageSpeed Insights API Key | sources needed |
 | content/learn-lighthouse/pagespeed-insights-api/2.node-example.md | /learn-lighthouse/pagespeed-insights-api/node-example | PageSpeed Insights API Node.js Example (googleapis.com/pagespeedonline) | sources needed |
@@ -138,7 +138,7 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/playwright/1.authentication.md | /learn-lighthouse/playwright/authentication | Lighthouse on Authenticated Pages with Playwright | sources needed |
 | content/learn-lighthouse/playwright/2.ci-cd.md | /learn-lighthouse/playwright/ci-cd | Playwright Lighthouse in GitHub Actions | sources needed |
 | content/learn-lighthouse/playwright/3.troubleshooting.md | /learn-lighthouse/playwright/troubleshooting | Troubleshooting Playwright Lighthouse Integration | sources needed |
-| content/learn-lighthouse/seo/0.index.md | /learn-lighthouse/seo | Lighthouse SEO Audit: Every Scored Check Explained & How to Fix | refreshed (2026-12-14) |
+| content/learn-lighthouse/seo/0.index.md | /learn-lighthouse/seo | Lighthouse SEO Audits: Scored Checks and How to Fix Them | refreshed (2026-12-14) |
 | content/learn-lighthouse/seo/1.canonical.md | /learn-lighthouse/seo/canonical | Fix Invalid Canonical URL for Better SEO | sources needed |
 | content/learn-lighthouse/seo/2.crawlable-anchors.md | /learn-lighthouse/seo/crawlable-anchors | Fix Uncrawlable Links for Better SEO | sources needed |
 | content/learn-lighthouse/seo/3.hreflang.md | /learn-lighthouse/seo/hreflang | Fix Invalid hreflang Tags for Better International SEO | sources needed |
