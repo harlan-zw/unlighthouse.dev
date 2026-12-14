@@ -18,12 +18,12 @@ definePageMeta({
 useSeoMeta({
   title: 'Unlighthouse Release Notes and Changelog',
   description: 'Read the latest Unlighthouse release notes, improvements, fixes, and version history.',
-})
-
-defineOgImage('DocsSatori', {
-  title: 'Unlighthouse Releases',
-  description: 'Latest release notes, improvements, fixes, and version history.',
-  headline: 'Changelog',
+  ogImage: 'https://unlighthouse.dev/images/og-releases.png',
+  ogImageWidth: 1200,
+  ogImageHeight: 600,
+  ogImageAlt: 'Unlighthouse Releases',
+  twitterCard: 'summary_large_image',
+  twitterImage: 'https://unlighthouse.dev/images/og-releases.png',
 })
 
 const { data: releaseData, error: releaseError } = await useFetch('/api/github/releases', {

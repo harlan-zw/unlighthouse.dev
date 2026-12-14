@@ -12,25 +12,25 @@ definePageMeta({
 const faqs = [
   {
     question: 'What is PageSpeed Insights?',
-    answer: 'PageSpeed Insights (PSI) is a Google tool that analyzes web page performance using Lighthouse. It provides a performance score (0-100), Core Web Vitals metrics, and actionable optimization recommendations for both mobile and desktop.',
+    answer: 'PageSpeed Insights (PSI) is a Google service that combines Lighthouse lab diagnostics with available Chrome UX Report (CrUX) field data. This tool runs the Lighthouse lab portion through the PSI API and breaks down LCP phases, resource weights, third-party scripts, and main-thread work. To inspect CrUX field data, use Core Web Vitals Checker or Core Web Vitals Compare.',
   },
   {
     question: 'What is the difference between PageSpeed Insights and Lighthouse?',
-    answer: 'PageSpeed Insights runs Lighthouse audits on Google\'s servers and adds real user data from the Chrome User Experience Report (CrUX). Lighthouse in Chrome DevTools runs locally. PageSpeed Insights also provides field data showing how real visitors experience your page.',
+    answer: 'PageSpeed Insights (PSI) runs Lighthouse on Google\'s servers and can display available Chrome UX Report (CrUX) field data alongside lab audits. Lighthouse in Chrome DevTools runs locally on your machine. This report shows Lighthouse lab diagnostics only; compare CrUX field metrics in Core Web Vitals Compare.',
   },
   {
     question: 'Why is my mobile score lower than desktop?',
-    answer: 'PageSpeed Insights applies CPU throttling (4x slowdown) and network throttling for mobile tests, simulating a mid-range phone on 4G. Desktop tests use minimal throttling, so JavaScript-heavy pages score lower on mobile.',
+    answer: 'Mobile Lighthouse runs apply 4x CPU throttling and simulated 4G network limits to model a mid-range phone. Desktop runs use minimal throttling, so pages with heavy JavaScript score lower on mobile.',
   },
   {
-    question: 'How do I improve my PageSpeed Insights score?',
-    answer: 'Focus on the highest-impact metrics: reduce Total Blocking Time (30% weight) by code-splitting JavaScript, optimize Largest Contentful Paint (25%) by preloading key resources, and minimize Cumulative Layout Shift (25%) by setting image dimensions.',
+    question: 'How do I improve my Lighthouse Performance score?',
+    answer: 'Focus on the highest-weight lab metrics: cut Total Blocking Time (30% weight) by reducing long JavaScript tasks, speed up Largest Contentful Paint (25%) by prioritizing the LCP resource, and reduce Cumulative Layout Shift (25%) by reserving layout space for images and embeds.',
   },
 ]
 
 useToolSeo({
-  title: 'PageSpeed Insights: Full Performance Report',
-  description: 'Comprehensive PageSpeed Insights performance report with Core Web Vitals, resource analysis, third-party breakdown, and actionable recommendations.',
+  title: 'PageSpeed Insights Report: Lighthouse Lab Diagnostics',
+  description: 'Run a Lighthouse lab performance report through the PageSpeed Insights API. Inspect LCP breakdown, resource weights, third-party costs, and main-thread work.',
   faqs,
 })
 
@@ -214,7 +214,7 @@ const totalResourceSize = computed(() => {
     <ToolPageHero
       title="PageSpeed Insights"
       accent="Performance"
-      description="Comprehensive performance analysis with Core Web Vitals, resource breakdown, and optimization opportunities."
+      description="Inspect Lighthouse lab metrics, LCP breakdown, resource weights, third-party costs, and main-thread work via the PageSpeed Insights API."
       color="blue"
     />
 
@@ -815,16 +815,39 @@ const totalResourceSize = computed(() => {
 
         <!-- Feedback -->
         <ToolFeedback tool-id="pagespeed-insights" :ready="!!result" :context="{ url: urlInput, strategy }" />
+      </div>
+
+      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-chart-bar" message="Enter a URL to generate a full performance report" />
+    </ToolCard>
+
+    <!-- FAQ Section -->
+    <section class="px-3 sm:px-6 lg:px-8 pb-16">
+      <div class="max-w-4xl mx-auto">
+        <ToolFaq :faqs="faqs" color="blue" />
 
         <!-- Related Guides -->
         <div class="text-center mt-12">
-          <h3 class="text-sm font-semibold text-highlighted mb-4">
-            Related Guides
-          </h3>
+          <h2 class="text-sm font-semibold text-highlighted mb-2">
+            Related Performance Guides
+          </h2>
+          <p class="text-xs text-muted mb-4 max-w-xl mx-auto">
+            This report shows Lighthouse lab diagnostics only. In Lighthouse,
+            <NuxtLink to="/glossary/tbt" class="text-primary hover:underline font-medium">Total Blocking Time</NuxtLink>
+            accounts for 30% of the Lighthouse Performance score. To compare CrUX field metrics across sites, use
+            <NuxtLink to="/tools/cwv-compare" class="text-primary hover:underline font-medium">Core Web Vitals Compare</NuxtLink>.
+          </p>
           <div class="flex flex-wrap justify-center gap-2">
+            <UButton to="/tools/cwv-compare" variant="ghost" size="sm">
+              <UIcon name="i-carbon-compare" class="w-4 h-4 mr-1" />
+              Core Web Vitals Compare
+            </UButton>
             <UButton to="/learn-lighthouse/core-web-vitals" variant="ghost" size="sm">
               <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />
               Core Web Vitals Guide
+            </UButton>
+            <UButton to="/glossary/tbt" variant="ghost" size="sm">
+              <UIcon name="i-carbon-time" class="w-4 h-4 mr-1" />
+              Total Blocking Time
             </UButton>
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
               <UIcon name="i-carbon-image" class="w-4 h-4 mr-1" />
@@ -844,15 +867,6 @@ const totalResourceSize = computed(() => {
             </UButton>
           </div>
         </div>
-      </div>
-
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-chart-bar" message="Enter a URL to generate a full performance report" />
-    </ToolCard>
-
-    <!-- FAQ Section -->
-    <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto">
-        <ToolFaq :faqs="faqs" color="blue" />
       </div>
     </section>
   </div>

@@ -24,29 +24,29 @@ definePageMeta({
 const faqs = [
   {
     question: 'What is Core Web Vitals history data?',
-    answer: 'CrUX (Chrome User Experience Report) stores 25 weeks of real user performance data for sites with sufficient traffic. This historical data shows how your Core Web Vitals (LCP, CLS, INP) have changed over time, helping you track improvement or detect regressions.',
+    answer: 'The Chrome UX Report (CrUX) stores 25 weeks of eligible real-user field data for sites with sufficient traffic. Historical trends show how LCP, CLS, and INP change across deployments so you can verify fixes or spot regressions.',
   },
   {
     question: 'Where does this historical performance data come from?',
-    answer: 'Historical data comes from CrUX, Google\'s dataset of real Chrome user experiences. Google collects anonymized performance metrics from Chrome users who have opted in. The data represents the 75th percentile (p75) of real user experiences over 28-day rolling periods.',
+    answer: 'Historical data comes from the Chrome UX Report (CrUX), Google\'s dataset of eligible Chrome user experiences. Each data point reports the 75th percentile (p75) over a 28-day rolling window.',
   },
   {
     question: 'Why don\'t I see historical data for my site?',
-    answer: 'CrUX only includes sites with sufficient traffic from Chrome users. New sites, low-traffic pages, or sites visited primarily by non-Chrome browsers may not have data. Origin-level data aggregates all pages and requires less traffic than URL-specific data.',
+    answer: 'CrUX only includes sites with sufficient eligible Chrome traffic. New domains, low-traffic pages, or sites visited primarily outside Chrome show Field data unavailable. Origin field data aggregates all pages and requires less traffic per page than URL field data.',
   },
   {
     question: 'What can I learn from Core Web Vitals trends?',
-    answer: 'Trends help you: correlate performance changes with deployments, detect gradual degradation before users notice, measure the impact of optimizations over time, compare mobile vs desktop performance, and identify seasonal patterns affecting user experience.',
+    answer: 'Trends let you correlate field regressions with deployments, verify optimizations over time, compare mobile and desktop populations, and spot traffic or seasonal shifts.',
   },
   {
     question: 'How often is CrUX historical data updated?',
-    answer: 'CrUX data is updated weekly with a new 28-day rolling window. Each data point represents the 75th percentile of user experiences during that collection period. This means changes you make today will start showing in the data within 1-4 weeks.',
+    answer: 'CrUX history updates weekly with a new 28-day rolling window. Each point shows the 75th percentile for that window, so changes deployed today show up gradually over 1 to 4 weeks.',
   },
 ]
 
 useToolSeo({
-  title: 'Core Web Vitals History: Track 25-Week CrUX Trends',
-  description: 'Free CrUX history viewer. Track 25 weeks of LCP, CLS, and INP trends from real Chrome users. Monitor Core Web Vitals changes over time.',
+  title: 'Core Web Vitals History: 25-Week CrUX Performance Trends',
+  description: 'Track 25 weeks of Chrome UX Report (CrUX) field LCP, CLS, and INP trends for any origin or URL.',
   faqs,
 })
 
@@ -416,9 +416,9 @@ function formatChartDate(date: string) {
       <div v-if="result && !result.hasData" class="p-6 sm:p-8">
         <div class="text-center max-w-md mx-auto">
           <UIcon name="i-carbon-warning-alt" class="w-8 h-8 text-amber-700 dark:text-amber-400 mx-auto mb-3" aria-hidden="true" />
-          <h3 class="text-lg font-semibold text-highlighted mb-2">
+          <h2 class="text-lg font-semibold text-highlighted mb-2">
             No CrUX Data Available
-          </h3>
+          </h2>
           <p class="text-sm text-muted mb-4">
             This {{ mode === 'origin' ? 'site' : 'page' }} doesn't have enough Chrome traffic to appear in the CrUX dataset.
           </p>
@@ -476,9 +476,9 @@ function formatChartDate(date: string) {
         <div>
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-carbon-flash" class="w-5 h-5 text-sky-500" />
-            <h3 class="text-lg font-semibold text-highlighted">
+            <h2 class="text-lg font-semibold text-highlighted">
               Core Web Vitals (P75)
-            </h3>
+            </h2>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -546,9 +546,9 @@ function formatChartDate(date: string) {
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div class="flex items-center gap-2">
               <UIcon name="i-carbon-chart-bar" class="w-5 h-5 text-sky-500" />
-              <h3 class="text-lg font-semibold text-highlighted">
+              <h2 class="text-lg font-semibold text-highlighted">
                 {{ result.history!.length }}-Week Trend
-              </h3>
+              </h2>
             </div>
             <div class="flex gap-1 overflow-x-auto pb-1 sm:pb-0 -mx-1 px-1">
               <button
@@ -660,9 +660,9 @@ function formatChartDate(date: string) {
         <div v-if="supportingMetrics.some(m => m.value !== undefined)">
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-carbon-chemistry" class="w-5 h-5 text-muted" />
-            <h3 class="text-lg font-semibold text-highlighted">
+            <h2 class="text-lg font-semibold text-highlighted">
               Supporting Metrics
-            </h3>
+            </h2>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -695,9 +695,9 @@ function formatChartDate(date: string) {
           <div class="flex items-start gap-3">
             <UIcon name="i-carbon-chemistry" class="w-5 h-5 text-muted shrink-0 mt-0.5" aria-hidden="true" />
             <div class="flex-1">
-              <h3 class="font-semibold text-highlighted">
+              <h2 class="font-semibold text-highlighted">
                 Get Lab Data Too
-              </h3>
+              </h2>
               <p class="text-sm text-muted mt-1">
                 CrUX shows real users. Lighthouse shows controlled lab tests. Use both for the complete picture.
               </p>
@@ -734,9 +734,9 @@ function formatChartDate(date: string) {
     <!-- Related Resources -->
     <section class="px-3 sm:px-6 lg:px-8 py-8">
       <div class="max-w-4xl mx-auto text-center">
-        <h3 class="text-sm font-semibold text-highlighted mb-4">
+        <h2 class="text-sm font-semibold text-highlighted mb-4">
           Optimize Your Core Web Vitals
-        </h3>
+        </h2>
         <div class="flex flex-wrap justify-center gap-2">
           <UButton to="/learn-lighthouse/core-web-vitals" variant="ghost" size="sm">
             <UIcon name="i-carbon-book" class="w-4 h-4 mr-1" />

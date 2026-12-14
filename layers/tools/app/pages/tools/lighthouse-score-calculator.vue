@@ -17,11 +17,11 @@ const faqs = [
   },
   {
     question: 'Why do my Lighthouse scores vary between runs?',
-    answer: 'Lighthouse scores can vary 5-10 points between runs due to: network conditions, server response time variations, third-party script loading, background processes on your device, and variability in JavaScript execution. Run multiple tests and use the median score for accuracy.',
+    answer: 'Lighthouse scores can vary 5 to 10 points between runs due to network conditions, server response latency, third-party scripts, background processes, and JavaScript execution variance. Run multiple tests and compare the median.',
   },
   {
     question: 'What is a good Lighthouse performance score?',
-    answer: 'A score of 90 to 100 is good (emerald), 50 to 89 needs improvement (amber), and 0 to 49 is poor (rose). Aim for 90+ rather than chasing 100, since normal lab variance makes the last few points noisy.',
+    answer: 'A Lighthouse Performance score of 90 to 100 is good (emerald), 50 to 89 needs improvement (amber), and 0 to 49 is poor (rose). Aim for 90+ rather than chasing 100, since normal lab variance makes the last few points noisy.',
   },
   {
     question: 'Which metrics have the biggest impact on Lighthouse score?',
@@ -29,7 +29,7 @@ const faqs = [
   },
   {
     question: 'Why is my PageSpeed Insights score different from Chrome DevTools?',
-    answer: 'PageSpeed Insights (PSI) tests from Google\'s servers with a simulated mobile device, while Chrome DevTools uses your local machine and network. PSI also shows field data from real Chrome users (CrUX), which reflects actual visitor experience and can differ from lab results.',
+    answer: 'PageSpeed Insights (PSI) runs Lighthouse on Google\'s servers with a simulated mobile device, while Chrome DevTools uses your local machine and network. PSI can also show Chrome UX Report (CrUX) field data from eligible Chrome users, which reflects field experience and can differ from lab results.',
   },
 ]
 
@@ -285,6 +285,51 @@ function fetchFromUrl() {
 
         <!-- FAQ -->
         <ToolFaq :faqs="faqs" color="emerald" />
+
+        <!-- Related Performance Tools -->
+        <section class="mt-14">
+          <h2 class="text-xl font-semibold text-highlighted mb-4">
+            Inspect Real Metrics and Network Traces
+          </h2>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <NuxtLink
+              to="/tools/cwv-checker"
+              class="p-4 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors block"
+            >
+              <span class="text-sm font-semibold text-highlighted">Core Web Vitals Checker</span>
+              <p class="text-xs text-muted mt-1 leading-relaxed">
+                Check Chrome UX Report (CrUX) field data alongside Lighthouse lab results for any live URL.
+              </p>
+            </NuxtLink>
+            <NuxtLink
+              to="/tools/lighthouse-report-viewer"
+              class="p-4 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors block"
+            >
+              <span class="text-sm font-semibold text-highlighted">Lighthouse Report Viewer</span>
+              <p class="text-xs text-muted mt-1 leading-relaxed">
+                Upload a saved Lighthouse JSON report to inspect category scores, Insights, and audit details.
+              </p>
+            </NuxtLink>
+            <NuxtLink
+              to="/tools/ttfb-checker"
+              class="p-4 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors block"
+            >
+              <span class="text-sm font-semibold text-highlighted">TTFB Checker</span>
+              <p class="text-xs text-muted mt-1 leading-relaxed">
+                Measure server response time with field p75 data, lab timings, and 25-week trends.
+              </p>
+            </NuxtLink>
+            <NuxtLink
+              to="/tools/har-viewer"
+              class="p-4 rounded-xl bg-elevated border border-default hover:border-primary/50 transition-colors block"
+            >
+              <span class="text-sm font-semibold text-highlighted">HAR File Viewer</span>
+              <p class="text-xs text-muted mt-1 leading-relaxed">
+                Debug slow requests, network waterfalls, and large payloads locally in your browser.
+              </p>
+            </NuxtLink>
+          </div>
+        </section>
 
         <!-- CTAs -->
         <div class="mt-16 sm:mt-24 p-6 sm:p-10 rounded-2xl bg-elevated border border-default text-center">

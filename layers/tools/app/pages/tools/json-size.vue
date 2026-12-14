@@ -2,7 +2,7 @@
 definePageMeta({
   breadcrumb: {
     icon: 'i-carbon-json',
-    ariaLabel: 'JSON Size Analyzer',
+    ariaLabel: 'JSON Size Calculator',
   },
 })
 
@@ -38,8 +38,8 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'JSON Size Calculator: Raw, Minified, and Compressed Size',
-  description: 'Paste JSON to measure raw and minified bytes and estimate gzip and brotli size. See which keys, nesting, and duplicate keys add weight. Runs in your browser.',
+  title: 'JSON Size Calculator: Raw, Minified, and Estimated Bytes',
+  description: 'Paste JSON to measure raw and minified UTF-8 bytes, rough fixed-ratio gzip and brotli estimates, key weight, and duplicate keys. Runs in your browser.',
   keywords: [
     'json size calculator',
     'json size',
@@ -255,7 +255,7 @@ const keyBarColors = [
 
 <template>
   <div class="min-h-screen">
-    <ToolPageHero title="JSON Size" accent="Analyzer" description="Paste JSON to analyze size, minification savings, compression estimates, and key contributions. Entirely client-side." color="emerald" />
+    <ToolPageHero title="JSON Size" accent="Calculator" description="Measure raw and minified UTF-8 JSON bytes, rough fixed-ratio gzip and brotli estimates, and per-key weight in your browser." color="emerald" />
 
     <ToolCard icon="i-carbon-json" title="JSON Size Analysis" color="emerald" max-width="max-w-5xl">
       <div class="flex items-center justify-end gap-2 px-4 sm:px-6 py-2">

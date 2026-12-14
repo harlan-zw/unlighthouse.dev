@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toolCatalog } from '~~/shared/tool-catalog'
 import { docsVersion, versionedDocPath } from '~~/utils/docs-version'
 
 const route = useRoute()
@@ -42,6 +43,7 @@ const learnLinks = [
   { label: 'INP Fixes', to: '/learn-lighthouse/inp' },
   { label: 'Lighthouse CLI', to: '/learn-lighthouse/lighthouse-cli' },
   { label: 'Lighthouse CI', to: '/learn-lighthouse/lighthouse-ci' },
+  { label: 'Lighthouse CI vs Unlighthouse', to: '/learn-lighthouse/lhci-vs-unlighthouse' },
   { label: 'Playwright', to: '/learn-lighthouse/playwright' },
   { label: 'Accessibility', to: '/learn-lighthouse/accessibility' },
   { label: 'SEO', to: '/learn-lighthouse/seo' },
@@ -50,22 +52,16 @@ const learnLinks = [
   { label: 'PageSpeed Insights vs Lighthouse', to: '/learn-lighthouse/pagespeed-insights-vs-lighthouse' },
 ]
 
-const toolsLinks = [
-  { label: 'Bulk PageSpeed', to: '/tools/bulk-pagespeed' },
-  { label: 'Core Web Vitals Checker', to: '/tools/cwv-checker' },
-  { label: 'Core Web Vitals History', to: '/tools/cwv-history' },
-  { label: 'Core Web Vitals Compare', to: '/tools/cwv-compare' },
-  { label: 'Performance Score Calculator', to: '/tools/lighthouse-score-calculator' },
-  { label: 'LCP Finder', to: '/tools/lcp-finder' },
-  { label: 'INP Analyzer', to: '/tools/inp-analyzer' },
-  { label: 'CLS Debugger', to: '/tools/cls-debugger' },
-  { label: 'TTFB Checker', to: '/tools/ttfb-checker' },
-  { label: 'PageSpeed Insights Performance', to: '/tools/pagespeed-insights-performance' },
-  { label: 'Report Viewer', to: '/tools/lighthouse-report-viewer' },
-  { label: 'HAR Viewer', to: '/tools/har-viewer' },
-  { label: 'JSON Size Analyzer', to: '/tools/json-size' },
-  { label: 'Page Size Checker', to: '/tools/page-size' },
-]
+const footerToolLabels: Partial<Record<typeof toolCatalog[number]['id'], string>> = {
+  'lighthouse-score-calculator': 'Performance Score Calculator',
+  'lighthouse-report-viewer': 'Report Viewer',
+  'bulk-pagespeed': 'Bulk PageSpeed',
+}
+
+const toolsLinks = toolCatalog.map(tool => ({
+  label: footerToolLabels[tool.id] || tool.title,
+  to: tool.to,
+}))
 
 const copyrightYear = useState('footer-copyright-year', () => new Date().getFullYear())
 </script>

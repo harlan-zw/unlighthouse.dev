@@ -11,33 +11,37 @@ definePageMeta({
 const faqs = [
   {
     question: 'What is a HAR file?',
-    answer: 'A HAR (HTTP Archive) file is a JSON-formatted log of all HTTP transactions between a browser and a website. It records every request and response, including URLs, headers, timing data, status codes, and response sizes. HAR files are used to diagnose network performance issues, debug API calls, and analyze page load behavior.',
+    answer: 'A HAR (HTTP Archive) file is a JSON log of every HTTP transaction between a browser and a site. It records URLs, headers, timing phases, status codes, and transfer sizes so you can debug slow requests, redirect chains, and failed API calls.',
+  },
+  {
+    question: 'Can I use this instead of Google HAR Analyzer?',
+    answer: 'Yes. This viewer parses HAR files inside your browser with zero server uploads. You get a network waterfall, timing phases, status codes, domain totals, cache hit rate, and HTTP protocol distribution without sending sensitive cookies or tokens over the network.',
   },
   {
     question: 'How do I export a HAR file from Chrome?',
-    answer: 'Open Chrome DevTools (F12), go to the Network tab, load your page, then right-click the request list and select "Save all as HAR with content." Alternatively, click the download arrow icon in the Network toolbar. Make sure to check "Preserve log" if you need to capture redirects.',
+    answer: 'Open Chrome DevTools (F12), select the Network tab, and reload the page. Right-click the request list and select "Save all as HAR with content," or click the download icon in the Network toolbar. Enable "Preserve log" first if you need to capture redirects.',
   },
   {
     question: 'How do I export a HAR file from Firefox?',
-    answer: 'Open Firefox DevTools (F12), go to the Network tab, load your page, then click the gear icon and select "Save All As HAR." Firefox HAR exports include the same timing and header data as Chrome exports.',
+    answer: 'Open Firefox DevTools (F12), select the Network tab, and reload the page. Click the gear icon and choose "Save All As HAR." Firefox exports include the same request timing and header fields as Chrome.',
   },
   {
     question: 'Is my data safe when using this HAR viewer?',
-    answer: 'Yes. This viewer runs entirely in your browser, so your HAR file is never uploaded to any server. However, OWASP warns that HAR files pose a major security risk as they capture full request payloads, including plaintext passwords in postData and active Cookie session tokens. Never share raw HAR files publicly without first sanitizing sensitive headers.',
+    answer: 'Yes. Everything runs locally in your browser and no file is uploaded to a server. However, OWASP warns that HAR files capture full request payloads, including plaintext passwords in postData and active Cookie tokens. Always sanitize sensitive headers before sharing a HAR file publicly.',
   },
   {
-    question: 'How do I read a waterfall chart?',
-    answer: 'Each horizontal bar represents one HTTP request. The bar is divided into colored phases. A "Staircase" pattern indicates sequential loading, while a "Wall" pattern suggests HTTP/2 or HTTP/3 (QUIC) multiplexing. Long "waiting" (TTFB) bars point to backend bottlenecks, and long "receiving" bars indicate large unoptimized assets. Note that with HTTP/3, connect and SSL phases often collapse into a single 1-RTT event.',
+    question: 'How do I read a network waterfall chart?',
+    answer: 'Each horizontal bar represents one HTTP request split into colored timing phases. A staircase pattern shows sequential loading, while aligned bars show HTTP/2 or HTTP/3 multiplexing. Long "TTFB" (wait) bars point to slow server responses, and long "receive" bars indicate large payloads.',
   },
   {
     question: 'Why is my HAR file so large?',
-    answer: 'HAR files include full response bodies by default, with binary content (images, fonts) base64-encoded. A typical page load can produce a 5-50MB HAR file. To reduce size, some tools offer options to export without response bodies.',
+    answer: 'HAR exports include full response bodies by default, with binary files like images and fonts base64-encoded. A single page load often produces a 5 to 50 MB file. Export without response bodies when you only need timing and header data.',
   },
 ]
 
 useToolSeo({
-  title: 'HAR File Viewer: Analyze HTTP Archive Files Online',
-  description: 'Free HAR file viewer and network analyzer. Upload HAR files to visualize waterfall charts, request timing, resource breakdown, and protocol analysis. Entirely client-side, no data uploaded.',
+  title: 'HAR File Viewer: Browser-Side Network Waterfall Analyzer',
+  description: 'Inspect HAR files in your browser with zero uploads. View network waterfalls, request timing phases, domain totals, and HTTP protocols.',
   faqs,
 })
 
@@ -203,7 +207,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
 
 <template>
   <div class="min-h-screen">
-    <ToolPageHero title="HAR File" accent="Viewer" description="Upload a HAR file to analyze network requests, waterfall timing, and resource breakdown. Entirely client-side." color="sky" />
+    <ToolPageHero title="HAR File" accent="Viewer" description="Inspect HTTP Archive (HAR) waterfalls, request timings, resource weights, and protocol breakdowns locally in your browser. Files never leave your device." color="sky" />
 
     <ToolCard icon="i-carbon-search" title="HAR File Analyzer" color="sky" max-width="max-w-5xl">
       <div v-if="report" class="flex items-center justify-end gap-1 sm:gap-2 px-4 sm:px-6 py-2">
@@ -645,6 +649,39 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
       <div class="max-w-6xl mx-auto">
         <!-- Feedback -->
         <ToolFeedback tool-id="har-viewer" :ready="!!report" :context="{ hasReport: !!report }" />
+
+        <!-- HAR debugging guide -->
+        <section class="mt-14 max-w-5xl mx-auto">
+          <h2 class="text-xl font-semibold text-highlighted mb-4">
+            What to check in a HAR waterfall
+          </h2>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-xl bg-elevated border border-default space-y-2">
+              <h3 class="text-sm font-semibold text-highlighted">
+                1. Keep traces local
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">
+                HAR exports capture session cookies, authorization headers, and form <code class="font-mono text-xs text-default">postData</code>. This viewer parses the file locally in your browser with zero uploads, making it a private replacement for hosted tools like Google HAR Analyzer.
+              </p>
+            </div>
+            <div class="p-5 rounded-xl bg-elevated border border-default space-y-2">
+              <h3 class="text-sm font-semibold text-highlighted">
+                2. Read timing phases
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Long <strong>Blocked</strong> bars mean requests waited in the browser queue. Long <strong>DNS</strong>, <strong>Connect</strong>, or <strong>SSL</strong> bars flag cold connections. Long <strong>TTFB</strong> bars point to slow origin work or cache misses, and long <strong>Receive</strong> bars indicate heavy downloads.
+              </p>
+            </div>
+            <div class="p-5 rounded-xl bg-elevated border border-default space-y-2">
+              <h3 class="text-sm font-semibold text-highlighted">
+                3. Spot payloads and errors
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Sort requests by <strong>Size</strong> to isolate oversized scripts or images, then sort by <strong>Status</strong> to catch <code class="font-mono text-xs text-default">3xx</code> redirect chains and <code class="font-mono text-xs text-default">4xx</code>/<code class="font-mono text-xs text-default">5xx</code> failures. Check <strong>Cache Hit Rate</strong> and <strong>Domain Breakdown</strong> for uncached third-party requests.
+              </p>
+            </div>
+          </div>
+        </section>
 
         <!-- FAQ -->
         <ToolFaq :faqs="faqs" color="sky" />

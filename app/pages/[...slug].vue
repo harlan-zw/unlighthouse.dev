@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { titleCase } from 'scule'
 import { separateRepeatedDocTitle } from '~~/utils/content'
-import { docsBranch } from '~~/utils/docs-version'
+import { docsBranch, docsVersion, resolveDocVersionSeo } from '~~/utils/docs-version'
 import { buildSurroundLinks } from '~~/utils/surround-links'
 import { getLastPathSegment, getPathSegments } from '~~/utils/urls'
 import { useCurrentDocPage } from '~/composables/data'
@@ -45,6 +45,20 @@ useSeoMeta({
   description: () => page.value?.description,
   titleTemplate: '%s %separator %siteName',
 })
+
+const { data: stableDocPaths } = await useAsyncData('docs-stable-paths', async () => {
+  const stable = await queryCollection('root').select('path').all()
+  return stable.map(doc => doc.path)
+}, {
+  default: () => [] as string[],
+  immediate: docsVersion(route.path) === 'beta',
+  server: (import.meta.dev || import.meta.prerender) && docsVersion(route.path) === 'beta',
+})
+
+const docVersionSeo = resolveDocVersionSeo(route.path, stableDocPaths.value || [])
+if (!docVersionSeo.indexable && docVersionSeo.robots) {
+  useRobotsRule(docVersionSeo.robots)
+}
 
 const surroundLinks = buildSurroundLinks(surround.value || [], 'https://unlighthouse.dev')
 const previousLink = surroundLinks.find(link => link.rel === 'prev')

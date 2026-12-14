@@ -37,8 +37,8 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'Page Size Checker: Test Page Weight and Resource Breakdown',
-  description: 'Free page size checker. Analyze total page weight, resource breakdown by type, third-party script weight, unused code, and compression efficiency. Compare against HTTP Archive percentiles.',
+  title: 'Page Size Checker: Test Page Weight & Resource Breakdown',
+  description: 'Check total transfer weight, resource breakdown, third-party script weight, unused code, and HTTP Archive percentiles for any URL.',
   faqs,
 })
 
@@ -664,8 +664,13 @@ const visualResources = computed(() => {
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
-          <p class="text-sm text-muted mb-4">
+          <h2 class="text-sm font-semibold text-highlighted mb-2">
             Explore more performance tools
+          </h2>
+          <p class="text-xs text-muted mb-4 max-w-xl mx-auto">
+            Heavy JavaScript bundles do more than increase download size; parsing and executing unused code raises
+            <NuxtLink to="/glossary/tbt" class="text-primary hover:underline font-medium">Total Blocking Time</NuxtLink>
+            on mobile devices.
           </p>
           <div class="flex flex-wrap justify-center gap-3">
             <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-carbon-chart-bar">
@@ -679,6 +684,9 @@ const visualResources = computed(() => {
             </UButton>
             <UButton to="/tools/json-size" variant="outline" size="sm" icon="i-carbon-json">
               JSON Size
+            </UButton>
+            <UButton to="/glossary/tbt" variant="outline" size="sm" icon="i-heroicons-book-open">
+              Total Blocking Time
             </UButton>
           </div>
         </div>

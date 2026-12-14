@@ -29,13 +29,13 @@ const faqs = [
   },
   {
     question: 'What is the difference between origin and URL TTFB in CrUX?',
-    answer: 'Origin TTFB is the aggregate across all pages on your domain from real Chrome users. URL TTFB is specific to a single page. Origin data has more samples and is more stable, while URL data shows page-specific performance but may have insufficient data for low-traffic pages.',
+    answer: 'Origin field data aggregates TTFB across all pages under one origin from eligible Chrome users. URL field data measures one specific page. Origin data has more samples and is more stable, while URL data shows page-specific latency when traffic is high enough.',
   },
 ]
 
 useToolSeo({
-  title: 'TTFB Checker: Test Time to First Byte',
-  description: 'Free TTFB test tool. Check your server response time with real Chrome user data (CrUX). Compare field vs lab TTFB and track trends over time.',
+  title: 'TTFB Checker: CrUX Field & Lab Server Response Time',
+  description: 'Check Time to First Byte on any origin or URL. Compare Chrome UX Report (CrUX) field p75 and Lighthouse lab server response time, plus 25-week trends.',
   faqs,
 })
 
@@ -165,7 +165,7 @@ function formatChartDate(date: string) {
     <ToolPageHero
       title="TTFB"
       accent="Checker"
-      description="Test Time to First Byte with real Chrome user data and lab measurements."
+      description="Measure Time to First Byte with Chrome UX Report (CrUX) field data, Lighthouse lab server response time, and 25-week trends."
       color="sky"
     />
 
@@ -514,9 +514,14 @@ function formatChartDate(date: string) {
 
         <!-- Related Resources -->
         <div class="mt-12 text-center">
-          <h3 class="text-sm font-semibold text-highlighted mb-4">
-            Learn More About Web Performance
-          </h3>
+          <h2 class="text-sm font-semibold text-highlighted mb-4">
+            Learn More About Time to First Byte
+          </h2>
+          <p class="text-xs text-muted mb-4 max-w-xl mx-auto">
+            Good field TTFB is 800 ms or less at the 75th percentile. Read the
+            <NuxtLink to="/glossary/ttfb" class="text-primary hover:underline font-medium">Time to First Byte (TTFB) glossary</NuxtLink>
+            for timing phases, thresholds, and server caching strategies.
+          </p>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
               <UIcon name="i-carbon-image" class="w-4 h-4 mr-1" />

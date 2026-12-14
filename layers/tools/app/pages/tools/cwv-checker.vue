@@ -13,25 +13,29 @@ definePageMeta({
 const faqs = [
   {
     question: 'What are Core Web Vitals?',
-    answer: 'Core Web Vitals are three metrics Google uses to measure user experience: LCP (loading speed), CLS (visual stability), and INP (interactivity). They are a confirmed ranking factor in Google Search.',
+    answer: 'Core Web Vitals are three user-experience metrics measured by Google: LCP (loading speed), CLS (visual stability), and INP (interactivity). They are distinct from the lab Lighthouse Performance score.',
   },
   {
-    question: 'What are good Core Web Vitals thresholds?',
-    answer: 'Good field values are LCP at most 2.5 seconds, CLS at most 0.1, and INP at most 200 milliseconds. The assessment uses eligible field p75 measurements. LCP and CLS are required. If INP is unavailable, those two metrics can still establish the assessment.',
+    question: 'What are the good Core Web Vitals thresholds?',
+    answer: 'Good field values are LCP at most 2.5 seconds, CLS at most 0.1, and INP at most 200 milliseconds. The Core Web Vitals assessment uses eligible field p75 measurements. LCP and CLS are required. If INP is unavailable, those two metrics can still establish the assessment.',
   },
   {
-    question: 'What\'s the difference between Lab and Field data?',
-    answer: 'Lab data is collected in a controlled environment (Lighthouse). Field data is from real users via the Chrome User Experience Report (CrUX). Field data reflects real visitor experience, while lab data helps diagnose issues.',
+    question: 'What is the difference between lab data and field data?',
+    answer: 'Lab data comes from a controlled Lighthouse run on one test configuration. Field data comes from eligible real-user experiences in the Chrome UX Report (CrUX). Lab results diagnose issues, while field data determines the Core Web Vitals assessment.',
+  },
+  {
+    question: 'How do I test Core Web Vitals across my entire site?',
+    answer: 'Use this checker to test one URL at a time, or the Bulk PageSpeed Test for up to 10 URLs. To scan every route on a site automatically, run Unlighthouse CLI locally or in CI.',
   },
   {
     question: 'Do Core Web Vitals affect SEO?',
-    answer: 'Google\'s ranking systems consider Core Web Vitals as part of page experience signals, though good results alone do not guarantee top rankings.',
+    answer: 'Google uses Core Web Vitals as part of its page experience signals in Search. Good results alone do not guarantee top rankings.',
   },
 ]
 
 useToolSeo({
-  title: 'Core Web Vitals Checker: Field Data and Lab Diagnostics',
-  description: 'Check available field Core Web Vitals and inspect Lighthouse lab results. View measurement sources and recommendations.',
+  title: 'Core Web Vitals Checker: CrUX Field & Lighthouse Lab',
+  description: 'Check Chrome UX Report (CrUX) field LCP, CLS, and INP alongside Lighthouse lab diagnostics for any URL. Scan full sites with Unlighthouse CLI.',
   faqs,
 })
 
@@ -169,8 +173,8 @@ const cwvMetrics = computed(() => {
 
     <ToolPageHero
       title="Core Web Vitals"
-      accent="Test"
-      description="Check available field Core Web Vitals and inspect Lighthouse lab results."
+      accent="Checker"
+      description="Check available Chrome UX Report (CrUX) field Core Web Vitals and Lighthouse lab results for any URL. For full-site coverage, run Unlighthouse CLI."
       color="emerald"
     />
 
@@ -490,9 +494,15 @@ const cwvMetrics = computed(() => {
 
         <!-- Related Resources -->
         <div class="mt-10 text-center">
-          <h3 class="text-sm font-semibold text-highlighted mb-4">
+          <h2 class="text-sm font-semibold text-highlighted mb-4">
             Optimize Your Core Web Vitals
-          </h3>
+          </h2>
+          <p class="text-xs text-muted mb-4 max-w-xl mx-auto">
+            Need to test more than one page? Use the
+            <NuxtLink to="/tools/bulk-pagespeed" class="text-primary hover:underline font-medium">Bulk PageSpeed Test</NuxtLink>
+            for up to 10 URLs, or scan your full site with
+            <NuxtLink to="/guide/getting-started/installation" class="text-primary hover:underline font-medium">Unlighthouse CLI</NuxtLink>.
+          </p>
           <div class="flex flex-wrap justify-center gap-2">
             <UButton to="/learn-lighthouse/lcp" variant="ghost" size="sm">
               <UIcon name="i-carbon-image" class="w-4 h-4 mr-1" />

@@ -11,37 +11,37 @@ definePageMeta({
 const faqs = [
   {
     question: 'How do I view a Lighthouse JSON report?',
-    answer: 'Upload your Lighthouse JSON file by dragging and dropping it onto this page, clicking the upload area, or pasting the JSON content directly. The viewer will parse and display your performance scores, metrics, and audit results in an interactive format.',
+    answer: 'Drop a Lighthouse JSON file onto the upload zone, click to browse, paste JSON directly, or load the sample report. The viewer parses the file locally in your browser and displays category scores, Lighthouse lab results, Insights, and audit groups.',
   },
   {
     question: 'How do I export a Lighthouse report as JSON?',
-    answer: 'In Chrome DevTools, run a Lighthouse audit then click "Save as JSON" in the report header. From the command line, run: npx lighthouse <url> --output=json --output-path=report.json. The PageSpeed Insights API also returns JSON that works with this viewer.',
+    answer: 'In Chrome DevTools, run a Lighthouse audit, open the report three-dot menu, and select "Save as JSON." From the CLI, run npx lighthouse <url> --output=json --output-path=report.json. You can also drop a raw PageSpeed Insights API JSON response; the viewer unwraps lighthouseResult automatically.',
   },
   {
     question: 'What information does a Lighthouse JSON report contain?',
-    answer: 'Lighthouse reports include performance scores (0-100), Lighthouse Performance metrics, including LCP, CLS, and TBT, detailed audit results for performance, accessibility, best practices, SEO, and PWA categories, plus timing data, screenshots, and optimization opportunities.',
+    answer: 'Lighthouse JSON reports contain category scores (0 to 100), Lighthouse lab results (FCP, LCP, TBT, CLS, and Speed Index), Insights with estimated savings, and audits for Performance, Accessibility, Best Practices, and SEO (plus legacy PWA categories on older reports).',
   },
   {
     question: 'Can I compare multiple Lighthouse reports?',
-    answer: 'This viewer shows one report at a time. For comparing reports over time, consider Lighthouse CI which stores historical data, or export multiple JSON reports and compare the metrics manually. The Unlighthouse CLI can scan your entire site and track changes.',
+    answer: 'This viewer inspects one report at a time. To compare runs over time, use Lighthouse CI to store history. To scan every route on a site, run Unlighthouse CLI.',
   },
   {
-    question: 'Why use a Lighthouse report viewer instead of the HTML report?',
-    answer: 'JSON reports are smaller, easier to store, and work better with automation. This viewer provides the same visual experience as HTML reports, with additional features like dark mode, better mobile support, and the ability to quickly inspect specific audits.',
+    question: 'Why use a Lighthouse JSON report instead of HTML?',
+    answer: 'JSON reports are smaller, easier to store as CI artifacts, and simpler to diff in version control. This viewer renders category scores, Performance metrics, Insights, and audit lists cleanly in your browser without regenerating an HTML file.',
   },
   {
-    question: 'Is this Lighthouse viewer free?',
-    answer: 'Yes, this Lighthouse JSON viewer is completely free with no signup required. Your report data stays in your browser and is never uploaded to any server. Use it as often as you need for viewing and analyzing Lighthouse reports.',
+    question: 'Is my report uploaded to a server?',
+    answer: 'No. This viewer is free, requires no signup, and parses your report locally in your browser. Your JSON file never leaves your device.',
   },
   {
-    question: 'How do I view a Lighthouse report online?',
-    answer: 'Use this free Lighthouse report viewer to inspect reports online. Upload a JSON file, paste JSON content, or load a sample report. The viewer displays all scores, Performance metrics, Lighthouse insights, and audit results in your browser with no installation required.',
+    question: 'How do I share a Lighthouse JSON report?',
+    answer: 'Export the JSON from Chrome DevTools, Lighthouse CLI, or the PageSpeed Insights API, then attach it to a pull request or CI artifact. Any teammate can drop the file into this viewer to inspect scores, Performance metrics, Insights, and audits.',
   },
 ]
 
 useToolSeo({
-  title: 'Lighthouse Report Viewer: Analyze JSON Reports Online',
-  description: 'Free Lighthouse JSON viewer and report analyzer. Upload or paste Lighthouse JSON to view scores, Performance metrics, and audit details. Works with PageSpeed Insights API output and Chrome DevTools exports.',
+  title: 'Lighthouse Report Viewer: Inspect & Share JSON Reports',
+  description: 'Upload or paste a Lighthouse JSON report to inspect category scores, Performance metrics, Insights, and audits in your browser. Zero server uploads.',
   faqs,
 })
 
@@ -362,6 +362,41 @@ const categoryDisplayData = computed(() => {
       <div class="max-w-6xl mx-auto">
         <!-- Feedback -->
         <ToolFeedback tool-id="lighthouse-report-viewer" :ready="!!report" :context="{ hasReport: !!report }" />
+
+        <!-- Export, read, and share guide -->
+        <section class="mt-14 max-w-5xl mx-auto">
+          <h2 class="text-xl font-semibold text-highlighted mb-4">
+            How to export, read, and share a Lighthouse JSON report
+          </h2>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-xl bg-elevated border border-default space-y-2">
+              <h3 class="text-sm font-semibold text-highlighted">
+                1. Export the JSON
+              </h3>
+              <ul class="text-sm text-muted leading-relaxed space-y-1.5 list-disc list-inside">
+                <li><strong>Chrome DevTools:</strong> Run Lighthouse, open the three-dot report menu, and select <strong>Save as JSON</strong>.</li>
+                <li><strong>Lighthouse CLI:</strong> Run <code class="font-mono text-xs text-default">npx lighthouse &lt;url&gt; --output=json --output-path=report.json</code>.</li>
+                <li><strong>PageSpeed Insights:</strong> Save the JSON response from <code class="font-mono text-xs text-default">pagespeedonline/v5/runpagespeed</code>; this viewer reads <code class="font-mono text-xs text-default">lighthouseResult</code> automatically.</li>
+              </ul>
+            </div>
+            <div class="p-5 rounded-xl bg-elevated border border-default space-y-2">
+              <h3 class="text-sm font-semibold text-highlighted">
+                2. Read scores and audits
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Start with category scores and Lighthouse lab results for FCP, LCP, TBT, CLS, and Speed Index. Expand <strong>Insights</strong> for estimated savings by metric. Keep <strong>Passed audits</strong>, <strong>Not applicable</strong>, <strong>Informative audits</strong>, and <strong>Additional items to manually check</strong> separate.
+              </p>
+            </div>
+            <div class="p-5 rounded-xl bg-elevated border border-default space-y-2">
+              <h3 class="text-sm font-semibold text-highlighted">
+                3. Share across your team
+              </h3>
+              <p class="text-sm text-muted leading-relaxed">
+                JSON reports are compact enough for pull requests, bug reports, and CI build artifacts. Send the file to a teammate so they can drop it here and inspect every audit locally with zero server uploads.
+              </p>
+            </div>
+          </div>
+        </section>
 
         <!-- FAQ Section -->
         <ToolFaq :faqs="faqs" color="emerald" />
