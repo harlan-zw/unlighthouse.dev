@@ -5,6 +5,8 @@ import {
   detectCdn,
   extractCanonicalFromHtml,
   extractCanonicalFromLinkHeader,
+  inspectHsts,
+  inspectHttpStatusTarget,
   parseAltSvc,
   parseHstsMaxAge,
   parseUrlLines,
@@ -177,23 +179,27 @@ test('enforces maxHops and sets maxHopsReached on deep chains', async () => {
   assert.equal(trace.hops.length, 4)
 })
 
-test('parses multiline URL lists while preserving http:// schemes, deduping, and capping length', () => {
+test('parses multiline URL lists while preserving path/query case and deduping case-insensitive hosts', () => {
   const urls = parseUrlLines(`
     http://example.com
     example.org/pricing
     HTTP://EXAMPLE.COM
-    https://a.example
-    https://b.example
-  `, 3)
+    https://example.org/Docs?Key=A
+    https://example.org/docs?Key=A
+    https://example.org/Docs?Key=a
+    https://EXAMPLE.ORG/Docs?Key=A
+  `, 10)
 
   assert.deepEqual(urls, [
     'http://example.com',
     'https://example.org/pricing',
-    'https://a.example',
+    'https://example.org/Docs?Key=A',
+    'https://example.org/docs?Key=A',
+    'https://example.org/Docs?Key=a',
   ])
 })
 
-test('detects CDNs, canonical URLs, and HSTS max-age from headers and HTML', () => {
+test('detects CDNs, canonical URLs, and HSTS policies from headers and HTML', () => {
   assert.equal(detectCdn(new Headers({ 'cf-ray': 'abc-SYD', 'server': 'cloudflare' })).provider, 'Cloudflare')
   assert.equal(detectCdn(new Headers({ 'x-vercel-id': 'syd1::123' })).provider, 'Vercel')
   assert.equal(detectCdn(new Headers({ 'x-amz-cf-id': 'cf123' })).provider, 'Amazon CloudFront')
@@ -203,8 +209,97 @@ test('detects CDNs, canonical URLs, and HSTS max-age from headers and HTML', () 
     'https://example.com/canonical',
   )
   assert.equal(
-    extractCanonicalFromHtml('<head><link rel="stylesheet" href="/app.css"><link rel="canonical" href="https://example.com/page"></head>'),
+    extractCanonicalFromLinkHeader('</app.css>; rel="preload"; as="style", <https://example.com/canon>; title="a, b"; rel="alternate canonical"'),
+    'https://example.com/canon',
+  )
+  assert.equal(
+    extractCanonicalFromLinkHeader('</app.css>; rel="preload"; as="style", <https://cdn.example.com>; rel="preconnect"'),
+    null,
+  )
+  assert.equal(
+    extractCanonicalFromLinkHeader('<https://example.com/nope>; rel="not-canonical"'),
+    null,
+  )
+  assert.equal(
+    extractCanonicalFromHtml('<head><link rel="not-canonical" href="/wrong"><link rel="canonical" href="https://example.com/page"></head>'),
     'https://example.com/page',
   )
+
   assert.equal(parseHstsMaxAge('max-age=63072000; includeSubDomains; preload'), 63072000)
+  assert.equal(parseHstsMaxAge('max-age="86400"'), 86400)
+  assert.equal(parseHstsMaxAge('foo-max-age=86400'), null)
+  assert.equal(parseHstsMaxAge('max-age=0'), 0)
+
+  assert.deepEqual(inspectHsts('max-age=0; includeSubDomains', true), {
+    raw: 'max-age=0; includeSubDomains',
+    maxAge: 0,
+    status: 'disabled',
+    enabled: false,
+  })
+  assert.deepEqual(inspectHsts('max-age=31536000', false), {
+    raw: 'max-age=31536000',
+    maxAge: 31536000,
+    status: 'ignored-http',
+    enabled: false,
+  })
+  assert.deepEqual(inspectHsts('includeSubDomains', true), {
+    raw: 'includeSubDomains',
+    maxAge: null,
+    status: 'invalid',
+    enabled: false,
+  })
+  assert.deepEqual(inspectHsts('max-age=31536000; includeSubDomains', true), {
+    raw: 'max-age=31536000; includeSubDomains',
+    maxAge: 31536000,
+    status: 'enabled',
+    enabled: true,
+  })
+})
+
+test('parses pathological Link headers in linear time without catastrophic backtracking', () => {
+  const adversarial = '<https://example.com/a>; foo=bar '.repeat(4_000)
+  const startedAt = performance.now()
+  const result = extractCanonicalFromLinkHeader(adversarial)
+  const elapsedMs = performance.now() - startedAt
+
+  assert.equal(result, null)
+  assert.ok(elapsedMs < 100, `Expected linear-time Link parse under 100ms, got ${elapsedMs.toFixed(1)}ms`)
+})
+
+test('accepts valid public URLs with query strings and non-default public ports via assertPublicUrl', () => {
+  assert.equal(assertPublicUrl('https://example.com?utm_source=test').toString(), 'https://example.com/?utm_source=test')
+  assert.equal(assertPublicUrl('https://example.com:8443/docs?page=2').toString(), 'https://example.com:8443/docs?page=2')
+  assert.throws(
+    () => assertPublicUrl('http://127.0.0.1:8080/'),
+    (err: { statusCode?: number }) => err.statusCode === 422,
+  )
+  assert.throws(
+    () => assertPublicUrl('http://localhost:3000/'),
+    (err: { statusCode?: number }) => err.statusCode === 422,
+  )
+})
+
+test('marks HTTP status checks that hit the redirect cap as truncated errors instead of completed checks', async () => {
+  let hop = 0
+  const row = await inspectHttpStatusTarget('https://example.com/start', {
+    followRedirects: true,
+    maxRedirects: 2,
+    validateUrl: assertPublicUrl,
+    fetchUrl: async () => {
+      hop++
+      return new Response(null, {
+        status: 302,
+        statusText: 'Found',
+        headers: {
+          'location': `/step-${hop}`,
+          'strict-transport-security': 'max-age=0',
+        },
+      })
+    },
+  })
+
+  assert.equal(row.redirectCount, 2)
+  assert.equal(row.redirectLimitReached, true)
+  assert.match(row.error ?? '', /Redirect limit exceeded/)
+  assert.equal(row.headers?.hstsEnabled, false)
 })

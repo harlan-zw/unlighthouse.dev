@@ -10,36 +10,31 @@ definePageMeta({
 
 const faqs = [
   {
-    question: 'Are my username and password sent to a server?',
-    answer: 'No. Encoding and decoding run completely inside your browser using TextEncoder and Base64. No credentials leave your device.',
-  },
-  {
-    question: 'How is an HTTP Basic Auth header constructed?',
-    answer: 'Join the username and password with a single colon (username:password), encode the UTF-8 bytes as Base64, and prefix the token with Basic in the Authorization header.',
-  },
-  {
-    question: 'Does this generator support UTF-8 characters in passwords?',
-    answer: 'Yes. The encoder converts input through TextEncoder before Base64 encoding, so non-ASCII characters and symbols encode safely per RFC 7617.',
-  },
-  {
-    question: 'How do I audit a Basic Auth staging site with Unlighthouse?',
-    answer: 'Copy the unlighthouse.config.ts tab and pass the Authorization header in extraHeaders. For committed repositories, load the token from an environment variable instead of hardcoding credentials.',
+    question: 'Are my username and password sent to any server?',
+    answer: 'No. Encoding and decoding run locally in your browser using TextEncoder and Base64. No credentials leave your device.',
   },
   {
     question: 'Is HTTP Basic Authentication encrypted?',
-    answer: 'Base64 is reversible encoding, not encryption. Always serve Basic Auth over HTTPS so credentials stay encrypted in transit.',
+    answer: 'No. Base64 encodes credentials for HTTP headers, and anyone who reads the header can decode it immediately. Always serve Basic Auth over HTTPS so TLS encrypts credentials in transit.',
+  },
+  {
+    question: 'Why does fetch() with Basic Auth fail with a 401 on CORS requests?',
+    answer: 'Browsers send an unauthenticated OPTIONS preflight before cross-origin requests with an Authorization header. Configure your server to allow OPTIONS and return Access-Control-Allow-Headers: Authorization.',
+  },
+  {
+    question: 'How do I scan a Basic Auth staging site with Unlighthouse?',
+    answer: 'Pass the Authorization header in extraHeaders inside unlighthouse.config.ts. Load the header from an environment variable such as process.env.STAGING_AUTH_HEADER before committing the file.',
   },
 ]
 
 useToolSeo({
   title: 'Basic Auth Header Generator and Decoder: cURL, fetch, Unlighthouse',
-  description: 'Encode or decode HTTP Basic Auth headers client-side with UTF-8 support. Copy ready-to-use Raw Header, cURL, fetch, and unlighthouse.config.ts snippets.',
+  description: 'Encode or decode HTTP Basic Auth headers client-side with UTF-8 support. Copy Raw Header, cURL, fetch, and unlighthouse.config.ts snippets.',
   keywords: [
-    'basicauth',
     'basic auth header',
     'basic auth generator',
     'basic auth decoder',
-    'authorization basic header generator',
+    'authorization basic header',
   ],
   faqs,
 })
@@ -136,7 +131,7 @@ function clearInputs() {
       color="emerald"
     />
 
-    <ToolCard icon="i-carbon-password" title="HTTP Basic Authentication" subtitle="100% client-side" color="emerald" max-width="max-w-4xl">
+    <ToolCard icon="i-carbon-password" title="HTTP Basic Authentication" subtitle="Runs in browser" color="emerald" max-width="max-w-4xl">
       <!-- Mode Bar -->
       <div class="p-4 sm:p-6 border-b border-default flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="Basic Auth mode" class="inline-flex rounded-lg border border-default p-0.5 bg-muted">
@@ -290,8 +285,25 @@ function clearInputs() {
           </div>
 
           <p v-if="activeTab === 'unlighthouse'" class="text-xs text-muted">
-            Store production or staging tokens in an environment variable (for example, <code class="font-mono">process.env.STAGING_AUTH_HEADER</code>) before committing <code class="font-mono">unlighthouse.config.ts</code>.
+            Store staging tokens in an environment variable (for example, <code class="font-mono">process.env.STAGING_AUTH_HEADER</code>) before committing <code class="font-mono">unlighthouse.config.ts</code>.
           </p>
+
+          <div class="rounded-xl border border-default bg-muted/40 p-4 space-y-2 text-xs text-muted">
+            <p class="font-semibold text-highlighted">
+              Security and debugging notes
+            </p>
+            <ul class="space-y-1.5 list-disc pl-4">
+              <li>
+                <strong>HTTPS required:</strong> Base64 is reversible encoding. Anyone who intercepts the header can decode it, so serve Basic Auth over HTTPS only.
+              </li>
+              <li>
+                <strong>CORS preflight:</strong> Browsers omit <code class="font-mono text-default">Authorization</code> on <code class="font-mono text-default">OPTIONS</code> preflight requests. Return <code class="font-mono text-default">204</code> with <code class="font-mono text-default">Access-Control-Allow-Headers: Authorization</code> so cross-origin <code class="font-mono text-default">fetch()</code> calls succeed.
+              </li>
+              <li>
+                <strong>Browser credential caching:</strong> Browsers cache Basic Auth credentials per realm until the session ends or the server returns <code class="font-mono text-default">401</code>.
+              </li>
+            </ul>
+          </div>
         </div>
 
         <ToolEmptyState

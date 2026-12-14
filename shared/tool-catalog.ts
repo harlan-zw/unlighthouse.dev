@@ -155,7 +155,7 @@ export const toolCatalog = [
   {
     id: 'basic-auth-generator',
     title: 'Basic Auth Generator',
-    description: 'Encode or decode HTTP Basic Auth headers client-side with ready-to-copy cURL, fetch, and unlighthouse.config.ts snippets.',
+    description: 'Encode or decode HTTP Basic Auth headers client-side with cURL, fetch, and unlighthouse.config.ts snippets.',
     icon: 'i-carbon-password',
     to: '/tools/basic-auth-generator',
     color: 'emerald',
@@ -164,11 +164,11 @@ export const toolCatalog = [
   {
     id: 'http3-checker',
     title: 'HTTP/3 Checker',
-    description: 'Check Alt-Svc HTTP/3 protocol support, Brotli or Zstd compression, HSTS, and CDN edge headers.',
+    description: 'Check Alt-Svc HTTP/3 advertisements, Brotli or Zstd compression, HSTS policy, and CDN edge headers.',
     icon: 'i-carbon-network-4',
     to: '/tools/http3-checker',
     color: 'sky',
-    metrics: ['HTTP/3', 'QUIC', 'Compression'],
+    metrics: ['HTTP/3', 'Alt-Svc', 'Compression'],
   },
 ] as const
 

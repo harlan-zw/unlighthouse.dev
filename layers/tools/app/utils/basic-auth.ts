@@ -119,7 +119,7 @@ export function buildBasicAuthSnippets(headerValue: string, targetUrl?: string):
 
   return {
     raw: `Authorization: ${headerValue}`,
-    curl: `curl -H ${quoteShellArg(`Authorization: ${headerValue}`)} ${quoteShellArg(url)}`,
+    curl: `curl --globoff -H ${quoteShellArg(`Authorization: ${headerValue}`)} ${quoteShellArg(url)}`,
     fetch: `fetch('${escapedUrlJs}', {\n  headers: {\n    Authorization: '${escapedHeaderJs}',\n  },\n})`,
     unlighthouse: [
       `import { defineUnlighthouseConfig } from 'unlighthouse/config'`,

@@ -1,14 +1,13 @@
 import type { FieldAssessment, FieldSource } from '~~/shared/field-assessment'
-import type { FormFactor } from '../../utils/crux'
+import type { CrUXCurrentResult } from '../../utils/crux'
 import type { MetricRating } from '../../utils/web-vitals'
-import { createError, defineEventHandler, readBody } from 'h3'
+import { defineEventHandler } from 'h3'
 import { assessFieldCoreWebVitals } from '~~/shared/field-assessment'
-import { parsePublicHttpUrl } from '~~/shared/page-weight'
 import { trackToolUsage } from '#server/utils/analytics'
-import { checkFreeToolRateLimit } from '#server/utils/rate-limit'
+import { assertPublicUrl } from '#server/utils/public-fetch'
+import { checkCruxLookupBudget, checkFreeToolRateLimit } from '#server/utils/rate-limit'
 import { fetchCrUXCurrent, normalizeCruxCurrent } from '../../utils/crux'
-import { parseUrlLines } from '../../utils/http-inspect'
-import { isValidUrl } from '../../utils/url'
+import { parseBulkUrlInput, readJsonBodyCapped } from '../../utils/request-body'
 import { getRating } from '../../utils/web-vitals'
 
 export interface BulkCwvMetric {
@@ -46,8 +45,9 @@ export interface BulkCwvResponse {
   }
 }
 
+const MAX_BODY_BYTES = 32 * 1024
 const MAX_URLS = 10
-const CONCURRENCY = 5
+const CONCURRENCY = 3
 
 function formatBulkValue(metric: 'lcp' | 'inp' | 'cls', value: number): string {
   if (metric === 'cls')
@@ -78,17 +78,8 @@ function toBulkMetric(
 export default defineEventHandler(async (event): Promise<BulkCwvResponse> => {
   await checkFreeToolRateLimit(event)
 
-  const body = await readBody<{
-    urls?: string[]
-    formFactor?: FormFactor
-  }>(event) ?? {}
-
-  if (!Array.isArray(body.urls))
-    throw createError({ statusCode: 400, message: 'Provide an array of URLs.' })
-
-  const urls = parseUrlLines(body.urls, MAX_URLS)
-  if (urls.length === 0)
-    throw createError({ statusCode: 400, message: 'Enter at least one URL.' })
+  const body = await readJsonBodyCapped(event, MAX_BODY_BYTES)
+  const urls = parseBulkUrlInput(body, MAX_URLS)
 
   const formFactor: 'PHONE' | 'DESKTOP' = body.formFactor === 'DESKTOP'
     ? 'DESKTOP'
@@ -100,14 +91,32 @@ export default defineEventHandler(async (event): Promise<BulkCwvResponse> => {
   await trackToolUsage(event, 'bulk-core-web-vitals', 'use', { resultCount: urls.length })
 
   const results: BulkCwvRow[] = Array.from({ length: urls.length })
+  const originCache = new Map<string, Promise<{ record: CrUXCurrentResult } | null>>()
   let cursor = 0
+  let aborted = false
+
+  function fetchOriginFallback(originUrl: string): Promise<{ record: CrUXCurrentResult } | null> {
+    const existing = originCache.get(originUrl)
+    if (existing)
+      return existing
+    const pending = (async () => {
+      await checkCruxLookupBudget(event, 1)
+      return fetchCrUXCurrent(event, originUrl, 'origin', formFactor)
+    })()
+    originCache.set(originUrl, pending)
+    return pending
+  }
 
   async function worker() {
-    while (cursor < urls.length) {
+    while (!aborted && cursor < urls.length) {
       const idx = cursor++
       const targetUrl = urls[idx]!
 
-      if (!isValidUrl(targetUrl) || parsePublicHttpUrl(targetUrl)._tag === 'err') {
+      let parsedUrl: URL
+      try {
+        parsedUrl = assertPublicUrl(targetUrl)
+      }
+      catch (err) {
         results[idx] = {
           url: targetUrl,
           hasData: false,
@@ -117,19 +126,32 @@ export default defineEventHandler(async (event): Promise<BulkCwvResponse> => {
           inp: null,
           cls: null,
           assessment: assessFieldCoreWebVitals({}),
-          error: 'Invalid or non-public URL.',
+          error: err instanceof Error
+            ? err.message
+            : 'Invalid or non-public URL.',
         }
         continue
       }
 
+      const canonicalUrl = parsedUrl.toString()
+
       // Prefer URL-level CrUX field data and fall back to origin-level data.
-      let record = await fetchCrUXCurrent(event, targetUrl, 'url', formFactor)
-      if (!record)
-        record = await fetchCrUXCurrent(event, targetUrl, 'origin', formFactor)
+      // Charge every upstream CrUX lookup against the shared and per-IP CrUX budgets.
+      let record: { record: CrUXCurrentResult } | null
+      try {
+        await checkCruxLookupBudget(event, 1)
+        record = await fetchCrUXCurrent(event, canonicalUrl, 'url', formFactor)
+        if (!record)
+          record = await fetchOriginFallback(parsedUrl.origin)
+      }
+      catch (err) {
+        aborted = true
+        throw err
+      }
 
       if (!record?.record) {
         results[idx] = {
-          url: targetUrl,
+          url: canonicalUrl,
           hasData: false,
           scope: null,
           source: null,
@@ -145,7 +167,7 @@ export default defineEventHandler(async (event): Promise<BulkCwvResponse> => {
       const scope: 'url' | 'origin' = record.record.key.url
         ? 'url'
         : 'origin'
-      const sourceUrl = record.record.key.url || record.record.key.origin || targetUrl
+      const sourceUrl = record.record.key.url || record.record.key.origin || canonicalUrl
       const lcp = toBulkMetric('lcp', normalized.lcp)
       const inp = toBulkMetric('inp', normalized.inp)
       const cls = toBulkMetric('cls', normalized.cls)
@@ -156,7 +178,7 @@ export default defineEventHandler(async (event): Promise<BulkCwvResponse> => {
       })
 
       results[idx] = {
-        url: targetUrl,
+        url: canonicalUrl,
         hasData: Boolean(lcp || inp || cls),
         scope,
         source: {

@@ -10,33 +10,28 @@ definePageMeta({
 
 const faqs = [
   {
-    question: 'Why do redirect chains hurt Lighthouse performance?',
-    answer: 'Every redirect hop adds an extra network round trip before the browser receives HTML. Lighthouse flags chains with multiple hops under Avoid multiple page redirects because they delay FCP and LCP.',
+    question: 'Why do redirect chains delay LCP in Lighthouse?',
+    answer: 'Every redirect hop adds a network round trip before the browser receives HTML. Multi-hop chains trigger the Avoid multiple page redirects audit and delay FCP and LCP.',
   },
   {
-    question: 'What is the difference between 301, 302, 307, and 308 redirects?',
-    answer: '301 and 308 are permanent redirects that signal search engines to consolidate indexing at the target URL. 302 and 307 are temporary redirects. 307 and 308 preserve the original HTTP method.',
+    question: 'When should I use 301, 302, 307, or 308?',
+    answer: 'Use 301 or 308 for permanent URL moves so crawlers consolidate indexing signals at the destination. Use 302 or 307 for temporary moves. Status 307 and 308 preserve the original HTTP method.',
   },
   {
-    question: 'How does this tool detect redirect loops?',
-    answer: 'The tracer records each visited URL up to 10 hops. If a Location header resolves to a URL already seen in the chain, tracing stops and marks the loop target.',
+    question: 'How do I test an HTTP to HTTPS redirect?',
+    answer: 'Include the full http:// prefix, such as http://example.com. The tracer keeps your scheme so you can confirm a single-hop HTTPS upgrade and check for active HSTS on the final response.',
   },
   {
-    question: 'How can I test an HTTP to HTTPS redirect?',
-    answer: 'Include the http:// prefix in the input, such as http://example.com. The checker keeps your scheme so you can confirm whether HTTP upgrades directly to HTTPS in one hop.',
-  },
-  {
-    question: 'Why does the checker inspect X-Robots-Tag, Canonical, and HSTS?',
-    answer: 'Intermediate hops can carry X-Robots-Tag or HSTS headers that affect crawling and browser security. Checking the final canonical header or link tag confirms the destination matches your preferred URL.',
+    question: 'Why inspect canonical and X-Robots-Tag headers across hops?',
+    answer: 'A redirect can land on a page whose Link header, HTML canonical tag, or X-Robots-Tag contradicts the destination. Reading both response headers and HTML head catches indexing conflicts early.',
   },
 ]
 
 useToolSeo({
   title: 'Redirect Checker: Trace HTTP Redirect Chains and Loops',
-  description: 'Trace up to 10 HTTP redirect hops with status codes (301, 302, 307, 308), hop latency, loop detection, HSTS, X-Robots-Tag, and canonical headers.',
+  description: 'Trace up to 10 HTTP redirect hops with status codes, hop latency, loop detection, HSTS, X-Robots-Tag, and canonical headers.',
   keywords: [
     'redirect checker',
-    'http redirect checker',
     'redirect chain checker',
     '301 redirect checker',
     'redirect loop checker',
@@ -103,6 +98,125 @@ const verdict = computed(() => {
   if (r.finalStatus && r.finalStatus >= 400)
     return { label: `HTTP ${r.finalStatus} error`, color: 'error' as const }
   return { label: 'Direct response (no redirects)', color: 'success' as const }
+})
+
+interface RedirectDiagnosis {
+  severity: 'error' | 'warning' | 'info'
+  title: string
+  action: string
+}
+
+function hasActiveHsts(hsts: string | null, url: string): boolean {
+  if (!hsts || !url.startsWith('https://'))
+    return false
+  for (const directive of hsts.split(';')) {
+    const trimmed = directive.trim()
+    const eqIdx = trimmed.indexOf('=')
+    if (eqIdx === -1)
+      continue
+    if (trimmed.slice(0, eqIdx).trim().toLowerCase() !== 'max-age')
+      continue
+    const val = trimmed.slice(eqIdx + 1).trim().replace(/^"|"$/g, '')
+    const seconds = Number.parseInt(val, 10)
+    return /^\d+$/.test(val) && Number.isSafeInteger(seconds) && seconds > 0
+  }
+  return false
+}
+
+const diagnoses = computed<RedirectDiagnosis[]>(() => {
+  const r = result.value
+  if (!r)
+    return []
+
+  const items: RedirectDiagnosis[] = []
+  const lastHop = r.hops.at(-1)
+
+  if (r.loopDetected) {
+    items.push({
+      severity: 'error',
+      title: 'Break the redirect loop',
+      action: `The chain redirects back to ${r.loopTarget}. Check server rewrite rules and CDN page rules for conflicting host or trailing-slash rules.`,
+    })
+  }
+
+  if (r.blockedHop) {
+    items.push({
+      severity: 'error',
+      title: 'Stopped at non-public redirect target',
+      action: `${r.blockedHop.url}: ${r.blockedHop.reason}`,
+    })
+  }
+
+  if (r.hasHttpsDowngrade) {
+    items.push({
+      severity: 'error',
+      title: 'Remove the HTTPS to HTTP downgrade',
+      action: 'An HTTPS response pointed to plain http://. Change the Location header to HTTPS so browsers keep TLS active.',
+    })
+  }
+
+  if (r.maxHopsReached) {
+    items.push({
+      severity: 'warning',
+      title: 'Chain exceeded the 10-hop limit',
+      action: 'Collapse intermediate redirect rules so the entry URL jumps directly to the final destination.',
+    })
+  }
+
+  if (r.redirectCount > 1 && !r.loopDetected && !r.maxHopsReached) {
+    items.push({
+      severity: 'warning',
+      title: `Collapse ${r.redirectCount} redirect hops into one`,
+      action: `This chain spent ${r.wastedRedirectMs} ms redirecting before returning HTML. Link directly to ${r.finalUrl} to cut TTFB and LCP delay.`,
+    })
+  }
+
+  if (r.hasTemporaryRedirect) {
+    const tempCodes = [
+      ...new Set(r.hops.filter(h => h.status === 302 || h.status === 307).map(h => h.status)),
+    ].join(', ')
+    items.push({
+      severity: 'warning',
+      title: `Temporary redirect (${tempCodes}) in chain`,
+      action: 'If this URL move is permanent, switch to 301 or 308 so search engines consolidate signals at the final URL.',
+    })
+  }
+
+  if (r.hasHttpToHttpsUpgrade && lastHop && !hasActiveHsts(lastHop.headers.strictTransportSecurity, lastHop.url)) {
+    items.push({
+      severity: 'info',
+      title: 'Add HSTS to skip the HTTP redirect on repeat visits',
+      action: 'The final HTTPS response lacks an active Strict-Transport-Security policy (positive max-age). Add HSTS so repeat visitors connect over HTTPS directly.',
+    })
+  }
+
+  if (lastHop && !lastHop.isRedirect) {
+    if (lastHop.headers.xRobotsTag && /\b(?:noindex|none)\b/i.test(lastHop.headers.xRobotsTag)) {
+      items.push({
+        severity: 'warning',
+        title: `Final response sends X-Robots-Tag: ${lastHop.headers.xRobotsTag}`,
+        action: 'Search engines will not index the destination URL while noindex is present.',
+      })
+    }
+
+    if (lastHop.headers.canonical) {
+      try {
+        const resolvedCanonical = new URL(lastHop.headers.canonical, lastHop.url).toString()
+        if (resolvedCanonical !== lastHop.url) {
+          items.push({
+            severity: 'info',
+            title: 'Canonical URL differs from final destination',
+            action: `Final page declares canonical ${resolvedCanonical}. Confirm you intend crawlers to index that target instead of ${lastHop.url}.`,
+          })
+        }
+      }
+      catch {
+        // Ignore unparseable canonical URL strings in diagnosis check.
+      }
+    }
+  }
+
+  return items
 })
 
 function statusColor(status: number): 'success' | 'info' | 'warning' | 'error' {
@@ -259,33 +373,18 @@ async function copyJson() {
           </div>
         </div>
 
-        <!-- Alerts for Loops / Multiple Redirects / Blocked Targets -->
-        <UAlert
-          v-if="result.loopDetected"
-          color="error"
-          variant="subtle"
-          icon="i-carbon-warning-alt"
-          title="Redirect loop detected"
-          :description="`The chain points back to ${result.loopTarget}, which was already requested.`"
-        />
-
-        <UAlert
-          v-else-if="result.blockedHop"
-          color="error"
-          variant="subtle"
-          icon="i-carbon-security"
-          title="Stopped at non-public redirect target"
-          :description="`${result.blockedHop.url}: ${result.blockedHop.reason}`"
-        />
-
-        <UAlert
-          v-else-if="result.redirectCount > 1"
-          color="warning"
-          variant="subtle"
-          icon="i-carbon-warning"
-          title="Lighthouse flags multiple redirects"
-          :description="`This chain spent ${result.wastedRedirectMs} ms across ${result.redirectCount} redirects before returning content. Point links directly to the final destination.`"
-        />
+        <!-- Actionable Diagnosis -->
+        <div v-if="diagnoses.length" class="space-y-2.5">
+          <UAlert
+            v-for="item in diagnoses"
+            :key="item.title"
+            :color="item.severity"
+            variant="subtle"
+            :icon="item.severity === 'error' ? 'i-carbon-warning-alt' : item.severity === 'warning' ? 'i-carbon-warning' : 'i-carbon-information'"
+            :title="item.title"
+            :description="item.action"
+          />
+        </div>
 
         <!-- Visual Hop-by-Hop Timeline -->
         <ol class="space-y-0">

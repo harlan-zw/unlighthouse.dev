@@ -1,11 +1,13 @@
 import type { RedirectTraceResult } from '../../utils/http-inspect'
-import { createError, defineEventHandler, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
 import { trackToolRequest } from '#server/utils/analytics'
 import { assertPublicUrl, publicFetch } from '#server/utils/public-fetch'
 import { checkFreeToolRateLimit } from '#server/utils/rate-limit'
-import { extractCanonicalFromHtml, normalizeInspectUrl, traceRedirectChain } from '../../utils/http-inspect'
+import { extractCanonicalFromHtml, extractCanonicalFromLinkHeader, normalizeInspectUrl, traceRedirectChain } from '../../utils/http-inspect'
+import { parseSingleUrlInput, readJsonBodyCapped } from '../../utils/request-body'
 
 const USER_AGENT = 'UnlighthouseRedirectChecker/1.0 (+https://unlighthouse.dev/tools/redirect-checker)'
+const MAX_BODY_BYTES = 4 * 1024
 const MAX_HOPS = 10
 const HOP_TIMEOUT_MS = 8_000
 const MAX_HTML_SNIPPET_BYTES = 32 * 1024
@@ -47,14 +49,13 @@ async function readHeadCanonical(response: Response): Promise<string | null> {
 export default defineEventHandler(async (event): Promise<RedirectTraceResult> => {
   await checkFreeToolRateLimit(event)
 
-  const body = await readBody<{ url?: string }>(event) ?? {}
-  const rawUrl = body.url?.trim()
-  if (!rawUrl)
-    throw createError({ statusCode: 400, message: 'Enter a URL to inspect.' })
+  const body = await readJsonBodyCapped(event, MAX_BODY_BYTES)
+  const rawUrl = parseSingleUrlInput(body, 'Enter a URL to inspect.')
 
   const normalized = normalizeInspectUrl(rawUrl)
+  let initialUrl: URL
   try {
-    assertPublicUrl(normalized)
+    initialUrl = assertPublicUrl(normalized)
   }
   catch (err) {
     const message = err instanceof Error
@@ -65,7 +66,7 @@ export default defineEventHandler(async (event): Promise<RedirectTraceResult> =>
 
   return trackToolRequest(event, {
     tool: 'redirect-checker',
-    url: normalized,
+    url: initialUrl.hostname,
   }, async () => {
     try {
       return await traceRedirectChain(normalized, {
@@ -85,13 +86,14 @@ export default defineEventHandler(async (event): Promise<RedirectTraceResult> =>
           const durationMs = Math.max(0, Date.now() - startedAt)
           const isRedirect = [301, 302, 303, 307, 308].includes(response.status) && Boolean(response.headers.get('location'))
 
+          const linkCanonical = extractCanonicalFromLinkHeader(response.headers.get('link'))
           let htmlCanonical: string | null = null
-          if (!isRedirect && !response.headers.get('link')) {
+          if (!isRedirect && !linkCanonical) {
             htmlCanonical = await readHeadCanonical(response)
           }
           else {
             await response.body?.cancel().catch(() => {
-              // Cancel failure on a redirect or link-header response does not affect hop tracing.
+              // Cancel failure on a redirect or canonical link-header response does not affect hop tracing.
             })
           }
 

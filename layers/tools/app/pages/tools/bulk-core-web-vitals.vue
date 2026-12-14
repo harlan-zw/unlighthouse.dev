@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { BulkCwvMetric, BulkCwvResponse, BulkCwvRow } from '../../../server/api/tools/bulk-cwv.post'
+import { serializeCsv } from '../../utils/csv'
 
 definePageMeta({
   breadcrumb: {
@@ -10,35 +11,29 @@ definePageMeta({
 
 const faqs = [
   {
-    question: 'Where does Bulk Core Web Vitals data come from?',
-    answer: 'Every measurement comes from the Google Chrome UX Report (CrUX) API. CrUX aggregates eligible real-user Chrome page loads over a rolling 28-day window at the 75th percentile (p75).',
+    question: 'Where does this field data come from?',
+    answer: 'Every measurement comes from the Google Chrome UX Report (CrUX) API. CrUX aggregates eligible Chrome user page loads over a rolling 28-day window at the 75th percentile (p75).',
   },
   {
-    question: 'Why do some URLs show Origin field data instead of URL field data?',
-    answer: 'CrUX requires enough eligible traffic to report a single page. When a URL falls below that threshold, this tool checks the origin record and labels the row Origin field data.',
+    question: 'Why do some rows show Origin field data instead of URL field data?',
+    answer: 'CrUX requires enough eligible Chrome traffic before reporting a single page. When a URL falls below that threshold, this tool queries the origin record and labels the row Origin field data so the scope stays explicit.',
   },
   {
     question: 'How is the Core Web Vitals assessment decided?',
-    answer: 'LCP and CLS field measurements are required. A URL passes when every measured Core Web Vital (LCP at most 2.5 s, CLS at most 0.1, and INP at most 200 ms when present) meets the good threshold.',
+    answer: 'Field LCP and CLS measurements are required. A row passes when every measured Core Web Vital meets Google\'s good threshold: LCP at most 2.5 s, CLS at most 0.1, and INP at most 200 ms when present.',
   },
   {
-    question: 'What if a URL shows Field data unavailable?',
-    answer: 'Low-traffic pages and new domains have no CrUX record yet. Select Inspect lab metrics on that row to run a Lighthouse lab test, or audit the full site with Unlighthouse.',
-  },
-  {
-    question: 'How many URLs can I check at once?',
-    answer: 'You can check up to 10 unique URLs per batch on Mobile or Desktop. For unlimited site-wide Lighthouse lab audits across every route, run the Unlighthouse CLI locally or in CI.',
+    question: 'What should I do when a URL shows Field data unavailable?',
+    answer: 'New or low-traffic pages often lack a CrUX record for Mobile or Desktop. Select Inspect lab metrics on that row for Lighthouse lab results, or scan every route locally with Unlighthouse.',
   },
 ]
 
 useToolSeo({
-  title: 'Bulk Core Web Vitals Checker: Test Up to 10 URLs with CrUX Data',
-  description: 'Check Chrome UX Report (CrUX) LCP, INP, and CLS field data for up to 10 URLs at once. Inspect URL versus origin scope and export CSV or JSON.',
+  title: 'Bulk Core Web Vitals Checker: CrUX Field Data for Up to 10 URLs',
+  description: 'Check Chrome UX Report (CrUX) LCP, INP, and CLS field data for up to 10 URLs. See URL versus origin scope and export CSV or JSON.',
   keywords: [
     'bulk core web vitals',
     'bulk core web vitals checker',
-    'bulk cwv checker',
-    'check core web vitals multiple urls',
     'crux bulk lookup',
   ],
   faqs,
@@ -235,9 +230,7 @@ function exportCsv() {
       ? ratingLabel(r.cls.rating)
       : '',
   ])
-  const csv = [header, ...rows]
-    .map(cols => cols.map(cell => `"${cell.replace(/"/g, '""')}"`).join(','))
-    .join('\n')
+  const csv = serializeCsv(header, rows)
   downloadFile(csv, `bulk-core-web-vitals-${result.value.device}.csv`, 'text/csv;charset=utf-8')
 }
 
@@ -382,6 +375,18 @@ function exportJson() {
                 {{ result.summary.originScopeCount }}
               </div>
             </div>
+          </div>
+
+          <div
+            v-if="result.summary.originScopeCount > 0 || result.summary.unavailableCount > 0"
+            class="rounded-xl border border-default bg-muted/40 p-3.5 space-y-1 text-xs text-muted"
+          >
+            <p v-if="result.summary.originScopeCount > 0">
+              <strong class="text-highlighted">Origin field data fallback:</strong> Rows marked <em>Origin field data</em> fell below CrUX per-URL traffic thresholds and report origin-wide p75 measurements for the listed origin.
+            </p>
+            <p v-if="result.summary.unavailableCount > 0">
+              <strong class="text-highlighted">Missing CrUX records:</strong> Rows with <em>Field data unavailable</em> lack eligible Chrome traffic for {{ result.device === 'desktop' ? 'Desktop' : 'Mobile' }}. Use <em>Inspect lab metrics</em> for Lighthouse lab results, or scan every route with Unlighthouse.
+            </p>
           </div>
         </div>
 

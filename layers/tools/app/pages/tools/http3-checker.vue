@@ -10,36 +10,31 @@ definePageMeta({
 
 const faqs = [
   {
-    question: 'How does this tool check for HTTP/3 support?',
-    answer: 'It fetches the target URL over HTTPS and parses the Alt-Svc response header. Servers advertise HTTP/3 availability by listing h3 or draft tokens such as h3-29 along with port and max-age (ma) values.',
+    question: 'Does an Alt-Svc match prove my browser uses HTTP/3?',
+    answer: 'No. This check reads the Alt-Svc header from a server-side HTTP request. That confirms the server advertises HTTP/3, while actual negotiation still requires reachable UDP port 443. Open Chrome DevTools, enable the Protocol column in Network, and reload to confirm h3.',
   },
   {
-    question: 'Why does HTTP/3 matter for web performance and Lighthouse?',
-    answer: 'HTTP/3 runs over QUIC and UDP instead of TCP. It avoids TCP head-of-line blocking on lossy mobile networks and speeds up TLS handshakes, which can reduce connection setup time and TTFB.',
+    question: 'Why can a site fall back to HTTP/2 even when Alt-Svc lists h3?',
+    answer: 'Corporate firewalls, VPNs, and some ISPs block or throttle UDP port 443. When the QUIC handshake times out, browsers fall back to HTTP/2 over TCP automatically.',
   },
   {
-    question: 'What does the ma value in Alt-Svc mean?',
-    answer: 'The ma parameter sets how many seconds a browser can cache the HTTP/3 advertisement. For example, ma=86400 allows the browser to reuse HTTP/3 for 24 hours.',
+    question: 'What do Alt-Svc: clear and HSTS max-age=0 mean?',
+    answer: 'Alt-Svc: clear tells browsers to discard cached alternative services for that origin. Strict-Transport-Security: max-age=0 clears the cached HTTPS policy and disables HSTS enforcement.',
   },
   {
-    question: 'Why does the checker also report Content-Encoding and HSTS?',
-    answer: 'HTTP/3 requires TLS (HTTPS) and works alongside text compression (Brotli, Zstd, or Gzip) to shrink network transfer time. Checking compression and HSTS helps spot missing transport optimizations in one request.',
-  },
-  {
-    question: 'Can a site support HTTP/3 without an Alt-Svc header?',
-    answer: 'Yes. Browsers can also discover HTTP/3 via DNS HTTPS records even when Alt-Svc is omitted. Most CDNs including Cloudflare, Fastly, and CloudFront emit Alt-Svc headers by default.',
+    question: 'Can a site negotiate HTTP/3 without an Alt-Svc header?',
+    answer: 'Yes. Browsers can also discover HTTP/3 from DNS HTTPS records before the first request. Most CDNs including Cloudflare, Fastly, and CloudFront emit Alt-Svc headers by default.',
   },
 ]
 
 useToolSeo({
-  title: 'HTTP/3 Checker: Test Alt-Svc, QUIC, Compression, and CDN Headers',
-  description: 'Test whether a website advertises HTTP/3 (h3) via Alt-Svc. Inspect advertised ports, max-age, Brotli or Zstd compression, HSTS, and CDN headers.',
+  title: 'HTTP/3 Checker: Inspect Alt-Svc, Compression, and HSTS Headers',
+  description: 'Check whether a server advertises HTTP/3 (h3) in Alt-Svc headers, plus Brotli or Zstd compression, HSTS max-age, and CDN headers.',
   keywords: [
-    'http3 test',
     'http3 checker',
-    'http/3 test',
     'alt-svc checker',
-    'quic test',
+    'http/3 test',
+    'quic alt-svc',
   ],
   faqs,
 })
@@ -96,6 +91,19 @@ function formatDurationSeconds(seconds: number | null): string {
   }
   return `${seconds} s`
 }
+
+const hstsBadge = computed(() => {
+  const status = result.value?.https.hstsStatus
+  if (status === 'enabled')
+    return { color: 'success' as const, label: 'HSTS enabled', note: null }
+  if (status === 'disabled')
+    return { color: 'warning' as const, label: 'HSTS disabled (max-age=0)', note: 'max-age=0 instructs browsers to clear HSTS for this host.' }
+  if (status === 'ignored-http')
+    return { color: 'warning' as const, label: 'HSTS ignored over HTTP', note: 'Browsers ignore Strict-Transport-Security on plain HTTP responses.' }
+  if (status === 'invalid')
+    return { color: 'warning' as const, label: 'Invalid HSTS header', note: 'Header is present without a valid numeric max-age directive.' }
+  return { color: 'warning' as const, label: 'No HSTS header', note: null }
+})
 </script>
 
 <template>
@@ -103,11 +111,11 @@ function formatDurationSeconds(seconds: number | null): string {
     <ToolPageHero
       title="HTTP/3"
       accent="Checker"
-      description="Inspect Alt-Svc HTTP/3 protocol advertisements, compression encoding, HTTPS redirect, and CDN headers."
+      description="Inspect Alt-Svc HTTP/3 advertisements, text compression, HTTPS, HSTS policy, and CDN headers."
       color="sky"
     />
 
-    <ToolCard icon="i-carbon-network-4" title="HTTP/3 &amp; Transport Inspector" subtitle="Alt-Svc header check" color="sky" max-width="max-w-4xl">
+    <ToolCard icon="i-carbon-network-4" title="Alt-Svc &amp; Transport Inspector" subtitle="Header check" color="sky" max-width="max-w-4xl">
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-3" @submit.prevent="check">
           <div class="flex flex-col sm:flex-row gap-3">
@@ -192,6 +200,19 @@ function formatDurationSeconds(seconds: number | null): string {
           </div>
         </div>
 
+        <!-- Measurement Scope Callout -->
+        <div class="rounded-xl border border-default bg-muted/40 p-4 space-y-1.5 text-xs text-muted">
+          <p class="font-semibold text-highlighted">
+            What this server-side check verifies
+          </p>
+          <p>
+            This request inspects the <code class="font-mono text-default">Alt-Svc</code> response header (<code class="font-mono text-default">h3</code>, <code class="font-mono text-default">h3-29</code>, <code class="font-mono text-default">ma</code>). A match proves the server advertises HTTP/3. It does not execute a QUIC handshake over UDP port 443 from your browser.
+          </p>
+          <p>
+            To verify negotiated <code class="font-mono text-default">h3</code> on your own network: open Chrome DevTools, go to <strong>Network</strong>, right-click the table header to enable the <strong>Protocol</strong> column, and reload. Firewalls or networks that block UDP port 443 fall back to <code class="font-mono text-default">h2</code>.
+          </p>
+        </div>
+
         <!-- Diagnostic Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <!-- Alt-Svc Details -->
@@ -273,10 +294,13 @@ function formatDurationSeconds(seconds: number | null): string {
               <UBadge v-if="result.https.redirectedToHttps" color="success" variant="outline" size="sm">
                 Redirected from HTTP
               </UBadge>
-              <UBadge :color="result.https.hsts ? 'success' : 'warning'" variant="subtle" size="sm">
-                {{ result.https.hsts ? 'HSTS enabled' : 'No HSTS header' }}
+              <UBadge :color="hstsBadge.color" variant="subtle" size="sm">
+                {{ hstsBadge.label }}
               </UBadge>
             </div>
+            <p v-if="hstsBadge.note" class="text-xs text-amber-700 dark:text-amber-400">
+              {{ hstsBadge.note }}
+            </p>
             <dl class="space-y-1.5 text-xs">
               <div>
                 <dt class="text-muted">
@@ -335,8 +359,8 @@ function formatDurationSeconds(seconds: number | null): string {
       <ToolEmptyState
         v-if="!result && !loading && !error"
         icon="i-carbon-network-4"
-        message="Enter a URL to check HTTP/3 support"
-        hint="Parses Alt-Svc protocol entries, Content-Encoding compression, HTTPS HSTS, and CDN headers."
+        message="Enter a URL to inspect Alt-Svc HTTP/3 headers"
+        hint="Checks advertised h3 protocols, compression encoding, HSTS max-age, and CDN headers."
       />
     </ToolCard>
 

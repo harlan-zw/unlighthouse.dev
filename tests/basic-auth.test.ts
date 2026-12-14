@@ -70,7 +70,7 @@ test('generates copyable snippets including unlighthouse.config.ts extraHeaders'
   const snippets = buildBasicAuthSnippets(headerValue, 'staging.example.com')
 
   assert.equal(snippets.raw, `Authorization: ${headerValue}`)
-  assert.equal(snippets.curl, `curl -H 'Authorization: ${headerValue}' 'https://staging.example.com'`)
+  assert.equal(snippets.curl, `curl --globoff -H 'Authorization: ${headerValue}' 'https://staging.example.com'`)
   assert.ok(snippets.fetch.includes(`Authorization: '${headerValue}'`))
   assert.ok(snippets.unlighthouse.includes('defineUnlighthouseConfig'))
   assert.ok(snippets.unlighthouse.includes(`site: 'https://staging.example.com'`))
@@ -84,7 +84,7 @@ test('single-quotes cURL arguments to block shell command substitution and escap
 
   assert.equal(
     snippets.curl,
-    `curl -H 'Authorization: ${headerValue}' 'https://staging.example.com/it'\\''s/$(id)/%60whoami%60/$HOME'`,
+    `curl --globoff -H 'Authorization: ${headerValue}' 'https://staging.example.com/it'\\''s/$(id)/%60whoami%60/$HOME'`,
   )
   assert.ok(!snippets.curl.includes('"'))
 
@@ -92,7 +92,7 @@ test('single-quotes cURL arguments to block shell command substitution and escap
   const headerSnippets = buildBasicAuthSnippets(trickyHeader, 'https://staging.example.com/a?y=`whoami`')
   assert.equal(
     headerSnippets.curl,
-    `curl -H 'Authorization: Basic $(id)\`whoami\`'\\''token'\\''' 'https://staging.example.com/a?y=\`whoami\`'`,
+    `curl --globoff -H 'Authorization: Basic $(id)\`whoami\`'\\''token'\\''' 'https://staging.example.com/a?y=\`whoami\`'`,
   )
 })
 
@@ -100,7 +100,19 @@ test('preserves trailing slashes on slash-sensitive target URLs in snippets', ()
   const { headerValue } = encodeBasicAuth('qa', 'preview')
   const snippets = buildBasicAuthSnippets(headerValue, 'https://staging.example.com/api/')
 
-  assert.equal(snippets.curl, `curl -H 'Authorization: ${headerValue}' 'https://staging.example.com/api/'`)
+  assert.equal(snippets.curl, `curl --globoff -H 'Authorization: ${headerValue}' 'https://staging.example.com/api/'`)
   assert.ok(snippets.fetch.includes(`fetch('https://staging.example.com/api/'`))
   assert.ok(snippets.unlighthouse.includes(`site: 'https://staging.example.com/api/'`))
+})
+
+test('disables cURL URL globbing so literal brackets and braces cannot trigger extra requests', () => {
+  const { headerValue } = encodeBasicAuth('qa', 'preview')
+  const snippets = buildBasicAuthSnippets(
+    headerValue,
+    'https://staging.example.com/items?filter[role]=admin&range={1,2}',
+  )
+
+  assert.ok(snippets.curl.startsWith('curl --globoff '))
+  assert.ok(snippets.curl.includes('filter[role]=admin'))
+  assert.ok(snippets.curl.includes('range={1,2}'))
 })

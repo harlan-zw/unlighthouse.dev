@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { HttpStatusResponse, HttpStatusRow } from '../../../server/api/tools/http-status.post'
+import { serializeCsv } from '../../utils/csv'
 
 definePageMeta({
   breadcrumb: {
@@ -10,35 +11,30 @@ definePageMeta({
 
 const faqs = [
   {
-    question: 'Which HTTP status codes affect Lighthouse SEO audits?',
-    answer: 'Lighthouse requires a 2xx HTTP status code for the Page has successful HTTP status code SEO audit. Any 4xx or 5xx response fails that check and can remove the page from search indexes.',
+    question: 'Which HTTP status codes fail Lighthouse SEO checks?',
+    answer: 'Lighthouse expects a 2xx status code for the Page has successful HTTP status code audit. Any 4xx or 5xx response fails the audit and wastes crawl budget.',
   },
   {
-    question: 'Can I check multiple URLs at once?',
-    answer: 'Yes. Paste up to 10 URLs, one per line, to inspect status codes, redirect counts, response time, caching, compression, and security headers in one batch.',
+    question: 'Why does Cache-Control: no-store trigger a warning?',
+    answer: 'The no-store directive blocks CDN caching and prevents Chrome back/forward cache (bfcache). For dynamic HTML, prefer no-cache or private with validation when safe.',
   },
   {
-    question: 'What happens when Follow redirects is enabled?',
-    answer: 'When enabled, the checker follows up to 5 public redirects and displays both the initial and final HTTP status codes alongside the final URL. Turn it off to inspect the immediate server response.',
+    question: 'When should I turn off Follow redirects?',
+    answer: 'Turn off Follow redirects to inspect the immediate 301, 302, 307, or 308 response and its Location header. Keep it on to verify the final status code and destination headers.',
   },
   {
-    question: 'Which response headers does this tool inspect?',
-    answer: 'Each row reports Cache-Control, Content-Encoding, X-Robots-Tag, Server, Strict-Transport-Security (HSTS), Content-Security-Policy (CSP), X-Frame-Options, and X-Content-Type-Options.',
-  },
-  {
-    question: 'Why did a URL return an error instead of a status code?',
-    answer: 'Private network hosts and localhost addresses are blocked for security. Public hosts can also time out after 8 seconds or block automated requests.',
+    question: 'Why did a URL return a timeout or blocked error?',
+    answer: 'Requests time out after 8 seconds, and private network IPs or localhost targets are blocked. Some firewalls and bot filters also reject automated server-side GET requests.',
   },
 ]
 
 useToolSeo({
-  title: 'HTTP Status Checker: Check Single or Bulk Response Codes and Headers',
-  description: 'Check HTTP status codes, final URLs, response times, Cache-Control, Content-Encoding, X-Robots-Tag, and HSTS or CSP security headers for up to 10 URLs.',
+  title: 'HTTP Status Checker: Bulk Response Codes and Headers',
+  description: 'Check HTTP status codes, redirect destinations, caching, compression, X-Robots-Tag, and HSTS or CSP headers for up to 10 URLs.',
   keywords: [
     'http status checker',
-    'response checker',
-    'http response code checker',
     'bulk http status checker',
+    'http response code checker',
     'check http headers',
   ],
   faqs,
@@ -118,14 +114,92 @@ function toggleRow(url: string) {
   expandedUrls.value[url] = !expandedUrls.value[url]
 }
 
-function statusBadgeColor(status: number | null): 'success' | 'info' | 'warning' | 'error' | 'neutral' {
-  if (status === null)
+interface RowDiagnostic {
+  label: string
+  detail: string
+  severity: 'error' | 'warning'
+}
+
+const COMPRESSIBLE_CONTENT_TYPE_RE = /^(?:text\/|application\/(?:json|javascript|xml|xhtml\+xml|svg\+xml))/i
+
+function rowDiagnostics(row: HttpStatusRow): RowDiagnostic[] {
+  const findings: RowDiagnostic[] = []
+
+  if (row.redirectLimitReached) {
+    findings.push({
+      label: 'Redirect limit',
+      detail: 'Stopped after 5 redirects. Check for a redirect loop or shorten the chain.',
+      severity: 'error',
+    })
+  }
+
+  if (row.finalStatus !== null && row.finalStatus >= 400 && !row.error) {
+    findings.push({
+      label: row.finalStatus >= 500
+        ? '5xx server error'
+        : '4xx crawl waste',
+      detail: `HTTP ${row.finalStatus} fails the Lighthouse HTTP status SEO audit and wastes crawl budget.`,
+      severity: row.finalStatus >= 500
+        ? 'error'
+        : 'warning',
+    })
+  }
+
+  const h = row.headers
+  if (!h)
+    return findings
+
+  if (h.xRobotsTag && /\b(?:noindex|none)\b/i.test(h.xRobotsTag)) {
+    findings.push({
+      label: 'noindex header',
+      detail: `X-Robots-Tag (${h.xRobotsTag}) blocks search engines from indexing this URL.`,
+      severity: 'warning',
+    })
+  }
+
+  if (h.cacheControl && /\bno-store\b/i.test(h.cacheControl)) {
+    findings.push({
+      label: 'no-store caching',
+      detail: 'Cache-Control: no-store blocks CDN caching and Chrome back/forward cache (bfcache).',
+      severity: 'warning',
+    })
+  }
+
+  if (
+    row.finalStatus !== null
+    && row.finalStatus >= 200
+    && row.finalStatus < 300
+    && (!h.contentType || COMPRESSIBLE_CONTENT_TYPE_RE.test(h.contentType))
+    && (!h.contentEncoding || !/\b(?:br|zstd|gzip)\b/i.test(h.contentEncoding))
+  ) {
+    findings.push({
+      label: 'Uncompressed',
+      detail: 'No br, zstd, or gzip Content-Encoding header detected on this text response.',
+      severity: 'warning',
+    })
+  }
+
+  if (h.strictTransportSecurity && !h.hstsEnabled) {
+    findings.push({
+      label: 'HSTS inactive',
+      detail: h.isHttps
+        ? 'Strict-Transport-Security has max-age=0 or an invalid max-age directive.'
+        : 'Strict-Transport-Security is ignored by browsers on plain HTTP responses.',
+      severity: 'warning',
+    })
+  }
+
+  return findings
+}
+
+function statusBadgeColor(row: HttpStatusRow): 'success' | 'info' | 'warning' | 'error' | 'neutral' {
+  if (row.redirectLimitReached || row.error || row.finalStatus === null)
     return 'error'
-  if (status >= 200 && status < 300)
+  if (row.finalStatus >= 200 && row.finalStatus < 300)
     return 'success'
-  if (status >= 300 && status < 400)
+  if (row.finalStatus >= 300 && row.finalStatus < 400)
     return 'info'
-  if (status >= 400 && status < 500)
+  if (row.finalStatus >= 400 && row.finalStatus < 500)
     return 'warning'
   return 'error'
 }
@@ -183,9 +257,7 @@ function exportCsv() {
     r.headers?.contentSecurityPolicy ?? '',
     r.error ?? '',
   ])
-  const csv = [header, ...rows]
-    .map(cols => cols.map(cell => `"${cell.replace(/"/g, '""')}"`).join(','))
-    .join('\n')
+  const csv = serializeCsv(header, rows)
   downloadFile(csv, 'http-status-check.csv', 'text/csv;charset=utf-8')
 }
 
@@ -352,8 +424,8 @@ function exportJson() {
                 <tr class="hover:bg-muted/30">
                   <td class="py-3.5 px-4 align-top whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
-                      <UBadge :color="statusBadgeColor(row.finalStatus)" variant="subtle" size="sm" class="tabular-nums">
-                        {{ row.finalStatus ?? 'ERR' }}
+                      <UBadge :color="statusBadgeColor(row)" variant="subtle" size="sm" class="tabular-nums">
+                        {{ row.redirectLimitReached ? `${row.finalStatus ?? '3xx'} limit` : (row.finalStatus ?? 'ERR') }}
                       </UBadge>
                       <span
                         v-if="row.redirectCount > 0 && row.initialStatus && row.initialStatus !== row.finalStatus"
@@ -374,9 +446,15 @@ function exportJson() {
                     >
                       Final: {{ formatHostPath(row.finalUrl) }}
                     </div>
-                    <div v-if="row.headers?.xRobotsTag" class="mt-1">
-                      <UBadge color="warning" variant="outline" size="xs">
-                        x-robots-tag: {{ row.headers.xRobotsTag }}
+                    <div v-if="rowDiagnostics(row).length" class="mt-1.5 flex flex-wrap gap-1.5">
+                      <UBadge
+                        v-for="diag in rowDiagnostics(row)"
+                        :key="diag.label"
+                        :color="diag.severity"
+                        variant="outline"
+                        size="xs"
+                      >
+                        {{ diag.label }}
                       </UBadge>
                     </div>
                     <p v-if="row.error" class="mt-1 text-xs text-rose-700 dark:text-rose-400">
@@ -394,8 +472,12 @@ function exportJson() {
 
                   <td class="py-3.5 px-4 align-top whitespace-nowrap">
                     <div v-if="row.headers" class="flex items-center gap-1.5">
-                      <UBadge :color="row.headers.strictTransportSecurity ? 'success' : 'neutral'" variant="subtle" size="xs">
-                        HSTS
+                      <UBadge
+                        :color="row.headers.hstsEnabled ? 'success' : (row.headers.strictTransportSecurity ? 'warning' : 'neutral')"
+                        variant="subtle"
+                        size="xs"
+                      >
+                        {{ row.headers.strictTransportSecurity && !row.headers.hstsEnabled ? 'HSTS off' : 'HSTS' }}
                       </UBadge>
                       <UBadge :color="row.headers.contentSecurityPolicy ? 'success' : 'neutral'" variant="subtle" size="xs">
                         CSP
@@ -422,7 +504,18 @@ function exportJson() {
                 </tr>
 
                 <tr v-if="expandedUrls[row.url] && row.headers" class="bg-muted/30">
-                  <td colspan="6" class="px-4 py-4">
+                  <td colspan="6" class="px-4 py-4 space-y-4">
+                    <ul v-if="rowDiagnostics(row).length" class="space-y-1.5 text-xs">
+                      <li
+                        v-for="diag in rowDiagnostics(row)"
+                        :key="diag.label"
+                        class="flex items-start gap-2"
+                        :class="diag.severity === 'error' ? 'text-rose-700 dark:text-rose-400' : 'text-amber-700 dark:text-amber-400'"
+                      >
+                        <UIcon name="i-carbon-warning" class="size-4 shrink-0 mt-0.5" aria-hidden="true" />
+                        <span><strong>{{ diag.label }}:</strong> {{ diag.detail }}</span>
+                      </li>
+                    </ul>
                     <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                       <div>
                         <dt class="text-muted">

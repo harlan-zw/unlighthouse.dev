@@ -67,10 +67,17 @@ export interface HopResponse {
   htmlCanonical?: string | null
 }
 
+export interface HstsInspection {
+  raw: string | null
+  maxAge: number | null
+  status: 'enabled' | 'disabled' | 'ignored-http' | 'invalid' | 'missing'
+  enabled: boolean
+}
+
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 const TEMPORARY_REDIRECT_STATUSES = new Set([302, 307])
 const HTTP3_PROTOCOL_RE = /^h3[-a-z0-9]*$/i
-const LINK_CANONICAL_RE = /<([^>]+)>\s*;[^,]*\brel\s*=\s*(?:"[^"]*\bcanonical\b[^"]*"|canonical\b)/i
+const MAX_LINK_HEADER_LENGTH = 8_192
 const HTML_CANONICAL_LINK_RE = /<link\b[^>]*>/gi
 const HTML_REL_RE = /\brel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i
 const HTML_HREF_RE = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i
@@ -81,6 +88,16 @@ export function normalizeInspectUrl(raw: string): string {
   if (/^https?:\/\//i.test(trimmed))
     return trimmed
   return `https://${trimmed}`
+}
+
+/** Canonicalize scheme and hostname for deduping while preserving case-sensitive path and query strings. */
+function canonicalUrlDedupeKey(normalized: string): string {
+  try {
+    return new URL(normalized).toString()
+  }
+  catch {
+    return normalized.replace(/^(https?:\/\/[^/?#]+)/i, match => match.toLowerCase())
+  }
 }
 
 /** Split multiline URL text into unique, trimmed entries capped at `max`. */
@@ -98,7 +115,7 @@ export function parseUrlLines(input: string | string[], max = 10): string[] {
     if (!trimmed)
       continue
     const normalized = normalizeInspectUrl(trimmed)
-    const key = normalized.toLowerCase()
+    const key = canonicalUrlDedupeKey(normalized)
     if (seen.has(key))
       continue
     seen.add(key)
@@ -231,12 +248,133 @@ export function parseAltSvc(header: string | null | undefined): ParsedAltSvc {
   }
 }
 
-/** Extract canonical URL from an HTTP `Link` header, if present. */
+function hasCanonicalRelToken(relValue: string): boolean {
+  for (const token of relValue.trim().split(/\s+/)) {
+    if (token.toLowerCase() === 'canonical')
+      return true
+  }
+  return false
+}
+
+/**
+ * Extract canonical URL from an RFC 8288 HTTP `Link` header in a single linear pass.
+ * Caps scanned header length to prevent CPU exhaustion on pathological headers.
+ */
 export function extractCanonicalFromLinkHeader(linkHeader: string | null): string | null {
   if (!linkHeader)
     return null
-  const match = linkHeader.match(LINK_CANONICAL_RE)
-  return match?.[1]?.trim() || null
+
+  const input = linkHeader.length > MAX_LINK_HEADER_LENGTH
+    ? linkHeader.slice(0, MAX_LINK_HEADER_LENGTH)
+    : linkHeader
+
+  let i = 0
+  const len = input.length
+
+  while (i < len) {
+    // Skip leading whitespace and stray commas between entries.
+    while (i < len && (input[i] === ' ' || input[i] === '\t' || input[i] === ','))
+      i++
+    if (i >= len)
+      break
+
+    // Each RFC 8288 link-value must start with `<URI-Reference>`.
+    let uri = ''
+    if (input[i] === '<') {
+      const closeIdx = input.indexOf('>', i + 1)
+      if (closeIdx === -1)
+        break
+      uri = input.slice(i + 1, closeIdx).trim()
+      i = closeIdx + 1
+    }
+    else {
+      // Skip malformed entry until next unquoted comma.
+      let inQuotes = false
+      while (i < len) {
+        const ch = input[i]!
+        if (ch === '"' && input[i - 1] !== '\\')
+          inQuotes = !inQuotes
+        else if (ch === ',' && !inQuotes)
+          break
+        i++
+      }
+      continue
+    }
+
+    // Parse `;`-separated link-params until an unquoted comma or end of header.
+    let isCanonical = false
+    while (i < len) {
+      while (i < len && (input[i] === ' ' || input[i] === '\t'))
+        i++
+      if (i >= len || input[i] === ',') {
+        if (i < len && input[i] === ',')
+          i++
+        break
+      }
+      if (input[i] !== ';') {
+        // Unexpected token; advance to next `;` or `,` outside quotes.
+        let inQuotes = false
+        while (i < len) {
+          const ch = input[i]!
+          if (ch === '"' && input[i - 1] !== '\\')
+            inQuotes = !inQuotes
+          else if (!inQuotes && (ch === ';' || ch === ','))
+            break
+          i++
+        }
+        continue
+      }
+
+      i++ // consume ';'
+      while (i < len && (input[i] === ' ' || input[i] === '\t'))
+        i++
+
+      const nameStart = i
+      while (i < len && input[i] !== '=' && input[i] !== ';' && input[i] !== ',')
+        i++
+      const paramName = input.slice(nameStart, i).trim().toLowerCase()
+
+      let paramVal = ''
+      if (i < len && input[i] === '=') {
+        i++ // consume '='
+        while (i < len && (input[i] === ' ' || input[i] === '\t'))
+          i++
+        if (i < len && input[i] === '"') {
+          i++ // consume opening quote
+          let value = ''
+          while (i < len) {
+            const ch = input[i]!
+            if (ch === '\\' && i + 1 < len) {
+              value += input[i + 1]!
+              i += 2
+              continue
+            }
+            if (ch === '"') {
+              i++ // consume closing quote
+              break
+            }
+            value += ch
+            i++
+          }
+          paramVal = value
+        }
+        else {
+          const valStart = i
+          while (i < len && input[i] !== ';' && input[i] !== ',')
+            i++
+          paramVal = input.slice(valStart, i).trim()
+        }
+      }
+
+      if (paramName === 'rel' && hasCanonicalRelToken(paramVal))
+        isCanonical = true
+    }
+
+    if (isCanonical && uri)
+      return uri
+  }
+
+  return null
 }
 
 /** Extract `<link rel="canonical" href="...">` from an HTML head snippet. */
@@ -244,8 +382,8 @@ export function extractCanonicalFromHtml(html: string): string | null {
   for (const match of html.matchAll(HTML_CANONICAL_LINK_RE)) {
     const tag = match[0]
     const relMatch = tag.match(HTML_REL_RE)
-    const rel = (relMatch?.[1] ?? relMatch?.[2] ?? relMatch?.[3] ?? '').toLowerCase()
-    if (!/\bcanonical\b/.test(rel))
+    const rel = relMatch?.[1] ?? relMatch?.[2] ?? relMatch?.[3] ?? ''
+    if (!hasCanonicalRelToken(rel))
       continue
     const hrefMatch = tag.match(HTML_HREF_RE)
     const href = (hrefMatch?.[1] ?? hrefMatch?.[2] ?? hrefMatch?.[3] ?? '').trim()
@@ -303,17 +441,76 @@ export function detectCdn(headers: Headers): DetectedCdn {
   return { provider: null, server, rayId: null }
 }
 
-/** Parse `max-age=<seconds>` from an HSTS header. */
+/** Parse `max-age=<seconds>` from an RFC 6797 HSTS header. */
 export function parseHstsMaxAge(hsts: string | null): number | null {
   if (!hsts)
     return null
-  const match = hsts.match(/\bmax-age\s*=\s*(\d+)/i)
-  if (!match)
-    return null
-  const seconds = Number.parseInt(match[1]!, 10)
-  return Number.isFinite(seconds)
-    ? seconds
-    : null
+  for (const directive of hsts.split(';')) {
+    const trimmed = directive.trim()
+    if (!trimmed)
+      continue
+    const eqIdx = trimmed.indexOf('=')
+    if (eqIdx === -1)
+      continue
+    const key = trimmed.slice(0, eqIdx).trim().toLowerCase()
+    if (key !== 'max-age')
+      continue
+    const rawValue = trimmed.slice(eqIdx + 1).trim().replace(/^"|"$/g, '')
+    if (!/^\d+$/.test(rawValue))
+      return null
+    const seconds = Number.parseInt(rawValue, 10)
+    return Number.isSafeInteger(seconds) && seconds >= 0
+      ? seconds
+      : null
+  }
+  return null
+}
+
+/**
+ * Evaluate whether an HSTS header enforces HTTPS under RFC 6797.
+ * Browsers ignore HSTS over plain HTTP and treat `max-age=0` as an explicit disable.
+ */
+export function inspectHsts(hsts: string | null, isHttps: boolean): HstsInspection {
+  const raw = hsts?.trim() || null
+  if (!raw) {
+    return {
+      raw: null,
+      maxAge: null,
+      status: 'missing',
+      enabled: false,
+    }
+  }
+  const maxAge = parseHstsMaxAge(raw)
+  if (!isHttps) {
+    return {
+      raw,
+      maxAge,
+      status: 'ignored-http',
+      enabled: false,
+    }
+  }
+  if (maxAge === null) {
+    return {
+      raw,
+      maxAge: null,
+      status: 'invalid',
+      enabled: false,
+    }
+  }
+  if (maxAge === 0) {
+    return {
+      raw,
+      maxAge: 0,
+      status: 'disabled',
+      enabled: false,
+    }
+  }
+  return {
+    raw,
+    maxAge,
+    status: 'enabled',
+    enabled: true,
+  }
 }
 
 export interface TraceRedirectOptions {
@@ -432,5 +629,170 @@ export async function traceRedirectChain(
     hasHttpsDowngrade: redirectHops.some(h => h.isHttpsDowngrade),
     hasTemporaryRedirect: redirectHops.some(h => TEMPORARY_REDIRECT_STATUSES.has(h.status)),
     blockedHop,
+  }
+}
+
+export interface HttpStatusHeaders {
+  cacheControl: string | null
+  contentEncoding: string | null
+  contentType: string | null
+  xRobotsTag: string | null
+  server: string | null
+  strictTransportSecurity: string | null
+  hstsEnabled: boolean
+  isHttps: boolean
+  contentSecurityPolicy: string | null
+  xFrameOptions: string | null
+  xContentTypeOptions: string | null
+}
+
+export interface HttpStatusRow {
+  url: string
+  finalUrl: string | null
+  initialStatus: number | null
+  finalStatus: number | null
+  statusText: string | null
+  redirectCount: number
+  redirectLimitReached?: boolean
+  durationMs: number | null
+  headers: HttpStatusHeaders | null
+  error?: string
+}
+
+export interface InspectHttpStatusOptions {
+  followRedirects: boolean
+  maxRedirects?: number
+  validateUrl: (rawUrl: string) => URL
+  fetchUrl: (url: URL) => Promise<Response>
+  now?: () => number
+}
+
+function extractStatusHeaders(headers: Headers, isHttps: boolean): HttpStatusHeaders {
+  const hstsInfo = inspectHsts(headers.get('strict-transport-security'), isHttps)
+  return {
+    cacheControl: headers.get('cache-control'),
+    contentEncoding: headers.get('content-encoding'),
+    contentType: headers.get('content-type'),
+    xRobotsTag: headers.get('x-robots-tag'),
+    server: headers.get('server'),
+    strictTransportSecurity: hstsInfo.raw,
+    hstsEnabled: hstsInfo.enabled,
+    isHttps,
+    contentSecurityPolicy: headers.get('content-security-policy'),
+    xFrameOptions: headers.get('x-frame-options'),
+    xContentTypeOptions: headers.get('x-content-type-options'),
+  }
+}
+
+/**
+ * Inspect HTTP status and headers for a single URL, explicitly flagging
+ * truncated redirect chains when `maxRedirects` is hit while `followRedirects` is on.
+ */
+export async function inspectHttpStatusTarget(
+  rawUrl: string,
+  options: InspectHttpStatusOptions,
+): Promise<HttpStatusRow> {
+  const maxRedirects = options.maxRedirects ?? 5
+  const now = options.now ?? Date.now
+
+  let current: URL
+  try {
+    current = options.validateUrl(rawUrl)
+  }
+  catch (err) {
+    return {
+      url: rawUrl,
+      finalUrl: null,
+      initialStatus: null,
+      finalStatus: null,
+      statusText: null,
+      redirectCount: 0,
+      redirectLimitReached: false,
+      durationMs: null,
+      headers: null,
+      error: err instanceof Error
+        ? err.message
+        : 'Invalid or non-public URL.',
+    }
+  }
+
+  const startedAt = now()
+  let initialStatus: number | null = null
+  let redirectCount = 0
+
+  try {
+    for (let hop = 0; hop <= maxRedirects; hop++) {
+      const response = await options.fetchUrl(current)
+      if (initialStatus === null)
+        initialStatus = response.status
+
+      const location = response.headers.get('location')
+      const isRedirect = REDIRECT_STATUSES.has(response.status) && Boolean(location)
+      await response.body?.cancel().catch(() => {
+        // Cancel failure on an already-closed stream does not affect header inspection.
+      })
+
+      if (!isRedirect || !options.followRedirects) {
+        return {
+          url: rawUrl,
+          finalUrl: current.toString(),
+          initialStatus,
+          finalStatus: response.status,
+          statusText: response.statusText || null,
+          redirectCount,
+          redirectLimitReached: false,
+          durationMs: Math.max(0, now() - startedAt),
+          headers: extractStatusHeaders(response.headers, current.protocol === 'https:'),
+        }
+      }
+
+      if (hop === maxRedirects) {
+        return {
+          url: rawUrl,
+          finalUrl: current.toString(),
+          initialStatus,
+          finalStatus: response.status,
+          statusText: response.statusText || null,
+          redirectCount,
+          redirectLimitReached: true,
+          durationMs: Math.max(0, now() - startedAt),
+          headers: extractStatusHeaders(response.headers, current.protocol === 'https:'),
+          error: `Redirect limit exceeded (stopped after ${maxRedirects} redirects).`,
+        }
+      }
+
+      redirectCount++
+      current = options.validateUrl(new URL(location!, current).toString())
+    }
+  }
+  catch (err) {
+    const candidate = err as { statusCode?: number, message?: string }
+    return {
+      url: rawUrl,
+      finalUrl: current.toString(),
+      initialStatus,
+      finalStatus: null,
+      statusText: null,
+      redirectCount,
+      redirectLimitReached: false,
+      durationMs: Math.max(0, now() - startedAt),
+      headers: null,
+      error: candidate.statusCode === 422
+        ? (candidate.message || 'Blocked private redirect target.')
+        : 'Request failed or timed out.',
+    }
+  }
+
+  return {
+    url: rawUrl,
+    finalUrl: current.toString(),
+    initialStatus,
+    finalStatus: null,
+    statusText: null,
+    redirectCount,
+    redirectLimitReached: true,
+    durationMs: Math.max(0, now() - startedAt),
+    headers: null,
+    error: `Redirect limit exceeded (stopped after ${maxRedirects} redirects).`,
   }
 }

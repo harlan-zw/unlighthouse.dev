@@ -1,9 +1,10 @@
-import type { DetectedCdn, ParsedAltSvc } from '../../utils/http-inspect'
-import { createError, defineEventHandler, readBody } from 'h3'
+import type { DetectedCdn, HstsInspection, ParsedAltSvc } from '../../utils/http-inspect'
+import { createError, defineEventHandler } from 'h3'
 import { trackToolRequest } from '#server/utils/analytics'
 import { assertPublicUrl, publicFetch } from '#server/utils/public-fetch'
 import { checkFreeToolRateLimit } from '#server/utils/rate-limit'
-import { detectCdn, normalizeInspectUrl, parseAltSvc, parseHstsMaxAge } from '../../utils/http-inspect'
+import { detectCdn, inspectHsts, normalizeInspectUrl, parseAltSvc } from '../../utils/http-inspect'
+import { parseSingleUrlInput, readJsonBodyCapped } from '../../utils/request-body'
 
 export interface Http3CheckResponse {
   requestedUrl: string
@@ -20,6 +21,8 @@ export interface Http3CheckResponse {
     redirectedToHttps: boolean
     hsts: string | null
     hstsMaxAge: number | null
+    hstsEnabled: boolean
+    hstsStatus: HstsInspection['status']
   }
   compression: {
     contentEncoding: string | null
@@ -32,6 +35,7 @@ export interface Http3CheckResponse {
 }
 
 const USER_AGENT = 'UnlighthouseHttp3Checker/1.0 (+https://unlighthouse.dev/tools/http3-checker)'
+const MAX_BODY_BYTES = 4 * 1024
 const MAX_REDIRECTS = 5
 const TIMEOUT_MS = 8_000
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
@@ -39,10 +43,8 @@ const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 export default defineEventHandler(async (event): Promise<Http3CheckResponse> => {
   await checkFreeToolRateLimit(event)
 
-  const body = await readBody<{ url?: string }>(event) ?? {}
-  const rawUrl = body.url?.trim()
-  if (!rawUrl)
-    throw createError({ statusCode: 400, message: 'Enter a URL to check.' })
+  const body = await readJsonBodyCapped(event, MAX_BODY_BYTES)
+  const rawUrl = parseSingleUrlInput(body, 'Enter a URL to check.')
 
   const normalized = normalizeInspectUrl(rawUrl)
   let initialUrl: URL
@@ -58,7 +60,7 @@ export default defineEventHandler(async (event): Promise<Http3CheckResponse> => 
 
   return trackToolRequest(event, {
     tool: 'http3-checker',
-    url: normalized,
+    url: initialUrl.hostname,
   }, async () => {
     const startedAt = Date.now()
     let current = initialUrl
@@ -84,9 +86,16 @@ export default defineEventHandler(async (event): Promise<Http3CheckResponse> => 
           // Cancel failure on an already-closed stream does not affect header inspection.
         })
 
-        if (!isRedirect || hop === MAX_REDIRECTS) {
+        if (!isRedirect) {
           finalResponse = response
           break
+        }
+
+        if (hop === MAX_REDIRECTS) {
+          throw createError({
+            statusCode: 422,
+            message: `Redirect limit exceeded (stopped after ${MAX_REDIRECTS} redirects). Use Redirect Checker to trace the full chain.`,
+          })
         }
 
         const nextUrl = assertPublicUrl(new URL(location!, current).toString())
@@ -113,7 +122,8 @@ export default defineEventHandler(async (event): Promise<Http3CheckResponse> => 
     const altSvc = parseAltSvc(headers.get('alt-svc'))
     const contentEncoding = headers.get('content-encoding')
     const encodingLower = (contentEncoding || '').toLowerCase()
-    const hsts = headers.get('strict-transport-security')
+    const isHttps = current.protocol === 'https:'
+    const hstsInfo = inspectHsts(headers.get('strict-transport-security'), isHttps)
 
     return {
       requestedUrl: initialUrl.toString(),
@@ -126,10 +136,12 @@ export default defineEventHandler(async (event): Promise<Http3CheckResponse> => 
       https: {
         requestedProtocol: initialUrl.protocol,
         finalProtocol: current.protocol,
-        isHttps: current.protocol === 'https:',
+        isHttps,
         redirectedToHttps,
-        hsts,
-        hstsMaxAge: parseHstsMaxAge(hsts),
+        hsts: hstsInfo.raw,
+        hstsMaxAge: hstsInfo.maxAge,
+        hstsEnabled: hstsInfo.enabled,
+        hstsStatus: hstsInfo.status,
       },
       compression: {
         contentEncoding,
