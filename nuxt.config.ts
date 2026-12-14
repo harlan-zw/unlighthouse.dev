@@ -328,6 +328,8 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     googleApiToken: '', // NUXT_GOOGLE_API_TOKEN (PageSpeed Insights)
     cloudflareAccountId: '', // NUXT_CLOUDFLARE_ACCOUNT_ID
     cloudflareAnalyticsApiToken: '', // NUXT_CLOUDFLARE_ANALYTICS_API_TOKEN
+    feedbackNotifyTo: 'harlan@harlanzw.com',
+    feedbackNotifyFrom: 'feedback@inbox.harlanzw.com',
     public: {
       // moduleDeps: pkgJson.dependencies,
       // version: pkgJson.version,
@@ -371,10 +373,11 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     plugins: [
       resolve('./server/plugins/escape-inline-payload.ts'),
     ],
-    // The rate limit cleanup rides the same 5 minute cron the ai-ready
-    // runtime sync uses; nuxt-ai-ready appends its task to this array.
+    // Rate limit cleanup and feedback operator alert retries ride the same
+    // 5 minute cron the ai-ready runtime sync uses; nuxt-ai-ready appends its
+    // task to this array.
     scheduledTasks: {
-      '*/5 * * * *': ['rate-limits:cleanup'],
+      '*/5 * * * *': ['rate-limits:cleanup', 'feedback:operator-alerts'],
     },
     preset: 'cloudflare-module',
     cloudflare: {
@@ -415,6 +418,9 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
         ],
         d1_databases: [
           { binding: 'DB', database_name: 'unlighthouse', database_id: '5274d98a-9e23-4a78-b9af-46444ec20b2a' },
+        ],
+        send_email: [
+          { name: 'EMAIL' },
         ],
         analytics_engine_datasets: [
           { binding: 'TOOL_ANALYTICS', dataset: 'unlighthouse_tool_usage' },
