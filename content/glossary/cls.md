@@ -21,25 +21,27 @@ relatedPages:
 ::interactive-cls-playground
 ::
 
-Cumulative Layout Shift (CLS) measures visual stability - how much content unexpectedly moves during loading. It's one of Google's three [Core Web Vitals](/glossary) and affects both UX and search rankings.
+Cumulative Layout Shift (CLS) measures visual stability, tracking how much visible content shifts unexpectedly across the entire lifespan of a page. It is one of Google's three [Core Web Vitals](/glossary), which Google uses in its ranking systems.
 
 ## Thresholds
 
 | Score | Rating |
 |-------|--------|
 | ≤ 0.1 | Good |
-| 0.1 - 0.25 | Needs Improvement |
+| > 0.1 and ≤ 0.25 | Needs improvement |
 | > 0.25 | Poor |
 
 Aim for a score of 0.1 or less at the 75th percentile of page loads to pass the [Google threshold](https://web.dev/articles/cls).
 
-## How Lighthouse calculates CLS
+## How browsers calculate CLS
 
-CLS quantifies unexpected shifts by multiplying impact fraction (viewport affected) by distance fraction (how far elements moved). User-initiated shifts within 500ms of interaction don't count.
+Each unexpected layout shift score multiplies the **impact fraction** (the portion of the viewport affected) by the **distance fraction** (the greatest distance any unstable element moved relative to the viewport). Rather than summing every shift for the whole visit, browsers report the **largest session window**: a burst of shifts with gaps under 1 second and a maximum total duration of 5 seconds.
+
+Shifts within 500ms of a discrete user interaction (such as a click, tap, or keypress) are excluded. Navigation-mode Lighthouse only observes the initial page load, so it can miss layout shifts that happen later in a visit.
 
 ## Why it matters
 
-Layout shifts cause accidental clicks and lost reading position. [79% of mobile sites pass CLS](https://almanac.httparchive.org/en/2024/performance) - it's the best-performing Core Web Vital. [Redbus reduced CLS to 0 and saw 80-100% higher conversions](https://web.dev/case-studies/vitals-business-impact).
+Layout shifts cause accidental clicks and lost reading position. [79% of mobile sites pass CLS](https://almanac.httparchive.org/en/2024/performance), making it the most commonly passed Core Web Vital. In Google's [Core Web Vitals case studies](https://web.dev/case-studies/vitals-business-impact), redBus cut CLS from 1.65 to 0 as part of broader Core Web Vitals work that raised mobile conversion rates.
 
 ## Common issues
 
@@ -50,10 +52,9 @@ Layout shifts cause accidental clicks and lost reading position. [79% of mobile 
 
 ## Measure CLS
 
-- [Core Web Vitals Checker](/tools/cwv-checker) - test any page
-- Chrome DevTools Performance panel
+- [Core Web Vitals Checker](/tools/cwv-checker): check CrUX field data for any public URL or origin
+- Chrome DevTools Performance panel (Live Metrics view and layout shift traces)
 - Lighthouse audit
-- [PageSpeed Insights](https://pagespeed.web.dev/) (field data)
-- Web Vitals Chrome extension
+- [PageSpeed Insights](https://pagespeed.web.dev/): CrUX field data (when available) and Lighthouse lab diagnostics
 
 → [Complete CLS guide](/learn-lighthouse/cls)

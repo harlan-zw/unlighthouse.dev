@@ -857,11 +857,16 @@ https://example.com/pricing"
             </UButton>
           </div>
         </div>
+      </div>
 
-        <!-- Feedback -->
-        <div class="px-4 sm:px-6 pb-4">
-          <ToolFeedback v-if="summary" tool-id="bulk-pagespeed" :context="{ device, urlCount: summary.totalUrls }" />
-        </div>
+      <!-- Feedback -->
+      <div v-if="summary || error" class="px-4 sm:px-6 pb-4">
+        <ToolFeedback
+          tool-id="bulk-pagespeed"
+          :ready="!!summary"
+          :has-error="!!error || (summary?.errorCount ?? 0) > 0"
+          :context="{ device, urlCount: summary?.totalUrls ?? 0, errorCount: summary?.errorCount ?? 0, hasError: !!error || (summary?.errorCount ?? 0) > 0 }"
+        />
       </div>
 
       <ToolEmptyState v-if="!results.length && !loading && !error" icon="i-carbon-grid" message="Enter URLs to run a bulk PageSpeed test" hint="Test up to 10 URLs at once" />

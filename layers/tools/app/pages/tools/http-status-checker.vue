@@ -943,7 +943,7 @@ const markdownSummary = computed(() => {
           tool-id="http-status-checker"
           :ready="!!result"
           :has-error="Boolean(error)"
-          :context="{ urlCount: result?.summary.total ?? 0 }"
+          :context="{ urlCount: result?.summary.total ?? 0, hasError: Boolean(error) }"
         />
         <ToolFaq :faqs="faqs" color="amber" />
       </div>

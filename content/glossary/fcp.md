@@ -14,17 +14,21 @@ relatedPages:
     title: Time to First Byte (TTFB)
 ---
 
-First Contentful Paint (FCP) measures when the browser renders the first piece of content - text, image, SVG, or canvas element. It answers "is anything happening?" and contributes 10% to your Lighthouse score.
+First Contentful Paint (FCP) measures when the browser renders the first piece of content: text, an image, an SVG, or a non-white `<canvas>`{lang="html"} element. It answers "is anything happening?" and contributes 10% to the Lighthouse Performance score.
 
 ## Thresholds
+
+### Field FCP and mobile Lighthouse
 
 | FCP | Rating |
 |-------|--------|
 | ≤ 1.8s | Good |
-| 1.8s - 3.0s | Needs Improvement |
+| > 1.8s and ≤ 3.0s | Needs improvement |
 | > 3.0s | Poor |
 
-Aim for an FCP of 1.8 seconds or less at the 75th percentile of page loads to pass the [Google threshold](https://web.dev/articles/fcp).
+In desktop Lighthouse, good FCP is `≤ 0.9s`, needs improvement is `> 0.9s and ≤ 1.6s`, and poor is `> 1.6s`.
+
+[Google recommends](https://web.dev/articles/fcp) aiming for an FCP of 1.8 seconds or less at the 75th percentile of field page loads. FCP is a diagnostic metric and does not decide the Core Web Vitals assessment.
 
 ## FCP vs LCP
 
@@ -53,5 +57,5 @@ FCP marks when users perceive the page is loading. Before FCP, they see only a b
 - [PageSpeed Insights](https://pagespeed.web.dev/)
 
 ::note
-FCP is a Lighthouse metric, not a Core Web Vital. Improving FCP typically improves [LCP](/glossary/lcp), which is a Core Web Vital and ranking factor.
+FCP is a diagnostic metric, not a Core Web Vital. Improving FCP can help improve [LCP](/glossary/lcp), which is a Core Web Vital that Google uses in its ranking systems.
 ::

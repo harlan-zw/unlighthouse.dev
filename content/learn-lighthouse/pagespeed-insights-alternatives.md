@@ -83,7 +83,7 @@ When you need to audit every route on a domain and find which templates fail Per
 npx unlighthouse --site https://example.com
 ```
 
-Unlighthouse reads `robots.txt` and `sitemap.xml`, crawls internal links, and groups dynamic routes with Smart Sampling so large sites finish faster. In CI, `unlighthouse-ci --site https://staging.example.com --budget 80` fails builds when category scores drop below your threshold.
+Unlighthouse reads `robots.txt` and `sitemap.xml`, crawls internal links, and groups dynamic routes with Dynamic Sampling so large sites finish faster. In CI, `unlighthouse-ci --site https://staging.example.com --budget 80` fails builds when category scores drop below your threshold.
 
 #### When Unlighthouse is not the right choice
 

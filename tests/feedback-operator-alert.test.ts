@@ -159,6 +159,77 @@ test('renderFeedbackAlertEmail sanitizes headers and escapes HTML while preservi
   assert.equal(email.text.includes('fb-escape'), true)
 })
 
+test('renderFeedbackAlertEmail includes mapped Reason label once when metadata carries a reason', () => {
+  const email = renderFeedbackAlertEmail({
+    feedbackId: 'fb-reason',
+    source: 'tool',
+    path: 'cwv-check',
+    toolId: 'cwv-check',
+    reason: 'wrong-result',
+    comment: 'LCP value does not match PageSpeed Insights.',
+    context: { reason: 'wrong-result', strategy: 'mobile' },
+  })
+
+  assert.equal(email.html.includes('Reason'), true)
+  assert.equal(email.html.includes('Wrong result'), true)
+  assert.equal(email.text.includes('Reason: Wrong result'), true)
+  // Does not duplicate the raw reason slug in generic context facts.
+  assert.equal(email.text.includes('reason: wrong-result'), false)
+})
+
+test('renderFeedbackAlertEmail handles Object.prototype keys in reason safely without crashing', () => {
+  for (const protoKey of [
+    'constructor',
+    'toString',
+    'valueOf',
+    '__proto__',
+  ]) {
+    const email = renderFeedbackAlertEmail({
+      feedbackId: 'fb-proto',
+      source: 'site',
+      path: '/api-doc',
+      reason: protoKey,
+      comment: 'Prototype key in stored metadata should never throw.',
+      context: { reason: protoKey },
+    })
+    assert.equal(email.text.includes(`Reason: ${protoKey}`), true, protoKey)
+    assert.equal(email.html.includes(protoKey), true, protoKey)
+  }
+})
+
+test('attemptFeedbackOperatorAlert reads stored metadata.reason and includes its label in the delivered email', async () => {
+  const db = sqliteDatabase()
+  const mailbox = createMailbox()
+  const t0 = new Date('2026-12-14T00:00:00.000Z')
+  try {
+    db.insertRow({
+      id: 'fb-stored-reason',
+      path: '/guide/getting-started/installation',
+      comment: 'Installation steps fail on Node 22 without pnpm.',
+      metadata: JSON.stringify({
+        reason: 'hard-to-install',
+        operatorAlert: owedFeedbackOperatorAlert('site', t0),
+      }),
+    })
+
+    const res = await attemptFeedbackOperatorAlert(db, {
+      feedbackId: 'fb-stored-reason',
+      mailer: mailbox.binding,
+      notifyTo: OPERATOR,
+      notifyFrom: SENDER,
+      now: t0,
+    })
+
+    assert.equal(res._tag, 'Delivered')
+    assert.equal(mailbox.sent.length, 1)
+    assert.equal(mailbox.sent[0]!.text.includes('Reason: Hard to install'), true)
+    assert.equal(mailbox.sent[0]!.html.includes('Hard to install'), true)
+  }
+  finally {
+    db.close()
+  }
+})
+
 test('transitions Owed -> Delivered via CAS and never sends the same feedback twice', async () => {
   const db = sqliteDatabase()
   const mailbox = createMailbox()

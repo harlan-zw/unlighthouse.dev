@@ -726,7 +726,7 @@ async function copyText(key: string, value: string) {
           tool-id="http3-checker"
           :ready="!!result"
           :has-error="Boolean(error)"
-          :context="{ supportsHttp3 }"
+          :context="{ url: urlInput, supportsHttp3, hasError: Boolean(error) }"
         />
         <ToolFaq :faqs="faqs" color="sky" />
       </div>

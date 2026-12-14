@@ -38,7 +38,7 @@ relatedPages:
 
 ::TabComparison
   ::div{label="@lhci/cli" icon="i-heroicons-command-line"}
-  Google's official Lighthouse CI. You provide a list of URLs, it runs Lighthouse N times per URL, asserts against budgets, and uploads results to temporary storage, the filesystem, or an LHCI server. Around [2.3M monthly npm downloads](https://www.npmjs.com/package/@lhci/cli) in 2026 (following the Feb 2026 registry bot-filtering event).
+  Google's official Lighthouse CI. You provide a list of URLs, it runs Lighthouse N times per URL, asserts against budgets, and uploads results to temporary storage, the filesystem, or an LHCI server.
 
   ```bash
   npm install -g @lhci/cli
@@ -48,7 +48,7 @@ relatedPages:
   ::
 
   ::div{label="Unlighthouse" icon="i-simple-icons-lighthouse"}
-  Open-source CLI that crawls your sitemap and internal links, then runs Lighthouse on every discovered route. Produces a navigable HTML client, JSON exports, and CI assertions. No URL manifest needed. Around [100k monthly downloads](https://www.npmjs.com/package/unlighthouse).
+  Open-source CLI that crawls your sitemap and internal links, then runs Lighthouse on every discovered route. Produces a navigable HTML client, JSON exports, and CI assertions. No URL manifest needed.
 
   ```bash
   npx unlighthouse --site https://example.com
@@ -62,18 +62,17 @@ relatedPages:
 | | @lhci/cli | Unlighthouse |
 |---|---|---|
 | **Made by** | Google Chrome team | Harlan Wilton (OSS) |
-| **Setup time** | 10-30 min (config file + budgets) | Under 1 min (zero config) |
+| **Setup time** | 10-30 min (config file + budgets) | One command (zero config) |
 | **URL discovery** | Manual list in `lighthouserc.js` | Auto-crawl via sitemap, robots.txt, links |
 | **Default URLs tested** | Only what you specify | Every internal route found |
 | **Performance budgets** | Yes, per URL, rich assertions | Yes, global score thresholds |
-| **Architecture** | Sequential/Isolated for precision | **Smart Sampling** for site-wide speed |
+| **Architecture** | Sequential/Isolated for precision | **Dynamic Sampling** for site-wide speed |
 | **Historical tracking** | Yes via @lhci/server | No built-in dashboard |
 | **Local HTML UI** | Static report per URL | Interactive client, sortable, filterable |
 | **CI integration** | First-party GitHub App, status checks | `unlighthouse-ci` command, JSON output |
 | **PR comments** | Via GitHub App | Via third-party actions |
 | **Variance reduction** | Runs N times, uses median | Configurable, defaults to 1 run |
 | **Server/DB required** | Optional (LHCI server) | No |
-| **npm downloads (monthly)** | ~2.3M | ~100k |
 | **Best for** | Regression tracking on key URLs | Site-wide audits, catching outliers |
 
 ## When to use @lhci/cli
@@ -86,7 +85,7 @@ Pick LHCI when:
 - You want a historical dashboard showing score trends, and you're willing to [host @lhci/server](/learn-lighthouse/lighthouse-ci/server) or use temporary public storage.
 - You're already invested in the Google Chrome tooling ecosystem and want [first-party GitHub App integration](https://github.com/apps/lighthouse-ci).
 
-LHCI's strength is depth on a narrow set of pages. It was designed for the workflow where a team picks 5 to 10 representative URLs, sets budgets, and watches for regressions commit by commit. In 2026, the roadmap focuses on [SHA-pinning security](https://docs.github.com/en/actions/security-guides/security-hardening-for-github-actions#using-third-party-actions) for all CI actions to prevent supply chain attacks.
+LHCI's strength is depth on a narrow set of pages. It was designed for the workflow where a team picks 5 to 10 representative URLs, sets budgets, and watches for regressions commit by commit.
 
 ## When to use Unlighthouse
 
@@ -94,8 +93,8 @@ Pick Unlighthouse when:
 
 - You want to audit the entire site, not just a predefined list.
 - You don't know which pages are slowest, and you want to find out.
-- You need to audit 1,000+ pages; Unlighthouse's **Smart Sampling** identifies route patterns and only audits representative samples, making it [10x faster than sequential testing](/guide/guides/dynamic-sampling).
-- Setup speed matters; you want to go from install to results in under a minute.
+- You need to audit 1,000+ pages; Unlighthouse's **Dynamic Sampling** identifies route patterns and only audits representative samples, [reducing scan time on large sites](/guide/guides/dynamic-sampling).
+- Setup speed matters; you want to start scanning with one command and no config file.
 - You need to spot patterns across routes, for example a shared layout causing [CLS](/learn-lighthouse/cls) on 200 blog posts.
 - You want an interactive UI for browsing per-page results, not static HTML reports.
 
@@ -146,5 +145,3 @@ jobs:
 ## Summary
 
 Pick `@lhci/cli` for deep regression tracking on a curated URL list with historical dashboards. Pick Unlighthouse for fast, site-wide audits that surface problems across every route. Run both if you want per-PR gates plus scheduled full-site coverage.
-
-:UButton{to="/" size="lg" label="Try Unlighthouse" icon="i-heroicons-rocket-launch"}

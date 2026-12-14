@@ -944,7 +944,7 @@ function formatHopTrail(res: RedirectTraceResult): string {
           tool-id="redirect-checker"
           :ready="Boolean(result || matrixRows)"
           :has-error="Boolean(error)"
-          :context="{ redirectCount: result?.redirectCount ?? 0, loopDetected: result?.loopDetected ?? false }"
+          :context="{ url: urlInput, redirectCount: result?.redirectCount ?? 0, loopDetected: result?.loopDetected ?? false, hasError: Boolean(error) }"
         />
         <ToolFaq :faqs="faqs" color="sky" />
       </div>

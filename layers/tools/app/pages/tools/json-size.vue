@@ -997,7 +997,7 @@ const keyBarColors = [
           tool-id="json-size"
           :ready="!!analysis"
           :has-error="Boolean(parseError)"
-          :context="{ hasAnalysis: !!analysis }"
+          :context="{ hasAnalysis: !!analysis, hasError: Boolean(parseError) }"
         />
         <ToolFaq :faqs="faqs" color="emerald" />
 
