@@ -6,6 +6,7 @@ import {
   buildRedirectFixSnippets,
   getRedirectMatrixRowStatusColor,
   hasRedirectMatrixRowError,
+  shouldShowRedirectFixRules,
   summarizeRedirectMatrix,
 } from '../layers/tools/app/utils/redirect-rules.ts'
 
@@ -69,6 +70,23 @@ test('buildRedirectFixSnippets guards Nuxt routeRules for all cross-origin redir
   assert.ok(sameOrigin)
   assert.ok(sameOrigin.nuxt.includes('routeRules:'))
   assert.ok(sameOrigin.nuxt.includes('"/old": { redirect: { to: "/new?ref=1", statusCode: 301 } }'))
+
+  // Same-origin query-only redirect returns null to avoid infinite self-redirect rules
+  const queryOnly = buildRedirectFixSnippets(traceResult({
+    requestedUrl: 'https://example.com/search?q=1',
+    finalUrl: 'https://example.com/search?q=1&sort=top',
+    redirectCount: 2,
+  }))
+  assert.equal(queryOnly, null)
+})
+
+test('shouldShowRedirectFixRules suppresses unhealthy chains', () => {
+  assert.equal(shouldShowRedirectFixRules(traceResult({ redirectCount: 2 })), true)
+  assert.equal(shouldShowRedirectFixRules(traceResult({ redirectCount: 2, hasHttpsDowngrade: true })), false)
+  assert.equal(shouldShowRedirectFixRules(traceResult({ redirectCount: 2, maxHopsReached: true })), false)
+  assert.equal(shouldShowRedirectFixRules(traceResult({ redirectCount: 2, finalStatus: null })), false)
+  assert.equal(shouldShowRedirectFixRules(traceResult({ redirectCount: 2, finalStatus: 404 })), false)
+  assert.equal(shouldShowRedirectFixRules(traceResult({ redirectCount: 2, finalStatus: 500 })), false)
 })
 
 test('matrix error checks and row colors flag HTTPS downgrade, max hops, null status, and 4xx/5xx', () => {

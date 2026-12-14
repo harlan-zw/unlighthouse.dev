@@ -61,8 +61,17 @@ export function summarizeRedirectMatrix(rows: CanonicalVariantRow[]): RedirectMa
 }
 
 export function shouldShowRedirectFixRules(r: RedirectTraceResult | null): boolean {
-  if (!r || r.loopDetected || r.blockedHop)
+  if (
+    !r
+    || r.loopDetected
+    || r.blockedHop
+    || r.hasHttpsDowngrade
+    || r.maxHopsReached
+    || r.finalStatus === null
+    || r.finalStatus >= 400
+  ) {
     return false
+  }
   return r.redirectCount > 1 || r.hasTemporaryRedirect
 }
 
@@ -86,7 +95,8 @@ export function buildRedirectFixSnippets(r: RedirectTraceResult | null): Record<
   const destPath = `${destUrl.pathname || '/'}${destUrl.search}`
   const finalHref = destUrl.toString()
 
-  if (sameOrigin && sourcePath === destPath)
+  const destPathname = destUrl.pathname || '/'
+  if (sameOrigin && sourcePath === destPathname)
     return null
 
   const cloudflare = sameOrigin

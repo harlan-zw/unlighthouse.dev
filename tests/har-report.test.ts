@@ -141,19 +141,52 @@ test('sanitizeUrlSecrets strips userinfo, redacts query and hash secrets, and pr
   )
 })
 
-test('sanitizes location, referer, and content-location URLs in both raw HAR and fallback summary exports', () => {
+test('sanitizes location, referer, :path, page titles, initiators, and websocket messages in HAR exports', () => {
   const rawHar = JSON.stringify({
     log: {
       version: '1.2',
+      pages: [
+        {
+          id: 'page_1',
+          title: 'https://user:pass@example.com/callback?code=secret#access_token=abc',
+        },
+        {
+          id: 'page_2',
+          title: 'Dashboard',
+        },
+      ],
       entries: [
         {
           startedDateTime: '2026-08-17T20:59:00.000Z',
           time: 120,
+          _initiator: {
+            type: 'script',
+            url: 'https://user:pass@example.com/app.js?token=topsecret',
+            stack: {
+              callFrames: [
+                { url: 'https://example.com/chunk.js?api_key=k123' },
+              ],
+              parent: {
+                callFrames: [
+                  { url: '/boot.js?auth=secret#id_token=jwt' },
+                ],
+              },
+            },
+          },
+          _webSocketMessages: [
+            {
+              type: 'send',
+              time: 1,
+              opcode: 1,
+              data: '{"token":"secret"}',
+            },
+          ],
           request: {
             url: 'https://user:pass@example.com/auth?token=abc#access_token=def',
             method: 'POST',
             httpVersion: 'h2',
             headers: [
+              { name: ':path', value: '/auth?token=abc&ok=1' },
               { name: 'Authorization', value: 'Bearer top-secret' },
               { name: 'Referer', value: 'https://user:pass@example.com/login?code=secret#id_token=jwt123' },
               { name: 'Accept', value: 'application/json' },
@@ -190,14 +223,21 @@ test('sanitizes location, referer, and content-location URLs in both raw HAR and
   // Raw HAR export path
   const rawSanitized = sanitizeRawHarDocument(rawHar) as any
   assert.ok(rawSanitized)
+  assert.equal(rawSanitized.log.pages[0].title, 'https://example.com/callback?code=REDACTED#access_token=REDACTED')
+  assert.equal(rawSanitized.log.pages[1].title, 'Dashboard')
   const rawEntry = rawSanitized.log.entries[0]
   assert.equal(rawEntry.request.url, 'https://example.com/auth?token=REDACTED#access_token=REDACTED')
   assert.equal(rawEntry.request.postData, undefined)
   assert.deepEqual(rawEntry.request.cookies, [])
   assert.deepEqual(rawEntry.request.headers, [
+    { name: ':path', value: '/auth?token=REDACTED&ok=1' },
     { name: 'Referer', value: 'https://example.com/login?code=REDACTED#id_token=REDACTED' },
     { name: 'Accept', value: 'application/json' },
   ])
+  assert.equal(rawEntry._initiator.url, 'https://example.com/app.js?token=REDACTED')
+  assert.equal(rawEntry._initiator.stack.callFrames[0].url, 'https://example.com/chunk.js?api_key=REDACTED')
+  assert.equal(rawEntry._initiator.stack.parent.callFrames[0].url, '/boot.js?auth=REDACTED#id_token=REDACTED')
+  assert.equal(rawEntry._webSocketMessages, undefined)
   assert.equal(rawEntry.response.redirectURL, '/next?token=REDACTED#access_token=REDACTED')
   assert.equal(rawEntry.response.content.text, undefined)
   assert.equal(rawEntry.response.content.encoding, undefined)
@@ -217,6 +257,7 @@ test('sanitizes location, referer, and content-location URLs in both raw HAR and
   const summaryEntry = summary.log.entries[0]
   assert.equal(summaryEntry.request.url, 'https://example.com/auth?token=REDACTED#access_token=REDACTED')
   assert.deepEqual(summaryEntry.request.headers, [
+    { name: ':path', value: '/auth?token=REDACTED&ok=1' },
     { name: 'referer', value: 'https://example.com/login?code=REDACTED#id_token=REDACTED' },
     { name: 'accept', value: 'application/json' },
   ])

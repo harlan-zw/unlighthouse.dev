@@ -372,6 +372,7 @@ const SENSITIVE_HEADER_NAMES = new Set([
 ])
 
 const URL_HEADER_NAMES = new Set([
+  ':path',
   'location',
   'referer',
   'content-location',
@@ -527,9 +528,30 @@ export function sanitizeHarQueryString(queryString: unknown): unknown {
   })
 }
 
+function sanitizeInitiatorStack(stack: unknown): void {
+  let current = stack as Record<string, any> | undefined
+  const visited = new Set<unknown>()
+  while (current && typeof current === 'object' && !visited.has(current)) {
+    visited.add(current)
+    if (Array.isArray(current.callFrames)) {
+      for (const frame of current.callFrames) {
+        if (frame && typeof frame === 'object' && typeof frame.url === 'string')
+          frame.url = sanitizeUrlSecrets(frame.url)
+      }
+    }
+    current = current.parent as Record<string, any> | undefined
+  }
+}
+
 export function sanitizeRawHarDocument(rawText: string): unknown | null {
   try {
-    const cloned = JSON.parse(rawText) as { log?: { entries?: Array<Record<string, any>> } }
+    const cloned = JSON.parse(rawText) as { log?: { pages?: Array<Record<string, any>>, entries?: Array<Record<string, any>> } }
+    if (cloned?.log && Array.isArray(cloned.log.pages)) {
+      for (const page of cloned.log.pages) {
+        if (page && typeof page === 'object' && typeof page.title === 'string')
+          page.title = sanitizeUrlSecrets(page.title)
+      }
+    }
     if (cloned?.log && Array.isArray(cloned.log.entries)) {
       for (const entry of cloned.log.entries) {
         if (entry?.request && typeof entry.request === 'object') {
@@ -552,6 +574,13 @@ export function sanitizeRawHarDocument(rawText: string): unknown | null {
             delete entry.response.content.encoding
           }
         }
+        if (entry?._initiator && typeof entry._initiator === 'object') {
+          if (typeof entry._initiator.url === 'string')
+            entry._initiator.url = sanitizeUrlSecrets(entry._initiator.url)
+          sanitizeInitiatorStack(entry._initiator.stack)
+        }
+        if (entry && typeof entry === 'object')
+          delete entry._webSocketMessages
       }
     }
     return cloned
