@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { toolCatalog } from '~~/shared/tool-catalog'
+import { toolGroupSparkRole } from '../../utils/brand-spark'
 
 definePageMeta({
   breadcrumb: {
@@ -44,15 +45,15 @@ const carbonIconById: Record<string, string> = {
 }
 
 const scopeTagById: Record<string, string> = {
-  'lcp': 'Lab',
-  'cls': 'Lab',
+  'lcp': 'Lab · Field',
+  'cls': 'Lab · Field',
   'inp': 'Lab · Field',
   'cwv-check': 'CrUX · Lab',
   'bulk-core-web-vitals': 'CrUX · up to 10',
   'cwv-history': 'CrUX · 25wk',
   'cwv-compare': 'CrUX · 2-4 sites',
-  'ttfb-checker': 'Lab',
-  'pagespeed-insights': 'Lab · Field',
+  'ttfb-checker': 'CrUX · HTTP',
+  'pagespeed-insights': 'Lab',
   'bulk-pagespeed': 'Lab · up to 10',
   'redirect-checker': 'HTTP · up to 10 hops',
   'http-status-checker': 'HTTP · up to 10',
@@ -65,21 +66,15 @@ const scopeTagById: Record<string, string> = {
   'json-size': 'Client-side',
 }
 
-const titleOverrideById: Record<string, string> = {
-  'cwv-check': 'Core Web Vitals Checker',
-  'cwv-history': 'Core Web Vitals History',
-  'cwv-compare': 'Core Web Vitals Compare',
-  'lighthouse-score-calculator': 'Lighthouse Performance Score Calculator',
-  'pagespeed-insights': 'PageSpeed Insights Performance',
-}
-
 const toolGroups = [
   {
     title: 'Core Web Vitals',
+    spark: toolGroupSparkRole.cwv,
     ids: ['lcp', 'cls', 'inp', 'cwv-check'] as const,
   },
   {
     title: 'Field and origin analysis',
+    spark: toolGroupSparkRole.field,
     ids: [
       'bulk-core-web-vitals',
       'cwv-history',
@@ -91,6 +86,7 @@ const toolGroups = [
   },
   {
     title: 'HTTP and staging',
+    spark: toolGroupSparkRole.http,
     ids: [
       'redirect-checker',
       'http-status-checker',
@@ -100,6 +96,7 @@ const toolGroups = [
   },
   {
     title: 'Lighthouse reports and payloads',
+    spark: toolGroupSparkRole.reports,
     ids: [
       'lighthouse-score-calculator',
       'lighthouse-report-viewer',
@@ -110,12 +107,12 @@ const toolGroups = [
   },
 ].map(group => ({
   title: group.title,
+  spark: group.spark,
   tools: group.ids
     .map(id => byId[id])
     .filter((t): t is NonNullable<typeof t> => Boolean(t))
     .map(tool => ({
       ...tool,
-      displayTitle: titleOverrideById[tool.id] || tool.title,
       carbonIcon: carbonIconById[tool.id] || 'i-carbon-tool-box',
       scope: scopeTagById[tool.id] || '',
     })),
@@ -146,8 +143,9 @@ const toolGroups = [
       <div class="max-w-5xl mx-auto space-y-12">
         <div v-for="group in toolGroups" :key="group.title">
           <div class="flex items-baseline justify-between gap-4 mb-4">
-            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-highlighted">
-              {{ group.title }}
+            <h2 class="flex items-center gap-2 text-lg sm:text-xl font-bold tracking-tight text-highlighted">
+              <CategorySpark :role="group.spark" :size="14" />
+              <span>{{ group.title }}</span>
             </h2>
             <span class="font-mono text-xs text-muted tabular-nums">
               {{ group.tools.length }}
@@ -176,7 +174,7 @@ const toolGroups = [
                   />
                   <div class="min-w-0">
                     <span class="font-semibold text-highlighted group-hover:text-primary transition-colors">
-                      {{ tool.displayTitle }}
+                      {{ tool.title }}
                     </span>
                     <p class="mt-1 text-sm text-muted leading-relaxed">
                       {{ tool.description }}
