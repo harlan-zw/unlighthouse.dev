@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { buildBasicAuthSnippets, decodeBasicAuth, encodeBasicAuth } from '../layers/tools/app/utils/basic-auth.ts'
+
+test('encodes and decodes ASCII credentials cleanly', () => {
+  const encoded = encodeBasicAuth('staging', 'secret123')
+  assert.equal(encoded.token, 'c3RhZ2luZzpzZWNyZXQxMjM=')
+  assert.equal(encoded.headerValue, 'Basic c3RhZ2luZzpzZWNyZXQxMjM=')
+  assert.equal(encoded.headerLine, 'Authorization: Basic c3RhZ2luZzpzZWNyZXQxMjM=')
+  assert.equal(encoded.hasColonInUsername, false)
+
+  assert.deepEqual(decodeBasicAuth(encoded.headerLine), {
+    _tag: 'ok',
+    username: 'staging',
+    password: 'secret123',
+    token: 'c3RhZ2luZzpzZWNyZXQxMjM=',
+  })
+})
+
+test('round-trips UTF-8 credentials and preserves colons in passwords', () => {
+  const encoded = encodeBasicAuth('üser', 'päss:with:colons:🔑')
+  const decoded = decodeBasicAuth(encoded.headerValue)
+
+  assert.deepEqual(decoded, {
+    _tag: 'ok',
+    username: 'üser',
+    password: 'päss:with:colons:🔑',
+    token: encoded.token,
+  })
+})
+
+test('flags usernames containing a colon per RFC 7617', () => {
+  const encoded = encodeBasicAuth('bad:user', 'pass')
+  assert.equal(encoded.hasColonInUsername, true)
+})
+
+test('decodes raw Base64, Basic prefix, and case-insensitive Authorization headers', () => {
+  for (const input of [
+    'dXNlcjpwYXNz',
+    'basic dXNlcjpwYXNz',
+    'AUTHORIZATION:   Basic   dXNlcjpwYXNz  ',
+  ]) {
+    const result = decodeBasicAuth(input)
+    assert.deepEqual(result, {
+      _tag: 'ok',
+      username: 'user',
+      password: 'pass',
+      token: 'dXNlcjpwYXNz',
+    })
+  }
+})
+
+test('rejects invalid Base64, missing colon, and invalid UTF-8 tokens', () => {
+  const invalidBase64 = decodeBasicAuth('Basic !!!not-base64!!!')
+  assert.equal(invalidBase64._tag, 'err')
+
+  const missingColon = decodeBasicAuth(`Basic ${btoa('userwithoutcolon')}`)
+  assert.equal(missingColon._tag, 'err')
+
+  // 0xFF 0xFE is invalid UTF-8
+  const invalidUtf8 = decodeBasicAuth('Basic //4=')
+  assert.equal(invalidUtf8._tag, 'err')
+
+  const empty = decodeBasicAuth('   ')
+  assert.equal(empty._tag, 'err')
+})
+
+test('generates copyable snippets including unlighthouse.config.ts extraHeaders', () => {
+  const { headerValue } = encodeBasicAuth('qa', 'preview')
+  const snippets = buildBasicAuthSnippets(headerValue, 'staging.example.com')
+
+  assert.equal(snippets.raw, `Authorization: ${headerValue}`)
+  assert.equal(snippets.curl, `curl -H "Authorization: ${headerValue}" "https://staging.example.com"`)
+  assert.ok(snippets.fetch.includes(`Authorization: '${headerValue}'`))
+  assert.ok(snippets.unlighthouse.includes('defineUnlighthouseConfig'))
+  assert.ok(snippets.unlighthouse.includes(`site: 'https://staging.example.com'`))
+  assert.ok(snippets.unlighthouse.includes(`Authorization: '${headerValue}'`))
+})
