@@ -2,7 +2,7 @@
 import { highlightCode } from '~~/shared/rangi'
 
 interface McpScenario {
-  id: 'cwv' | 'images' | 'agentic'
+  id: 'crux' | 'sql' | 'cwv' | 'agentic'
   label: string
   prompt: string
   toolCall: string
@@ -11,6 +11,35 @@ interface McpScenario {
 }
 
 const scenarios: McpScenario[] = [
+  {
+    id: 'crux',
+    label: 'crux',
+    prompt: 'Compare Chrome UX Report (CrUX) field data against lab audits to find real-user gaps.',
+    toolCall: 'pack_run({ scanId: "7c9e6679", pack: "crux" })',
+    payload: `{
+  "packName": "crux",
+  "hasOriginFallback": true,
+  "findings": [
+    { "url": "https://example.com/", "source": "origin", "lcp_p75": 2149, "cls_p75": 0, "severity": "good" }
+  ],
+  "gapAnalysis": { "goodLabPoorField": [], "aligned": 182 }
+}`,
+    verifyCmd: 'query_sql({ sql: "SELECT form_factor, json_extract(series_json, \'$.lcp[0].value\') AS lcp FROM scan_crux" })',
+  },
+  {
+    id: 'sql',
+    label: 'query_sql',
+    prompt: 'Join scan routes with 25-week CrUX history using read-only SQLite SQL.',
+    toolCall: 'query_sql({ sql: "SELECT path, lcp, score_accessibility FROM scan_routes ORDER BY lcp DESC", limit: 5 })',
+    payload: `{
+  "mode": "query",
+  "rows": [
+    { "path": "/pricing", "lcp": 2840, "score_accessibility": 0.98 }
+  ],
+  "meta": { "rowCount": 5, "truncated": true, "queryMs": 1.1, "engine": "sqlite" }
+}`,
+    verifyCmd: 'query_sql({ schema: true })',
+  },
   {
     id: 'cwv',
     label: 'cwv',
@@ -25,24 +54,6 @@ const scenarios: McpScenario[] = [
   }
 }`,
     verifyCmd: 'route_rescan({ scanId: "7c9e6679", url: "https://example.com/pricing" })',
-  },
-  {
-    id: 'images',
-    label: 'images',
-    prompt: 'Find the biggest image byte savings across the site.',
-    toolCall: 'pack_run({ scanId: "7c9e6679", pack: "images" })',
-    payload: `{
-  "packName": "images",
-  "cache": "miss",
-  "report": {
-    "totalBytesSavable": 1482400,
-    "findings": [
-      { "kind": "unoptimized", "routes": ["/showcase"], "wastedBytes": 894200 },
-      { "kind": "lcp-blocking", "routes": ["/blog/core-web-vitals"], "lcpImpactMs": 420 }
-    ]
-  }
-}`,
-    verifyCmd: 'pack_run({ scanId: "8f1a2b3c", pack: "images" })',
   },
   {
     id: 'agentic',
@@ -63,7 +74,7 @@ const scenarios: McpScenario[] = [
   },
 ]
 
-const activeScenarioId = ref<McpScenario['id']>('cwv')
+const activeScenarioId = ref<McpScenario['id']>('crux')
 const activeScenario = computed(() => scenarios.find(s => s.id === activeScenarioId.value) ?? scenarios[0]!)
 const highlightedPayload = computed(() => highlightCode(activeScenario.value.payload, 'json'))
 const highlightedToolCall = computed(() => highlightCode(activeScenario.value.toolCall, 'ts'))
@@ -113,7 +124,7 @@ const clients: ClientSetup[] = [
     id: 'agent-cli',
     label: 'CLI --agent',
     icon: 'i-carbon-terminal',
-    snippet: 'npx unlighthouse@beta scan summary --scanId 7c9e6679 --agent',
+    snippet: 'npx unlighthouse@beta query sql --schema --site https://example.com',
   },
 ]
 
@@ -161,16 +172,16 @@ const rackItems = [
     body: 'Rust static checks via riplh with lazy Chrome escalation, or full Lighthouse 13 with --auditor local.',
   },
   {
-    title: '10 built-in audit packs',
-    body: 'Structured reports for Core Web Vitals, Chrome UX Report (CrUX) gaps, images, JS bundles, accessibility, SEO, and agentic browsing.',
+    title: 'Zero-config CrUX + 10 Checks',
+    body: 'Joins Chrome UX Report (CrUX) field p75 data with lab metrics to flag real-user gaps, alongside accessibility, SEO, image, JS bundle, and agentic-browsing checks.',
   },
   {
     title: 'Mobile and desktop',
     body: 'Audit both viewports in one run with separate scores via --device mobile,desktop.',
   },
   {
-    title: 'SQLite scan history',
-    body: 'Stores scans and compressed LHR blobs in .unlighthouse/ for instant --compare diffs.',
+    title: 'SQLite scan history + SQL',
+    body: 'Stores scans, 25-week CrUX history, and compressed LHR blobs in .unlighthouse/ for instant --compare diffs and read-only query sql across all 8 tables.',
   },
   {
     title: 'Portable storage',
@@ -190,7 +201,7 @@ const rackItems = [
       <div>
         <div class="max-w-2xl mb-8">
           <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#F2EFE8]">
-            Give your coding agent 25 audit tools.
+            Give your coding agent 26 audit tools.
           </h2>
         </div>
 
@@ -203,7 +214,7 @@ const rackItems = [
                   <UIcon name="i-simple-icons-modelcontextprotocol" class="size-3.5 text-[#34D399] shrink-0" aria-hidden="true" />
                   <span>unlighthouse-mcp</span>
                 </div>
-                <div class="inline-flex rounded-lg bg-white/[0.05] p-0.5 border border-white/10" role="group" aria-label="Audit packs">
+                <div class="inline-flex flex-wrap rounded-lg bg-white/[0.05] p-0.5 border border-white/10" role="group" aria-label="Audit checks and SQL">
                   <button
                     v-for="s in scenarios"
                     :key="s.id"
