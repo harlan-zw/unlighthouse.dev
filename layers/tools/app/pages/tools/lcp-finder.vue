@@ -472,7 +472,7 @@ const insights = computed<LcpInsight[]>(() => {
 
     <ToolCard icon="i-heroicons-photo" title="LCP Analysis" color="emerald">
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"
@@ -740,7 +740,7 @@ const insights = computed<LcpInsight[]>(() => {
 
             <!-- LCP Timing Breakdown -->
             <div v-if="result.phases?.length" class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-              <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-800">
+              <div class="px-4 py-3 bg-default border-b border-default">
                 <div class="flex items-center gap-2">
                   <UIcon name="i-heroicons-clock" class="w-4 h-4 text-primary" />
                   <span class="text-sm font-semibold">Time Breakdown</span>

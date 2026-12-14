@@ -158,7 +158,7 @@ const exploreLinks = [
       <div class="ul-hero-inner">
         <div class="ul-poster-lockup">
           <div class="ul-poster-row-1">
-            <h1 class="ul-poster-giant">
+            <h1 class="ul-poster-giant ul-poster-line-1">
               LIGHTHOUSE FOR
               <span class="sr-only"> YOUR ENTIRE SITE.</span>
             </h1>
@@ -679,6 +679,37 @@ const exploreLinks = [
 
 .ul-hero-bench-spacer {
   min-height: clamp(210px, 31vw, 390px);
+}
+
+@media (max-width: 960px) {
+  .ul-poster-row-1 {
+    display: contents;
+  }
+
+  .ul-poster-line-1 {
+    order: 1;
+  }
+
+  .ul-poster-row-2 {
+    order: 2;
+    margin-top: 4px;
+  }
+
+  .ul-poster-notch {
+    order: 3;
+    max-width: 30rem;
+    align-items: center;
+    text-align: center;
+    margin-top: 18px;
+  }
+
+  .ul-poster-actions {
+    justify-content: center;
+  }
+
+  .ul-hero-bench-spacer {
+    min-height: clamp(250px, 50vw, 410px);
+  }
 }
 
 .ul-proof-strip {

@@ -492,7 +492,7 @@ const insights = computed<ToolInsight[]>(() => {
 
         <!-- Main Thread Breakdown - Oscilloscope Style -->
         <div class="mb-6 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-          <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-800">
+          <div class="px-4 py-3 bg-default border-b border-default">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <UIcon name="i-heroicons-cpu-chip" class="w-4 h-4 text-cyan-500" />

@@ -171,7 +171,7 @@ function formatChartDate(date: string) {
 
     <ToolCard icon="i-heroicons-clock" title="Time to First Byte" color="sky">
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-4" @submit.prevent="lookup">
           <UInput
             v-model="urlInput"

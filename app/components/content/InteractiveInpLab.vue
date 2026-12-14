@@ -299,7 +299,7 @@ const blockColors: Record<string, string> = {
                       v-for="block in mainThreadBlocks"
                       :key="block.id"
                       class="h-full transition-all duration-75 flex items-center justify-center shrink-0"
-                      :class="blockColors[block.type] ?? 'bg-gray-500'"
+                      :class="blockColors[block.type] ?? 'bg-zinc-500'"
                       :style="{ width: `${block.width}%` }"
                     >
                       <span v-if="block.width > 20" class="text-xs text-white font-medium truncate px-2">

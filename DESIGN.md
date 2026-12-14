@@ -127,8 +127,9 @@ components:
 
 ## Component Rules
 
-- Header stays borderless with left `<Logo />`, flat horizontal center navigation, and right `44px` rounded-full pill controls (`Search /`, GitHub stars, color mode, `Try v1`).
-- Cards use default or elevated surfaces with a single subtle border and zero nested card chrome.
+- Header stays borderless with left `<Logo />`, flat horizontal center navigation with active route indicators, right `44px` rounded-full pill controls (`Search /`, GitHub stars, zero-flash Carbon color mode toggle, `Try v1`), sticky positioning on content pages, and a focus-trapped Reka Dialog mobile drawer.
+- Cards use elevated Warm Chalk (`#FAF8F4`) or Panel Dark (`#0D1016`) surfaces with a single subtle border (`border-default`) and zero nested card chrome.
+- Tool pages and OG cards (`Docs.satori.vue`, `NuxtSeo.satori.vue`) stay strictly inside the optical spectrum (`#0EA5E9`, `#10B981`, `#F59E0B`, `#F43F5E`) with no violet, indigo, or teal regressions.
 - Mobile interactive targets stay at least `44x44px` with visible focus outlines.
 
 ## Avoid

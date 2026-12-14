@@ -139,7 +139,7 @@ const mobileDocsGroups = computed(() => {
   const nav = toValue(navigation)
   if (!nav?.length)
     return []
-  const childrenOf = (prefix: string) => nav.find((n: any) => n.path?.startsWith(prefix))?.children || []
+  const childrenOf = (suffix: string) => nav.find((n: any) => n.path?.endsWith(suffix))?.children || []
   return [
     {
       label: 'User Guide',

@@ -332,7 +332,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
 
           <div class="relative bg-elevated rounded-2xl overflow-hidden shadow-xl ring-1 ring-default">
             <!-- Header with competitive styling -->
-            <div class="flex items-center gap-3 px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-800 bg-gradient-to-r from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30">
+            <div class="flex items-center gap-3 px-4 sm:px-6 py-4 border-b border-default bg-amber-500/10">
               <div class="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 shadow-lg">
                 <UIcon name="i-heroicons-scale" class="w-5 h-5 text-white" />
               </div>
@@ -367,7 +367,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
             </div>
 
             <!-- Input Section -->
-            <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+            <div class="p-4 sm:p-6 border-b border-default">
               <form class="space-y-4" @submit.prevent="compare">
                 <!-- URL Inputs -->
                 <div class="space-y-3">
