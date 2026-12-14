@@ -217,7 +217,6 @@ async function copyCurrentCommand() {
       >
         <div class="ul-hero-backdrop-wall" />
         <div class="ul-hero-backdrop-bench" />
-        <div class="ul-hero-backdrop-rail" />
       </div>
       <Transition name="ul-hero-fallback">
         <LandingHeroFallback2D
@@ -348,6 +347,52 @@ async function copyCurrentCommand() {
   pointer-events: none;
   overflow: hidden;
   transition: opacity 0.35s ease;
+  /* Wall meets bench where the 3D camera projects the bench back edge. */
+  --ul-horizon: 68.6%;
+  container-type: size;
+}
+
+/* Narrow stages pull the 3D camera back and raise its target, which moves the horizon. */
+@container (max-aspect-ratio: 3 / 2) {
+  .ul-hero-backdrop-wall,
+  .ul-hero-backdrop-bench {
+    --ul-horizon: 69.8%;
+  }
+}
+
+@container (max-aspect-ratio: 13 / 10) {
+  .ul-hero-backdrop-wall,
+  .ul-hero-backdrop-bench {
+    --ul-horizon: 71%;
+  }
+}
+
+@container (max-aspect-ratio: 11 / 10) {
+  .ul-hero-backdrop-wall,
+  .ul-hero-backdrop-bench {
+    --ul-horizon: 71.5%;
+  }
+}
+
+@container (max-aspect-ratio: 9 / 10) {
+  .ul-hero-backdrop-wall,
+  .ul-hero-backdrop-bench {
+    --ul-horizon: 70.6%;
+  }
+}
+
+@container (max-aspect-ratio: 7 / 10) {
+  .ul-hero-backdrop-wall,
+  .ul-hero-backdrop-bench {
+    --ul-horizon: 69.6%;
+  }
+}
+
+@container (max-aspect-ratio: 11 / 20) {
+  .ul-hero-backdrop-wall,
+  .ul-hero-backdrop-bench {
+    --ul-horizon: 68.9%;
+  }
 }
 
 .ul-hero-backdrop--hidden {
@@ -366,7 +411,7 @@ async function copyCurrentCommand() {
 
 .ul-hero-backdrop-wall {
   position: absolute;
-  inset: 0 0 245px 0;
+  inset: 0 0 calc(100% - var(--ul-horizon)) 0;
   background: var(
     --ul-backdrop-wall,
     radial-gradient(62% 72% at 54% 24%, rgba(255, 252, 244, 0.72) 0%, rgba(244, 240, 232, 0.18) 54%, rgba(206, 200, 189, 0) 100%),
@@ -376,32 +421,15 @@ async function copyCurrentCommand() {
 
 .ul-hero-backdrop-bench {
   position: absolute;
+  top: var(--ul-horizon);
   left: 0;
   right: 0;
-  bottom: 67px;
-  height: 178px;
+  bottom: 0;
   background: var(
     --ul-backdrop-bench,
     linear-gradient(180deg, #EDE9DF 0%, #E7E2D7 74%, #DDD6C8 92%, #CFC7B7 100%)
   );
   box-shadow: inset 0 1px 0 var(--ul-backdrop-bench-edge, rgba(255, 253, 248, 0.7));
-}
-
-.ul-hero-backdrop-rail {
-  position: absolute;
-  left: 50%;
-  bottom: 192px;
-  width: min(500px, 46vw);
-  height: 12px;
-  transform: translateX(-50%);
-  border-radius: 2px;
-  background: var(
-    --ul-backdrop-rail,
-    linear-gradient(180deg, #323640 0%, #15171C 45%, #0B0C10 100%)
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 12px 24px -6px var(--ul-backdrop-rail-shadow, rgba(17, 19, 22, 0.34));
 }
 
 .ul-hero-inner {
