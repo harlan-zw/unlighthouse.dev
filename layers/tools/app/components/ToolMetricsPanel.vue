@@ -42,14 +42,14 @@ function getThresholdPosition(metric: PerformanceMetric): number {
     <div
       v-for="metric in metrics"
       :key="metric.id"
-      class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700"
+      class="p-4 rounded-xl bg-default border border-default"
     >
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 mb-2">
         <div class="flex items-center gap-2">
-          <span class="text-xs sm:text-sm font-semibold text-gray-900 dark:text-white">{{ metric.name }}</span>
+          <span class="text-xs sm:text-sm font-semibold text-highlighted">{{ metric.name }}</span>
           <span
             v-if="metric.isCoreWebVital"
-            class="px-1.5 py-0.5 text-[9px] font-medium bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 rounded-full"
+            class="px-1.5 py-0.5 text-[9px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 rounded-full"
           >
             CWV
           </span>
@@ -81,7 +81,7 @@ function getThresholdPosition(metric: PerformanceMetric): number {
         >
           <div class="flex flex-col items-center">
             <div
-              class="w-3 h-3 rounded-full border-2 border-white dark:border-gray-800 shadow-md"
+              class="w-3 h-3 rounded-full border-2 border-[var(--ui-bg-elevated)] shadow-md"
               :class="getScoreBgClass(metric.score)"
             />
           </div>
@@ -89,11 +89,11 @@ function getThresholdPosition(metric: PerformanceMetric): number {
       </div>
 
       <!-- Threshold labels -->
-      <div v-if="thresholds[metric.id]" class="flex justify-between mt-1 text-[9px] text-gray-500">
+      <div v-if="thresholds[metric.id]" class="flex justify-between mt-1 text-[9px] text-dimmed">
         <span>0</span>
-        <span class="text-green-600">≤{{ thresholds[metric.id]!.good }}{{ thresholds[metric.id]!.unit }}</span>
-        <span class="text-orange-500">{{ thresholds[metric.id]!.poor }}{{ thresholds[metric.id]!.unit }}</span>
-        <span class="text-red-500">Poor</span>
+        <span class="text-emerald-700 dark:text-emerald-400">≤{{ thresholds[metric.id]!.good }}{{ thresholds[metric.id]!.unit }}</span>
+        <span class="text-amber-700 dark:text-amber-400">{{ thresholds[metric.id]!.poor }}{{ thresholds[metric.id]!.unit }}</span>
+        <span class="text-rose-700 dark:text-rose-400">Poor</span>
       </div>
     </div>
   </div>

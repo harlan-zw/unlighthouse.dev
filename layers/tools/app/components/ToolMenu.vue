@@ -55,7 +55,7 @@ const toolCategories: ToolCategory[] = [
     >
       <!-- Category header -->
       <div class="px-4 pt-3.5 pb-1.5">
-        <span class="text-xs font-semibold text-muted">
+        <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
           {{ category.label }}
         </span>
       </div>
@@ -91,10 +91,10 @@ const toolCategories: ToolCategory[] = [
     </div>
 
     <!-- Footer: View all link -->
-    <div class="col-span-3 border-t border-default bg-[var(--ui-bg-elevated)]/50">
+    <div class="col-span-3 border-t border-default bg-default/60">
       <NuxtLink
         to="/tools"
-        class="flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-muted hover:text-default transition-colors group"
+        class="flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-muted hover:text-primary transition-colors group"
       >
         <UIcon name="i-heroicons-squares-2x2" class="w-4 h-4" />
         <span>View all tools</span>

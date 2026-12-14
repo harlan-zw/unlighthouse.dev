@@ -284,7 +284,7 @@ const insights = computed<ToolInsight[]>(() => {
 
     <ToolCard icon="i-heroicons-arrows-pointing-out" title="CLS Analysis" color="amber" max-width="max-w-5xl">
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"
@@ -300,7 +300,8 @@ const insights = computed<ToolInsight[]>(() => {
               type="submit"
               size="lg"
               :disabled="!urlInput.trim() || loading"
-              class="bg-cyan-600 hover:bg-cyan-500 text-white font-medium flex-1 sm:flex-none"
+              color="primary"
+              class="flex-1 sm:flex-none"
             >
               <span class="sm:hidden">Find Shifts</span>
               <span class="hidden sm:inline">Find Layout Shifts</span>
@@ -423,7 +424,7 @@ const insights = computed<ToolInsight[]>(() => {
                   class="px-2 py-1 text-xs font-medium rounded flex items-center gap-1.5" :class="{
                     'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300': result.framework === 'nuxt',
                     'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300': result.framework === 'next',
-                    'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300': result.framework === 'vite',
+                    'bg-amber-500/15 text-amber-700 dark:text-amber-300': result.framework === 'vite',
                   }"
                 >
                   <UIcon v-if="result.framework === 'nuxt'" name="i-logos-nuxt-icon" class="w-3.5 h-3.5" />
@@ -493,7 +494,7 @@ const insights = computed<ToolInsight[]>(() => {
 
             <!-- Shift Elements List -->
             <div v-if="result.shiftElements.length" class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-              <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-800">
+              <div class="px-4 py-3 bg-default border-b border-default">
                 <div class="flex items-center gap-2">
                   <UIcon name="i-heroicons-arrows-pointing-out" class="w-4 h-4 text-cyan-500" />
                   <span class="text-sm font-semibold">Elements Causing Shifts</span>
@@ -582,7 +583,7 @@ const insights = computed<ToolInsight[]>(() => {
 
             <!-- Unsized Images -->
             <div v-if="result.unsizedImages.length" class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
-              <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-800">
+              <div class="px-4 py-3 bg-default border-b border-default">
                 <div class="flex items-center gap-2">
                   <UIcon name="i-heroicons-photo" class="w-4 h-4 text-orange-500" />
                   <span class="text-sm font-semibold">Images Missing Dimensions</span>
@@ -618,7 +619,7 @@ const insights = computed<ToolInsight[]>(() => {
         </div>
 
         <!-- CTA Banner -->
-        <div class="mt-6 p-3 sm:p-4 rounded-xl bg-gradient-to-r from-cyan-50 to-teal-50 dark:from-cyan-950/30 dark:to-teal-950/30 border border-cyan-200 dark:border-cyan-800">
+        <div class="mt-6 p-3 sm:p-4 rounded-xl bg-default border border-default">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
               <p class="text-sm font-medium text-gray-900 dark:text-white">

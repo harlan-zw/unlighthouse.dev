@@ -63,7 +63,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
 
 <template>
   <div>
-    <div class="mb-5 text-sm font-semibold dark:text-neutral-300">
+    <div class="mb-5 text-sm font-semibold text-highlighted">
       Did this page help you?
     </div>
     <div class="flex items-center gap-3">
@@ -93,7 +93,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
         </UTooltip>
       </template>
     </div>
-    <UCard v-if="commentSubmissionStatus !== 'submitted'" class="mt-7">
+    <UCard v-if="commentSubmissionStatus !== 'submitted'" class="mt-7 bg-elevated">
       <template #header>
         <div class="flex items-center justify-between">
           Anything that could be done better?

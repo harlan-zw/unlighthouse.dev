@@ -113,9 +113,9 @@ function getStatusBadgeClass(status: number): string {
 
 const timingColors: Record<string, string> = {
   blocked: 'bg-gray-400',
-  dns: 'bg-teal-500',
+  dns: 'bg-sky-500',
   connect: 'bg-orange-500',
-  ssl: 'bg-purple-500',
+  ssl: 'bg-rose-500',
   send: 'bg-green-500',
   wait: 'bg-blue-500',
   receive: 'bg-cyan-500',
@@ -123,7 +123,7 @@ const timingColors: Record<string, string> = {
 
 const resourceColors: Record<string, string> = {
   script: 'bg-amber-500',
-  font: 'bg-purple-500',
+  font: 'bg-rose-500',
   stylesheet: 'bg-blue-500',
   document: 'bg-green-500',
   image: 'bg-pink-500',
@@ -203,9 +203,9 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
 
 <template>
   <div class="min-h-screen">
-    <ToolPageHero title="HAR File" accent="Viewer" description="Upload a HAR file to analyze network requests, waterfall timing, and resource breakdown. Entirely client-side." color="teal" />
+    <ToolPageHero title="HAR File" accent="Viewer" description="Upload a HAR file to analyze network requests, waterfall timing, and resource breakdown. Entirely client-side." color="sky" />
 
-    <ToolCard icon="i-heroicons-document-magnifying-glass" title="HAR File Analyzer" color="teal" max-width="max-w-5xl">
+    <ToolCard icon="i-heroicons-document-magnifying-glass" title="HAR File Analyzer" color="sky" max-width="max-w-5xl">
       <div v-if="report" class="flex items-center justify-end gap-1 sm:gap-2 px-4 sm:px-6 py-2">
         <span class="px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full">
           HAR {{ report.version }}
@@ -224,8 +224,8 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <div
           class="relative border-2 border-dashed rounded-xl p-8 sm:p-12 text-center transition-all cursor-pointer"
           :class="isDragging
-            ? 'border-teal-500 bg-teal-50 dark:bg-teal-900/20'
-            : 'border-gray-300 dark:border-gray-700 hover:border-teal-400 hover:bg-gray-50 dark:hover:bg-gray-800/50'"
+            ? 'border-sky-500 bg-sky-500/10'
+            : 'border-default hover:border-sky-500/50 hover:bg-default/50'"
           @dragover.prevent="isDragging = true"
           @dragleave.prevent="isDragging = false"
           @drop.prevent="handleDrop"
@@ -240,8 +240,8 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
           >
 
           <div class="flex flex-col items-center">
-            <div class="w-16 h-16 rounded-2xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center mb-4">
-              <UIcon name="i-heroicons-arrow-up-tray" class="w-8 h-8 text-teal-500" />
+            <div class="w-16 h-16 rounded-2xl bg-sky-500/10 flex items-center justify-center mb-4">
+              <UIcon name="i-heroicons-arrow-up-tray" class="w-8 h-8 text-sky-500" />
             </div>
             <p class="text-base font-medium text-gray-900 dark:text-white mb-2">
               Drop your HAR file here
@@ -274,7 +274,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         </div>
       </div>
 
-      <ToolLoadingPill v-if="loading" message="Parsing HAR file..." color="teal" />
+      <ToolLoadingPill v-if="loading" message="Parsing HAR file..." color="sky" />
 
       <!-- Error -->
       <UAlert
@@ -354,7 +354,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <!-- Waterfall Chart -->
         <div>
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-bars-3" class="w-4 h-4 text-teal-500" />
+            <UIcon name="i-heroicons-bars-3" class="w-4 h-4 text-sky-500" />
             Network Waterfall
             <span class="text-xs font-normal text-gray-500">(first {{ waterfallEntries.length }} requests)</span>
           </h2>
@@ -412,7 +412,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <!-- Resource Breakdown -->
         <div>
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-teal-500" />
+            <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-sky-500" />
             Resource Breakdown
           </h2>
 
@@ -451,7 +451,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <!-- Request Table -->
         <div>
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-table-cells" class="w-4 h-4 text-teal-500" />
+            <UIcon name="i-heroicons-table-cells" class="w-4 h-4 text-sky-500" />
             All Requests
           </h2>
 
@@ -560,7 +560,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <!-- Domain Breakdown -->
         <div>
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-server-stack" class="w-4 h-4 text-teal-500" />
+            <UIcon name="i-heroicons-server-stack" class="w-4 h-4 text-sky-500" />
             Domain Breakdown
           </h2>
           <div class="space-y-2">
@@ -576,7 +576,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
                 <div class="flex items-center gap-2 mt-1">
                   <div class="flex-1 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
                     <div
-                      class="h-full rounded-full bg-teal-500"
+                      class="h-full rounded-full bg-sky-500"
                       :style="{ width: `${report.domainBreakdown[0] ? (domain.size / report.domainBreakdown[0].size) * 100 : 0}%` }"
                     />
                   </div>
@@ -597,7 +597,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <!-- Protocol Breakdown -->
         <div>
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-signal" class="w-4 h-4 text-teal-500" />
+            <UIcon name="i-heroicons-signal" class="w-4 h-4 text-sky-500" />
             Protocol Distribution
           </h2>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -609,7 +609,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
               <p class="text-sm font-bold text-gray-900 dark:text-white uppercase">
                 {{ proto.protocol }}
               </p>
-              <p class="text-lg font-bold text-teal-600 dark:text-teal-400">
+              <p class="text-lg font-bold text-sky-700 dark:text-sky-400">
                 {{ proto.count }}
               </p>
               <p class="text-[10px] text-gray-500">
@@ -620,7 +620,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         </div>
 
         <!-- Related Tools CTA -->
-        <div class="p-4 rounded-xl bg-gradient-to-r from-teal-50 to-cyan-50 dark:from-teal-950/30 dark:to-cyan-950/30 border border-teal-200 dark:border-teal-800">
+        <div class="p-4 rounded-xl bg-default border border-default">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
               <p class="text-sm font-medium text-gray-900 dark:text-white">

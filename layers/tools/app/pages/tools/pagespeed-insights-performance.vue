@@ -141,7 +141,7 @@ function analyze() {
 
 const resourceColors: Record<string, string> = {
   'script': 'bg-amber-500',
-  'font': 'bg-purple-500',
+  'font': 'bg-rose-500',
   'stylesheet': 'bg-blue-500',
   'document': 'bg-green-500',
   'image': 'bg-pink-500',
@@ -156,7 +156,7 @@ const mainThreadColors: Record<string, string> = {
   styleLayout: 'bg-blue-500',
   scriptParseCompile: 'bg-orange-500',
   paintCompositeRender: 'bg-green-500',
-  parseHTML: 'bg-purple-500',
+  parseHTML: 'bg-rose-500',
   garbageCollection: 'bg-red-400',
   other: 'bg-gray-400',
 }
@@ -212,7 +212,7 @@ const totalResourceSize = computed(() => {
 
     <ToolCard icon="i-heroicons-chart-bar" title="Performance Analysis" color="blue">
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"
@@ -228,7 +228,8 @@ const totalResourceSize = computed(() => {
               type="submit"
               size="lg"
               :disabled="!urlInput.trim() || loading"
-              class="bg-blue-600 hover:bg-blue-500 text-white font-medium flex-1 sm:flex-none"
+              color="primary"
+              class="flex-1 sm:flex-none"
             >
               <span class="sm:hidden">Analyze</span>
               <span class="hidden sm:inline">Run Full Analysis</span>
@@ -299,7 +300,7 @@ const totalResourceSize = computed(() => {
                 :class="{
                   'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300': result.framework === 'nuxt',
                   'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300': result.framework === 'next',
-                  'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300': result.framework === 'vite',
+                  'bg-amber-500/15 text-amber-700 dark:text-amber-300': result.framework === 'vite',
                 }"
               >
                 <UIcon v-if="result.framework === 'nuxt'" name="i-logos-nuxt-icon" class="w-3 h-3" />
@@ -389,7 +390,7 @@ const totalResourceSize = computed(() => {
           <!-- Screenshot -->
           <div v-if="result.screenshot">
             <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-heroicons-photo" class="w-5 h-5 text-violet-500" />
+              <UIcon name="i-heroicons-photo" class="w-5 h-5 text-primary" />
               <h3 class="text-sm font-semibold">
                 LCP Element
               </h3>
@@ -408,7 +409,7 @@ const totalResourceSize = computed(() => {
                 >
                 <div
                   v-if="result.lcp.element.boundingRect"
-                  class="absolute border-2 border-violet-500 bg-violet-500/20 rounded-sm pointer-events-none"
+                  class="absolute border-2 border-emerald-500 bg-emerald-500/20 rounded-sm pointer-events-none"
                   :style="{
                     top: `${(result.lcp.element.boundingRect.top / result.screenshot.height) * 100}%`,
                     left: `${(result.lcp.element.boundingRect.left / result.screenshot.width) * 100}%`,
@@ -416,7 +417,7 @@ const totalResourceSize = computed(() => {
                     height: `${(result.lcp.element.boundingRect.height / result.screenshot.height) * 100}%`,
                   }"
                 >
-                  <span class="absolute -top-5 left-0 px-1.5 py-0.5 text-[9px] font-medium bg-violet-500 text-white rounded whitespace-nowrap">
+                  <span class="absolute -top-5 left-0 px-1.5 py-0.5 text-[9px] font-medium bg-emerald-600 text-white rounded whitespace-nowrap">
                     LCP
                   </span>
                 </div>
@@ -447,7 +448,7 @@ const totalResourceSize = computed(() => {
 
               <!-- Element Info -->
               <div class="flex items-center gap-2 mb-2 flex-wrap">
-                <span class="px-1.5 py-0.5 text-[10px] font-medium bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 rounded">
+                <span class="px-1.5 py-0.5 text-[10px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 rounded">
                   {{ result.lcp.element.type }}
                 </span>
                 <code class="text-xs text-gray-600 dark:text-gray-400">&lt;{{ result.lcp.element.tagName }}&gt;</code>
@@ -455,7 +456,7 @@ const totalResourceSize = computed(() => {
               <p class="text-sm text-gray-700 dark:text-gray-300 line-clamp-2">
                 {{ result.lcp.element.snippet }}
               </p>
-              <code v-if="result.lcp.element.selector" class="block mt-2 text-[10px] text-violet-600 dark:text-violet-400 truncate">
+              <code v-if="result.lcp.element.selector" class="block mt-2 text-[10px] text-primary truncate">
                 {{ result.lcp.element.selector }}
               </code>
             </div>
@@ -470,7 +471,7 @@ const totalResourceSize = computed(() => {
                   v-for="(phase, idx) in result.lcp.phases"
                   :key="phase.id"
                   :style="{ width: `${(phase.duration / result.lcp.value) * 100}%` }"
-                  :class="[idx === 0 ? 'bg-blue-500' : idx === 1 ? 'bg-purple-500' : 'bg-orange-500']"
+                  :class="[idx === 0 ? 'bg-sky-500' : idx === 1 ? 'bg-emerald-500' : 'bg-amber-500']"
                   class="min-w-[4px]"
                 />
               </div>
@@ -482,7 +483,7 @@ const totalResourceSize = computed(() => {
                 >
                   <div class="flex items-center gap-2">
                     <span
-                      :class="[idx === 0 ? 'bg-blue-500' : idx === 1 ? 'bg-purple-500' : 'bg-orange-500']"
+                      :class="[idx === 0 ? 'bg-sky-500' : idx === 1 ? 'bg-emerald-500' : 'bg-amber-500']"
                       class="w-2 h-2 rounded-full"
                     />
                     <span class="text-gray-600 dark:text-gray-400">{{ phase.label }}</span>
@@ -771,10 +772,10 @@ const totalResourceSize = computed(() => {
         </div>
 
         <!-- Upsell -->
-        <div class="p-4 sm:p-6 rounded-xl bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-900/20 dark:to-indigo-900/20 border border-violet-200 dark:border-violet-800">
+        <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
           <div class="flex items-start gap-4">
-            <div class="shrink-0 w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center">
-              <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-violet-600 dark:text-violet-400" />
+            <div class="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-primary" />
             </div>
             <div class="flex-1">
               <h3 class="font-semibold text-gray-900 dark:text-white">
@@ -783,8 +784,8 @@ const totalResourceSize = computed(() => {
               <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                 Your site has hundreds of pages. Scan them all with Unlighthouse CLI:
               </p>
-              <div class="mt-3 p-3 rounded-lg bg-gray-900 dark:bg-black font-mono text-sm text-emerald-400">
-                npx unlighthouse --site {{ result.fetchedUrl.replace(/^https?:\/\//, '').split('/')[0] }}
+              <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
+                npx unlighthouse@beta --site {{ result.fetchedUrl.replace(/^https?:\/\//, '').split('/')[0] }}
               </div>
               <div class="flex gap-2 mt-4">
                 <UButton

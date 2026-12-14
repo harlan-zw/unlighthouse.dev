@@ -16,62 +16,122 @@ useSeoMeta({
 defineOgImage('NuxtSeoSatori', {
   title: 'Free Lighthouse & CWV Tools',
   description: 'Bulk testing, score calculators, and CWV analyzers',
-  theme: '#a855f7',
+  theme: '#10B981',
 })
+
+const byId = Object.fromEntries(toolCatalog.map(tool => [tool.id, tool]))
+
+const toolGroups = [
+  {
+    eyebrow: 'Core Web Vitals',
+    title: 'Diagnose LCP, INP, and CLS',
+    ids: ['lcp', 'cls', 'inp', 'cwv-check'] as const,
+  },
+  {
+    eyebrow: 'Field & Origin Analysis',
+    title: 'Benchmark real Chrome user data',
+    ids: [
+      'cwv-history',
+      'cwv-compare',
+      'ttfb-checker',
+      'pagespeed-insights',
+      'bulk-pagespeed',
+    ] as const,
+  },
+  {
+    eyebrow: 'Lighthouse & Payloads',
+    title: 'Inspect reports, waterfalls, and page weight',
+    ids: [
+      'lighthouse-score-calculator',
+      'lighthouse-report-viewer',
+      'har-viewer',
+      'page-size',
+      'json-size',
+    ] as const,
+  },
+].map(group => ({
+  ...group,
+  tools: group.ids.map(id => byId[id]).filter((t): t is NonNullable<typeof t> => Boolean(t)),
+}))
+
+const iconTintClasses: Record<string, string> = {
+  emerald: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+  sky: 'bg-sky-500/10 text-sky-700 dark:text-sky-400',
+  amber: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+  rose: 'bg-rose-500/10 text-rose-700 dark:text-rose-400',
+}
 </script>
 
 <template>
   <div class="min-h-screen">
     <!-- Hero -->
     <section class="relative pt-12 pb-8 lg:pt-16 lg:pb-12">
-      <div class="max-w-4xl mx-auto px-6 text-center">
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1] text-gray-900 dark:text-white mb-4">
+      <div class="max-w-5xl mx-auto px-6 text-center">
+        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary mb-3">
+          Free web performance suite
+        </p>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1] text-highlighted mb-4">
           Performance
-          <span class="text-violet-600 dark:text-violet-400">Tools</span>
+          <span class="text-primary">Tools</span>
         </h1>
-        <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-          Free interactive tools to understand and improve your Lighthouse scores.
+        <p class="text-lg text-muted max-w-2xl mx-auto">
+          Interactive tools to inspect Core Web Vitals, Lighthouse reports, and page weight. No signup required.
         </p>
       </div>
     </section>
 
-    <!-- Tools Grid -->
-    <section class="px-4 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto">
-        <div class="grid gap-6">
-          <NuxtLink
-            v-for="tool in toolCatalog"
-            :key="tool.to"
-            :to="tool.to"
-            class="group relative p-6 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 transition-all hover:shadow-lg hover:border-violet-300 dark:hover:border-violet-700"
-          >
-            <div class="flex items-start gap-4">
-              <div class="p-3 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 group-hover:bg-violet-50 dark:group-hover:bg-violet-950/50 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
-                <UIcon :name="tool.icon" class="w-6 h-6" />
-              </div>
-              <div class="flex-1">
-                <h2 class="text-xl font-semibold mb-2 text-gray-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+    <!-- Categorized Tools Grid -->
+    <section class="px-4 sm:px-6 lg:px-8 pb-20">
+      <div class="max-w-5xl mx-auto space-y-12">
+        <div v-for="group in toolGroups" :key="group.eyebrow">
+          <div class="mb-5">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-primary mb-1">
+              {{ group.eyebrow }}
+            </p>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-highlighted">
+              {{ group.title }}
+            </h2>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <NuxtLink
+              v-for="tool in group.tools"
+              :key="tool.to"
+              :to="tool.to"
+              class="group relative flex flex-col justify-between p-5 rounded-2xl bg-elevated border border-default transition-all hover:shadow-md hover:border-primary/50"
+            >
+              <div>
+                <div class="flex items-start justify-between gap-3 mb-3">
+                  <div
+                    class="p-2.5 rounded-xl transition-colors"
+                    :class="iconTintClasses[tool.color] || iconTintClasses.emerald"
+                  >
+                    <UIcon :name="tool.icon" class="size-5" aria-hidden="true" />
+                  </div>
+                  <UIcon
+                    name="i-carbon-arrow-right"
+                    class="size-4 text-dimmed group-hover:text-primary group-hover:translate-x-0.5 transition-all"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h3 class="text-lg font-semibold mb-1.5 text-highlighted group-hover:text-primary transition-colors">
                   {{ tool.title }}
-                </h2>
-                <p class="text-gray-600 dark:text-gray-400 mb-3">
+                </h3>
+                <p class="text-sm text-muted leading-relaxed mb-4">
                   {{ tool.description }}
                 </p>
-                <div class="flex flex-wrap gap-2">
-                  <span
-                    v-for="metric in tool.metrics"
-                    :key="metric"
-                    class="px-2 py-0.5 text-xs font-medium rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400"
-                  >
-                    {{ metric }}
-                  </span>
-                </div>
               </div>
-              <UIcon
-                name="i-heroicons-arrow-right"
-                class="w-5 h-5 text-gray-400 group-hover:text-violet-500 group-hover:translate-x-1 transition-all"
-              />
-            </div>
-          </NuxtLink>
+              <div class="flex flex-wrap gap-1.5">
+                <span
+                  v-for="metric in tool.metrics"
+                  :key="metric"
+                  class="px-2.5 py-0.5 text-[11px] font-mono rounded-full bg-default text-muted border border-default"
+                >
+                  {{ metric }}
+                </span>
+              </div>
+            </NuxtLink>
+          </div>
         </div>
       </div>
     </section>

@@ -426,7 +426,7 @@ function exportJSON() {
 
     <ToolCard icon="i-heroicons-squares-2x2" title="Bulk PageSpeed Test" color="amber" max-width="max-w-5xl">
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <div class="space-y-4">
           <div>
             <label for="bulk-pagespeed-urls" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -486,7 +486,8 @@ https://example.com/pricing"
               size="lg"
               :loading="loading"
               :disabled="urlCount === 0 || loading"
-              class="bg-amber-600 hover:bg-amber-500 text-white font-medium w-full sm:w-auto"
+              color="primary"
+              class="w-full sm:w-auto"
               @click="runTest()"
             >
               <UIcon name="i-heroicons-bolt" class="w-4 h-4" />
@@ -567,7 +568,7 @@ https://example.com/pricing"
           :animate="{ opacity: 1, y: 0 }"
           class="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 sm:p-6 pb-0"
         >
-          <div class="p-4 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-center">
+          <div class="p-4 rounded-xl bg-elevated border border-default text-center">
             <div class="text-3xl font-bold tabular-nums" :class="getScoreColor(summary.avgPerformance)">
               {{ summary.avgPerformance }}
             </div>
@@ -575,7 +576,7 @@ https://example.com/pricing"
               Avg. Performance
             </div>
           </div>
-          <div class="p-4 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-center">
+          <div class="p-4 rounded-xl bg-elevated border border-default text-center">
             <div class="text-3xl font-bold text-green-500 tabular-nums">
               {{ summary.goodCount }}
             </div>
@@ -583,7 +584,7 @@ https://example.com/pricing"
               Good (90+)
             </div>
           </div>
-          <div class="p-4 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-center">
+          <div class="p-4 rounded-xl bg-elevated border border-default text-center">
             <div class="text-3xl font-bold text-orange-500 tabular-nums">
               {{ summary.needsWorkCount }}
             </div>
@@ -591,7 +592,7 @@ https://example.com/pricing"
               Needs improvement (50-89)
             </div>
           </div>
-          <div class="p-4 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-center">
+          <div class="p-4 rounded-xl bg-elevated border border-default text-center">
             <div class="text-3xl font-bold text-red-500 tabular-nums">
               {{ summary.poorCount }}
             </div>
@@ -611,7 +612,7 @@ https://example.com/pricing"
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead>
-                <tr class="bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-800">
+                <tr class="bg-default border-b border-default">
                   <th
                     class="text-left px-4 py-3 font-medium text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                     @click="toggleSort('url')"
@@ -915,22 +916,22 @@ https://example.com/pricing"
             Unlighthouse automatically discovers and audits hundreds of pages on your site. Get comprehensive performance insights with a single command.
           </p>
 
-          <div class="bg-gray-900 dark:bg-black rounded-lg p-4 mb-6 font-mono text-sm">
-            <span class="text-gray-500">$</span>
-            <span class="text-amber-400"> npx</span>
-            <span class="text-white"> unlighthouse</span>
-            <span class="text-green-400"> --site</span>
-            <span class="text-cyan-400"> example.com</span>
+          <div class="bg-[#111316] dark:bg-[#07080A] border border-default rounded-lg p-4 mb-6 font-mono text-sm">
+            <span class="text-emerald-400 font-bold">$</span>
+            <span class="text-[#F2EFE8]"> npx unlighthouse@beta</span>
+            <span class="text-amber-400"> --site</span>
+            <span class="text-sky-400"> example.com</span>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-3">
             <UButton
-              to="/guide/getting-started/installation"
+              to="/v1/guide/getting-started/installation"
+              color="neutral"
               size="lg"
               class="w-full sm:w-auto justify-center"
-              trailing-icon="i-heroicons-arrow-right"
+              trailing-icon="i-carbon-arrow-right"
             >
-              Try Unlighthouse CLI (Free)
+              Try Unlighthouse v1
             </UButton>
             <UButton
               to="/integrations/ci"

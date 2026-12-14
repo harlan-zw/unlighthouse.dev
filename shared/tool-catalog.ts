@@ -23,7 +23,7 @@ export const toolCatalog = [
     description: 'Track real user performance over 25 weeks. See how your LCP, CLS, and INP trends change over time with CrUX data.',
     icon: 'i-heroicons-chart-bar',
     to: '/tools/cwv-history',
-    color: 'indigo',
+    color: 'sky',
     metrics: ['Field Data', 'Trends', 'CrUX'],
   },
   {
@@ -41,7 +41,7 @@ export const toolCatalog = [
     description: 'Compare Core Web Vitals across multiple websites. Benchmark your site against competitors with real Chrome user data.',
     icon: 'i-heroicons-scale',
     to: '/tools/cwv-compare',
-    color: 'orange',
+    color: 'amber',
     metrics: ['Competitor Analysis', 'CrUX', 'Benchmarking'],
   },
   {
@@ -50,7 +50,7 @@ export const toolCatalog = [
     description: 'Upload your Lighthouse JSON report to visualize scores, metrics, and audits interactively.',
     icon: 'i-heroicons-document-chart-bar',
     to: '/tools/lighthouse-report-viewer',
-    color: 'violet',
+    color: 'emerald',
     metrics: ['All Categories', 'Audits', 'Metrics'],
   },
   {
@@ -59,7 +59,7 @@ export const toolCatalog = [
     description: 'Calculate your performance score interactively. Adjust metrics to see how they impact your overall Lighthouse score.',
     icon: 'i-heroicons-calculator',
     to: '/tools/lighthouse-score-calculator',
-    color: 'violet',
+    color: 'emerald',
     metrics: ['FCP', 'SI', 'LCP', 'TBT', 'CLS'],
   },
   {
@@ -68,7 +68,7 @@ export const toolCatalog = [
     description: 'Identify which element is your Largest Contentful Paint and get actionable recommendations to improve it.',
     icon: 'i-heroicons-photo',
     to: '/tools/lcp-finder',
-    color: 'violet',
+    color: 'emerald',
     metrics: ['LCP', 'Core Web Vital'],
   },
   {
@@ -77,7 +77,7 @@ export const toolCatalog = [
     description: 'Analyze Interaction to Next Paint issues. Find slow event handlers and optimize responsiveness.',
     icon: 'i-heroicons-cursor-arrow-rays',
     to: '/tools/inp-analyzer',
-    color: 'violet',
+    color: 'sky',
     metrics: ['INP', 'Core Web Vital'],
   },
   {
@@ -86,7 +86,7 @@ export const toolCatalog = [
     description: 'Debug Cumulative Layout Shift issues. Identify elements causing unexpected layout shifts.',
     icon: 'i-heroicons-arrows-pointing-out',
     to: '/tools/cls-debugger',
-    color: 'violet',
+    color: 'amber',
     metrics: ['CLS', 'Core Web Vital'],
   },
   {
@@ -95,7 +95,7 @@ export const toolCatalog = [
     description: 'Analyze HTTP Archive files with network waterfall, request timing, resource breakdown, and protocol distribution. Entirely client-side.',
     icon: 'i-heroicons-document-magnifying-glass',
     to: '/tools/har-viewer',
-    color: 'teal',
+    color: 'sky',
     metrics: ['Network Waterfall', 'Request Analysis', 'Performance'],
   },
   {
@@ -104,7 +104,7 @@ export const toolCatalog = [
     description: 'Calculate JSON payload size with minification savings, gzip/brotli estimates, key contributions, and duplicate key analysis. Entirely client-side.',
     icon: 'i-heroicons-code-bracket-square',
     to: '/tools/json-size',
-    color: 'teal',
+    color: 'emerald',
     metrics: ['Size Analysis', 'Minification', 'Compression'],
   },
   {
@@ -122,7 +122,7 @@ export const toolCatalog = [
     description: 'Get detailed PageSpeed Insights performance data with field and lab metrics.',
     icon: 'i-heroicons-chart-bar',
     to: '/tools/pagespeed-insights-performance',
-    color: 'violet',
+    color: 'sky',
     metrics: ['Performance', 'Field Data'],
   },
 ] as const

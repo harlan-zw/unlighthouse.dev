@@ -50,7 +50,7 @@ export default ({
         childList: '!grid-cols-5',
         childLink: 'flex flex-col items-center justify-start w-full gap-0.5',
         childLinkLabel: 'text-[10px] text-center text-muted',
-        childLinkIcon: 'size-6 !text-blue-300',
+        childLinkIcon: 'size-6 text-primary',
       },
       variants: {
         active: {
@@ -61,13 +61,13 @@ export default ({
       },
     },
     colors: {
-      primary: 'violet',
-      neutral: 'mauve',
-      pro: 'violet',
+      primary: 'emerald',
+      neutral: 'zinc',
+      pro: 'emerald',
     },
     separator: {
       slots: {
-        border: 'border-gray-200 dark:border-gray-800',
+        border: 'border-default',
       },
     },
     contentNavigation: {

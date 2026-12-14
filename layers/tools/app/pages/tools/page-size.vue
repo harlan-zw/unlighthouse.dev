@@ -235,7 +235,7 @@ function truncateUrl(url: string, maxLen = 60): string {
 
 const resourceColors: Record<string, string> = {
   'script': 'bg-amber-500',
-  'font': 'bg-purple-500',
+  'font': 'bg-rose-500',
   'stylesheet': 'bg-blue-500',
   'document': 'bg-green-500',
   'image': 'bg-pink-500',
@@ -264,7 +264,7 @@ const visualResources = computed(() => {
 
     <ToolCard icon="i-heroicons-scale" title="Page Size Analysis" color="green" max-width="max-w-5xl">
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"

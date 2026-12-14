@@ -24,10 +24,10 @@ defineProps({
 const emit = defineEmits(['move'])
 
 const config = {
-  wrapper: 'space-y-1',
-  base: 'inline-block text-base truncate max-w-full',
-  active: 'text-(--ui-primary)',
-  inactive: 'text-(--ui-text-muted) transition dark:text-neutral-300 hover:text-neutral-700 dark:hover:text-neutral-200',
+  wrapper: 'space-y-1.5',
+  base: 'inline-block text-sm truncate max-w-full',
+  active: 'text-primary font-medium',
+  inactive: 'text-muted hover:text-highlighted transition-colors',
   depth: 'ml-3',
 }
 

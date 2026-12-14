@@ -310,21 +310,21 @@ function formatChartDate(date: string) {
 
 <template>
   <div class="min-h-screen">
-    <ToolFloatingLoader :show="loading && showFloatingLoader" :message="loadingMessage" :started-at="startedAt" color="indigo" />
+    <ToolFloatingLoader :show="loading && showFloatingLoader" :message="loadingMessage" :started-at="startedAt" color="sky" />
 
     <ToolPageHero
       title="Core Web Vitals"
       accent="History"
       description="Track Core Web Vitals trends over time with 25 weeks of real Chrome user data."
-      color="indigo"
+      color="sky"
     />
 
-    <ToolCard icon="i-heroicons-chart-bar" title="CrUX Historical Data" color="indigo">
+    <ToolCard icon="i-heroicons-chart-bar" title="CrUX Historical Data" color="sky">
       <template #header-extra>
         <UPopover>
           <button
             type="button"
-            class="inline-flex items-center justify-center min-w-11 min-h-11 -my-3 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+            class="inline-flex items-center justify-center min-w-11 min-h-11 -my-3 rounded-full text-muted hover:text-highlighted hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             aria-label="About Chrome UX Report field data"
           >
             <UIcon name="i-heroicons-question-mark-circle" class="w-4 h-4" />
@@ -342,7 +342,7 @@ function formatChartDate(date: string) {
                 <li>Uses a 28-day rolling window</li>
                 <li>Requires minimum Chrome traffic</li>
               </ul>
-              <NuxtLink to="/learn-lighthouse/core-web-vitals" class="inline-block text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
+              <NuxtLink to="/learn-lighthouse/core-web-vitals" class="inline-block text-primary hover:underline font-medium">
                 Lab vs field data guide →
               </NuxtLink>
             </div>
@@ -350,13 +350,13 @@ function formatChartDate(date: string) {
         </UPopover>
       </template>
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-4" @submit.prevent="lookup">
           <UInput
             v-model="urlInput"
             placeholder="Enter domain (e.g., example.com)"
             size="lg"
-            class="flex-1"
+            class="w-full"
             icon="i-heroicons-globe-alt"
             :disabled="loading"
           />
@@ -364,12 +364,12 @@ function formatChartDate(date: string) {
           <div class="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center sm:justify-between">
             <!-- Mode toggle -->
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Scope:</span>
-              <div class="inline-flex rounded-lg border border-gray-200 dark:border-gray-700 p-0.5 bg-gray-100 dark:bg-gray-800">
+              <span class="text-xs text-muted font-medium">Scope:</span>
+              <div class="inline-flex rounded-lg border border-default p-0.5 bg-muted">
                 <button
                   type="button"
                   class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                  :class="[mode === 'origin' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300']"
+                  :class="[mode === 'origin' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'origin'"
                 >
@@ -378,7 +378,7 @@ function formatChartDate(date: string) {
                 <button
                   type="button"
                   class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                  :class="[mode === 'url' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300']"
+                  :class="[mode === 'url' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'url'"
                 >
@@ -398,7 +398,8 @@ function formatChartDate(date: string) {
               size="lg"
               :disabled="!urlInput.trim() || loading"
               :loading="loading"
-              class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white font-medium"
+              color="primary"
+              class="w-full sm:w-auto"
             >
               Look Up History
             </UButton>
@@ -406,7 +407,7 @@ function formatChartDate(date: string) {
         </form>
       </div>
 
-      <ToolLoadingPill v-if="loading" ref="loadingContainerRef" :message="loadingMessage" color="indigo" :started-at="startedAt" expected="Usually under 10 seconds." background />
+      <ToolLoadingPill v-if="loading" ref="loadingContainerRef" :message="loadingMessage" color="sky" :started-at="startedAt" expected="Usually under 10 seconds." background />
 
       <!-- Error -->
       <ToolError :error="error" />
@@ -446,8 +447,8 @@ function formatChartDate(date: string) {
             <p class="text-xs font-medium text-gray-700 dark:text-gray-300">
               Get LAB data instead:
             </p>
-            <div class="p-3 rounded-lg bg-gray-900 dark:bg-black font-mono text-xs text-emerald-400">
-              npx unlighthouse --site {{ urlInput || 'example.com' }}
+            <div class="p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-xs text-emerald-400">
+              npx unlighthouse@beta --site {{ urlInput || 'example.com' }}
             </div>
             <div class="flex gap-2 justify-center">
               <UButton
@@ -476,7 +477,7 @@ function formatChartDate(date: string) {
         <!-- CWV Metric Cards -->
         <div>
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-bolt" class="w-5 h-5 text-indigo-500" />
+            <UIcon name="i-heroicons-bolt" class="w-5 h-5 text-sky-500" />
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
               Core Web Vitals (P75)
             </h3>
@@ -494,7 +495,7 @@ function formatChartDate(date: string) {
               :class="[
                 getRating(metric.rating).bg,
                 getRating(metric.rating).border,
-                selectedMetric === metric.key ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-gray-900' : '',
+                selectedMetric === metric.key ? 'ring-2 ring-sky-500 ring-offset-2 dark:ring-offset-zinc-950' : '',
               ]"
               @click="selectedMetric = metric.key"
             >
@@ -546,7 +547,7 @@ function formatChartDate(date: string) {
         <div v-if="chartData">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div class="flex items-center gap-2">
-              <UIcon name="i-heroicons-chart-bar" class="w-5 h-5 text-violet-500" />
+              <UIcon name="i-heroicons-chart-bar" class="w-5 h-5 text-sky-500" />
               <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
                 {{ result.history!.length }}-Week Trend
               </h3>
@@ -557,7 +558,7 @@ function formatChartDate(date: string) {
                 :key="m"
                 class="px-2 py-1 rounded text-xs font-medium transition-colors whitespace-nowrap"
                 :class="selectedMetric === m
-                  ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300'
+                  ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
                   : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'"
                 @click="selectedMetric = m"
               >
@@ -566,7 +567,7 @@ function formatChartDate(date: string) {
             </div>
           </div>
 
-          <div class="relative bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 sm:p-4 border border-gray-200 dark:border-gray-700">
+          <div class="relative bg-default rounded-xl p-3 sm:p-4 border border-default">
             <!-- Y-axis labels -->
             <div class="absolute left-1 sm:left-2 top-3 sm:top-4 bottom-10 sm:bottom-12 flex flex-col justify-between text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 font-mono">
               <span>{{ selectedMetric === 'cls' ? chartData.maxValue.toFixed(2) : Math.round(chartData.maxValue) }}</span>
@@ -604,27 +605,28 @@ function formatChartDate(date: string) {
                 <path
                   :d="chartPath"
                   fill="none"
-                  stroke="rgb(99 102 241)"
-                  stroke-width="0.8"
+                  stroke="currentColor"
+                  class="text-sky-700 dark:text-sky-400"
+                  stroke-width="0.9"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                 />
 
                 <!-- Data points -->
-                <g v-for="(point, i) in chartData.points.filter(p => p.y !== null)" :key="i">
+                <g v-for="(point, i) in chartData.points.filter(p => p.y !== null)" :key="i" class="text-sky-700 dark:text-sky-400">
                   <circle
                     :cx="point.x"
                     :cy="point.y!"
                     r="1"
-                    fill="rgb(99 102 241)"
+                    fill="currentColor"
                   />
                 </g>
 
                 <!-- Gradient definition -->
                 <defs>
-                  <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="rgb(99 102 241)" stop-opacity="0.4" />
-                    <stop offset="100%" stop-color="rgb(99 102 241)" stop-opacity="0" />
+                  <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1" class="text-sky-700 dark:text-sky-400">
+                    <stop offset="0%" stop-color="currentColor" stop-opacity="0.35" />
+                    <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
                   </linearGradient>
                 </defs>
               </svg>
@@ -648,7 +650,7 @@ function formatChartDate(date: string) {
                 <span class="text-gray-500 dark:text-gray-400">Poor threshold</span>
               </div>
               <div class="flex items-center gap-1">
-                <div class="w-3 h-0.5 bg-indigo-500" />
+                <div class="w-3 h-0.5 bg-sky-700 dark:bg-sky-400" />
                 <span class="text-gray-500 dark:text-gray-400">P75 value</span>
               </div>
             </div>
@@ -672,7 +674,7 @@ function formatChartDate(date: string) {
               :class="[
                 getRating(metric.rating).bg,
                 getRating(metric.rating).border,
-                selectedMetric === metric.key ? 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-gray-900' : '',
+                selectedMetric === metric.key ? 'ring-2 ring-sky-500 ring-offset-2 dark:ring-offset-zinc-950' : '',
               ]"
               @click="selectedMetric = metric.key"
             >
@@ -690,10 +692,10 @@ function formatChartDate(date: string) {
         </div>
 
         <!-- Lab Data CTA -->
-        <div class="p-4 sm:p-6 rounded-xl bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-900/20 dark:to-indigo-900/20 border border-violet-200 dark:border-violet-800">
+        <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
           <div class="flex items-start gap-4">
-            <div class="shrink-0 w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center">
-              <UIcon name="i-heroicons-beaker" class="w-6 h-6 text-violet-600 dark:text-violet-400" />
+            <div class="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <UIcon name="i-heroicons-beaker" class="w-6 h-6 text-primary" />
             </div>
             <div class="flex-1">
               <h3 class="font-semibold text-gray-900 dark:text-white">
@@ -702,8 +704,8 @@ function formatChartDate(date: string) {
               <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                 CrUX shows real users. Lighthouse shows controlled lab tests. Use both for the complete picture.
               </p>
-              <div class="mt-3 p-3 rounded-lg bg-gray-900 dark:bg-black font-mono text-sm text-emerald-400">
-                npx unlighthouse --site {{ result.url.replace(/^https?:\/\//, '').split('/')[0] }}
+              <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
+                npx unlighthouse@beta --site {{ result.url.replace(/^https?:\/\//, '').split('/')[0] }}
               </div>
               <div class="flex gap-2 mt-4">
                 <UButton
@@ -762,7 +764,7 @@ function formatChartDate(date: string) {
     <!-- FAQ Section -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
       <div class="max-w-4xl mx-auto">
-        <ToolFaq :faqs="faqs" color="violet" />
+        <ToolFaq :faqs="faqs" color="sky" />
       </div>
     </section>
   </div>

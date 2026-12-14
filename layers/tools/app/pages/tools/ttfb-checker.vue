@@ -171,7 +171,7 @@ function formatChartDate(date: string) {
 
     <ToolCard icon="i-heroicons-clock" title="Time to First Byte" color="sky">
       <!-- Input -->
-      <div class="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-800">
+      <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-4" @submit.prevent="lookup">
           <UInput
             v-model="urlInput"
@@ -215,7 +215,8 @@ function formatChartDate(date: string) {
               size="lg"
               :disabled="!urlInput.trim() || loading"
               :loading="loading"
-              class="w-full sm:w-auto bg-sky-600 hover:bg-sky-500 text-white font-medium"
+              color="primary"
+              class="w-full sm:w-auto"
             >
               Check TTFB
             </UButton>
@@ -307,15 +308,15 @@ function formatChartDate(date: string) {
             :initial="{ opacity: 0, y: 20 }"
             :animate="{ opacity: 1, y: 0 }"
             :transition="{ duration: 0.3, delay: 0.1 }"
-            class="p-5 rounded-xl border-2 bg-violet-50 dark:bg-violet-900/20 border-violet-200 dark:border-violet-800"
+            class="p-5 rounded-xl border-2 bg-sky-500/10 border-sky-500/25"
           >
             <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-heroicons-beaker" class="w-4 h-4 text-violet-500" />
+              <UIcon name="i-heroicons-beaker" class="w-4 h-4 text-sky-500" />
               <span class="text-xs font-semibold text-muted">Lab data (Lighthouse)</span>
             </div>
 
             <div v-if="result.lab">
-              <div class="text-4xl font-bold mb-2 text-violet-600 dark:text-violet-400">
+              <div class="text-4xl font-bold mb-2 text-sky-700 dark:text-sky-400">
                 {{ result.lab.ttfb.displayValue }}
               </div>
               <div class="text-xs text-gray-500 mb-3">
@@ -468,10 +469,10 @@ function formatChartDate(date: string) {
         </div>
 
         <!-- Upsell -->
-        <div class="p-4 sm:p-6 rounded-xl bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-900/20 dark:to-indigo-900/20 border border-violet-200 dark:border-violet-800">
+        <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
           <div class="flex items-start gap-4">
-            <div class="shrink-0 w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center">
-              <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-violet-600 dark:text-violet-400" />
+            <div class="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-primary" />
             </div>
             <div class="flex-1">
               <h3 class="font-semibold text-gray-900 dark:text-white">
@@ -480,8 +481,8 @@ function formatChartDate(date: string) {
               <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                 Your site has hundreds of pages. Scan them all with Unlighthouse CLI:
               </p>
-              <div class="mt-3 p-3 rounded-lg bg-gray-900 dark:bg-black font-mono text-sm text-emerald-400">
-                npx unlighthouse --site {{ urlInput || 'example.com' }}
+              <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
+                npx unlighthouse@beta --site {{ urlInput || 'example.com' }}
               </div>
               <div class="flex gap-2 mt-4">
                 <UButton

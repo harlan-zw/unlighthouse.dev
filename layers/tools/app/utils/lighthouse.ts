@@ -47,8 +47,27 @@ const METRIC_SHORT_NAMES: Record<string, string> = {
   'interactive': 'TTI',
 }
 
+const EMBEDDED_RASTER_IMAGE_RE = /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Z0-9+/=\s]+$/i
+
 function isRecord(value: unknown): value is Record<string, any> {
   return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+function parseSafeScreenshot(raw: unknown): ParsedLighthouseReport['screenshot'] {
+  if (!isRecord(raw) || !isRecord(raw.screenshot))
+    return null
+  const { data, width, height } = raw.screenshot
+  if (typeof data !== 'string' || !EMBEDDED_RASTER_IMAGE_RE.test(data.trim()))
+    return null
+  if (typeof width !== 'number' || !Number.isFinite(width) || width <= 0)
+    return null
+  if (typeof height !== 'number' || !Number.isFinite(height) || height <= 0)
+    return null
+  return {
+    data: data.trim(),
+    width,
+    height,
+  }
 }
 
 function getDevice(settings: LighthouseResult['configSettings'] | undefined): 'mobile' | 'desktop' {
@@ -235,9 +254,7 @@ export function parseLighthouseReport(input: string | object): ParseLighthouseRe
   const fetchTime = parsedFetchTime && !Number.isNaN(parsedFetchTime.getTime())
     ? parsedFetchTime
     : null
-  const screenshot = isRecord(raw.fullPageScreenshot) && isRecord(raw.fullPageScreenshot.screenshot)
-    ? raw.fullPageScreenshot.screenshot as ParsedLighthouseReport['screenshot']
-    : null
+  const screenshot = parseSafeScreenshot(raw.fullPageScreenshot)
 
   return {
     _tag: 'Ok',

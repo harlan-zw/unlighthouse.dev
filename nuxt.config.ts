@@ -340,6 +340,8 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     },
     processCSSVariables: true,
     families: [
+      { name: 'Anton', global: true },
+      { name: 'Bricolage Grotesque', global: true },
       { name: 'Hubot Sans', stretch: '75% 125%', global: true },
       { name: 'Nunito Sans' },
     ],
@@ -722,6 +724,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
         separator: '·',
       },
       link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         {
           rel: 'icon',
@@ -739,7 +742,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
         { rel: 'manifest', href: '/site.webmanifest' },
       ],
       bodyAttrs: {
-        class: 'antialiased font-sans text-neutral-700 dark:text-neutral-200 bg-white dark:bg-neutral-900',
+        class: 'antialiased font-sans text-default bg-default',
       },
     },
   },

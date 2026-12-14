@@ -6,7 +6,7 @@ interface FAQ {
 
 defineProps<{
   faqs: FAQ[]
-  color?: 'emerald' | 'blue' | 'green' | 'purple' | 'cyan' | 'red' | 'amber' | 'orange' | 'violet'
+  color?: 'emerald' | 'blue' | 'green' | 'sky' | 'cyan' | 'red' | 'rose' | 'amber' | 'orange'
 }>()
 </script>
 
@@ -16,7 +16,7 @@ defineProps<{
       Frequently Asked Questions
     </h2>
 
-    <div class="divide-y divide-default rounded-xl border border-default bg-default overflow-hidden">
+    <div class="divide-y divide-default rounded-xl border border-default bg-elevated overflow-hidden">
       <details
         v-for="(faq, index) in faqs"
         :key="index"

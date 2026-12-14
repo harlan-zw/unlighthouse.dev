@@ -151,9 +151,9 @@ const categoryDisplayData = computed(() => {
 
 <template>
   <div class="min-h-screen">
-    <ToolPageHero title="Lighthouse Report" accent="Viewer" description="Upload or paste a Lighthouse JSON report to analyze scores, Performance metrics, and audits interactively." color="violet" />
+    <ToolPageHero title="Lighthouse Report" accent="Viewer" description="Upload or paste a Lighthouse JSON report to analyze scores, Performance metrics, and audits interactively." color="emerald" />
 
-    <ToolCard icon="i-heroicons-document-chart-bar" title="Report Viewer" color="violet" max-width="max-w-5xl">
+    <ToolCard icon="i-heroicons-document-chart-bar" title="Report Viewer" color="emerald" max-width="max-w-5xl">
       <div v-if="report" class="flex items-center justify-end gap-1 sm:gap-2 px-4 sm:px-6 py-2">
         <span class="hidden sm:inline px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full">
           v{{ report.version }}
@@ -174,8 +174,8 @@ const categoryDisplayData = computed(() => {
           ref="dropzone"
           class="relative border-2 border-dashed rounded-xl p-8 sm:p-12 text-center transition-all cursor-pointer"
           :class="isDragging
-            ? 'border-violet-500 bg-violet-50 dark:bg-violet-900/20'
-            : 'border-gray-300 dark:border-gray-700 hover:border-violet-400 hover:bg-gray-50 dark:hover:bg-gray-800/50'"
+            ? 'border-emerald-500 bg-emerald-500/10'
+            : 'border-default hover:border-primary/50 hover:bg-default/50'"
           @dragover.prevent="isDragging = true"
           @dragleave.prevent="isDragging = false"
           @drop.prevent="handleDrop"
@@ -190,8 +190,8 @@ const categoryDisplayData = computed(() => {
           >
 
           <div class="flex flex-col items-center">
-            <div class="w-16 h-16 rounded-2xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center mb-4">
-              <UIcon name="i-heroicons-arrow-up-tray" class="w-8 h-8 text-violet-500" />
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center mb-4">
+              <UIcon name="i-heroicons-arrow-up-tray" class="w-8 h-8 text-primary" />
             </div>
             <p class="text-base font-medium text-gray-900 dark:text-white mb-2">
               Drop your Lighthouse JSON here
@@ -226,7 +226,7 @@ const categoryDisplayData = computed(() => {
         </div>
       </div>
 
-      <ToolLoadingPill v-if="loading" message="Parsing report..." color="violet" />
+      <ToolLoadingPill v-if="loading" message="Parsing report..." color="emerald" />
 
       <!-- Error -->
       <UAlert
@@ -247,7 +247,7 @@ const categoryDisplayData = computed(() => {
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
           <div class="flex items-center gap-2 min-w-0">
             <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-gray-400 shrink-0" />
-            <a :href="report.url" target="_blank" class="text-sm text-violet-600 dark:text-violet-400 hover:underline truncate">
+            <a :href="report.url" target="_blank" class="text-sm text-primary hover:underline truncate">
               {{ report.url }}
             </a>
           </div>
@@ -259,7 +259,7 @@ const categoryDisplayData = computed(() => {
         <!-- Category Scores -->
         <div>
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-violet-500" />
+            <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-primary" />
             Category Scores
           </h2>
           <ToolCategoryScores :categories="categoryDisplayData" />
@@ -268,7 +268,7 @@ const categoryDisplayData = computed(() => {
         <!-- Performance Metrics -->
         <div v-if="report.performanceMetrics.length">
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-clock" class="w-4 h-4 text-violet-500" />
+            <UIcon name="i-heroicons-clock" class="w-4 h-4 text-primary" />
             Performance Metrics
           </h2>
           <ToolMetricsPanel :metrics="report.performanceMetrics" />
@@ -319,7 +319,7 @@ const categoryDisplayData = computed(() => {
         <!-- Screenshot -->
         <div v-if="report.screenshot" class="pt-4 border-t border-gray-200 dark:border-gray-800">
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-photo" class="w-4 h-4 text-violet-500" />
+            <UIcon name="i-heroicons-photo" class="w-4 h-4 text-primary" />
             Page Screenshot
           </h2>
           <div class="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800 max-h-[400px] overflow-y-auto">
@@ -334,7 +334,7 @@ const categoryDisplayData = computed(() => {
         </div>
 
         <!-- Related Tools CTA -->
-        <div class="p-4 rounded-xl bg-gradient-to-r from-violet-50 to-purple-50 dark:from-violet-950/30 dark:to-purple-950/30 border border-violet-200 dark:border-violet-800">
+        <div class="p-4 rounded-xl bg-default border border-default">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
               <p class="text-sm font-medium text-gray-900 dark:text-white">
@@ -366,7 +366,7 @@ const categoryDisplayData = computed(() => {
         <ToolFeedback tool-id="lighthouse-report-viewer" :ready="!!report" :context="{ hasReport: !!report }" />
 
         <!-- FAQ Section -->
-        <ToolFaq :faqs="faqs" color="purple" />
+        <ToolFaq :faqs="faqs" color="emerald" />
 
         <!-- Related Tools -->
         <div class="text-center mt-12">

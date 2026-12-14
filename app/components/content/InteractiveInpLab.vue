@@ -197,10 +197,10 @@ function reset() {
 
 const blockColors: Record<string, string> = {
   'handler': 'bg-emerald-500',
-  'paint': 'bg-blue-500',
-  'js': 'bg-red-500',
+  'paint': 'bg-sky-500',
+  'js': 'bg-rose-500',
   'layout': 'bg-amber-500',
-  'third-party': 'bg-purple-500',
+  'third-party': 'bg-zinc-500',
 }
 </script>
 
@@ -243,7 +243,7 @@ const blockColors: Record<string, string> = {
 
                     <!-- Add to Cart button - stays frozen during processing to demonstrate INP delay -->
                     <button
-                      class="px-4 py-2 rounded-lg font-medium text-sm transition-all relative overflow-hidden bg-primary text-white"
+                      class="px-4 py-2 rounded-lg font-medium text-sm transition-all relative overflow-hidden bg-primary text-inverted"
                       :class="[
                         isProcessing
                           ? 'scale-95 opacity-80 cursor-wait'
@@ -299,7 +299,7 @@ const blockColors: Record<string, string> = {
                       v-for="block in mainThreadBlocks"
                       :key="block.id"
                       class="h-full transition-all duration-75 flex items-center justify-center shrink-0"
-                      :class="blockColors[block.type] ?? 'bg-gray-500'"
+                      :class="blockColors[block.type] ?? 'bg-zinc-500'"
                       :style="{ width: `${block.width}%` }"
                     >
                       <span v-if="block.width > 20" class="text-xs text-white font-medium truncate px-2">
@@ -322,11 +322,11 @@ const blockColors: Record<string, string> = {
                       <span class="text-muted">Handler</span>
                     </div>
                     <div class="flex items-center gap-1">
-                      <div class="size-2 rounded-sm bg-blue-500" />
+                      <div class="size-2 rounded-sm bg-sky-500" />
                       <span class="text-muted">Paint</span>
                     </div>
                     <div class="flex items-center gap-1">
-                      <div class="size-2 rounded-sm bg-red-500" />
+                      <div class="size-2 rounded-sm bg-rose-500" />
                       <span class="text-muted">JS</span>
                     </div>
                     <div class="flex items-center gap-1">
@@ -334,7 +334,7 @@ const blockColors: Record<string, string> = {
                       <span class="text-muted">Layout</span>
                     </div>
                     <div class="flex items-center gap-1">
-                      <div class="size-2 rounded-sm bg-purple-500" />
+                      <div class="size-2 rounded-sm bg-zinc-500" />
                       <span class="text-muted">3rd Party</span>
                     </div>
                   </div>

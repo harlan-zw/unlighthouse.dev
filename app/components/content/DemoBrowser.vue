@@ -9,10 +9,10 @@ defineProps<{
   <div class="rounded-lg border border-default overflow-hidden bg-default">
     <!-- Browser chrome -->
     <div class="flex items-center gap-2 px-3 py-2 bg-accented border-b border-default">
-      <div class="flex gap-1.5">
-        <div class="size-2.5 rounded-full bg-red-400/60" />
-        <div class="size-2.5 rounded-full bg-yellow-400/60" />
-        <div class="size-2.5 rounded-full bg-green-400/60" />
+      <div class="flex gap-1.5" aria-hidden="true">
+        <div class="size-2.5 rounded-full bg-rose-500/75" />
+        <div class="size-2.5 rounded-full bg-amber-400/75" />
+        <div class="size-2.5 rounded-full bg-emerald-500/75" />
       </div>
       <div class="flex-1 mx-2">
         <div class="flex items-center gap-2 bg-default rounded-md px-3 py-1 text-xs text-muted font-mono">
