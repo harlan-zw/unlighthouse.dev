@@ -13,6 +13,7 @@ const props = defineProps<{
    * happened yet cannot say anything useful about it, so the widget waits.
    */
   ready?: boolean
+  hasError?: boolean
   context?: Record<string, unknown>
 }>()
 
@@ -68,13 +69,13 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
   commentSubmissionStatus.value = 'loading'
   $fetch('/api/feedback', {
     method: 'POST',
-    body: JSON.stringify({
+    body: {
       ...event.data,
       path: route.path,
       toolId: props.toolId,
       thumbFeedbackId: thumbsResponse.value?.feedbackId,
       context: props.context,
-    }),
+    },
   })
     .then(() => {
       commentSubmissionStatus.value = 'submitted'
@@ -88,7 +89,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
 </script>
 
 <template>
-  <UCard v-if="ready !== false" class="mt-6">
+  <UCard v-if="ready !== false || hasError" class="mt-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
         <div class="text-sm font-medium text-highlighted">

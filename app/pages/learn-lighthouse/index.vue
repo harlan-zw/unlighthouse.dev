@@ -112,21 +112,21 @@ const comparisons = [
 
 const categories = [
   {
+    id: 'seo',
     title: 'SEO Audits',
     description: 'Crawlability, canonical tags, metadata, and structured Lighthouse SEO checks.',
-    icon: 'i-carbon-search',
     to: '/learn-lighthouse/seo',
   },
   {
+    id: 'accessibility',
     title: 'Accessibility',
     description: 'Audit guides covering ARIA labels, contrast ratios, focus order, and screen readers.',
-    icon: 'i-carbon-view',
     to: '/learn-lighthouse/accessibility',
   },
   {
+    id: 'best-practices',
     title: 'Best Practices',
     description: 'HTTPS, console errors, browser compatibility, and deprecated API checks.',
-    icon: 'i-carbon-checkmark-outline',
     to: '/learn-lighthouse/best-practices',
   },
 ]
@@ -167,8 +167,9 @@ const tools = [
     <!-- Lead 3-up Core Web Vitals threshold strip -->
     <section aria-labelledby="cwv-heading">
       <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-        <h2 id="cwv-heading" class="text-xl font-bold tracking-tight text-highlighted">
-          Core Web Vitals
+        <h2 id="cwv-heading" class="flex items-center gap-2 text-xl font-bold tracking-tight text-highlighted">
+          <CategorySpark category="performance" :size="15" />
+          <span>Core Web Vitals</span>
         </h2>
         <span class="font-mono text-xs text-muted">
           Good thresholds (p75 field data)
@@ -292,7 +293,7 @@ const tools = [
             :to="cat.to"
             class="group flex items-start gap-3.5 p-5 min-h-11 hover:bg-elevated/70 transition-colors h-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
           >
-            <UIcon :name="cat.icon" class="size-5 text-muted group-hover:text-highlighted shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
+            <CategorySpark :category="cat.id" :size="15" class="mt-1" />
             <div class="min-w-0">
               <h3 class="font-semibold text-highlighted group-hover:text-primary transition-colors">
                 {{ cat.title }}

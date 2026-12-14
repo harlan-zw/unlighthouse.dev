@@ -45,11 +45,11 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
   commentSubmissionStatus.value = 'loading'
   $fetch('/api/feedback', {
     method: 'POST',
-    body: JSON.stringify({
+    body: {
       ...event.data,
       path: route.path,
       thumbFeedbackId: thumbsResponse.value?.feedbackId,
-    }),
+    },
   })
     .then(() => {
       commentSubmissionStatus.value = 'submitted'

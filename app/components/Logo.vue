@@ -123,19 +123,19 @@ const activeSparks = computed(() => size <= 20
 }
 
 .ul-spark--cyan {
-  fill: #0EA5E9;
+  fill: var(--ul-spark-cyan, #0EA5E9);
 }
 
 .ul-spark--emerald {
-  fill: #10B981;
+  fill: var(--ul-spark-emerald, #10B981);
 }
 
 .ul-spark--amber {
-  fill: #F59E0B;
+  fill: var(--ul-spark-amber, #F59E0B);
 }
 
 .ul-spark--coral {
-  fill: #F43F5E;
+  fill: var(--ul-spark-coral, #F43F5E);
 }
 
 .ul-logo--mono .ul-spark {
