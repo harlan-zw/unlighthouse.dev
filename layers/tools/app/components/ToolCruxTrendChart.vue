@@ -97,7 +97,7 @@ const dates = computed<string[]>(() => {
       }
     }
   }
-  return ordered
+  return ordered.sort()
 })
 
 const seriesMaps = computed(() => {

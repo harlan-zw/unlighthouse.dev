@@ -391,16 +391,20 @@ const fixSnippets = computed<Record<FixSnippetTab, string> | null>(() => {
     return null
   }
 
+  const sameOrigin = sourceUrl.origin === destUrl.origin
   const sameHost = sourceUrl.host === destUrl.host
   const sourcePath = sourceUrl.pathname || '/'
-  const destPath = destUrl.pathname || '/'
+  const destPath = `${destUrl.pathname || '/'}${destUrl.search}`
   const finalHref = destUrl.toString()
 
-  const cloudflare = sameHost
+  if (sameOrigin && sourcePath === destPath)
+    return null
+
+  const cloudflare = sameOrigin
     ? `${sourcePath} ${destPath} 301`
     : `${sourceUrl.origin}${sourcePath} ${finalHref} 301`
 
-  const nginx = sameHost
+  const nginx = sameOrigin
     ? [
         `location = ${sourcePath} {`,
         `  return 301 ${finalHref};`,
@@ -416,29 +420,44 @@ const fixSnippets = computed<Record<FixSnippetTab, string> | null>(() => {
         '}',
       ].join('\n')
 
+  const vercelRule = sameOrigin
+    ? { source: sourcePath, destination: destPath, statusCode: 301 }
+    : sameHost && sourceUrl.protocol === 'http:' && destUrl.protocol === 'https:'
+      ? {
+          source: '/:path*',
+          has: [
+            { type: 'header', key: 'x-forwarded-proto', value: 'http' },
+          ],
+          destination: `${destUrl.origin}/:path*`,
+          statusCode: 301,
+        }
+      : {
+          source: '/:path*',
+          has: [
+            { type: 'host', value: sourceUrl.hostname },
+          ],
+          destination: `${destUrl.origin}/:path*`,
+          statusCode: 301,
+        }
+
   const vercel = JSON.stringify({
-    redirects: [
-      sameHost
-        ? { source: sourcePath, destination: destPath, statusCode: 301 }
-        : {
-            source: '/:path*',
-            has: [
-              { type: 'host', value: sourceUrl.hostname },
-            ],
-            destination: `${destUrl.origin}/:path*`,
-            statusCode: 301,
-          },
-    ],
+    redirects: [vercelRule],
   }, null, 2)
 
-  const nuxt = [
-    '// nuxt.config.ts',
-    'export default defineNuxtConfig({',
-    '  routeRules: {',
-    `    '${sourcePath}': { redirect: { to: '${sameHost ? destPath : finalHref}', statusCode: 301 } },`,
-    '  },',
-    '})',
-  ].join('\n')
+  const nuxt = !sameOrigin && sameHost
+    ? [
+        '// nuxt.config.ts',
+        '// Enforce HTTP to HTTPS at your CDN or reverse proxy (Cloudflare Always Use HTTPS, Nginx, or Vercel).',
+        '// Nuxt routeRules match paths regardless of scheme, so redirecting "/" to "https://..." here would loop.',
+      ].join('\n')
+    : [
+        '// nuxt.config.ts',
+        'export default defineNuxtConfig({',
+        '  routeRules: {',
+        `    ${JSON.stringify(sourcePath)}: { redirect: { to: ${JSON.stringify(sameOrigin ? destPath : finalHref)}, statusCode: 301 } },`,
+        '  },',
+        '})',
+      ].join('\n')
 
   return { cloudflare, nginx, vercel, nuxt }
 })
