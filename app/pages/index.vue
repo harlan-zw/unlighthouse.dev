@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import type { HeroPulseMode } from '~/sections/landing/LandingHeroStage.vue'
 import { usePreferredReducedMotion } from '@vueuse/core'
 import LandingAgentRack from '~/sections/landing/LandingAgentRack.vue'
 import LandingCiWorkbench from '~/sections/landing/LandingCiWorkbench.vue'
 import LandingEcosystemFooter from '~/sections/landing/LandingEcosystemFooter.vue'
+import LandingHeroFallback2D from '~/sections/landing/LandingHeroFallback2D.vue'
+import LandingHeroStage from '~/sections/landing/LandingHeroStage.vue'
 import LandingScanShowcase from '~/sections/landing/LandingScanShowcase.vue'
 
 definePageMeta({
@@ -34,6 +37,52 @@ const { data: stats } = await useFetch('/api/stats/summary.json', {
 const { data: sponsors } = await useGitHubSponsors()
 
 const reducedMotion = usePreferredReducedMotion()
+
+const heroStageRef = ref<HTMLElement | null>(null)
+const heroPointerX = ref(0)
+const heroPointerY = ref(0)
+const heroPointerActive = ref(false)
+const heroPulseSeq = ref(0)
+const heroPulseMode = ref<HeroPulseMode>('sweep')
+const heroPulseOriginX = ref<number | undefined>(undefined)
+const heroStageMode = ref<'pending' | '3d' | '2d'>('pending')
+
+function onHeroPointerMove(event: PointerEvent) {
+  const el = heroStageRef.value
+  if (!el)
+    return
+  const rect = el.getBoundingClientRect()
+  if (rect.width <= 0 || rect.height <= 0)
+    return
+  heroPointerX.value = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1))
+  heroPointerY.value = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1))
+  heroPointerActive.value = true
+}
+
+function onHeroPointerLeave() {
+  heroPointerActive.value = false
+}
+
+function onHeroClick(event: MouseEvent) {
+  const target = event.target as HTMLElement | null
+  if (target?.closest('a, button, input, code'))
+    return
+  const el = heroStageRef.value
+  if (el) {
+    const rect = el.getBoundingClientRect()
+    if (rect.width > 0)
+      heroPulseOriginX.value = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1))
+  }
+  heroPulseMode.value = 'sweep'
+  heroPulseSeq.value += 1
+}
+
+function selectRuntime(id: RuntimeId) {
+  activeRuntime.value = id
+  heroPulseOriginX.value = undefined
+  heroPulseMode.value = id
+  heroPulseSeq.value += 1
+}
 
 function jumpToDemo() {
   if (import.meta.client) {
@@ -94,6 +143,8 @@ async function copyCurrentCommand() {
       throw new Error('Clipboard API unavailable')
     await navigator.clipboard.writeText(command)
     lastCopiedCommand.value = command
+    heroPulseMode.value = 'cli'
+    heroPulseSeq.value += 1
     copyResetTimer = setTimeout(() => {
       if (lastCopiedCommand.value === command)
         lastCopiedCommand.value = ''
@@ -111,43 +162,81 @@ async function copyCurrentCommand() {
 <template>
   <div>
     <!-- Hero Stage (Warm Chalk + 1F-A Glass Prisms + Obsidian Horizon Dock) -->
-    <section class="ul-hero-stage">
+    <section
+      ref="heroStageRef"
+      class="ul-hero-stage"
+      @pointermove="onHeroPointerMove"
+      @pointerleave="onHeroPointerLeave"
+      @click="onHeroClick"
+    >
       <img
         src="/brand/hero-stage.webp"
         alt="Five overlapping translucent glass 4-point star prisms (obsidian, cyan, emerald, amber, coral) mounted on a matte-black rail over a pale travertine bench"
         width="1344"
         height="756"
         fetchpriority="high"
-        class="ul-hero-photo"
+        class="ul-hero-photo ul-hero-photo--light"
+        :class="{ 'ul-hero-photo--hidden': heroStageMode !== 'pending' }"
       >
-      <div class="ul-hero-dark-scrim" aria-hidden="true" />
+      <img
+        src="/brand/hero-stage-dark.webp"
+        alt=""
+        aria-hidden="true"
+        width="1344"
+        height="756"
+        fetchpriority="high"
+        class="ul-hero-photo ul-hero-photo--dark"
+        :class="{ 'ul-hero-photo--hidden': heroStageMode !== 'pending' }"
+      >
+      <ClientOnly>
+        <LandingHeroFallback2D
+          :pointer-x="heroPointerX"
+          :pointer-y="heroPointerY"
+          :pointer-active="heroPointerActive"
+          :pulse-seq="heroPulseSeq"
+          :active="heroStageMode === '2d'"
+        />
+        <LandingHeroStage
+          :pointer-x="heroPointerX"
+          :pointer-y="heroPointerY"
+          :pointer-active="heroPointerActive"
+          :pulse-seq="heroPulseSeq"
+          :pulse-mode="heroPulseMode"
+          :pulse-origin-x="heroPulseOriginX"
+          @mode-change="heroStageMode = $event"
+        />
+      </ClientOnly>
 
       <div class="ul-hero-inner">
         <div class="ul-poster-lockup">
-          <div class="ul-poster-row-1">
-            <h1 class="ul-poster-giant ul-poster-line-1">
-              LIGHTHOUSE FOR
-              <span class="ul-poster-line-2-sr"> YOUR ENTIRE SITE.</span>
-            </h1>
+          <h1 class="ul-poster-giant">
+            <span class="ul-poster-lh-row">
+              <img
+                src="/lighthouse-logo.svg"
+                alt=""
+                aria-hidden="true"
+                width="96"
+                height="96"
+                class="ul-poster-lh-logo"
+              >
+              <span>LIGHTHOUSE FOR</span>
+            </span>
+            <span class="ul-poster-line-2">YOUR ENTIRE SITE.</span>
+          </h1>
 
-            <div class="ul-poster-notch">
-              <p class="ul-poster-copy">
-                Scan every route with Google Lighthouse 13 or fast Rust static checks. Inspect scores, CI budgets, and regressions in one dashboard.
-              </p>
-              <div class="ul-poster-actions">
-                <NuxtLink to="/v1/guide/getting-started/installation" class="ul-hero-pill-ink">
-                  <span>Try v1 beta</span>
-                </NuxtLink>
-                <button type="button" class="ul-hero-pill-outline" @click="jumpToDemo">
-                  <span>Inspect demo report</span>
-                  <UIcon name="i-carbon-arrow-down" class="size-3.5" aria-hidden="true" />
-                </button>
-              </div>
+          <div class="ul-poster-aside">
+            <p class="ul-poster-copy">
+              Scan every route with Google Lighthouse 13 or fast Rust static checks. Inspect scores, CI budgets, and regressions in one dashboard.
+            </p>
+            <div class="ul-poster-actions">
+              <NuxtLink to="/v1/guide/getting-started/installation" class="ul-hero-pill-ink">
+                <span>Try v1 beta</span>
+              </NuxtLink>
+              <button type="button" class="ul-hero-pill-outline" @click="jumpToDemo">
+                <span>Inspect demo report</span>
+                <UIcon name="i-carbon-arrow-down" class="size-3.5" aria-hidden="true" />
+              </button>
             </div>
-          </div>
-
-          <div class="ul-poster-giant ul-poster-row-2" aria-hidden="true">
-            YOUR ENTIRE SITE.
           </div>
         </div>
 
@@ -165,7 +254,7 @@ async function copyCurrentCommand() {
               class="ul-runtime-pill"
               :class="{ 'ul-runtime-pill--active': activeRuntime === r.id }"
               :aria-pressed="activeRuntime === r.id"
-              @click="activeRuntime = r.id"
+              @click="selectRuntime(r.id)"
             >
               {{ r.label }}
             </button>
@@ -223,18 +312,29 @@ async function copyCurrentCommand() {
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
-  opacity: var(--ul-hero-photo-opacity, 1);
   pointer-events: none;
   z-index: 0;
+  transition: opacity 0.4s ease;
 }
 
-.ul-hero-dark-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: var(--ul-hero-scrim-opacity, 0);
-  background: linear-gradient(180deg, rgba(7, 8, 10, 0.88) 0%, rgba(7, 8, 10, 0.52) 48%, rgba(7, 8, 10, 0.24) 100%);
+.ul-hero-photo--light {
+  opacity: 1;
+}
+
+.ul-hero-photo--dark {
+  opacity: 0;
+}
+
+:global(.dark) .ul-hero-photo--light {
+  opacity: 0;
+}
+
+:global(.dark) .ul-hero-photo--dark {
+  opacity: 1;
+}
+
+.ul-hero-photo--hidden {
+  opacity: 0 !important;
 }
 
 .ul-hero-inner {
@@ -243,68 +343,69 @@ async function copyCurrentCommand() {
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: clamp(82px, 8vw, 104px) clamp(20px, 3.5vw, 48px) 0;
+  padding: clamp(78px, 7.5vw, 102px) clamp(20px, 3.5vw, 48px) 0;
 }
 
 .ul-poster-lockup {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  width: 100%;
-}
-
-.ul-poster-row-1 {
-  display: flex;
-  align-items: flex-start;
   justify-content: center;
-  gap: clamp(20px, 3vw, 42px);
+  gap: clamp(28px, 4.5vw, 64px);
   width: 100%;
 }
 
 .ul-poster-giant {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.04em;
   font-family: var(--font-poster, 'Anton', sans-serif);
   font-weight: 400;
-  font-size: clamp(3.4rem, 7.6vw, 7.1rem);
-  line-height: 0.91;
+  font-size: clamp(3.15rem, 6.2vw, 5.75rem);
+  line-height: 0.9;
   letter-spacing: -0.015em;
   text-transform: uppercase;
   color: var(--ul-fg, #111316);
-  transform: rotate(-1.35deg);
+  transform: rotate(-1.2deg);
   margin: 0;
   user-select: none;
 }
 
-.ul-poster-line-1 {
-  flex: 0 0 auto;
-  text-align: left;
+.ul-poster-lh-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.16em;
   white-space: nowrap;
 }
 
-.ul-poster-line-2-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+.ul-poster-lh-logo {
+  width: 0.78em;
+  height: 0.78em;
+  flex-shrink: 0;
+  display: block;
+  transform: translateY(-0.02em) rotate(-3deg);
+  filter: drop-shadow(0 8px 18px rgba(5, 53, 193, 0.22));
 }
 
-.ul-poster-notch {
-  flex: 0 1 360px;
+.ul-poster-line-2 {
+  display: block;
+  white-space: nowrap;
+}
+
+.ul-poster-aside {
+  flex: 0 1 380px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
-  padding-top: 6px;
+  gap: 20px;
+  padding: 6px 0;
 }
 
 .ul-poster-copy {
   margin: 0;
   font-size: 16px;
-  line-height: 1.48;
+  line-height: 1.54;
   font-weight: 500;
   color: var(--ul-fg, #111316);
 }
@@ -313,7 +414,8 @@ async function copyCurrentCommand() {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding-top: 2px;
 }
 
 .ul-hero-pill-ink {
@@ -321,13 +423,13 @@ async function copyCurrentCommand() {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 10px 20px;
+  min-height: 46px;
+  padding: 12px 24px;
   border-radius: 999px;
   background: var(--ul-pill-ink-bg, #111316);
   color: var(--ul-pill-ink-fg, #F2EFE8);
   border: 1px solid var(--ul-pill-ink-bg, #111316);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: none;
   transition: transform 0.15s ease, opacity 0.15s ease;
@@ -347,14 +449,14 @@ async function copyCurrentCommand() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 10px 18px;
+  gap: 7px;
+  min-height: 46px;
+  padding: 12px 22px;
   border-radius: 999px;
-  background: var(--ul-pill-bg, rgba(255, 255, 255, 0.8));
+  background: var(--ul-pill-bg, rgba(255, 255, 255, 0.84));
   border: 1px solid var(--ul-pill-border, rgba(17, 19, 22, 0.18));
   color: var(--ul-fg, #111316);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
@@ -371,14 +473,8 @@ async function copyCurrentCommand() {
   outline-offset: 2px;
 }
 
-.ul-poster-row-2 {
-  margin-top: clamp(2px, 0.6vw, 8px);
-  text-align: center;
-  white-space: nowrap;
-}
-
 .ul-hero-bench-spacer {
-  height: clamp(240px, 34vw, 440px);
+  height: clamp(270px, 36vw, 460px);
 }
 
 /* Warm Obsidian Horizon Dock bridging hero travertine into Band 1 */
@@ -468,49 +564,33 @@ async function copyCurrentCommand() {
 }
 
 @media (max-width: 960px) {
-  .ul-poster-row-1 {
+  .ul-poster-lockup {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 14px;
+    gap: 20px;
   }
 
-  .ul-poster-line-1 {
-    order: 1;
-    text-align: center;
+  .ul-poster-giant {
+    align-items: center;
+    font-size: clamp(2.55rem, 10vw, 4.1rem);
   }
 
-  .ul-poster-row-2 {
-    display: none;
+  .ul-poster-lh-row {
+    justify-content: center;
   }
 
-  .ul-poster-line-1 .ul-poster-line-2-sr {
-    position: static;
-    width: auto;
-    height: auto;
-    padding: 0;
-    margin: 0;
-    overflow: visible;
-    clip-path: none;
-    white-space: normal;
-    display: block;
-  }
-
-  .ul-poster-notch {
-    order: 2;
+  .ul-poster-aside {
+    flex: 0 1 auto;
     align-items: center;
     text-align: center;
-    max-width: 520px;
-    padding-top: 0;
+    max-width: 480px;
+    gap: 18px;
+    padding: 4px 0 8px;
   }
 
   .ul-poster-actions {
     justify-content: center;
-  }
-
-  .ul-poster-giant {
-    font-size: clamp(2.85rem, 11vw, 4.4rem);
-    white-space: normal;
   }
 
   .ul-hero-bench-spacer {

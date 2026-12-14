@@ -25,6 +25,7 @@
     "@nuxtjs/mcp-toolkit": "catalog:",
     "@resvg/resvg-js": "catalog:",
     "@unovis/ts": "catalog:",
+    "@vgpu/core": "catalog:",
     "agents": "catalog:",
     "drizzle-orm": "catalog:",
     "fuse.js": "catalog:",
