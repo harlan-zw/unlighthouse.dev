@@ -284,14 +284,14 @@ const totalResourceSize = computed(() => {
                 </span>
               </div>
             </div>
-            <div class="mt-3 text-lg font-semibold text-gray-900 dark:text-white">
+            <div class="mt-3 text-lg font-semibold text-highlighted">
               Performance Score
             </div>
-            <div class="text-sm text-gray-500 truncate max-w-xs">
+            <div class="text-sm text-muted truncate max-w-xs">
               {{ result.fetchedUrl }}
             </div>
             <div class="mt-2 flex items-center justify-center gap-2">
-              <span class="px-2 py-0.5 text-xs font-medium rounded bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400">
+              <span class="px-2 py-0.5 text-xs font-medium rounded bg-accented text-muted">
                 {{ result.strategy === 'mobile' ? 'Mobile' : 'Desktop' }}
               </span>
               <span
@@ -299,7 +299,7 @@ const totalResourceSize = computed(() => {
                 class="px-2 py-0.5 text-xs font-medium rounded flex items-center gap-1"
                 :class="{
                   'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300': result.framework === 'nuxt',
-                  'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300': result.framework === 'next',
+                  'bg-muted text-default': result.framework === 'next',
                   'bg-amber-500/15 text-amber-700 dark:text-amber-300': result.framework === 'vite',
                 }"
               >
@@ -328,7 +328,7 @@ const totalResourceSize = computed(() => {
               :initial="{ opacity: 0, y: 10 }"
               :animate="{ opacity: 1, y: 0 }"
               :transition="{ duration: 0.2, delay: idx * 0.05 }"
-              class="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/30"
+              class="p-4 rounded-xl border border-default bg-muted/40"
             >
               <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-medium text-muted">{{ metric.shortTitle }}</span>
@@ -342,7 +342,7 @@ const totalResourceSize = computed(() => {
               <div class="text-xl font-bold tabular-nums" :class="getScoreColor(metric.score)">
                 {{ metric.displayValue }}
               </div>
-              <div class="text-xs text-gray-500 mt-1 truncate">
+              <div class="text-xs text-muted mt-1 truncate">
                 {{ metric.title }}
               </div>
               <!-- Threshold bar -->
@@ -370,7 +370,7 @@ const totalResourceSize = computed(() => {
                 :key="idx"
                 class="flex flex-col items-center"
               >
-                <div class="w-16 h-28 sm:w-24 sm:h-44 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800">
+                <div class="w-16 h-28 sm:w-24 sm:h-44 rounded-lg overflow-hidden border border-default bg-muted">
                   <img
                     :src="frame.data"
                     :alt="`Frame at ${formatMs(frame.timing)}`"
@@ -379,7 +379,7 @@ const totalResourceSize = computed(() => {
                     class="w-full h-full object-cover object-top"
                   >
                 </div>
-                <span class="text-[9px] sm:text-[10px] font-medium text-gray-500 mt-1 tabular-nums">{{ formatMs(frame.timing) }}</span>
+                <span class="text-[9px] sm:text-[10px] font-medium text-muted mt-1 tabular-nums">{{ formatMs(frame.timing) }}</span>
               </div>
             </div>
           </div>
@@ -397,7 +397,7 @@ const totalResourceSize = computed(() => {
             </div>
             <div
               ref="screenshotRef"
-              class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-800 max-h-[300px] overflow-y-auto"
+              class="rounded-xl overflow-hidden border border-default bg-muted max-h-[300px] overflow-y-auto"
             >
               <div class="relative w-full">
                 <img
@@ -428,7 +428,7 @@ const totalResourceSize = computed(() => {
           <!-- LCP Details -->
           <div class="space-y-4">
             <!-- LCP Score & Time -->
-            <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50">
+            <div class="p-4 rounded-xl bg-muted/60">
               <div class="flex items-center gap-4 mb-4">
                 <div
                   class="w-14 h-14 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg ring-4"
@@ -440,7 +440,7 @@ const totalResourceSize = computed(() => {
                   <div class="text-2xl font-bold tabular-nums" :class="getScoreColor(result.lcp.score)">
                     {{ result.lcp.displayValue }}
                   </div>
-                  <div class="text-xs text-gray-500">
+                  <div class="text-xs text-muted">
                     Largest Contentful Paint
                   </div>
                 </div>
@@ -451,9 +451,9 @@ const totalResourceSize = computed(() => {
                 <span class="px-1.5 py-0.5 text-[10px] font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 rounded">
                   {{ result.lcp.element.type }}
                 </span>
-                <code class="text-xs text-gray-600 dark:text-gray-400">&lt;{{ result.lcp.element.tagName }}&gt;</code>
+                <code class="text-xs text-muted">&lt;{{ result.lcp.element.tagName }}&gt;</code>
               </div>
-              <p class="text-sm text-gray-700 dark:text-gray-300 line-clamp-2">
+              <p class="text-sm text-default line-clamp-2">
                 {{ result.lcp.element.snippet }}
               </p>
               <code v-if="result.lcp.element.selector" class="block mt-2 text-[10px] text-primary truncate">
@@ -462,7 +462,7 @@ const totalResourceSize = computed(() => {
             </div>
 
             <!-- LCP Phases -->
-            <div v-if="result.lcp.phases.length" class="p-4 rounded-xl border border-gray-200 dark:border-gray-800">
+            <div v-if="result.lcp.phases.length" class="p-4 rounded-xl border border-default">
               <div class="text-sm font-semibold mb-3">
                 Time Breakdown
               </div>
@@ -486,7 +486,7 @@ const totalResourceSize = computed(() => {
                       :class="[idx === 0 ? 'bg-sky-500' : idx === 1 ? 'bg-emerald-500' : 'bg-amber-500']"
                       class="w-2 h-2 rounded-full"
                     />
-                    <span class="text-gray-600 dark:text-gray-400">{{ phase.label }}</span>
+                    <span class="text-muted">{{ phase.label }}</span>
                   </div>
                   <span class="font-medium tabular-nums">{{ formatMs(phase.duration) }}</span>
                 </div>
@@ -494,7 +494,7 @@ const totalResourceSize = computed(() => {
             </div>
 
             <!-- Discovery Checklist -->
-            <div v-if="result.lcp.discovery" class="p-4 rounded-xl border border-gray-200 dark:border-gray-800">
+            <div v-if="result.lcp.discovery" class="p-4 rounded-xl border border-default">
               <div class="text-sm font-semibold mb-3">
                 Image Optimization
               </div>
@@ -505,7 +505,7 @@ const totalResourceSize = computed(() => {
                     :class="result.lcp.discovery.eagerlyLoaded ? 'text-green-500' : 'text-red-500'"
                     class="w-4 h-4"
                   />
-                  <span :class="result.lcp.discovery.eagerlyLoaded ? 'text-gray-600 dark:text-gray-400' : 'text-red-600 dark:text-red-400'">
+                  <span :class="result.lcp.discovery.eagerlyLoaded ? 'text-muted' : 'text-red-600 dark:text-red-400'">
                     {{ result.lcp.discovery.eagerlyLoaded ? 'Not lazy loaded' : 'Remove loading="lazy"' }}
                   </span>
                 </div>
@@ -515,7 +515,7 @@ const totalResourceSize = computed(() => {
                     :class="result.lcp.discovery.requestDiscoverable ? 'text-green-500' : 'text-red-500'"
                     class="w-4 h-4"
                   />
-                  <span :class="result.lcp.discovery.requestDiscoverable ? 'text-gray-600 dark:text-gray-400' : 'text-red-600 dark:text-red-400'">
+                  <span :class="result.lcp.discovery.requestDiscoverable ? 'text-muted' : 'text-red-600 dark:text-red-400'">
                     {{ result.lcp.discovery.requestDiscoverable ? 'Discoverable in HTML' : 'Add preload' }}
                   </span>
                 </div>
@@ -525,7 +525,7 @@ const totalResourceSize = computed(() => {
                     :class="result.lcp.discovery.priorityHinted ? 'text-green-500' : 'text-orange-500'"
                     class="w-4 h-4"
                   />
-                  <span :class="result.lcp.discovery.priorityHinted ? 'text-gray-600 dark:text-gray-400' : 'text-orange-600 dark:text-orange-400'">
+                  <span :class="result.lcp.discovery.priorityHinted ? 'text-muted' : 'text-orange-600 dark:text-orange-400'">
                     {{ result.lcp.discovery.priorityHinted ? 'Has fetchpriority="high"' : 'Add fetchpriority="high"' }}
                   </span>
                 </div>
@@ -543,7 +543,7 @@ const totalResourceSize = computed(() => {
                 Resource Breakdown
               </h3>
             </div>
-            <span class="text-sm text-gray-500 ml-7 sm:ml-0">{{ formatBytes(totalResourceSize) }} total</span>
+            <span class="text-sm text-muted ml-7 sm:ml-0">{{ formatBytes(totalResourceSize) }} total</span>
           </div>
 
           <!-- Stacked bar -->
@@ -563,19 +563,19 @@ const totalResourceSize = computed(() => {
             <div
               v-for="resource in result.resources.filter(r => r.type !== 'total')"
               :key="resource.type"
-              class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700"
+              class="p-3 rounded-lg bg-muted/60 border border-default"
             >
               <div class="flex items-center gap-2 mb-1">
                 <span
                   :class="resourceColors[resource.type] || 'bg-gray-400'"
                   class="w-2.5 h-2.5 rounded-full"
                 />
-                <span class="text-xs font-medium text-gray-700 dark:text-gray-300">{{ resource.label }}</span>
+                <span class="text-xs font-medium text-default">{{ resource.label }}</span>
               </div>
               <div class="text-lg font-bold tabular-nums">
                 {{ formatBytes(resource.size) }}
               </div>
-              <div class="text-[10px] text-gray-500">
+              <div class="text-[10px] text-muted">
                 {{ resource.count }} requests
               </div>
             </div>
@@ -591,7 +591,7 @@ const totalResourceSize = computed(() => {
                 Main Thread Work
               </h3>
             </div>
-            <span class="text-sm text-gray-500 ml-7 sm:ml-0">{{ formatMs(result.mainThread.total) }} total</span>
+            <span class="text-sm text-muted ml-7 sm:ml-0">{{ formatMs(result.mainThread.total) }} total</span>
           </div>
 
           <div class="space-y-2">
@@ -601,10 +601,10 @@ const totalResourceSize = computed(() => {
               class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3"
             >
               <div class="flex items-center justify-between sm:contents">
-                <span class="text-xs text-gray-600 dark:text-gray-400 sm:w-32 truncate">{{ item.label }}</span>
+                <span class="text-xs text-muted sm:w-32 truncate">{{ item.label }}</span>
                 <span class="text-xs font-medium tabular-nums sm:hidden">{{ formatMs(item.duration) }}</span>
               </div>
-              <div class="flex-1 h-4 sm:h-5 bg-gray-100 dark:bg-gray-800 rounded overflow-hidden">
+              <div class="flex-1 h-4 sm:h-5 bg-muted rounded overflow-hidden">
                 <div
                   :class="mainThreadColors[item.group] || 'bg-gray-400'"
                   :style="{ width: `${(item.duration / result.mainThread.total) * 100}%` }"
@@ -629,35 +629,35 @@ const totalResourceSize = computed(() => {
             <div
               v-for="tp in result.thirdParties"
               :key="tp.entity"
-              class="rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden"
+              class="rounded-lg border border-default overflow-hidden"
             >
               <button
                 type="button"
-                class="w-full p-3 flex items-center justify-between gap-2 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+                class="w-full p-3 flex items-center justify-between gap-2 hover:bg-muted/60 transition-colors"
                 @click="toggleThirdParty(tp.entity)"
               >
                 <span class="font-medium text-sm truncate">{{ tp.entity }}</span>
                 <div class="flex items-center gap-2 sm:gap-4 shrink-0">
-                  <span class="text-xs text-gray-500 hidden sm:inline">{{ formatBytes(tp.size) }}</span>
-                  <span class="text-xs text-gray-500">{{ formatMs(tp.mainThreadTime) }}</span>
+                  <span class="text-xs text-muted hidden sm:inline">{{ formatBytes(tp.size) }}</span>
+                  <span class="text-xs text-muted">{{ formatMs(tp.mainThreadTime) }}</span>
                   <UIcon
                     name="i-heroicons-chevron-down"
-                    class="w-4 h-4 text-gray-400 transition-transform"
+                    class="w-4 h-4 text-dimmed transition-transform"
                     :class="{ 'rotate-180': expandedThirdParties.has(tp.entity) }"
                   />
                 </div>
               </button>
-              <div v-if="expandedThirdParties.has(tp.entity) && tp.subItems.length" class="border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/30 p-3">
+              <div v-if="expandedThirdParties.has(tp.entity) && tp.subItems.length" class="border-t border-default bg-muted/40 p-3">
                 <div class="space-y-1.5">
                   <div
                     v-for="(sub, idx) in tp.subItems.slice(0, 5)"
                     :key="idx"
                     class="flex items-center justify-between gap-2 text-xs"
                   >
-                    <span class="text-gray-600 dark:text-gray-400 truncate min-w-0 flex-1">{{ sub.url }}</span>
-                    <span class="text-gray-500 tabular-nums shrink-0">{{ formatBytes(sub.transferSize) }}</span>
+                    <span class="text-muted truncate min-w-0 flex-1">{{ sub.url }}</span>
+                    <span class="text-muted tabular-nums shrink-0">{{ formatBytes(sub.transferSize) }}</span>
                   </div>
-                  <div v-if="tp.subItems.length > 5" class="text-xs text-gray-400">
+                  <div v-if="tp.subItems.length > 5" class="text-xs text-dimmed">
                     +{{ tp.subItems.length - 5 }} more
                   </div>
                 </div>
@@ -683,7 +683,7 @@ const totalResourceSize = computed(() => {
             >
               <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-4">
                 <div class="flex-1 min-w-0">
-                  <div class="font-medium text-sm text-gray-900 dark:text-white">
+                  <div class="font-medium text-sm text-highlighted">
                     {{ opp.title }}
                   </div>
                   <div v-if="opp.displayValue" class="text-xs text-orange-600 dark:text-orange-400 mt-1 truncate">
@@ -694,7 +694,7 @@ const totalResourceSize = computed(() => {
                   <div v-if="opp.savings.lcp" class="text-xs text-green-600 dark:text-green-400">
                     Save {{ formatMs(opp.savings.lcp) }} LCP
                   </div>
-                  <div v-if="opp.savings.bytes" class="text-xs text-gray-500">
+                  <div v-if="opp.savings.bytes" class="text-xs text-muted">
                     {{ formatBytes(opp.savings.bytes) }}
                   </div>
                 </div>
@@ -713,35 +713,35 @@ const totalResourceSize = computed(() => {
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-            <div class="p-2 sm:p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
+            <div class="p-2 sm:p-3 rounded-lg bg-muted/60 text-center">
               <div class="text-xl sm:text-2xl font-bold tabular-nums">
                 {{ result.diagnostics.totalRequests }}
               </div>
-              <div class="text-[10px] sm:text-xs text-gray-500">
+              <div class="text-[10px] sm:text-xs text-muted">
                 Requests
               </div>
             </div>
-            <div class="p-2 sm:p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
+            <div class="p-2 sm:p-3 rounded-lg bg-muted/60 text-center">
               <div class="text-xl sm:text-2xl font-bold tabular-nums">
                 {{ formatBytes(result.diagnostics.totalSize) }}
               </div>
-              <div class="text-[10px] sm:text-xs text-gray-500">
+              <div class="text-[10px] sm:text-xs text-muted">
                 Total Size
               </div>
             </div>
-            <div class="p-2 sm:p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
+            <div class="p-2 sm:p-3 rounded-lg bg-muted/60 text-center">
               <div class="text-xl sm:text-2xl font-bold tabular-nums">
                 {{ result.diagnostics.numScripts }}
               </div>
-              <div class="text-[10px] sm:text-xs text-gray-500">
+              <div class="text-[10px] sm:text-xs text-muted">
                 Scripts
               </div>
             </div>
-            <div class="p-2 sm:p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
+            <div class="p-2 sm:p-3 rounded-lg bg-muted/60 text-center">
               <div class="text-xl sm:text-2xl font-bold tabular-nums">
                 {{ result.diagnostics.numTasksOver50ms }}
               </div>
-              <div class="text-[10px] sm:text-xs text-gray-500">
+              <div class="text-[10px] sm:text-xs text-muted">
                 Long Tasks
               </div>
             </div>
@@ -749,13 +749,13 @@ const totalResourceSize = computed(() => {
         </div>
 
         <!-- Link to Google PSI -->
-        <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
+        <div class="p-4 rounded-xl bg-muted/60 border border-default">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 View on Google PageSpeed Insights
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 See the official report with full details
               </p>
             </div>
@@ -778,10 +778,10 @@ const totalResourceSize = computed(() => {
               <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-primary" />
             </div>
             <div class="flex-1">
-              <h3 class="font-semibold text-gray-900 dark:text-white">
+              <h3 class="font-semibold text-highlighted">
                 This tests ONE page
               </h3>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p class="text-sm text-muted mt-1">
                 Your site has hundreds of pages. Scan them all with Unlighthouse CLI:
               </p>
               <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
@@ -812,7 +812,7 @@ const totalResourceSize = computed(() => {
 
         <!-- Related Guides -->
         <div class="text-center mt-12">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">
+          <h3 class="text-sm font-semibold text-highlighted mb-4">
             Related Guides
           </h3>
           <div class="flex flex-wrap justify-center gap-2">

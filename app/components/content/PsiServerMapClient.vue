@@ -40,7 +40,7 @@ const locationError = ref('')
 const mapPoints = computed(() => {
   const points = PSI_SERVERS.map(s => ({
     ...s,
-    color: '#8B5CF6',
+    color: '#10B981',
     radius: 8,
     isServer: true,
   }))
@@ -51,7 +51,7 @@ const mapPoints = computed(() => {
       latitude: userLocation.value.latitude,
       longitude: userLocation.value.longitude,
       region: '',
-      color: '#22d3ee',
+      color: '#0EA5E9',
       radius: 10,
       isServer: false,
     })
@@ -98,8 +98,8 @@ const mapLinks = computed(() => {
       ? 2
       : 0.5,
     color: s.id === closestServer.value?.id
-      ? '#8B5CF6'
-      : 'rgba(139,92,246,0.2)',
+      ? '#10B981'
+      : 'rgba(16,185,129,0.24)',
   }))
 })
 
@@ -169,7 +169,7 @@ function locateMe() {
       <!-- Distance results -->
       <div v-else class="space-y-3">
         <div class="flex items-center gap-2 text-sm font-medium">
-          <UIcon name="i-heroicons-map-pin" class="text-cyan-400" />
+          <UIcon name="i-heroicons-map-pin" class="text-sky-500 dark:text-sky-400" />
           <span>PSI will route your test to <strong class="text-primary">{{ closestServer?.label }}</strong> ({{ closestServer?.region }})</span>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -193,7 +193,7 @@ function locateMe() {
             </div>
           </div>
         </div>
-        <UButton variant="link" size="xs" class="!p-0" @click="userLocation = null">
+        <UButton variant="link" size="xs" :ui="{ base: 'p-0' }" @click="userLocation = null">
           Reset
         </UButton>
       </div>
@@ -203,12 +203,12 @@ function locateMe() {
 
 <style scoped>
 :deep(.unovis-topojson-map .feature) {
-  fill: rgba(139, 92, 246, 0.08);
-  stroke: rgba(139, 92, 246, 0.15);
+  fill: rgba(16, 185, 129, 0.1);
+  stroke: rgba(16, 185, 129, 0.22);
   stroke-width: 0.5;
 }
 :deep(.unovis-topojson-map .point-label) {
-  fill: #fff;
+  fill: var(--ui-text-highlighted);
   font-size: 11px;
   font-weight: 600;
 }

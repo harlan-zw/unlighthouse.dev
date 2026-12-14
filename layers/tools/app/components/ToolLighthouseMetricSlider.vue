@@ -75,7 +75,7 @@ const thresholds = computed(() => {
           :style="{ backgroundColor: metric.color }"
         />
         <span class="font-medium text-sm">{{ metric.name }}</span>
-        <span class="text-xs text-gray-500 dark:text-gray-400 tabular-nums">{{ Math.round(metric.weight * 100) }}%</span>
+        <span class="text-xs text-muted tabular-nums">{{ Math.round(metric.weight * 100) }}%</span>
         <UBadge v-if="metric.isCWV" color="primary" variant="subtle" size="xs">
           CWV
         </UBadge>
@@ -116,7 +116,7 @@ const thresholds = computed(() => {
           :style="{ backgroundColor: `${ratingColor}20`, color: ratingColor }"
           variant="subtle"
           size="sm"
-          class="font-mono tabular-nums min-w-[3rem] justify-center"
+          :ui="{ base: 'font-mono tabular-nums min-w-[3rem] justify-center' }"
         >
           {{ displayScore }}
         </UBadge>

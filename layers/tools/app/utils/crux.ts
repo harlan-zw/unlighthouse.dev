@@ -111,7 +111,7 @@ export function getCruxRatingColor(rating: CruxRating): string {
     case 'poor':
       return 'text-red-500'
     default:
-      return 'text-gray-500'
+      return 'text-muted'
   }
 }
 
@@ -150,9 +150,9 @@ export function calculateTrendPercentage(current: number | undefined, previous: 
 // Lighthouse-style rating color maps (bg, border, text, badge) for tool pages
 export const ratingColors = {
   'unknown': {
-    bg: 'bg-gray-50 dark:bg-gray-800/50',
-    border: 'border-gray-200 dark:border-gray-700',
-    text: 'text-gray-500 dark:text-gray-400',
+    bg: 'bg-muted/60',
+    border: 'border-default',
+    text: 'text-muted',
     badge: 'bg-gray-400',
   },
   'good': {
@@ -187,7 +187,7 @@ export function getRatingIcon(rating: string) {
 
 export function getScoreColor(score: number | null) {
   if (score === null)
-    return 'text-gray-400'
+    return 'text-dimmed'
   if (score >= 90)
     return 'text-green-500'
   if (score >= 50)
@@ -197,7 +197,7 @@ export function getScoreColor(score: number | null) {
 
 export function getScoreBg(score: number | null) {
   if (score === null)
-    return 'bg-gray-200 dark:bg-gray-700'
+    return 'bg-accented'
   if (score >= 90)
     return 'bg-green-500'
   if (score >= 50)
@@ -217,7 +217,7 @@ export function getScoreRing(score: number | null) {
 
 export function getRatingColor(rating: string | undefined) {
   if (!rating)
-    return 'text-gray-400'
+    return 'text-dimmed'
   if (rating === 'good')
     return 'text-green-500'
   if (rating === 'needs-improvement')

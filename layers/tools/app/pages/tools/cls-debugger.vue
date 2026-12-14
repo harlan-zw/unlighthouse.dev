@@ -327,7 +327,7 @@ const insights = computed<ToolInsight[]>(() => {
           <div v-if="result.screenshot" class="sm:w-1/2 flex justify-center">
             <div
               ref="screenshotRef"
-              class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-800 max-h-[350px] overflow-y-auto w-full"
+              class="rounded-xl overflow-hidden border border-default bg-muted max-h-[350px] overflow-y-auto w-full"
               :style="{ maxWidth: `${result.screenshot.width}px` }"
             >
               <div class="relative w-full">
@@ -368,7 +368,7 @@ const insights = computed<ToolInsight[]>(() => {
 
           <!-- CLS Info Card -->
           <div class="sm:w-1/2 flex flex-col justify-center">
-            <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 space-y-4">
+            <div class="p-4 rounded-xl bg-muted/60 space-y-4">
               <!-- Score + Value -->
               <div class="flex items-center gap-4">
                 <div
@@ -392,27 +392,27 @@ const insights = computed<ToolInsight[]>(() => {
                   >
                     {{ result.cls.displayValue }}
                   </div>
-                  <div class="text-xs text-gray-500">
+                  <div class="text-xs text-muted">
                     Cumulative Layout Shift
                   </div>
                 </div>
               </div>
 
               <!-- Quick Stats -->
-              <div class="grid grid-cols-2 gap-3 border-t border-gray-200 dark:border-gray-700 pt-3">
-                <div class="text-center p-2 rounded-lg bg-white dark:bg-gray-900">
-                  <div class="text-lg font-bold text-gray-900 dark:text-white">
+              <div class="grid grid-cols-2 gap-3 border-t border-default pt-3">
+                <div class="text-center p-2 rounded-lg bg-elevated">
+                  <div class="text-lg font-bold text-highlighted">
                     {{ result.shiftElements.length }}
                   </div>
-                  <div class="text-[10px] text-gray-500">
+                  <div class="text-[10px] text-muted">
                     Shifting Elements
                   </div>
                 </div>
-                <div class="text-center p-2 rounded-lg bg-white dark:bg-gray-900">
-                  <div class="text-lg font-bold text-gray-900 dark:text-white">
+                <div class="text-center p-2 rounded-lg bg-elevated">
+                  <div class="text-lg font-bold text-highlighted">
                     {{ result.unsizedImages.length }}
                   </div>
-                  <div class="text-[10px] text-gray-500">
+                  <div class="text-[10px] text-muted">
                     Unsized Images
                   </div>
                 </div>
@@ -423,7 +423,7 @@ const insights = computed<ToolInsight[]>(() => {
                 <span
                   class="px-2 py-1 text-xs font-medium rounded flex items-center gap-1.5" :class="{
                     'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300': result.framework === 'nuxt',
-                    'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300': result.framework === 'next',
+                    'bg-muted text-default': result.framework === 'next',
                     'bg-amber-500/15 text-amber-700 dark:text-amber-300': result.framework === 'vite',
                   }"
                 >
@@ -454,7 +454,7 @@ const insights = computed<ToolInsight[]>(() => {
           <!-- Left: Threshold & Shift Elements -->
           <div class="space-y-5">
             <!-- Threshold Bar -->
-            <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50">
+            <div class="p-4 rounded-xl bg-muted/60">
               <div class="flex items-center gap-2 mb-3">
                 <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-cyan-500" />
                 <span class="text-sm font-semibold">CLS Threshold</span>
@@ -479,12 +479,12 @@ const insights = computed<ToolInsight[]>(() => {
                         'bg-red-500': result.cls.score < 50,
                       }"
                     />
-                    <div class="w-0.5 h-2 bg-gray-400 dark:bg-gray-600" />
+                    <div class="w-0.5 h-2 bg-accented" />
                     <span class="text-[10px] font-bold tabular-nums mt-0.5">{{ result.cls.displayValue }}</span>
                   </div>
                 </div>
               </div>
-              <div class="flex justify-between mt-6 text-[10px] text-gray-500">
+              <div class="flex justify-between mt-6 text-[10px] text-muted">
                 <span>0</span>
                 <span class="text-green-600 font-medium">≤0.1 Good</span>
                 <span class="text-orange-500">0.25</span>
@@ -493,19 +493,19 @@ const insights = computed<ToolInsight[]>(() => {
             </div>
 
             <!-- Shift Elements List -->
-            <div v-if="result.shiftElements.length" class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+            <div v-if="result.shiftElements.length" class="rounded-xl border border-default overflow-hidden">
               <div class="px-4 py-3 bg-default border-b border-default">
                 <div class="flex items-center gap-2">
                   <UIcon name="i-heroicons-arrows-pointing-out" class="w-4 h-4 text-cyan-500" />
                   <span class="text-sm font-semibold">Elements Causing Shifts</span>
                 </div>
               </div>
-              <div class="divide-y divide-gray-100 dark:divide-gray-800">
+              <div class="divide-y divide-default">
                 <button
                   v-for="(element, idx) in result.shiftElements.slice(0, 5)"
                   :key="idx"
                   type="button"
-                  class="w-full p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+                  class="w-full p-3 text-left hover:bg-muted/60 transition-colors"
                   :class="{ 'bg-cyan-50 dark:bg-cyan-900/20': selectedElement === idx }"
                   @click="scrollToShiftElement(idx)"
                 >
@@ -522,26 +522,26 @@ const insights = computed<ToolInsight[]>(() => {
                       </span>
                     </div>
                     <div class="flex-1 min-w-0">
-                      <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                      <p class="text-sm font-medium text-highlighted truncate">
                         {{ element.nodeLabel || 'Unknown element' }}
                       </p>
                       <code v-if="element.selector" class="block text-[10px] text-cyan-600 dark:text-cyan-400 truncate mt-0.5">
                         {{ element.selector }}
                       </code>
                     </div>
-                    <UIcon name="i-heroicons-eye" class="w-4 h-4 text-gray-400 shrink-0" />
+                    <UIcon name="i-heroicons-eye" class="w-4 h-4 text-dimmed shrink-0" />
                   </div>
                 </button>
               </div>
             </div>
 
             <!-- No shifts message -->
-            <div v-else class="text-center py-8 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/30">
+            <div v-else class="text-center py-8 rounded-xl border border-default bg-muted/40">
               <UIcon name="i-heroicons-check-circle" class="w-8 h-8 text-green-500 mx-auto mb-2" />
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-muted">
                 No significant layout shifts detected!
               </p>
-              <p class="text-xs text-gray-500 mt-1">
+              <p class="text-xs text-muted mt-1">
                 Your page has excellent visual stability.
               </p>
             </div>
@@ -569,10 +569,10 @@ const insights = computed<ToolInsight[]>(() => {
                       :class="getSeverityColor(cause.severity)"
                     />
                     <div>
-                      <p class="text-sm font-medium text-gray-900 dark:text-white">
+                      <p class="text-sm font-medium text-highlighted">
                         {{ cause.title }}
                       </p>
-                      <p class="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+                      <p class="text-xs text-muted mt-0.5">
                         {{ cause.description }}
                       </p>
                     </div>
@@ -582,7 +582,7 @@ const insights = computed<ToolInsight[]>(() => {
             </div>
 
             <!-- Unsized Images -->
-            <div v-if="result.unsizedImages.length" class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+            <div v-if="result.unsizedImages.length" class="rounded-xl border border-default overflow-hidden">
               <div class="px-4 py-3 bg-default border-b border-default">
                 <div class="flex items-center gap-2">
                   <UIcon name="i-heroicons-photo" class="w-4 h-4 text-orange-500" />
@@ -595,7 +595,7 @@ const insights = computed<ToolInsight[]>(() => {
                   :key="idx"
                   class="p-2 rounded-lg bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800/50"
                 >
-                  <code class="block text-xs text-gray-700 dark:text-gray-300 truncate">
+                  <code class="block text-xs text-default truncate">
                     {{ img.snippet || img.url }}
                   </code>
                   <p class="text-[10px] text-orange-600 dark:text-orange-400 mt-1">
@@ -606,12 +606,12 @@ const insights = computed<ToolInsight[]>(() => {
             </div>
 
             <!-- No causes found -->
-            <div v-if="!result.clsCauses.length && !result.unsizedImages.length && result.cls.score >= 90" class="text-center py-8 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/30">
+            <div v-if="!result.clsCauses.length && !result.unsizedImages.length && result.cls.score >= 90" class="text-center py-8 rounded-xl border border-default bg-muted/40">
               <UIcon name="i-heroicons-sparkles" class="w-8 h-8 text-green-500 mx-auto mb-2" />
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-muted">
                 No common CLS issues detected!
               </p>
-              <p class="text-xs text-gray-500 mt-1">
+              <p class="text-xs text-muted mt-1">
                 Your layout stability is excellent.
               </p>
             </div>
@@ -622,10 +622,10 @@ const insights = computed<ToolInsight[]>(() => {
         <div class="mt-6 p-3 sm:p-4 rounded-xl bg-default border border-default">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 Want the full performance report?
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 See all Core Web Vitals and optimization opportunities
               </p>
             </div>
@@ -647,20 +647,17 @@ const insights = computed<ToolInsight[]>(() => {
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
-          <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          <p class="text-sm text-muted mb-4">
             Explore more Core Web Vitals tools
           </p>
           <div class="flex flex-wrap justify-center gap-3">
-            <UButton to="/tools/lcp-finder" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-photo" class="w-4 h-4" />
+            <UButton to="/tools/lcp-finder" variant="outline" size="sm" icon="i-heroicons-photo">
               LCP Finder
             </UButton>
-            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-chart-bar" class="w-4 h-4" />
+            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-heroicons-chart-bar">
               Full Performance Report
             </UButton>
-            <UButton to="/learn-lighthouse/cls" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-book-open" class="w-4 h-4" />
+            <UButton to="/learn-lighthouse/cls" variant="outline" size="sm" icon="i-heroicons-book-open">
               CLS Optimization Guide
             </UButton>
           </div>

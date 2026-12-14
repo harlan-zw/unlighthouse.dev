@@ -203,10 +203,10 @@ function fetchFromUrl() {
               enter-from-class="opacity-0 -translate-y-1"
               enter-to-class="opacity-100 translate-y-0"
             >
-              <p v-if="testedUrl && !fetchLoading" class="mt-2 flex items-center gap-1.5 text-xs text-gray-500 pl-1">
+              <p v-if="testedUrl && !fetchLoading" class="mt-2 flex items-center gap-1.5 text-xs text-muted pl-1">
                 <UIcon name="i-heroicons-check-circle-solid" class="w-3.5 h-3.5 text-green-500 shrink-0" />
-                Loaded from <span class="font-medium text-gray-700 dark:text-gray-300 truncate">{{ testedUrl }}</span>
-                <span class="text-gray-400">&mdash; adjust sliders to explore what-if scenarios</span>
+                Loaded from <span class="font-medium text-default truncate">{{ testedUrl }}</span>
+                <span class="text-dimmed">&mdash; adjust sliders to explore what-if scenarios</span>
               </p>
             </Transition>
           </div>
@@ -219,12 +219,12 @@ function fetchFromUrl() {
                 <span class="text-sm font-semibold text-highlighted">Lighthouse v13 Scoring</span>
               </div>
               <div class="flex items-center gap-2">
-                <div class="inline-flex rounded-md border border-gray-200 dark:border-gray-800 overflow-hidden">
+                <div class="inline-flex rounded-md border border-default overflow-hidden">
                   <UButton
                     :color="device === 'mobile' ? 'primary' : 'neutral'"
                     :variant="device === 'mobile' ? 'solid' : 'ghost'"
                     size="xs"
-                    class="rounded-none"
+                    :ui="{ base: 'rounded-none' }"
                     @click="device = 'mobile'"
                   >
                     <UIcon name="i-heroicons-device-phone-mobile" class="w-3.5 h-3.5 mr-1" />
@@ -234,7 +234,7 @@ function fetchFromUrl() {
                     :color="device === 'desktop' ? 'primary' : 'neutral'"
                     :variant="device === 'desktop' ? 'solid' : 'ghost'"
                     size="xs"
-                    class="rounded-none"
+                    :ui="{ base: 'rounded-none' }"
                     @click="device = 'desktop'"
                   >
                     <UIcon name="i-heroicons-computer-desktop" class="w-3.5 h-3.5 mr-1" />
@@ -284,7 +284,7 @@ function fetchFromUrl() {
                       class="size-2 rounded-full"
                       :style="{ backgroundColor: metric.color }"
                     />
-                    <span class="text-[10px] sm:text-xs font-medium text-gray-600 dark:text-gray-400">{{ metric.id }}</span>
+                    <span class="text-[10px] sm:text-xs font-medium text-muted">{{ metric.id }}</span>
                     <span class="text-[10px] sm:text-xs font-mono font-semibold" :style="{ color: metric.color }">
                       +{{ Math.round(metric.weight * (metricScores[metric.id] || 0) * 100) }}
                     </span>
@@ -293,10 +293,10 @@ function fetchFromUrl() {
 
                 <!-- Total score -->
                 <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-                  <span class="text-[10px] sm:text-xs text-gray-500">=</span>
+                  <span class="text-[10px] sm:text-xs text-muted">=</span>
                   <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-elevated border border-default">
                     <span class="text-sm font-bold tabular-nums">{{ Math.round(overallScore * 100) }}</span>
-                    <span class="text-[10px] sm:text-xs text-gray-500">/ 100</span>
+                    <span class="text-[10px] sm:text-xs text-muted">/ 100</span>
                   </div>
                 </div>
               </div>

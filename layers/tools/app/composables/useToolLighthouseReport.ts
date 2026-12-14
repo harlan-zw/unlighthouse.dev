@@ -115,7 +115,7 @@ export function getScoreColorClass(score: number | null): string {
     case 'fail':
       return 'text-red-600 dark:text-red-400'
     default:
-      return 'text-gray-500'
+      return 'text-muted'
   }
 }
 

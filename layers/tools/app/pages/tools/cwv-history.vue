@@ -292,9 +292,9 @@ const chartAreaPath = computed(() => {
 })
 
 const nullRating = {
-  bg: 'bg-gray-50 dark:bg-gray-800/50',
-  border: 'border-gray-200 dark:border-gray-700',
-  text: 'text-gray-500 dark:text-gray-400',
+  bg: 'bg-muted/60',
+  border: 'border-default',
+  text: 'text-muted',
   badge: 'bg-gray-500',
 } as const
 
@@ -330,8 +330,8 @@ function formatChartDate(date: string) {
             <UIcon name="i-heroicons-question-mark-circle" class="w-4 h-4" />
           </button>
           <template #content>
-            <div class="p-4 max-w-xs space-y-2.5 text-xs text-gray-600 dark:text-gray-400">
-              <p class="font-semibold text-gray-900 dark:text-white">
+            <div class="p-4 max-w-xs space-y-2.5 text-xs text-muted">
+              <p class="font-semibold text-highlighted">
                 About CrUX field data
               </p>
               <p>
@@ -389,7 +389,7 @@ function formatChartDate(date: string) {
 
             <!-- Device toggle -->
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Device:</span>
+              <span class="text-xs text-muted font-medium">Device:</span>
               <ToolDeviceToggle v-model="deviceToggle" :disabled="loading" />
             </div>
 
@@ -418,17 +418,17 @@ function formatChartDate(date: string) {
           <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
             <UIcon name="i-heroicons-exclamation-triangle" class="w-8 h-8 text-amber-500" />
           </div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-lg font-semibold text-highlighted mb-2">
             No CrUX Data Available
           </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          <p class="text-sm text-muted mb-4">
             This {{ mode === 'origin' ? 'site' : 'page' }} doesn't have enough Chrome traffic to appear in the CrUX dataset.
           </p>
-          <div class="text-left bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 mb-6">
-            <p class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
+          <div class="text-left bg-muted/60 rounded-xl p-4 mb-6">
+            <p class="text-xs font-medium text-default mb-2">
               Common reasons:
             </p>
-            <ul class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+            <ul class="text-xs text-muted space-y-1">
               <li class="flex items-start gap-2">
                 <UIcon name="i-heroicons-minus" class="w-3 h-3 mt-0.5 shrink-0" />
                 New website (less than 28 days old)
@@ -444,7 +444,7 @@ function formatChartDate(date: string) {
             </ul>
           </div>
           <div class="space-y-3">
-            <p class="text-xs font-medium text-gray-700 dark:text-gray-300">
+            <p class="text-xs font-medium text-default">
               Get LAB data instead:
             </p>
             <div class="p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-xs text-emerald-400">
@@ -478,7 +478,7 @@ function formatChartDate(date: string) {
         <div>
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-heroicons-bolt" class="w-5 h-5 text-sky-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-semibold text-highlighted">
               Core Web Vitals (P75)
             </h3>
           </div>
@@ -530,13 +530,13 @@ function formatChartDate(date: string) {
                   :style="{ width: `${getHistogram(metric.key)!.poor}%` }"
                 />
               </div>
-              <div v-if="getHistogram(metric.key)" class="mt-1 flex justify-between text-[9px] text-gray-500">
+              <div v-if="getHistogram(metric.key)" class="mt-1 flex justify-between text-[9px] text-muted">
                 <span>{{ getHistogram(metric.key)!.good }}% good</span>
                 <span>{{ getHistogram(metric.key)!.poor }}% poor</span>
               </div>
 
               <!-- Threshold info -->
-              <div class="text-[10px] text-gray-500 mt-2">
+              <div class="text-[10px] text-muted mt-2">
                 Good: ≤{{ metric.good }}{{ metric.key === 'cls' ? '' : 'ms' }}
               </div>
             </div>
@@ -548,7 +548,7 @@ function formatChartDate(date: string) {
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
             <div class="flex items-center gap-2">
               <UIcon name="i-heroicons-chart-bar" class="w-5 h-5 text-sky-500" />
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              <h3 class="text-lg font-semibold text-highlighted">
                 {{ result.history!.length }}-Week Trend
               </h3>
             </div>
@@ -559,7 +559,7 @@ function formatChartDate(date: string) {
                 class="px-2 py-1 rounded text-xs font-medium transition-colors whitespace-nowrap"
                 :class="selectedMetric === m
                   ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
-                  : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'"
+                  : 'text-muted hover:text-highlighted hover:bg-muted'"
                 @click="selectedMetric = m"
               >
                 {{ metricDefinitions[m].abbr }}
@@ -569,7 +569,7 @@ function formatChartDate(date: string) {
 
           <div class="relative bg-default rounded-xl p-3 sm:p-4 border border-default">
             <!-- Y-axis labels -->
-            <div class="absolute left-1 sm:left-2 top-3 sm:top-4 bottom-10 sm:bottom-12 flex flex-col justify-between text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 font-mono">
+            <div class="absolute left-1 sm:left-2 top-3 sm:top-4 bottom-10 sm:bottom-12 flex flex-col justify-between text-[9px] sm:text-[10px] text-muted font-mono">
               <span>{{ selectedMetric === 'cls' ? chartData.maxValue.toFixed(2) : Math.round(chartData.maxValue) }}</span>
               <span>{{ selectedMetric === 'cls' ? chartData.def.poor.toFixed(2) : chartData.def.poor }}</span>
               <span>{{ selectedMetric === 'cls' ? chartData.def.good.toFixed(2) : chartData.def.good }}</span>
@@ -632,7 +632,7 @@ function formatChartDate(date: string) {
               </svg>
 
               <!-- X-axis labels -->
-              <div class="flex justify-between mt-2 text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 font-mono">
+              <div class="flex justify-between mt-2 text-[9px] sm:text-[10px] text-muted font-mono">
                 <span v-if="result.history?.length">{{ formatChartDate(result.history[0]?.date || '') }}</span>
                 <span v-if="result.history?.length && result.history.length > 10">{{ formatChartDate(result.history[Math.floor(result.history.length / 2)]?.date || '') }}</span>
                 <span v-if="result.history?.length">{{ formatChartDate(result.history[result.history.length - 1]?.date || '') }}</span>
@@ -643,15 +643,15 @@ function formatChartDate(date: string) {
             <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-4 text-xs">
               <div class="flex items-center gap-1">
                 <div class="w-3 h-0.5 bg-emerald-500" />
-                <span class="text-gray-500 dark:text-gray-400">Good threshold</span>
+                <span class="text-muted">Good threshold</span>
               </div>
               <div class="flex items-center gap-1">
                 <div class="w-3 h-0.5 bg-red-500" />
-                <span class="text-gray-500 dark:text-gray-400">Poor threshold</span>
+                <span class="text-muted">Poor threshold</span>
               </div>
               <div class="flex items-center gap-1">
                 <div class="w-3 h-0.5 bg-sky-700 dark:bg-sky-400" />
-                <span class="text-gray-500 dark:text-gray-400">P75 value</span>
+                <span class="text-muted">P75 value</span>
               </div>
             </div>
           </div>
@@ -660,8 +660,8 @@ function formatChartDate(date: string) {
         <!-- Supporting Metrics -->
         <div v-if="supportingMetrics.some(m => m.value !== undefined)">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-beaker" class="w-5 h-5 text-gray-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <UIcon name="i-heroicons-beaker" class="w-5 h-5 text-muted" />
+            <h3 class="text-lg font-semibold text-highlighted">
               Supporting Metrics
             </h3>
           </div>
@@ -684,7 +684,7 @@ function formatChartDate(date: string) {
               <div class="text-xl font-bold" :class="getRating(metric.rating).text">
                 {{ metric.displayValue }}
               </div>
-              <div class="text-[10px] text-gray-500 mt-1">
+              <div class="text-[10px] text-muted mt-1">
                 {{ metric.name }}
               </div>
             </div>
@@ -698,10 +698,10 @@ function formatChartDate(date: string) {
               <UIcon name="i-heroicons-beaker" class="w-6 h-6 text-primary" />
             </div>
             <div class="flex-1">
-              <h3 class="font-semibold text-gray-900 dark:text-white">
+              <h3 class="font-semibold text-highlighted">
                 Get Lab Data Too
               </h3>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p class="text-sm text-muted mt-1">
                 CrUX shows real users. Lighthouse shows controlled lab tests. Use both for the complete picture.
               </p>
               <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
@@ -737,7 +737,7 @@ function formatChartDate(date: string) {
     <!-- Related Resources -->
     <section class="px-3 sm:px-6 lg:px-8 py-8">
       <div class="max-w-4xl mx-auto text-center">
-        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">
+        <h3 class="text-sm font-semibold text-highlighted mb-4">
           Optimize Your Core Web Vitals
         </h3>
         <div class="flex flex-wrap justify-center gap-2">

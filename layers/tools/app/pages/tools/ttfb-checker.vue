@@ -185,12 +185,12 @@ function formatChartDate(date: string) {
           <div class="flex flex-col sm:flex-row flex-wrap gap-3 items-stretch sm:items-center sm:justify-between">
             <!-- Mode toggle -->
             <div class="flex items-center gap-2 w-full sm:w-auto">
-              <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Scope:</span>
-              <div class="inline-flex rounded-lg border border-gray-200 dark:border-gray-700 p-0.5 bg-gray-100 dark:bg-gray-800">
+              <span class="text-xs text-muted font-medium">Scope:</span>
+              <div class="inline-flex rounded-lg border border-default p-0.5 bg-muted">
                 <button
                   type="button"
                   class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                  :class="[mode === 'origin' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300']"
+                  :class="[mode === 'origin' ? 'bg-elevated text-highlighted shadow-sm' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'origin'"
                 >
@@ -199,7 +199,7 @@ function formatChartDate(date: string) {
                 <button
                   type="button"
                   class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
-                  :class="[mode === 'url' ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300']"
+                  :class="[mode === 'url' ? 'bg-elevated text-highlighted shadow-sm' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'url'"
                 >
@@ -235,10 +235,10 @@ function formatChartDate(date: string) {
           <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
             <UIcon name="i-heroicons-exclamation-triangle" class="w-8 h-8 text-amber-500" />
           </div>
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+          <h3 class="text-lg font-semibold text-highlighted mb-2">
             No TTFB Data Available
           </h3>
-          <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+          <p class="text-sm text-muted mb-4">
             This {{ mode === 'origin' ? 'site' : 'page' }} doesn't have enough Chrome traffic for field data, and lab data couldn't be fetched.
           </p>
           <div class="flex gap-2 justify-center">
@@ -266,7 +266,7 @@ function formatChartDate(date: string) {
             class="p-5 rounded-xl border-2"
             :class="result.field
               ? [ratingColors[result.field.ttfb.rating].bg, ratingColors[result.field.ttfb.rating].border]
-              : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700'"
+              : 'bg-muted/60 border-default'"
           >
             <div class="flex items-center gap-2 mb-3">
               <UIcon name="i-heroicons-users" class="w-4 h-4 text-blue-500" />
@@ -277,7 +277,7 @@ function formatChartDate(date: string) {
               <div class="text-4xl font-bold mb-2" :class="ratingColors[result.field.ttfb.rating].text">
                 {{ result.field.ttfb.displayValue }}
               </div>
-              <div class="text-xs text-gray-500 mb-3">
+              <div class="text-xs text-muted mb-3">
                 P75 from Chrome UX Report
               </div>
 
@@ -287,12 +287,12 @@ function formatChartDate(date: string) {
                 <div class="bg-amber-400" :style="{ width: `${result.field.ttfb.histogram.needsImprovement}%` }" />
                 <div class="bg-red-400" :style="{ width: `${result.field.ttfb.histogram.poor}%` }" />
               </div>
-              <div class="flex justify-between text-[10px] text-gray-500">
+              <div class="flex justify-between text-[10px] text-muted">
                 <span>{{ result.field.ttfb.histogram.good }}% good</span>
                 <span>{{ result.field.ttfb.histogram.poor }}% poor</span>
               </div>
             </div>
-            <div v-else class="text-gray-500">
+            <div v-else class="text-muted">
               <p class="text-sm">
                 No field data available
               </p>
@@ -319,23 +319,23 @@ function formatChartDate(date: string) {
               <div class="text-4xl font-bold mb-2 text-sky-700 dark:text-sky-400">
                 {{ result.lab.ttfb.displayValue }}
               </div>
-              <div class="text-xs text-gray-500 mb-3">
+              <div class="text-xs text-muted mb-3">
                 Server Response Time
               </div>
 
               <!-- Score bar -->
-              <div class="h-3 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden mb-2">
+              <div class="h-3 rounded-full bg-accented overflow-hidden mb-2">
                 <div
                   class="h-full rounded-full transition-all"
                   :class="result.lab.ttfb.score >= 90 ? 'bg-emerald-500' : result.lab.ttfb.score >= 50 ? 'bg-amber-500' : 'bg-red-500'"
                   :style="{ width: `${result.lab.ttfb.score}%` }"
                 />
               </div>
-              <div class="text-xs text-gray-500">
+              <div class="text-xs text-muted">
                 Score: {{ result.lab.ttfb.score }}/100
               </div>
             </div>
-            <div v-else class="text-gray-500">
+            <div v-else class="text-muted">
               <p class="text-sm">
                 Lab test failed
               </p>
@@ -351,10 +351,10 @@ function formatChartDate(date: string) {
           <div class="flex items-start gap-3">
             <UIcon name="i-heroicons-light-bulb" class="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
             <div>
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 Field vs Lab Comparison
               </p>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p class="text-sm text-muted mt-1">
                 <template v-if="result.field.ttfb.p75 > result.lab.ttfb.value * 1.2">
                   Field TTFB is <strong class="text-amber-600 dark:text-amber-400">{{ Math.round((result.field.ttfb.p75 - result.lab.ttfb.value) / result.lab.ttfb.value * 100) }}% higher</strong> than lab.
                   Real users experience slower response times, likely due to geographic distance, network conditions, or server load.
@@ -374,14 +374,14 @@ function formatChartDate(date: string) {
         <div v-if="chartData">
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-heroicons-chart-bar" class="w-5 h-5 text-sky-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-semibold text-highlighted">
               {{ result.history!.length }}-Week TTFB Trend
             </h3>
           </div>
 
-          <div class="relative bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 sm:p-4 border border-gray-200 dark:border-gray-700">
+          <div class="relative bg-muted/60 rounded-xl p-3 sm:p-4 border border-default">
             <!-- Y-axis labels -->
-            <div class="absolute left-1 sm:left-2 top-3 sm:top-4 bottom-10 sm:bottom-12 flex flex-col justify-between text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 font-mono">
+            <div class="absolute left-1 sm:left-2 top-3 sm:top-4 bottom-10 sm:bottom-12 flex flex-col justify-between text-[9px] sm:text-[10px] text-muted font-mono">
               <span>{{ Math.round(chartData.maxValue) }}ms</span>
               <span>{{ chartData.def.poor }}ms</span>
               <span>{{ chartData.def.good }}ms</span>
@@ -443,7 +443,7 @@ function formatChartDate(date: string) {
               </svg>
 
               <!-- X-axis labels -->
-              <div class="flex justify-between mt-2 text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 font-mono">
+              <div class="flex justify-between mt-2 text-[9px] sm:text-[10px] text-muted font-mono">
                 <span v-if="result.history!.length">{{ formatChartDate(result.history![0]!.date) }}</span>
                 <span v-if="result.history!.length > 10">{{ formatChartDate(result.history![Math.floor(result.history!.length / 2)]!.date) }}</span>
                 <span v-if="result.history!.length">{{ formatChartDate(result.history![result.history!.length - 1]!.date) }}</span>
@@ -454,15 +454,15 @@ function formatChartDate(date: string) {
             <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 mt-4 text-xs">
               <div class="flex items-center gap-1">
                 <div class="w-3 h-0.5 bg-emerald-500" />
-                <span class="text-gray-500 dark:text-gray-400">Good (≤800ms)</span>
+                <span class="text-muted">Good (≤800ms)</span>
               </div>
               <div class="flex items-center gap-1">
                 <div class="w-3 h-0.5 bg-red-500" />
-                <span class="text-gray-500 dark:text-gray-400">Poor (>1800ms)</span>
+                <span class="text-muted">Poor (>1800ms)</span>
               </div>
               <div class="flex items-center gap-1">
                 <div class="w-3 h-0.5 bg-sky-500" />
-                <span class="text-gray-500 dark:text-gray-400">P75 TTFB</span>
+                <span class="text-muted">P75 TTFB</span>
               </div>
             </div>
           </div>
@@ -475,10 +475,10 @@ function formatChartDate(date: string) {
               <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-primary" />
             </div>
             <div class="flex-1">
-              <h3 class="font-semibold text-gray-900 dark:text-white">
+              <h3 class="font-semibold text-highlighted">
                 This tests ONE page
               </h3>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p class="text-sm text-muted mt-1">
                 Your site has hundreds of pages. Scan them all with Unlighthouse CLI:
               </p>
               <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
@@ -518,7 +518,7 @@ function formatChartDate(date: string) {
 
         <!-- Related Resources -->
         <div class="mt-12 text-center">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">
+          <h3 class="text-sm font-semibold text-highlighted mb-4">
             Learn More About Web Performance
           </h3>
           <div class="flex flex-wrap justify-center gap-2">

@@ -429,8 +429,8 @@ function exportJSON() {
       <div class="p-4 sm:p-6 border-b border-default">
         <div class="space-y-4">
           <div>
-            <label for="bulk-pagespeed-urls" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-              Enter URLs <span class="text-gray-400">(one per line, max 10)</span>
+            <label for="bulk-pagespeed-urls" class="block text-sm font-medium text-default mb-2">
+              Enter URLs <span class="text-dimmed">(one per line, max 10)</span>
             </label>
             <UTextarea
               id="bulk-pagespeed-urls"
@@ -448,7 +448,7 @@ https://example.com/pricing"
               autoresize
             />
             <div class="mt-2 flex items-center justify-between">
-              <span class="text-xs text-gray-500 dark:text-gray-400">
+              <span class="text-xs text-muted">
                 {{ urlCount }}/10 URLs<template v-if="estimatedWaitLabel">, {{ estimatedWaitLabel }} to run</template>
               </span>
               <div class="flex gap-2">
@@ -478,7 +478,7 @@ https://example.com/pricing"
 
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="flex items-center gap-2">
-              <span class="text-sm text-gray-600 dark:text-gray-400">Device:</span>
+              <span class="text-sm text-muted">Device:</span>
               <ToolDeviceToggle v-model="device" :disabled="loading" show-labels />
             </div>
 
@@ -531,11 +531,11 @@ https://example.com/pricing"
             </div>
             <div class="flex items-center gap-2">
               <div class="w-2 h-2 rounded-full bg-gray-400" />
-              <span class="text-gray-600 dark:text-gray-400">{{ progressStats.queued }} queued</span>
+              <span class="text-muted">{{ progressStats.queued }} queued</span>
             </div>
             <div class="flex items-center gap-2">
               <div class="w-2 h-2 rounded-full bg-green-500" />
-              <span class="text-gray-600 dark:text-gray-400">{{ progressStats.completed }} done</span>
+              <span class="text-muted">{{ progressStats.completed }} done</span>
             </div>
           </div>
 
@@ -572,7 +572,7 @@ https://example.com/pricing"
             <div class="text-3xl font-bold tabular-nums" :class="getScoreColor(summary.avgPerformance)">
               {{ summary.avgPerformance }}
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <div class="text-xs text-muted mt-1">
               Avg. Performance
             </div>
           </div>
@@ -580,7 +580,7 @@ https://example.com/pricing"
             <div class="text-3xl font-bold text-green-500 tabular-nums">
               {{ summary.goodCount }}
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <div class="text-xs text-muted mt-1">
               Good (90+)
             </div>
           </div>
@@ -588,7 +588,7 @@ https://example.com/pricing"
             <div class="text-3xl font-bold text-orange-500 tabular-nums">
               {{ summary.needsWorkCount }}
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <div class="text-xs text-muted mt-1">
               Needs improvement (50-89)
             </div>
           </div>
@@ -596,7 +596,7 @@ https://example.com/pricing"
             <div class="text-3xl font-bold text-red-500 tabular-nums">
               {{ summary.poorCount }}
             </div>
-            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <div class="text-xs text-muted mt-1">
               Poor (&lt;50)
             </div>
           </div>
@@ -614,7 +614,7 @@ https://example.com/pricing"
               <thead>
                 <tr class="bg-default border-b border-default">
                   <th
-                    class="text-left px-4 py-3 font-medium text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                    class="text-left px-4 py-3 font-medium text-default cursor-pointer hover:bg-muted transition-colors"
                     @click="toggleSort('url')"
                   >
                     <div class="flex items-center gap-1">
@@ -627,7 +627,7 @@ https://example.com/pricing"
                     </div>
                   </th>
                   <th
-                    class="text-center px-3 py-3 font-medium text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                    class="text-center px-3 py-3 font-medium text-default cursor-pointer hover:bg-muted transition-colors"
                     @click="toggleSort('performance')"
                   >
                     <div class="flex items-center justify-center gap-1">
@@ -640,7 +640,7 @@ https://example.com/pricing"
                     </div>
                   </th>
                   <th
-                    class="text-center px-3 py-3 font-medium text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors hidden sm:table-cell"
+                    class="text-center px-3 py-3 font-medium text-default cursor-pointer hover:bg-muted transition-colors hidden sm:table-cell"
                     @click="toggleSort('lcp')"
                   >
                     <div class="flex items-center justify-center gap-1">
@@ -653,7 +653,7 @@ https://example.com/pricing"
                     </div>
                   </th>
                   <th
-                    class="text-center px-3 py-3 font-medium text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors hidden sm:table-cell"
+                    class="text-center px-3 py-3 font-medium text-default cursor-pointer hover:bg-muted transition-colors hidden sm:table-cell"
                     @click="toggleSort('cls')"
                   >
                     <div class="flex items-center justify-center gap-1">
@@ -666,7 +666,7 @@ https://example.com/pricing"
                     </div>
                   </th>
                   <th
-                    class="text-center px-3 py-3 font-medium text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors hidden md:table-cell"
+                    class="text-center px-3 py-3 font-medium text-default cursor-pointer hover:bg-muted transition-colors hidden md:table-cell"
                     @click="toggleSort('fcp')"
                   >
                     <div class="flex items-center justify-center gap-1">
@@ -679,7 +679,7 @@ https://example.com/pricing"
                     </div>
                   </th>
                   <th
-                    class="text-center px-3 py-3 font-medium text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors hidden md:table-cell"
+                    class="text-center px-3 py-3 font-medium text-default cursor-pointer hover:bg-muted transition-colors hidden md:table-cell"
                     @click="toggleSort('tbt')"
                   >
                     <div class="flex items-center justify-center gap-1">
@@ -691,7 +691,7 @@ https://example.com/pricing"
                       />
                     </div>
                   </th>
-                  <th class="text-center px-3 py-3 font-medium text-gray-700 dark:text-gray-300">
+                  <th class="text-center px-3 py-3 font-medium text-default">
                     Status
                   </th>
                 </tr>
@@ -704,7 +704,7 @@ https://example.com/pricing"
                   :initial="{ opacity: 0, x: -10 }"
                   :animate="{ opacity: 1, x: 0 }"
                   :transition="{ delay: idx * 0.05 }"
-                  class="border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors"
+                  class="border-b border-default last:border-0 hover:bg-muted/50 transition-colors"
                 >
                   <td class="px-4 py-3">
                     <a
@@ -738,7 +738,7 @@ https://example.com/pricing"
                     >
                       <UIcon name="i-heroicons-arrow-path" class="w-5 h-5 text-amber-500 animate-spin motion-reduce:animate-none" />
                     </div>
-                    <span v-else class="text-gray-400">—</span>
+                    <span v-else class="text-dimmed">—</span>
                   </td>
                   <td class="px-3 py-3 text-center hidden sm:table-cell">
                     <div v-if="result.lcp" class="flex items-center justify-center gap-1">
@@ -747,7 +747,7 @@ https://example.com/pricing"
                         {{ result.lcp.displayValue }}
                       </span>
                     </div>
-                    <span v-else class="text-gray-400">—</span>
+                    <span v-else class="text-dimmed">—</span>
                   </td>
                   <td class="px-3 py-3 text-center hidden sm:table-cell">
                     <div v-if="result.cls" class="flex items-center justify-center gap-1">
@@ -756,7 +756,7 @@ https://example.com/pricing"
                         {{ result.cls.displayValue }}
                       </span>
                     </div>
-                    <span v-else class="text-gray-400">—</span>
+                    <span v-else class="text-dimmed">—</span>
                   </td>
                   <td class="px-3 py-3 text-center hidden md:table-cell">
                     <div v-if="result.fcp" class="flex items-center justify-center gap-1">
@@ -765,7 +765,7 @@ https://example.com/pricing"
                         {{ result.fcp.displayValue }}
                       </span>
                     </div>
-                    <span v-else class="text-gray-400">—</span>
+                    <span v-else class="text-dimmed">—</span>
                   </td>
                   <td class="px-3 py-3 text-center hidden md:table-cell">
                     <div v-if="result.tbt" class="flex items-center justify-center gap-1">
@@ -774,13 +774,13 @@ https://example.com/pricing"
                         {{ result.tbt.displayValue }}
                       </span>
                     </div>
-                    <span v-else class="text-gray-400">—</span>
+                    <span v-else class="text-dimmed">—</span>
                   </td>
                   <td class="px-3 py-3 text-center">
                     <!-- Queued -->
                     <span
                       v-if="result.status === 'queued'"
-                      class="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400"
+                      class="inline-flex items-center gap-1 text-xs text-muted"
                     >
                       <span class="w-2 h-2 rounded-full bg-gray-400" />
                       Queued
@@ -816,7 +816,7 @@ https://example.com/pricing"
           </div>
 
           <!-- Export Actions -->
-          <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-800 flex flex-wrap gap-2">
+          <div class="px-4 py-3 bg-muted/60 border-t border-default flex flex-wrap gap-2">
             <UButton
               size="sm"
               variant="outline"
@@ -874,7 +874,7 @@ https://example.com/pricing"
 
         <!-- Related Guides -->
         <div class="mt-10 text-center">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">
+          <h3 class="text-sm font-semibold text-highlighted mb-4">
             Related Guides
           </h3>
           <div class="flex flex-wrap justify-center gap-2">

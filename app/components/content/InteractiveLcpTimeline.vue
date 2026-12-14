@@ -4,25 +4,25 @@ const phases = [
   {
     id: 'ttfb',
     label: 'TTFB',
-    color: '#3b82f6',
+    color: '#0EA5E9',
     description: 'Server responds',
   },
   {
     id: 'loadDelay',
     label: 'Discovery',
-    color: '#8b5cf6',
+    color: '#10B981',
     description: 'Find LCP resource',
   },
   {
     id: 'loadDuration',
     label: 'Download',
-    color: '#06b6d4',
+    color: '#F59E0B',
     description: 'Fetch the image',
   },
   {
     id: 'renderDelay',
     label: 'Render',
-    color: '#f59e0b',
+    color: '#F43F5E',
     description: 'Paint to screen',
   },
 ]
