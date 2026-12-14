@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { highlightCode } from '~~/shared/rangi'
+
 interface McpScenario {
   id: 'cwv' | 'images' | 'agentic'
   label: string
   prompt: string
   toolCall: string
   payload: string
-  summary: string
   verifyCmd: string
 }
 
@@ -23,7 +24,6 @@ const scenarios: McpScenario[] = [
     "topFixes": [{ "insight": "lcp-discovery-insight", "maxImpactMs": 1240, "routeCount": 4 }]
   }
 }`,
-    summary: 'Four routes lazy-load their hero image above the fold. Switching those tags to fetchpriority="high" targets up to 1240ms in estimated LCP discovery savings.',
     verifyCmd: 'route_rescan({ scanId: "7c9e6679", url: "https://example.com/pricing" })',
   },
   {
@@ -42,7 +42,6 @@ const scenarios: McpScenario[] = [
     ]
   }
 }`,
-    summary: '1.48 MB estimated savable bytes across two templates. Converting /showcase PNGs to WebP and preloading the article hero addresses both findings.',
     verifyCmd: 'pack_run({ scanId: "8f1a2b3c", pack: "images" })',
   },
   {
@@ -60,18 +59,22 @@ const scenarios: McpScenario[] = [
     "llmsTxt": { "status": "present", "validRoutes": 40, "missingRoutes": 2 }
   }
 }`,
-    summary: '40 of 42 scanned routes pass the llms-txt check. Two routes fail the check and need verification.',
     verifyCmd: 'assert_evaluate({ scanId: "7c9e6679", assertions: [{ type: "minScore", category: "agentic-browsing", value: 0.9 }] })',
   },
 ]
 
 const activeScenarioId = ref<McpScenario['id']>('cwv')
 const activeScenario = computed(() => scenarios.find(s => s.id === activeScenarioId.value) ?? scenarios[0]!)
+const highlightedPayload = computed(() => highlightCode(activeScenario.value.payload, 'json'))
+const highlightedToolCall = computed(() => highlightCode(activeScenario.value.toolCall, 'ts'))
+const highlightedVerifyCmd = computed(() => highlightCode(activeScenario.value.verifyCmd, 'ts'))
 
 interface ClientSetup {
   id: 'claude' | 'cursor' | 'codex' | 'agent-cli'
   label: string
-  hint: string
+  icon: string
+  coloredIcon?: boolean
+  file?: string
   snippet: string
 }
 
@@ -79,13 +82,15 @@ const clients: ClientSetup[] = [
   {
     id: 'claude',
     label: 'Claude Code',
-    hint: 'Registers the local stdio MCP server with 25 typed audit tools.',
+    icon: 'i-logos-claude-icon',
+    coloredIcon: true,
     snippet: 'claude mcp add unlighthouse -- npx -y -p unlighthouse@beta unlighthouse-mcp --site https://example.com',
   },
   {
     id: 'cursor',
     label: 'Cursor',
-    hint: 'Add to .cursor/mcp.json in your project root.',
+    icon: 'i-simple-icons-cursor',
+    file: '.cursor/mcp.json',
     snippet: `{
   "mcpServers": {
     "unlighthouse": {
@@ -101,19 +106,25 @@ const clients: ClientSetup[] = [
   {
     id: 'codex',
     label: 'Codex',
-    hint: 'Add the stdio server using the Codex CLI.',
+    icon: 'i-simple-icons-openai',
     snippet: 'codex mcp add unlighthouse -- npx -y -p unlighthouse@beta unlighthouse-mcp --site https://example.com',
   },
   {
     id: 'agent-cli',
     label: 'CLI --agent',
-    hint: 'Emits schema-stamped NDJSON for scripts and non-MCP agents.',
+    icon: 'i-carbon-terminal',
     snippet: 'npx unlighthouse@beta scan summary --scanId 7c9e6679 --agent',
   },
 ]
 
 const activeClientId = ref<ClientSetup['id']>('claude')
 const activeClient = computed(() => clients.find(c => c.id === activeClientId.value) ?? clients[0]!)
+const highlightedClientSnippet = computed(() => highlightCode(
+  activeClient.value.snippet,
+  activeClient.value.id === 'cursor'
+    ? 'json'
+    : 'bash',
+))
 
 const copyStatus = ref<'idle' | 'copied' | 'failed'>('idle')
 let copyTimer: ReturnType<typeof setTimeout> | undefined
@@ -147,33 +158,27 @@ async function copySetup() {
 const rackItems = [
   {
     title: 'Two-layer auditing',
-    spec: 'riplh · LH 13',
-    body: 'Fast Rust static checks by default with lazy Chrome escalation, or full Lighthouse 13 via --auditor local.',
+    body: 'Rust static checks via riplh with lazy Chrome escalation, or full Lighthouse 13 with --auditor local.',
   },
   {
     title: '10 built-in audit packs',
-    spec: 'overview · cwv · crux · +7',
     body: 'Structured reports for Core Web Vitals, Chrome UX Report (CrUX) gaps, images, JS bundles, accessibility, SEO, and agentic browsing.',
   },
   {
     title: 'Mobile and desktop',
-    spec: '--device mobile,desktop',
-    body: 'Defaults to mobile. Pass both devices to audit mobile and desktop viewports in one run with separate scores.',
+    body: 'Audit both viewports in one run with separate scores via --device mobile,desktop.',
   },
   {
     title: 'SQLite scan history',
-    spec: '.unlighthouse/ · --compare',
-    body: 'Stores scans and compressed LHR blobs locally so you can reopen results or diff regressions without rerunning Chrome.',
+    body: 'Stores scans and compressed LHR blobs in .unlighthouse/ for instant --compare diffs.',
   },
   {
     title: 'Portable storage',
-    spec: 'SQLite · Turso · D1 + R2',
-    body: 'Runs locally on SQLite or deploys self-hosted with @unlighthouse/cloudflare on D1, R2, and Workflows.',
+    body: 'Runs locally on SQLite or self-hosted with Turso and Cloudflare D1 + R2.',
   },
   {
     title: 'Static HTML export',
-    spec: '--build-static',
-    body: 'Bundles a self-contained read-only dashboard for CI build artifacts, Cloudflare Pages, or Netlify.',
+    body: 'Bundles a self-contained read-only dashboard with --build-static.',
   },
 ] as const
 </script>
@@ -183,13 +188,10 @@ const rackItems = [
     <div class="max-w-7xl mx-auto space-y-16">
       <!-- Top split: MCP Agent Seat + Setup Card -->
       <div>
-        <div class="max-w-2xl mb-10">
+        <div class="max-w-2xl mb-8">
           <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-[#F2EFE8]">
             Give your coding agent 25 audit tools.
           </h2>
-          <p class="mt-3 text-base sm:text-lg text-[#A3A8B2] leading-relaxed">
-            Connect <code class="font-mono text-sm text-[#F2EFE8]">unlighthouse-mcp</code> over local stdio. Agents pull sub-1KB scan summaries and structured audit packs instead of parsing raw HTML.
-          </p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -197,7 +199,10 @@ const rackItems = [
           <div class="lg:col-span-7 rounded-2xl bg-[#0D1016] border border-white/12 overflow-hidden flex flex-col justify-between">
             <div>
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#0A0C11] border-b border-white/10">
-                <span class="font-mono text-xs text-[#A3A8B2]">unlighthouse-mcp · pack_run</span>
+                <div class="flex items-center gap-2 font-mono text-xs text-[#F2EFE8]">
+                  <UIcon name="i-simple-icons-modelcontextprotocol" class="size-3.5 text-[#34D399] shrink-0" aria-hidden="true" />
+                  <span>unlighthouse-mcp</span>
+                </div>
                 <div class="inline-flex rounded-lg bg-white/[0.05] p-0.5 border border-white/10" role="group" aria-label="Audit packs">
                   <button
                     v-for="s in scenarios"
@@ -218,21 +223,20 @@ const rackItems = [
                   {{ activeScenario.prompt }}
                 </div>
 
-                <div class="space-y-2">
+                <div class="space-y-2 [color-scheme:dark]">
                   <div class="font-mono text-xs text-[#34D399] truncate">
-                    → {{ activeScenario.toolCall }}
+                    <!-- eslint-disable-next-line vue/no-v-html -->
+                    <span class="select-none">→ </span><code :class="highlightedToolCall.className" v-html="highlightedToolCall.html" />
                   </div>
-                  <pre class="rounded-xl bg-[#090B10] border border-white/8 p-4 font-mono text-xs leading-relaxed text-[#F2EFE8]/85 overflow-x-auto"><code>{{ activeScenario.payload }}</code></pre>
+                  <!-- eslint-disable-next-line vue/no-v-html -->
+                  <pre class="rounded-xl bg-[#090B10] border border-white/8 p-4 font-mono text-xs leading-relaxed text-[#F2EFE8]/85 overflow-x-auto"><code :class="highlightedPayload.className" v-html="highlightedPayload.html" /></pre>
                 </div>
-
-                <p class="text-sm text-[#A3A8B2] leading-relaxed">
-                  {{ activeScenario.summary }}
-                </p>
               </div>
             </div>
 
-            <div class="px-5 py-3 bg-[#090B10] border-t border-white/10 font-mono text-xs text-[#A3A8B2] truncate">
-              <span class="text-[#7D838F]">Verify: </span><span class="text-[#F2EFE8]/90">{{ activeScenario.verifyCmd }}</span>
+            <div class="px-5 py-3 bg-[#090B10] border-t border-white/10 font-mono text-xs text-[#A3A8B2] truncate [color-scheme:dark]">
+              <!-- eslint-disable-next-line vue/no-v-html -->
+              <span class="text-[#7D838F]">Verify: </span><code :class="highlightedVerifyCmd.className" v-html="highlightedVerifyCmd.html" />
             </div>
           </div>
 
@@ -243,28 +247,36 @@ const rackItems = [
                 Connect in one command
               </h3>
 
-              <div class="flex flex-wrap gap-1.5" role="group" aria-label="Agent clients">
+              <div class="grid grid-cols-2 gap-2" role="group" aria-label="Agent clients">
                 <button
                   v-for="client in clients"
                   :key="client.id"
                   type="button"
                   :aria-pressed="activeClientId === client.id"
-                  class="min-h-11 sm:min-h-9 px-3 py-1.5 rounded-full font-mono text-xs font-medium transition-colors cursor-pointer border focus-visible:outline-2 focus-visible:outline-primary"
+                  class="inline-flex items-center gap-2.5 min-h-11 px-3.5 py-2 rounded-xl font-mono text-xs font-medium transition-all duration-150 cursor-pointer border active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary"
                   :class="activeClientId === client.id
-                    ? 'bg-inverted text-inverted border-transparent'
-                    : 'bg-default text-muted border-default hover:text-highlighted'"
+                    ? 'bg-inverted text-inverted border-transparent shadow-sm'
+                    : 'bg-default text-toned border-default hover:text-highlighted hover:border-accented hover:-translate-y-[1px] hover:shadow-xs'"
                   @click="activeClientId = client.id"
                 >
-                  {{ client.label }}
+                  <UIcon
+                    :name="client.icon"
+                    class="size-4 shrink-0"
+                    :class="client.coloredIcon ? '' : (activeClientId === client.id ? 'text-inverted' : 'text-highlighted')"
+                    aria-hidden="true"
+                  />
+                  <span class="truncate">{{ client.label }}</span>
                 </button>
               </div>
 
-              <p class="text-sm text-muted leading-relaxed">
-                {{ activeClient.hint }}
-              </p>
-
-              <div class="rounded-xl bg-[#090B10] border border-white/12 text-[#F2EFE8] p-4 font-mono text-xs leading-relaxed overflow-x-auto">
-                <pre class="whitespace-pre-wrap break-words"><code>{{ activeClient.snippet }}</code></pre>
+              <div class="rounded-xl bg-[#090B10] border border-white/12 text-[#F2EFE8] overflow-hidden [color-scheme:dark]">
+                <div v-if="activeClient.file" class="px-4 py-2 border-b border-white/8 font-mono text-[11px] text-[#A3A8B2]">
+                  {{ activeClient.file }}
+                </div>
+                <div class="p-4 font-mono text-xs leading-relaxed overflow-x-auto">
+                  <!-- eslint-disable-next-line vue/no-v-html -->
+                  <pre class="whitespace-pre-wrap break-words"><code :class="highlightedClientSnippet.className" v-html="highlightedClientSnippet.html" /></pre>
+                </div>
               </div>
             </div>
 
@@ -295,9 +307,6 @@ const rackItems = [
           <h3 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2EFE8]">
             Built into one package.
           </h3>
-          <p class="mt-2 text-base text-[#A3A8B2]">
-            CLI, CI runner, local dashboard, static export, and MCP server ship together under <code class="font-mono text-sm text-[#F2EFE8]">unlighthouse@beta</code>.
-          </p>
         </div>
 
         <div class="rounded-2xl border border-white/10 overflow-hidden bg-white/10">
@@ -305,19 +314,14 @@ const rackItems = [
             <div
               v-for="item in rackItems"
               :key="item.title"
-              class="p-6 bg-[#0D1016] flex flex-col justify-between gap-4"
+              class="p-6 bg-[#0D1016] space-y-2"
             >
-              <div class="space-y-2">
-                <h4 class="font-semibold text-base text-[#F2EFE8]">
-                  {{ item.title }}
-                </h4>
-                <p class="text-sm text-[#A3A8B2] leading-relaxed">
-                  {{ item.body }}
-                </p>
-              </div>
-              <div class="font-mono text-xs text-[#A3A8B2] pt-3 border-t border-white/8 truncate">
-                {{ item.spec }}
-              </div>
+              <h4 class="font-semibold text-base text-[#F2EFE8]">
+                {{ item.title }}
+              </h4>
+              <p class="text-sm text-[#A3A8B2] leading-relaxed">
+                {{ item.body }}
+              </p>
             </div>
           </div>
         </div>

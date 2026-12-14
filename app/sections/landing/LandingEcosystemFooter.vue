@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { highlightCode } from '~~/shared/rangi'
+
 interface StatsSummary {
   downloads?: {
     averageDownloads30?: number
@@ -65,6 +67,7 @@ const directoryLinks = [
 ] as const
 
 const quickInstallCmd = 'npx unlighthouse@beta --site https://example.com'
+const highlightedQuickInstallCmd = highlightCode(quickInstallCmd, 'bash')
 const copyStatus = ref<'idle' | 'copied' | 'failed'>('idle')
 let copyTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -139,14 +142,9 @@ async function copyFooterCommand() {
       <div class="max-w-7xl mx-auto">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div class="lg:col-span-4 lg:border-r border-default lg:pr-10 space-y-6">
-            <div>
-              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-highlighted">
-                MIT-licensed and community funded.
-              </h2>
-              <p class="mt-2.5 text-sm sm:text-base text-muted leading-relaxed">
-                Maintained independently with support from GitHub Sponsors.
-              </p>
-            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-highlighted">
+              MIT-licensed and community funded.
+            </h2>
 
             <dl v-if="hasAnyStats" class="space-y-4 pt-4 border-t border-default">
               <div v-if="hasDailyDownloads" class="flex items-baseline justify-between gap-4">
@@ -265,10 +263,6 @@ async function copyFooterCommand() {
           AUDIT EVERY ROUTE.
         </h2>
 
-        <p class="text-base sm:text-lg text-muted max-w-lg">
-          Run one command against your site to inspect every page in a local dashboard or enforce score budgets in CI.
-        </p>
-
         <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
           <NuxtLink
             to="/v1/guide/getting-started/installation"
@@ -292,7 +286,8 @@ async function copyFooterCommand() {
           @click="copyFooterCommand"
         >
           <span class="text-[#34D399] select-none">$</span>
-          <span class="truncate">{{ quickInstallCmd }}</span>
+          <!-- eslint-disable-next-line vue/no-v-html -->
+          <span class="truncate [color-scheme:dark]" :class="highlightedQuickInstallCmd.className" v-html="highlightedQuickInstallCmd.html" />
           <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold">
             {{ copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Failed' : 'Copy' }}
           </span>
