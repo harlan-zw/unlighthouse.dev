@@ -1,6 +1,6 @@
 ---
 title: "Lighthouse Speed Index: What It Means, Good Scores & How to Fix"
-description: "Speed Index (SI) measures how fast visible content fills the viewport. Good: ≤3.4s mobile, ≤1.3s desktop. 10% of Lighthouse performance score. Thresholds, tools, fixes."
+description: "Speed Index (SI) measures how fast visible content fills the viewport. Good: ≤3.4s mobile, ≤1.3s desktop. 10% of Lighthouse Performance score. Thresholds, tools, fixes."
 keywords:
   - lighthouse speed index
   - speed index
@@ -44,7 +44,7 @@ Speed Index measures how quickly visible content appears in the viewport during 
 | Speed Index | Rating |
 |-------|--------|
 | ≤ 3.4s | Good |
-| 3.4s - 5.8s | Needs Improvement |
+| > 3.4s and ≤ 5.8s | Needs improvement |
 | > 5.8s | Poor |
 
 ### Desktop
@@ -52,7 +52,7 @@ Speed Index measures how quickly visible content appears in the viewport during 
 | Speed Index | Rating |
 |-------|--------|
 | ≤ 1.3s | Good |
-| 1.3s - 2.3s | Needs Improvement |
+| > 1.3s and ≤ 2.3s | Needs improvement |
 | > 2.3s | Poor |
 
 ## How it works
@@ -96,12 +96,12 @@ Speed Index is based on pixels, not meaning. A large background color can look v
 
 It is a synthetic metric for the initial viewport, not a Core Web Vital and not a measure of interaction responsiveness. Use it to explain visual loading in lab tests, then check [LCP](/glossary/lcp), [CLS](/glossary/cls), and [INP](/glossary/inp) in field data.
 
-## Measure speed index
+## Measure Speed Index
 
 - Lighthouse in Chrome DevTools
 - [PageSpeed Insights](https://pagespeed.web.dev/) lab metrics
 - WebPageTest, which introduced the metric
-- [Unlighthouse Bulk PageSpeed Test](/tools/bulk-pagespeed) for comparing routes across a site
+- [Bulk PageSpeed Test](/tools/bulk-pagespeed) for comparing up to 10 public URLs at once
 
 ::note
 Use the [Lighthouse Performance Score Calculator](/tools/lighthouse-score-calculator) to see how the 10% Speed Index weight affects the Performance score. Optimize the page, not the calculator: a lower Speed Index should come from content appearing sooner for users.

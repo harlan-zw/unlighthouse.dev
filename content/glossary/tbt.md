@@ -21,11 +21,21 @@ Total Blocking Time (TBT) is a Lighthouse lab metric. It adds up the blocking po
 
 ## Thresholds
 
+### Mobile
+
 | TBT | Rating |
 |-------|--------|
 | ≤ 200ms | Good |
-| 200ms - 600ms | Needs Improvement |
+| > 200ms and ≤ 600ms | Needs improvement |
 | > 600ms | Poor |
+
+### Desktop
+
+| TBT | Rating |
+|-------|--------|
+| ≤ 150ms | Good |
+| > 150ms and ≤ 350ms | Needs improvement |
+| > 350ms | Poor |
 
 ## How Lighthouse calculates TBT
 
@@ -42,13 +52,13 @@ For example, three tasks lasting 70ms, 250ms, and 30ms contribute 20ms + 200ms +
 | Metric | When | Type |
 |--------|------|------|
 | TBT | Startup, between FCP and TTI | Synthetic lab metric |
-| [INP](/glossary/inp) | User interactions throughout a visit | Field metric |
+| [INP](/glossary/inp) | User interactions throughout a visit | Field metric (scripted lab flows or timespan mode can test specific interactions) |
 
-TBT is useful when a slow startup is likely to hurt responsiveness. It cannot measure INP because a Lighthouse run does not reproduce real interactions across a full visit. A page can have low TBT and poor INP when a menu, editor, or checkout action starts heavy work later.
+TBT is useful when a slow startup is likely to hurt responsiveness. It cannot measure INP because a navigation-mode Lighthouse run only tests page load and does not reproduce interactions across a full visit. You can test individual interactions in the lab with scripted user flows or Lighthouse timespan mode, while real-user INP still requires field data. A page can have low TBT and poor INP when a menu, editor, or checkout action starts heavy work later.
 
 ## Why it matters
 
-TBT has the largest weight in the Lighthouse Performance score. High TBT also points to startup work that can delay input, rendering, and hydration. Fixing it often improves several metrics, but the Lighthouse score is still a lab result from one controlled run.
+TBT has the largest weight in the Lighthouse Performance score. High TBT also points to startup work that can delay input, rendering, and hydration. Fixing it often improves several metrics, but the Lighthouse Performance score is still a lab result from one controlled run.
 
 ## What causes high TBT
 
