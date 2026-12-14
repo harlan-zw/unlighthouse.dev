@@ -10,6 +10,7 @@
 
 :root {
   --container-width: 90rem;
+  --ui-header-height: 68px;
   --ul-chalk: #F2EFE8;
   --ul-chalk-card: #FAF8F4;
   --ul-obsidian: #07080A;
@@ -36,6 +37,17 @@
   --ul-cmd-bg: #FAF8F4;
   --ui-bg: #F2EFE8;
   --ui-bg-elevated: #FAF8F4;
+  --ui-bg-muted: #E9E5DC;
+  --ui-bg-accented: #DFDAD0;
+  --ui-border: rgba(17, 19, 22, 0.12);
+  --ui-border-muted: rgba(17, 19, 22, 0.08);
+  --ui-border-accented: rgba(17, 19, 22, 0.22);
+  --ui-text: #1F2328;
+  --ui-text-highlighted: #111316;
+  --ui-text-toned: #373B42;
+  --ui-text-muted: #525760;
+  --ui-text-dimmed: #696F78;
+  --ui-primary: #047857;
 }
 
 .dark {
@@ -60,6 +72,17 @@
   --ul-cmd-bg: #0D1016;
   --ui-bg: #07080A;
   --ui-bg-elevated: #0D1016;
+  --ui-bg-muted: #131720;
+  --ui-bg-accented: #1B202C;
+  --ui-border: rgba(242, 239, 232, 0.12);
+  --ui-border-muted: rgba(242, 239, 232, 0.08);
+  --ui-border-accented: rgba(242, 239, 232, 0.22);
+  --ui-text: #E6E2DA;
+  --ui-text-highlighted: #F2EFE8;
+  --ui-text-toned: #C5C8D0;
+  --ui-text-muted: #A3A8B2;
+  --ui-text-dimmed: #7D838F;
+  --ui-primary: #34D399;
 }
 
 body {

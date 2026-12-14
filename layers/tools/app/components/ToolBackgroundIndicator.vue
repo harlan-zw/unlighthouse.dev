@@ -66,17 +66,17 @@ const { elapsedLabel } = useToolElapsed(() => activeRequest.value?.startedAt)
         role="status"
         aria-live="polite"
         aria-busy="true"
-        class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-3 px-4 py-2.5 rounded-full bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 hover:border-violet-300 dark:hover:border-violet-600 transition-colors cursor-pointer group"
+        class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-3 px-4 py-2.5 rounded-full bg-elevated shadow-lg border border-default hover:border-primary/50 transition-colors cursor-pointer group"
       >
-        <UIcon name="i-heroicons-arrow-path" class="w-4 h-4 text-violet-500 animate-spin motion-reduce:animate-none" />
-        <span class="text-sm text-gray-700 dark:text-gray-300">
+        <UIcon name="i-heroicons-arrow-path" class="w-4 h-4 text-primary animate-spin motion-reduce:animate-none" />
+        <span class="text-sm text-highlighted">
           {{ activeRequest.title }}
-          <span class="text-gray-400">running · {{ elapsedLabel }}</span>
+          <span class="text-muted">running · {{ elapsedLabel }}</span>
         </span>
-        <span v-if="backgroundRequests.length > 1" class="text-xs text-gray-400">
+        <span v-if="backgroundRequests.length > 1" class="text-xs text-muted">
           +{{ backgroundRequests.length - 1 }}
         </span>
-        <UIcon name="i-heroicons-arrow-right" class="w-3.5 h-3.5 text-gray-400 group-hover:translate-x-0.5 transition-transform" />
+        <UIcon name="i-heroicons-arrow-right" class="w-3.5 h-3.5 text-muted group-hover:translate-x-0.5 transition-transform" />
       </NuxtLink>
     </Transition>
   </Teleport>

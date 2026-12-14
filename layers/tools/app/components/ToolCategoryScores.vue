@@ -42,7 +42,7 @@ function getRatingLabel(score: number | null): string {
     <div
       v-for="cat in categories"
       :key="cat.id"
-      class="relative p-3 sm:p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 flex flex-col items-center text-center"
+      class="relative p-3 sm:p-4 rounded-xl bg-default border border-default flex flex-col items-center text-center"
     >
       <!-- Score Circle -->
       <div
@@ -54,8 +54,8 @@ function getRatingLabel(score: number | null): string {
 
       <!-- Category Name -->
       <div class="flex items-center gap-1.5 mb-1">
-        <UIcon :name="categoryIcons[cat.id] || 'i-heroicons-document'" class="w-3.5 h-3.5 text-gray-500" />
-        <span class="text-xs font-medium text-gray-900 dark:text-white">{{ cat.label }}</span>
+        <UIcon :name="categoryIcons[cat.id] || 'i-heroicons-document'" class="w-3.5 h-3.5 text-muted" />
+        <span class="text-xs font-medium text-highlighted">{{ cat.label }}</span>
       </div>
 
       <!-- Rating Label -->

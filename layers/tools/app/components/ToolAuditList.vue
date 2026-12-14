@@ -71,14 +71,14 @@ function getScoreIcon(audit: LighthouseAudit): string {
 </script>
 
 <template>
-  <div class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+  <div class="rounded-xl border border-default overflow-hidden">
     <!-- Header -->
-    <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-800">
+    <div class="px-4 py-3 bg-default border-b border-default">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <UIcon :name="icon" class="w-4 h-4 text-violet-500" />
-          <span class="text-sm font-semibold">{{ title }}</span>
-          <span class="px-1.5 py-0.5 text-[10px] font-medium bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-full">
+          <UIcon :name="icon" class="w-4 h-4 text-primary" />
+          <span class="text-sm font-semibold text-highlighted">{{ title }}</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full">
             {{ audits.length }}
           </span>
         </div>
@@ -86,16 +86,16 @@ function getScoreIcon(audit: LighthouseAudit): string {
     </div>
 
     <!-- Audits -->
-    <div v-if="audits.length" class="divide-y divide-gray-100 dark:divide-gray-800">
+    <div v-if="audits.length" class="divide-y divide-default">
       <div
         v-for="audit in displayedAudits"
         :key="audit.id"
-        class="bg-white dark:bg-gray-900"
+        class="bg-elevated"
       >
         <!-- Audit Header -->
         <button
           type="button"
-          class="w-full p-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+          class="w-full p-3 text-left hover:bg-default/60 transition-colors"
           @click="toggleAudit(audit.id)"
         >
           <div class="flex items-start gap-3">
@@ -180,7 +180,7 @@ function getScoreIcon(audit: LighthouseAudit): string {
                       class="py-2 pr-2 sm:pr-4 text-gray-700 dark:text-gray-300 max-w-[120px] sm:max-w-[200px] truncate text-[10px] sm:text-xs"
                     >
                       <template v-if="heading.key === 'url' || heading.key === 'node'">
-                        <span v-if="item.url" class="text-violet-600 dark:text-violet-400">
+                        <span v-if="item.url" class="text-primary">
                           {{ item.url?.split('/').pop() || item.url }}
                         </span>
                         <span v-else-if="item.node?.snippet" class="font-mono text-[10px]">
@@ -234,10 +234,10 @@ function getScoreIcon(audit: LighthouseAudit): string {
     </div>
 
     <!-- Show more -->
-    <div v-if="audits.length > 5" class="px-4 py-2 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
+    <div v-if="audits.length > 5" class="px-4 py-2 border-t border-default bg-default">
       <button
         type="button"
-        class="text-xs text-violet-600 dark:text-violet-400 hover:underline"
+        class="text-xs text-primary hover:underline"
         @click="showAll = !showAll"
       >
         {{ showAll ? 'Show less' : `Show all ${audits.length} items` }}

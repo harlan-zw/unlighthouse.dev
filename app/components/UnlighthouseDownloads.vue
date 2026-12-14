@@ -7,8 +7,8 @@ const { target: chartRoot, isVisible: shouldLoadChart } = useVisibleWhenNearView
 
 const src = computed(() => {
   return colorMode.value === 'dark'
-    ? 'https://npm.chart.dev/embed/@unlighthouse/core?primary=purple&gray=slate&theme=dark'
-    : 'https://npm.chart.dev/embed/@unlighthouse/core?primary=purple&gray=slate&theme=light'
+    ? 'https://npm.chart.dev/embed/@unlighthouse/core?primary=emerald&gray=zinc&theme=dark'
+    : 'https://npm.chart.dev/embed/@unlighthouse/core?primary=emerald&gray=zinc&theme=light'
 })
 </script>
 

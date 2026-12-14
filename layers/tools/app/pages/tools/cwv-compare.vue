@@ -155,14 +155,14 @@ const siteColors = [
   {
     stroke: 'rgb(168 85 247)',
     fill: 'rgba(168, 85, 247, 0.15)',
-    class: 'text-purple-500',
-    bg: 'bg-purple-500',
+    class: 'text-rose-500',
+    bg: 'bg-rose-500',
   },
   {
     stroke: 'rgb(20 184 166)',
     fill: 'rgba(20, 184, 166, 0.15)',
-    class: 'text-teal-500',
-    bg: 'bg-teal-500',
+    class: 'text-sky-500',
+    bg: 'bg-sky-500',
   },
 ]
 
@@ -286,7 +286,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
       <!-- Diagonal stripes background -->
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
         <div class="absolute -top-20 -right-20 w-96 h-96 bg-gradient-to-br from-orange-500/10 to-amber-500/10 dark:from-orange-500/5 dark:to-amber-500/5 rotate-12 blur-3xl" />
-        <div class="absolute -bottom-20 -left-20 w-96 h-96 bg-gradient-to-tr from-blue-500/10 to-violet-500/10 dark:from-blue-500/5 dark:to-violet-500/5 -rotate-12 blur-3xl" />
+        <div class="absolute -bottom-20 -left-20 w-96 h-96 bg-gradient-to-tr from-sky-500/10 to-emerald-500/10 dark:from-sky-500/5 dark:to-emerald-500/5 -rotate-12 blur-3xl" />
       </div>
 
       <div class="max-w-5xl mx-auto px-6 text-center relative">
@@ -330,7 +330,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
           <!-- Glow effect -->
           <div class="absolute -inset-4 bg-gradient-to-b from-orange-500/10 via-amber-500/5 to-transparent rounded-3xl blur-3xl pointer-events-none" />
 
-          <div class="relative bg-white dark:bg-gray-900 rounded-2xl overflow-hidden shadow-2xl ring-1 ring-gray-200 dark:ring-gray-800">
+          <div class="relative bg-elevated rounded-2xl overflow-hidden shadow-xl ring-1 ring-default">
             <!-- Header with competitive styling -->
             <div class="flex items-center gap-3 px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-800 bg-gradient-to-r from-orange-50 to-amber-50 dark:from-orange-950/30 dark:to-amber-950/30">
               <div class="p-2 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 shadow-lg">
@@ -683,7 +683,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
               <div v-if="trendChartData" class="space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div class="flex items-center gap-2">
-                    <UIcon name="i-heroicons-chart-bar" class="w-5 h-5 text-violet-500" />
+                    <UIcon name="i-heroicons-chart-bar" class="w-5 h-5 text-primary" />
                     <h3 class="text-lg font-bold text-gray-900 dark:text-white">
                       Trend Comparison
                     </h3>
@@ -835,10 +835,10 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
               </div>
 
               <!-- Upsell -->
-              <div class="p-4 sm:p-6 rounded-xl bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-900/20 dark:to-indigo-900/20 border border-violet-200 dark:border-violet-800">
+              <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
                 <div class="flex items-start gap-4">
-                  <div class="shrink-0 w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center">
-                    <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-violet-600 dark:text-violet-400" />
+                  <div class="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-primary" />
                   </div>
                   <div class="flex-1">
                     <h3 class="font-semibold text-gray-900 dark:text-white">

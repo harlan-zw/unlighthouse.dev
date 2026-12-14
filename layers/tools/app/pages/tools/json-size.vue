@@ -242,11 +242,11 @@ function loadSample() {
 }
 
 const keyBarColors = [
-  'bg-teal-500',
+  'bg-emerald-500',
   'bg-cyan-500',
   'bg-blue-500',
-  'bg-indigo-500',
-  'bg-purple-500',
+  'bg-sky-500',
+  'bg-rose-500',
   'bg-pink-500',
   'bg-amber-500',
   'bg-green-500',
@@ -255,9 +255,9 @@ const keyBarColors = [
 
 <template>
   <div class="min-h-screen">
-    <ToolPageHero title="JSON Size" accent="Analyzer" description="Paste JSON to analyze size, minification savings, compression estimates, and key contributions. Entirely client-side." color="teal" />
+    <ToolPageHero title="JSON Size" accent="Analyzer" description="Paste JSON to analyze size, minification savings, compression estimates, and key contributions. Entirely client-side." color="emerald" />
 
-    <ToolCard icon="i-heroicons-code-bracket-square" title="JSON Size Analysis" color="teal" max-width="max-w-5xl">
+    <ToolCard icon="i-heroicons-code-bracket-square" title="JSON Size Analysis" color="emerald" max-width="max-w-5xl">
       <div class="flex items-center justify-end gap-2 px-4 sm:px-6 py-2">
         <span v-if="charCount > 0" class="px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full">
           {{ charCount.toLocaleString() }} chars
@@ -310,7 +310,7 @@ const keyBarColors = [
           :transition="{ duration: 0.3 }"
         >
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-teal-500" />
+            <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-primary" />
             Size Summary
           </h2>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -410,7 +410,7 @@ const keyBarColors = [
           :transition="{ duration: 0.3, delay: 0.2 }"
         >
           <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-teal-500" />
+            <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-primary" />
             Size by Key
           </h2>
 
@@ -469,7 +469,7 @@ const keyBarColors = [
         >
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <UIcon name="i-heroicons-code-bracket" class="w-4 h-4 text-teal-500" />
+              <UIcon name="i-heroicons-code-bracket" class="w-4 h-4 text-primary" />
               Minified Output
             </h2>
             <UButton variant="soft" size="xs" color="primary" @click="copyMinified">
@@ -483,7 +483,7 @@ const keyBarColors = [
         </div>
 
         <!-- Related Tools CTA -->
-        <div class="p-4 rounded-xl bg-gradient-to-r from-teal-50 to-cyan-50 dark:from-teal-950/30 dark:to-cyan-950/30 border border-teal-200 dark:border-teal-800">
+        <div class="p-4 rounded-xl bg-default border border-default">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
               <p class="text-sm font-medium text-gray-900 dark:text-white">

@@ -423,7 +423,7 @@ const insights = computed<ToolInsight[]>(() => {
                   class="px-2 py-1 text-xs font-medium rounded flex items-center gap-1.5" :class="{
                     'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300': result.framework === 'nuxt',
                     'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300': result.framework === 'next',
-                    'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300': result.framework === 'vite',
+                    'bg-amber-500/15 text-amber-700 dark:text-amber-300': result.framework === 'vite',
                   }"
                 >
                   <UIcon v-if="result.framework === 'nuxt'" name="i-logos-nuxt-icon" class="w-3.5 h-3.5" />
@@ -618,7 +618,7 @@ const insights = computed<ToolInsight[]>(() => {
         </div>
 
         <!-- CTA Banner -->
-        <div class="mt-6 p-3 sm:p-4 rounded-xl bg-gradient-to-r from-cyan-50 to-teal-50 dark:from-cyan-950/30 dark:to-teal-950/30 border border-cyan-200 dark:border-cyan-800">
+        <div class="mt-6 p-3 sm:p-4 rounded-xl bg-default border border-default">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
               <p class="text-sm font-medium text-gray-900 dark:text-white">

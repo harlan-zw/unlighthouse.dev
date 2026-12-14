@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useClipboard } from '@vueuse/core'
+import { useClipboard, usePreferredReducedMotion } from '@vueuse/core'
 
 definePageMeta({
   breadcrumb: {
@@ -38,10 +38,17 @@ async function loadDemo() {
   demoFrame.value?.focus()
 }
 
+const reducedMotion = usePreferredReducedMotion()
+
 function jumpToDemo() {
   void loadDemo()
   if (import.meta.client) {
-    document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById('demo')?.scrollIntoView({
+      behavior: reducedMotion.value === 'reduce'
+        ? 'auto'
+        : 'smooth',
+      block: 'start',
+    })
   }
 }
 
@@ -57,6 +64,14 @@ const runtimes: { id: RuntimeId, label: string, cmd: string }[] = [
 
 const currentCommand = computed(() => runtimes.find(r => r.id === activeRuntime.value)?.cmd ?? runtimes[0]!.cmd)
 const { copy, copied } = useClipboard({ source: currentCommand })
+const lastCopiedCommand = ref('')
+const isCurrentCommandCopied = computed(() => copied.value && lastCopiedCommand.value === currentCommand.value)
+
+async function copyCurrentCommand() {
+  const command = currentCommand.value
+  await copy(command)
+  lastCopiedCommand.value = command
+}
 
 const exploreLinks = [
   {
@@ -157,11 +172,11 @@ const exploreLinks = [
             type="button"
             class="ul-cmd-pill"
             :aria-label="`Copy command: ${currentCommand}`"
-            @click="copy(currentCommand)"
+            @click="copyCurrentCommand"
           >
-            <span class="text-emerald-600 dark:text-emerald-400 font-bold" aria-hidden="true">$</span>
+            <span class="text-emerald-700 dark:text-emerald-400 font-bold" aria-hidden="true">$</span>
             <span class="truncate">{{ currentCommand }}</span>
-            <span class="ul-cmd-copy">{{ copied ? 'Copied' : 'Copy' }}</span>
+            <span class="ul-cmd-copy">{{ isCurrentCommandCopied ? 'Copied' : 'Copy' }}</span>
           </button>
         </div>
       </div>
@@ -225,9 +240,11 @@ const exploreLinks = [
           Why Unlighthouse
         </h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="p-5 rounded-xl bg-default border border-default">
+          <div class="p-5 rounded-xl bg-elevated border border-default">
             <div class="flex items-center gap-3 mb-2">
-              <Icon name="noto:high-voltage" class="w-6 h-6" />
+              <div class="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <UIcon name="i-carbon-meter-alt" class="size-4" aria-hidden="true" />
+              </div>
               <h3 class="font-semibold text-highlighted">
                 Lighthouse audits
               </h3>
@@ -236,9 +253,11 @@ const exploreLinks = [
               Run performance audits one at a time or in parallel.
             </p>
           </div>
-          <div class="p-5 rounded-xl bg-default border border-default">
+          <div class="p-5 rounded-xl bg-elevated border border-default">
             <div class="flex items-center gap-3 mb-2">
-              <Icon name="noto:lady-beetle" class="w-6 h-6" />
+              <div class="flex size-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                <UIcon name="i-carbon-search-locate" class="size-4" aria-hidden="true" />
+              </div>
               <h3 class="font-semibold text-highlighted">
                 URL discovery
               </h3>
@@ -247,9 +266,11 @@ const exploreLinks = [
               Crawl server-rendered links, use sitemaps, or supply explicit URLs.
             </p>
           </div>
-          <div class="p-5 rounded-xl bg-default border border-default">
+          <div class="p-5 rounded-xl bg-elevated border border-default">
             <div class="flex items-center gap-3 mb-2">
-              <Icon name="noto:sushi" class="w-6 h-6" />
+              <div class="flex size-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <UIcon name="i-carbon-devices" class="size-4" aria-hidden="true" />
+              </div>
               <h3 class="font-semibold text-highlighted">
                 Mobile and desktop
               </h3>
@@ -258,9 +279,11 @@ const exploreLinks = [
               Run mobile and desktop audits in one scan, with separate results for each.
             </p>
           </div>
-          <div class="p-5 rounded-xl bg-default border border-default">
+          <div class="p-5 rounded-xl bg-elevated border border-default">
             <div class="flex items-center gap-3 mb-2">
-              <Icon name="noto:rainbow" class="w-6 h-6" />
+              <div class="flex size-8 items-center justify-center rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                <UIcon name="i-carbon-time" class="size-4" aria-hidden="true" />
+              </div>
               <h3 class="font-semibold text-highlighted">
                 Scan history
               </h3>
@@ -269,9 +292,11 @@ const exploreLinks = [
               Reopen scans saved on your machine without starting another scan.
             </p>
           </div>
-          <div class="p-5 rounded-xl bg-default border border-default">
+          <div class="p-5 rounded-xl bg-elevated border border-default">
             <div class="flex items-center gap-3 mb-2">
-              <Icon name="noto:candy" class="w-6 h-6" />
+              <div class="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <UIcon name="i-carbon-flow" class="size-4" aria-hidden="true" />
+              </div>
               <h3 class="font-semibold text-highlighted">
                 CI reports
               </h3>
@@ -280,9 +305,11 @@ const exploreLinks = [
               Export JSON or CSV reports and check performance budgets in CI.
             </p>
           </div>
-          <div class="p-5 rounded-xl bg-default border border-default">
+          <div class="p-5 rounded-xl bg-elevated border border-default">
             <div class="flex items-center gap-3 mb-2">
-              <Icon name="noto:check-mark-button" class="w-6 h-6" />
+              <div class="flex size-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                <UIcon name="i-carbon-bot" class="size-4" aria-hidden="true" />
+              </div>
               <h3 class="font-semibold text-highlighted">
                 MCP for AI agents
               </h3>

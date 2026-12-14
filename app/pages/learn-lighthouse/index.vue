@@ -150,7 +150,7 @@ const tools = [
           v-for="metric in metrics"
           :key="metric.title"
           :to="metric.to"
-          class="group relative overflow-hidden rounded-xl border border-default bg-default p-6 hover:border-primary/40 transition-colors"
+          class="group relative overflow-hidden rounded-xl border border-default bg-elevated p-6 hover:border-primary/50 transition-colors"
         >
           <div class="flex items-start justify-between mb-4">
             <div class="p-2 rounded-lg bg-primary/10 text-primary">
@@ -185,9 +185,9 @@ const tools = [
           v-for="guide in guides"
           :key="guide.title"
           :to="guide.to"
-          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-default hover:border-primary/40 transition-colors"
+          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-elevated hover:border-primary/50 transition-colors"
         >
-          <div class="p-2 rounded-lg bg-elevated text-muted group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+          <div class="p-2 rounded-lg bg-default text-muted group-hover:bg-primary/10 group-hover:text-primary transition-colors">
             <UIcon :name="guide.icon" class="size-5" />
           </div>
           <div>
@@ -212,9 +212,9 @@ const tools = [
           v-for="cat in categories"
           :key="cat.title"
           :to="cat.to"
-          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-default hover:border-primary/40 transition-colors"
+          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-elevated hover:border-primary/50 transition-colors"
         >
-          <div class="p-2 rounded-lg bg-elevated text-muted group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+          <div class="p-2 rounded-lg bg-default text-muted group-hover:bg-primary/10 group-hover:text-primary transition-colors">
             <UIcon :name="cat.icon" class="size-5" />
           </div>
           <div>
@@ -239,9 +239,9 @@ const tools = [
           v-for="tool in tools"
           :key="tool.title"
           :to="tool.to"
-          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-default hover:border-primary/40 transition-colors"
+          class="group flex items-start gap-4 p-6 rounded-xl border border-default bg-elevated hover:border-primary/50 transition-colors"
         >
-          <div class="p-2 rounded-lg bg-elevated text-muted group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+          <div class="p-2 rounded-lg bg-default text-muted group-hover:bg-primary/10 group-hover:text-primary transition-colors">
             <UIcon :name="tool.icon" class="size-5" />
           </div>
           <div>
@@ -267,12 +267,13 @@ const tools = [
           </p>
         </div>
         <UButton
-          to="/guide/getting-started/installation"
+          to="/v1/guide/getting-started/installation"
+          color="neutral"
           size="lg"
-          trailing-icon="i-heroicons-arrow-right"
+          trailing-icon="i-carbon-arrow-right"
           class="whitespace-nowrap"
         >
-          Get Started
+          Try v1 beta
         </UButton>
       </div>
     </div>

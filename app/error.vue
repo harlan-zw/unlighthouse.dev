@@ -142,7 +142,7 @@ if (import.meta.client && props.error.statusCode === 404) {
 
 <template>
   <UApp :toaster="appConfig?.toaster">
-    <NuxtLoadingIndicator color="#FFF" />
+    <NuxtLoadingIndicator color="#10B981" />
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-md focus:bg-default focus:px-4 focus:py-3 focus:text-highlighted focus:ring-2 focus:ring-primary"
@@ -167,17 +167,17 @@ if (import.meta.client && props.error.statusCode === 404) {
             </h2>
 
             <!-- Recommended Links -->
-            <div class="bg-default border-default rounded-lg shadow-sm border  overflow-hidden">
+            <div class="bg-elevated border-default rounded-xl shadow-xs border overflow-hidden">
               <nav aria-label="Suggested pages">
-                <ul class="divide-y divide-gray-100 dark:divide-neutral-800">
+                <ul class="divide-y divide-default">
                   <li
                     v-for="(link, index) in recommendedLinks"
                     :key="index"
-                    class="hover:bg-elevated transition-colors duration-150"
+                    class="hover:bg-muted/60 transition-colors duration-150"
                   >
                     <NuxtLink
                       :to="link.item.path"
-                      class="p-4 text-default hover:text-[var(--ui-text-inverse)] block"
+                      class="p-4 text-default hover:text-highlighted block"
                     >
                       <div class="text-sm text-dimmed mb-1">
                         {{ link.item.hierarchy.slice(-3).join(' > ') }}
@@ -193,22 +193,30 @@ if (import.meta.client && props.error.statusCode === 404) {
                         <UIcon v-if="link.tag" :name="`i-logos-${link.tag}`" class="w-4 h-4" />
                       </div>
                       <div v-else :class="link.item.deprecated ? 'opacity-50' : ''">
-                        <UIcon v-if="link.item.icon" :name="link.icon" class="w-4 h-4 text-(--ui-primary)-400 dark:text-sky-200" />
+                        <UIcon v-if="link.item.icon" :name="link.icon" class="w-4 h-4 text-primary" />
                         <div v-html="link.item.title" />
                       </div>
                     </NuxtLink>
                   </li>
                   <!-- Empty state if no recommended links -->
-                  <li v-if="!recommendedLinks || recommendedLinks.length === 0" class="p-4 text-center text-gray-500">
+                  <li v-if="!recommendedLinks || recommendedLinks.length === 0" class="p-4 text-center text-muted">
                     No suggestions available
                   </li>
                 </ul>
               </nav>
             </div>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <UButton to="/" color="neutral">
+                Back to home
+              </UButton>
+              <UButton to="/v1/guide/getting-started/installation" variant="outline" color="neutral">
+                Read the docs
+              </UButton>
+            </div>
           </div>
 
           <!-- Additional Error Message (if not 404) -->
-          <div v-if="error.statusCode !== 404" class="text-red-500 mb-8 p-4 bg-red-50 rounded-lg">
+          <div v-if="error.statusCode !== 404" class="text-rose-700 dark:text-rose-300 mb-8 p-4 bg-rose-500/10 border border-rose-500/30 rounded-xl">
             {{ error.message }}
           </div>
         </div>

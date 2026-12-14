@@ -567,7 +567,7 @@ https://example.com/pricing"
           :animate="{ opacity: 1, y: 0 }"
           class="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 sm:p-6 pb-0"
         >
-          <div class="p-4 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-center">
+          <div class="p-4 rounded-xl bg-elevated border border-default text-center">
             <div class="text-3xl font-bold tabular-nums" :class="getScoreColor(summary.avgPerformance)">
               {{ summary.avgPerformance }}
             </div>
@@ -575,7 +575,7 @@ https://example.com/pricing"
               Avg. Performance
             </div>
           </div>
-          <div class="p-4 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-center">
+          <div class="p-4 rounded-xl bg-elevated border border-default text-center">
             <div class="text-3xl font-bold text-green-500 tabular-nums">
               {{ summary.goodCount }}
             </div>
@@ -583,7 +583,7 @@ https://example.com/pricing"
               Good (90+)
             </div>
           </div>
-          <div class="p-4 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-center">
+          <div class="p-4 rounded-xl bg-elevated border border-default text-center">
             <div class="text-3xl font-bold text-orange-500 tabular-nums">
               {{ summary.needsWorkCount }}
             </div>
@@ -591,7 +591,7 @@ https://example.com/pricing"
               Needs improvement (50-89)
             </div>
           </div>
-          <div class="p-4 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-center">
+          <div class="p-4 rounded-xl bg-elevated border border-default text-center">
             <div class="text-3xl font-bold text-red-500 tabular-nums">
               {{ summary.poorCount }}
             </div>

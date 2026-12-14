@@ -235,7 +235,7 @@ function truncateUrl(url: string, maxLen = 60): string {
 
 const resourceColors: Record<string, string> = {
   'script': 'bg-amber-500',
-  'font': 'bg-purple-500',
+  'font': 'bg-rose-500',
   'stylesheet': 'bg-blue-500',
   'document': 'bg-green-500',
   'image': 'bg-pink-500',

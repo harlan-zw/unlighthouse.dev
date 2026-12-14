@@ -55,7 +55,7 @@ const bottom = computed(() => {
             <UIcon v-if="link.tag" :name="`i-logos-${link.tag}`" class="w-4 h-4" />
           </div>
           <div v-else :class="link.deprecated ? 'opacity-50' : ''">
-            <UIcon v-if="link.icon" :name="link.icon" class="w-4 h-4 text-(--ui-primary)-400 dark:text-sky-200" />
+            <UIcon v-if="link.icon" :name="link.icon" class="w-4 h-4 text-primary" />
             <div v-html="link.title" />
           </div>
           <div v-if="link.new">

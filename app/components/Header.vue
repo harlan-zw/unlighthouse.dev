@@ -1,5 +1,19 @@
 <script setup lang="ts">
-import { NavigationMenuContent, NavigationMenuItem, NavigationMenuList, NavigationMenuRoot, NavigationMenuTrigger, NavigationMenuViewport } from 'reka-ui'
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuList,
+  NavigationMenuRoot,
+  NavigationMenuTrigger,
+  NavigationMenuViewport,
+} from 'reka-ui'
 import { docsVersion, versionedDocPath } from '~~/utils/docs-version'
 import { resourcesMenu } from '../composables/nav'
 
@@ -45,23 +59,10 @@ const loadedMegaMenus = ref(new Set<string>())
 const mobileMenuOpen = ref(false)
 const mobileTriggerRef = ref<HTMLButtonElement | null>(null)
 
-function closeMobileMenu(restoreFocus = false) {
-  if (!mobileMenuOpen.value)
-    return
-  mobileMenuOpen.value = false
-  if (restoreFocus) {
-    nextTick(() => {
-      mobileTriggerRef.value?.focus()
-    })
-  }
-}
-
-onKeyStroke('Escape', (event) => {
-  if (!mobileMenuOpen.value)
-    return
+function onMobileCloseAutoFocus(event: Event) {
   event.preventDefault()
-  closeMobileMenu(true)
-})
+  mobileTriggerRef.value?.focus()
+}
 
 watch(activeMegaMenu, (value) => {
   if (!value || loadedMegaMenus.value.has(value))
@@ -248,101 +249,119 @@ const mobileDocsGroups = computed(() => {
       </div>
     </div>
 
-    <!-- Mobile navigation drawer -->
-    <div
-      v-if="mobileMenuOpen"
-      id="ul-mobile-nav"
-      role="dialog"
-      aria-label="Site navigation"
-      class="ul-mobile-drawer flex flex-col lg:hidden"
-    >
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="ul-pill ul-pill--mono inline-flex flex-1 justify-between"
-          @click="mobileMenuOpen = false; showSearch()"
+    <!-- Mobile navigation drawer (focus-trapped dialog) -->
+    <DialogRoot v-model:open="mobileMenuOpen">
+      <DialogPortal>
+        <DialogOverlay class="fixed inset-0 z-[110] bg-black/45 backdrop-blur-xs lg:hidden" />
+        <DialogContent
+          id="ul-mobile-nav"
+          class="ul-mobile-drawer fixed inset-x-4 top-[76px] z-[120] flex flex-col lg:hidden focus:outline-none"
+          @close-auto-focus="onMobileCloseAutoFocus"
         >
-          <span class="inline-flex items-center gap-2">
-            <UIcon name="i-carbon-search" class="size-4 opacity-70" aria-hidden="true" />
-            <span>Search site...</span>
-          </span>
-          <kbd class="ul-kbd">/</kbd>
-        </button>
-        <a
-          href="https://github.com/harlan-zw/unlighthouse"
-          target="_blank"
-          rel="noopener"
-          aria-label="Unlighthouse on GitHub"
-          class="ul-icon-pill"
-        >
-          <UIcon name="i-carbon-logo-github" class="size-4" aria-hidden="true" />
-        </a>
-      </div>
+          <div class="flex items-center justify-between gap-2 pb-1">
+            <DialogTitle class="text-xs font-mono font-bold uppercase tracking-wider opacity-65 px-1">
+              Navigation
+            </DialogTitle>
+            <DialogDescription class="sr-only">
+              Browse Unlighthouse documentation, guides, and performance tools.
+            </DialogDescription>
+            <DialogClose
+              aria-label="Close site navigation"
+              class="ul-icon-pill"
+            >
+              <UIcon name="i-carbon-close" class="size-4" aria-hidden="true" />
+            </DialogClose>
+          </div>
 
-      <nav aria-label="Mobile primary" class="flex flex-col gap-1">
-        <NuxtLink
-          :to="versionedDocPath('/guide/getting-started/installation', docsVersion(route.path))"
-          class="ul-mobile-link"
-        >
-          Get Started
-        </NuxtLink>
-        <NuxtLink to="/glossary" class="ul-mobile-link">
-          Glossary
-        </NuxtLink>
-      </nav>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="ul-pill ul-pill--mono inline-flex flex-1 justify-between"
+              @click="mobileMenuOpen = false; showSearch()"
+            >
+              <span class="inline-flex items-center gap-2">
+                <UIcon name="i-carbon-search" class="size-4 opacity-70" aria-hidden="true" />
+                <span>Search site...</span>
+              </span>
+              <kbd class="ul-kbd">/</kbd>
+            </button>
+            <a
+              href="https://github.com/harlan-zw/unlighthouse"
+              target="_blank"
+              rel="noopener"
+              aria-label="Unlighthouse on GitHub"
+              class="ul-icon-pill"
+            >
+              <UIcon name="i-carbon-logo-github" class="size-4" aria-hidden="true" />
+            </a>
+          </div>
 
-      <template v-for="group in mobileDocsGroups" :key="group.label">
-        <div class="ul-mobile-group">
-          <p class="ul-mobile-heading">
-            {{ group.label }}
-          </p>
-          <nav :aria-label="group.label" class="flex flex-col gap-0.5">
-            <template v-for="section in group.nav" :key="section.path">
+          <nav aria-label="Mobile primary" class="flex flex-col gap-1">
+            <NuxtLink
+              :to="versionedDocPath('/guide/getting-started/installation', docsVersion(route.path))"
+              class="ul-mobile-link"
+            >
+              Get Started
+            </NuxtLink>
+            <NuxtLink to="/glossary" class="ul-mobile-link">
+              Glossary
+            </NuxtLink>
+          </nav>
+
+          <template v-for="group in mobileDocsGroups" :key="group.label">
+            <div class="ul-mobile-group">
+              <p class="ul-mobile-heading">
+                {{ group.label }}
+              </p>
+              <nav :aria-label="group.label" class="flex flex-col gap-0.5">
+                <template v-for="section in group.nav" :key="section.path">
+                  <NuxtLink
+                    v-for="child in (section.children?.length ? section.children : [section])"
+                    :key="child.path"
+                    :to="child.path"
+                    class="ul-mobile-link"
+                  >
+                    {{ child.title }}
+                  </NuxtLink>
+                </template>
+              </nav>
+            </div>
+          </template>
+
+          <div v-if="learnNav?.children?.length" class="ul-mobile-group">
+            <p class="ul-mobile-heading">
+              Learn
+            </p>
+            <nav aria-label="Learn" class="flex flex-col gap-0.5">
               <NuxtLink
-                v-for="child in (section.children?.length ? section.children : [section])"
-                :key="child.path"
-                :to="child.path"
+                v-for="item in learnNav.children"
+                :key="item.to"
+                :to="item.to"
                 class="ul-mobile-link"
               >
-                {{ child.title }}
+                {{ item.label }}
               </NuxtLink>
-            </template>
-          </nav>
-        </div>
-      </template>
+            </nav>
+          </div>
 
-      <div v-if="learnNav?.children?.length" class="ul-mobile-group">
-        <p class="ul-mobile-heading">
-          Learn
-        </p>
-        <nav aria-label="Learn" class="flex flex-col gap-0.5">
-          <NuxtLink
-            v-for="item in learnNav.children"
-            :key="item.to"
-            :to="item.to"
-            class="ul-mobile-link"
-          >
-            {{ item.label }}
-          </NuxtLink>
-        </nav>
-      </div>
-
-      <div v-if="toolsNav?.children?.length" class="ul-mobile-group">
-        <p class="ul-mobile-heading">
-          Tools
-        </p>
-        <nav aria-label="Tools" class="flex flex-col gap-0.5">
-          <NuxtLink
-            v-for="item in toolsNav.children"
-            :key="item.to"
-            :to="item.to"
-            class="ul-mobile-link"
-          >
-            {{ item.label }}
-          </NuxtLink>
-        </nav>
-      </div>
-    </div>
+          <div v-if="toolsNav?.children?.length" class="ul-mobile-group">
+            <p class="ul-mobile-heading">
+              Tools
+            </p>
+            <nav aria-label="Tools" class="flex flex-col gap-0.5">
+              <NuxtLink
+                v-for="item in toolsNav.children"
+                :key="item.to"
+                :to="item.to"
+                class="ul-mobile-link"
+              >
+                {{ item.label }}
+              </NuxtLink>
+            </nav>
+          </div>
+        </DialogContent>
+      </DialogPortal>
+    </DialogRoot>
   </header>
 </template>
 
@@ -362,6 +381,8 @@ const mobileDocsGroups = computed(() => {
 }
 
 .ul-header-root--page {
+  position: sticky;
+  top: 0;
   border-bottom: 1px solid var(--ui-border);
   background: color-mix(in srgb, var(--ui-bg) 92%, transparent);
   backdrop-filter: blur(10px);
@@ -483,7 +504,6 @@ const mobileDocsGroups = computed(() => {
 }
 
 .ul-mobile-drawer {
-  margin: 0 16px 12px;
   padding: 14px;
   border-radius: 16px;
   border: 1px solid var(--ul-drawer-border, rgba(17, 19, 22, 0.16));
@@ -491,7 +511,7 @@ const mobileDocsGroups = computed(() => {
   color: var(--ul-fg, #111316);
   box-shadow: 0 18px 40px -12px rgba(17, 19, 22, 0.24);
   gap: 12px;
-  max-height: calc(100vh - 88px);
+  max-height: calc(100vh - 96px);
   overflow-y: auto;
 }
 

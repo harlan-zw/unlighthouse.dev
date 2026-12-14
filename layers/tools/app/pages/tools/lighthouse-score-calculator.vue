@@ -158,18 +158,18 @@ function fetchFromUrl() {
 
 <template>
   <div class="min-h-screen">
-    <ToolFloatingLoader :show="fetchLoading && showFloatingLoader" :message="loadingMessage" :started-at="fetchStartedAt" color="violet" />
+    <ToolFloatingLoader :show="fetchLoading && showFloatingLoader" :message="loadingMessage" :started-at="fetchStartedAt" color="emerald" />
 
-    <ToolPageHero title="Lighthouse Performance Score" accent="Calculator" description="See exactly how each metric contributes to your performance score." color="violet" />
+    <ToolPageHero title="Lighthouse Performance Score" accent="Calculator" description="See exactly how each metric contributes to your performance score." color="emerald" />
 
     <!-- Calculator -->
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-4xl mx-auto">
         <div class="space-y-6 sm:space-y-8">
           <!-- URL test -->
-          <div class="p-4 sm:p-6 bg-white dark:bg-gray-900 rounded-xl sm:rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm">
-            <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-              <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-violet-500" />
+          <div class="p-4 sm:p-6 bg-elevated rounded-xl sm:rounded-2xl border border-default shadow-xs">
+            <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
+              <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-primary" />
               Import from PageSpeed Insights
             </h2>
             <form class="flex flex-col sm:flex-row gap-3" @submit.prevent="fetchFromUrl">
@@ -191,7 +191,7 @@ function fetchFromUrl() {
                 Fetch Metrics
               </UButton>
             </form>
-            <ToolLoadingPill v-if="fetchLoading" ref="loadingContainerRef" :message="loadingMessage" color="violet" :started-at="fetchStartedAt" expected="Usually 10 to 30 seconds." />
+            <ToolLoadingPill v-if="fetchLoading" ref="loadingContainerRef" :message="loadingMessage" color="emerald" :started-at="fetchStartedAt" expected="Usually 10 to 30 seconds." />
 
             <p v-if="fetchError" class="mt-2 text-xs text-red-500 pl-1">
               {{ fetchError }}
@@ -211,12 +211,12 @@ function fetchFromUrl() {
             </Transition>
           </div>
 
-          <div class="relative bg-white dark:bg-gray-900 rounded-xl sm:rounded-2xl overflow-hidden shadow-xl ring-1 transition-all duration-500" :class="fetchLoading ? 'ring-violet-500/40' : 'ring-gray-200 dark:ring-gray-800'">
+          <div class="relative bg-elevated rounded-xl sm:rounded-2xl overflow-hidden shadow-lg ring-1 transition-shadow duration-200" :class="fetchLoading ? 'ring-emerald-500/40' : 'ring-default'">
             <!-- Device toggle header -->
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-3 border-b border-gray-200 dark:border-gray-800">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-3 border-b border-default">
               <div class="flex items-center gap-2">
-                <UIcon name="i-heroicons-device-phone-mobile" class="w-4 h-4 text-violet-500" />
-                <span class="text-sm font-semibold">Lighthouse v13 Scoring</span>
+                <UIcon name="i-heroicons-device-phone-mobile" class="w-4 h-4 text-primary" />
+                <span class="text-sm font-semibold text-highlighted">Lighthouse v13 Scoring</span>
               </div>
               <div class="flex items-center gap-2">
                 <div class="inline-flex rounded-md border border-gray-200 dark:border-gray-800 overflow-hidden">
@@ -249,7 +249,7 @@ function fetchFromUrl() {
 
             <div class="grid lg:grid-cols-2 gap-0">
               <!-- Score Gauge -->
-              <div class="p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50">
+              <div class="p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-default bg-default/50">
                 <ToolLighthouseGauge
                   :score="overallScore"
                   :metrics="metricContributions"
@@ -271,7 +271,7 @@ function fetchFromUrl() {
             </div>
 
             <!-- Score Breakdown Bar -->
-            <div class="px-3 sm:px-4 py-2.5 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-800">
+            <div class="px-3 sm:px-4 py-2.5 bg-default/60 border-t border-default">
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
                 <!-- Metric contributions -->
                 <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto pb-1 sm:pb-0">
@@ -294,7 +294,7 @@ function fetchFromUrl() {
                 <!-- Total score -->
                 <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
                   <span class="text-[10px] sm:text-xs text-gray-500">=</span>
-                  <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700">
+                  <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-elevated border border-default">
                     <span class="text-sm font-bold tabular-nums">{{ Math.round(overallScore * 100) }}</span>
                     <span class="text-[10px] sm:text-xs text-gray-500">/ 100</span>
                   </div>
@@ -305,21 +305,21 @@ function fetchFromUrl() {
         </div>
 
         <!-- FAQ -->
-        <ToolFaq :faqs="faqs" color="violet" />
+        <ToolFaq :faqs="faqs" color="emerald" />
 
         <!-- CTAs -->
-        <div class="mt-16 sm:mt-24 p-6 sm:p-10 rounded-3xl bg-violet-600 text-white text-center">
-          <h2 class="text-2xl sm:text-3xl font-bold mb-4">
+        <div class="mt-16 sm:mt-24 p-6 sm:p-10 rounded-2xl bg-elevated border border-default text-center">
+          <h2 class="text-2xl sm:text-3xl font-bold text-highlighted mb-4">
             Optimize Your Real-World Scores
           </h2>
-          <p class="text-violet-100 max-w-xl mx-auto mb-8">
+          <p class="text-muted max-w-xl mx-auto mb-8">
             Lighthouse is a lab test. For production sites, use our free tools to check your real Chrome User Experience data.
           </p>
           <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <UButton to="/guide/getting-started/installation" color="neutral" variant="subtle" size="sm">
-              Setup Unlighthouse
+            <UButton to="/v1/guide/getting-started/installation" color="neutral" size="md">
+              Try Unlighthouse v1
             </UButton>
-            <UButton to="/learn-lighthouse/core-web-vitals" variant="outline" color="neutral" size="sm">
+            <UButton to="/learn-lighthouse/core-web-vitals" variant="outline" color="neutral" size="md">
               Learn Web Vitals
             </UButton>
           </div>

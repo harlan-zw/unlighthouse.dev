@@ -313,7 +313,7 @@ const cwvMetrics = computed(() => {
         <!-- Lab Data Details -->
         <div v-if="result.lab.fcp || result.lab.tbt || result.lab.si">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-beaker" class="w-5 h-5 text-violet-500" />
+            <UIcon name="i-heroicons-beaker" class="w-5 h-5 text-primary" />
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
               Lighthouse lab results
             </h3>
@@ -349,7 +349,7 @@ const cwvMetrics = computed(() => {
         <!-- Screenshot -->
         <div v-if="result.screenshot">
           <div class="flex items-center gap-2 mb-4">
-            <UIcon name="i-heroicons-photo" class="w-5 h-5 text-indigo-500" />
+            <UIcon name="i-heroicons-photo" class="w-5 h-5 text-sky-500" />
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
               Page Screenshot
             </h3>
@@ -420,10 +420,10 @@ const cwvMetrics = computed(() => {
         </div>
 
         <!-- Upsell -->
-        <div class="p-4 sm:p-6 rounded-xl bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-900/20 dark:to-indigo-900/20 border border-violet-200 dark:border-violet-800">
+        <div class="p-4 sm:p-6 rounded-xl bg-default border border-default">
           <div class="flex items-start gap-4">
-            <div class="shrink-0 w-12 h-12 rounded-xl bg-violet-100 dark:bg-violet-900/50 flex items-center justify-center">
-              <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-violet-600 dark:text-violet-400" />
+            <div class="shrink-0 w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-primary" />
             </div>
             <div class="flex-1">
               <h3 class="font-semibold text-gray-900 dark:text-white">
