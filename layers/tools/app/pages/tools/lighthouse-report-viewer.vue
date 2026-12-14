@@ -155,10 +155,10 @@ const categoryDisplayData = computed(() => {
 
     <ToolCard icon="i-heroicons-document-chart-bar" title="Report Viewer" color="emerald" max-width="max-w-5xl">
       <div v-if="report" class="flex items-center justify-end gap-1 sm:gap-2 px-4 sm:px-6 py-2">
-        <span class="hidden sm:inline px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full">
+        <span class="hidden sm:inline px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full">
           v{{ report.version }}
         </span>
-        <span class="px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full capitalize">
+        <span class="px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full capitalize">
           {{ report.device }}
         </span>
         <UButton variant="ghost" color="neutral" size="xs" @click="clear">
@@ -193,10 +193,10 @@ const categoryDisplayData = computed(() => {
             <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 flex items-center justify-center mb-4">
               <UIcon name="i-heroicons-arrow-up-tray" class="w-8 h-8 text-primary" />
             </div>
-            <p class="text-base font-medium text-gray-900 dark:text-white mb-2">
+            <p class="text-base font-medium text-highlighted mb-2">
               Drop your Lighthouse JSON here
             </p>
-            <p class="text-sm text-gray-500 mb-4">
+            <p class="text-sm text-muted mb-4">
               or click to browse files
             </p>
             <div class="flex flex-wrap justify-center gap-2">
@@ -213,11 +213,11 @@ const categoryDisplayData = computed(() => {
         </div>
 
         <!-- How to get JSON -->
-        <div class="mt-6 p-4 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-          <p class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <div class="mt-6 p-4 rounded-lg bg-muted/60 border border-default">
+          <p class="text-xs font-medium text-default mb-2">
             How to export Lighthouse JSON:
           </p>
-          <ol class="text-xs text-gray-600 dark:text-gray-400 space-y-1 list-decimal list-inside">
+          <ol class="text-xs text-muted space-y-1 list-decimal list-inside">
             <li>Open Chrome DevTools (F12)</li>
             <li>Go to the Lighthouse tab</li>
             <li>Run an audit</li>
@@ -244,21 +244,21 @@ const categoryDisplayData = computed(() => {
       <!-- Results -->
       <div v-if="report" class="p-4 sm:p-6 space-y-6">
         <!-- URL & Time -->
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 rounded-lg bg-muted/60">
           <div class="flex items-center gap-2 min-w-0">
-            <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-gray-400 shrink-0" />
+            <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-dimmed shrink-0" />
             <a :href="report.url" target="_blank" class="text-sm text-primary hover:underline truncate">
               {{ report.url }}
             </a>
           </div>
-          <div v-if="report.fetchTime" class="text-xs text-gray-500 shrink-0">
+          <div v-if="report.fetchTime" class="text-xs text-muted shrink-0">
             {{ report.fetchTime.toLocaleString() }}
           </div>
         </div>
 
         <!-- Category Scores -->
         <div>
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-primary" />
             Category Scores
           </h2>
@@ -267,7 +267,7 @@ const categoryDisplayData = computed(() => {
 
         <!-- Performance Metrics -->
         <div v-if="report.performanceMetrics.length">
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-clock" class="w-4 h-4 text-primary" />
             Performance Metrics
           </h2>
@@ -317,12 +317,12 @@ const categoryDisplayData = computed(() => {
         <ToolAuditList v-if="report.errorAudits.length" :audits="report.errorAudits" title="Audit errors" icon="i-heroicons-exclamation-triangle" />
 
         <!-- Screenshot -->
-        <div v-if="report.screenshot" class="pt-4 border-t border-gray-200 dark:border-gray-800">
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+        <div v-if="report.screenshot" class="pt-4 border-t border-default">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-photo" class="w-4 h-4 text-primary" />
             Page Screenshot
           </h2>
-          <div class="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800 max-h-[400px] overflow-y-auto">
+          <div class="rounded-lg overflow-hidden border border-default max-h-[400px] overflow-y-auto">
             <img
               :src="report.screenshot.data"
               :width="report.screenshot.width"
@@ -337,10 +337,10 @@ const categoryDisplayData = computed(() => {
         <div class="p-4 rounded-xl bg-default border border-default">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 Want to investigate specific issues?
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 Use our specialized tools for deeper analysis
               </p>
             </div>
@@ -370,28 +370,23 @@ const categoryDisplayData = computed(() => {
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
-          <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          <p class="text-sm text-muted mb-4">
             Explore more Lighthouse tools
           </p>
           <div class="flex flex-wrap justify-center gap-3">
-            <UButton to="/tools/lighthouse-score-calculator" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-calculator" class="w-4 h-4" />
+            <UButton to="/tools/lighthouse-score-calculator" variant="outline" size="sm" icon="i-heroicons-calculator">
               Performance Score Calculator
             </UButton>
-            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-chart-bar" class="w-4 h-4" />
+            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-heroicons-chart-bar">
               PageSpeed Insights
             </UButton>
-            <UButton to="/learn-lighthouse" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-academic-cap" class="w-4 h-4" />
+            <UButton to="/learn-lighthouse" variant="outline" size="sm" icon="i-heroicons-academic-cap">
               Learn Lighthouse
             </UButton>
-            <UButton to="/learn-lighthouse/core-web-vitals" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-chart-bar" class="w-4 h-4" />
+            <UButton to="/learn-lighthouse/core-web-vitals" variant="outline" size="sm" icon="i-heroicons-chart-bar">
               Core Web Vitals Guide
             </UButton>
-            <UButton to="/learn-lighthouse/pagespeed-insights-vs-lighthouse" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-scale" class="w-4 h-4" />
+            <UButton to="/learn-lighthouse/pagespeed-insights-vs-lighthouse" variant="outline" size="sm" icon="i-heroicons-scale">
               PSI vs Lighthouse
             </UButton>
           </div>

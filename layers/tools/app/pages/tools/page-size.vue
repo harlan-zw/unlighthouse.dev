@@ -304,34 +304,34 @@ const visualResources = computed(() => {
         worse than waiting for the real one.
       -->
       <div v-if="fastResult && !result" class="p-4 sm:p-6 space-y-4">
-        <div class="flex items-center gap-2 text-xs text-gray-500">
+        <div class="flex items-center gap-2 text-xs text-muted">
           <UIcon name="i-heroicons-bolt" class="w-4 h-4 text-green-500" />
           <span v-if="error">Read directly from the page. The full Lighthouse audit failed, so the panels it fills are unavailable.</span>
           <span v-else>Read directly from the page. The full Lighthouse audit is still running.</span>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div v-if="fastResult.complete" class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
+          <div v-if="fastResult.complete" class="p-3 rounded-lg bg-muted/60 text-center">
             <p class="text-lg font-bold" :class="getWeightColor(fastResult.totalUncompressedSize)">
               {{ formatBytes(fastResult.totalUncompressedSize) }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Uncompressed weight
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ fastResult.totalRequests }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Requests
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ fastResult.groups.length }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Resource types
             </p>
           </div>
@@ -343,29 +343,29 @@ const visualResources = computed(() => {
 
         <div v-if="fastResult.groups.length" class="space-y-2">
           <div v-for="group in fastResult.groups" :key="group.type" class="flex items-center gap-3">
-            <span class="w-24 text-xs text-gray-500 capitalize">{{ group.type }}</span>
-            <div class="flex-1 h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+            <span class="w-24 text-xs text-muted capitalize">{{ group.type }}</span>
+            <div class="flex-1 h-2 rounded-full bg-muted overflow-hidden">
               <div
                 class="h-full rounded-full bg-green-500"
                 :style="{ width: `${Math.max(2, (group.size / Math.max(fastResult.groups[0]!.size, 1)) * 100)}%` }"
               />
             </div>
-            <span class="w-20 text-right text-xs text-gray-500">{{ formatBytes(group.size) }}</span>
-            <span class="w-10 text-right text-xs text-gray-400">{{ group.count }}</span>
+            <span class="w-20 text-right text-xs text-muted">{{ formatBytes(group.size) }}</span>
+            <span class="w-10 text-right text-xs text-dimmed">{{ group.count }}</span>
           </div>
         </div>
 
-        <p class="text-xs text-gray-400">
+        <p class="text-xs text-dimmed">
           No JavaScript runs in this pass, so anything a script loads later is not counted here.
         </p>
       </div>
 
       <div v-if="result" class="p-4 sm:p-6 space-y-6">
         <!-- URL info -->
-        <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 flex items-center gap-2 min-w-0">
-          <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-gray-400 shrink-0" />
-          <span class="text-sm text-gray-700 dark:text-gray-300 truncate">{{ result.fetchedUrl }}</span>
-          <span class="px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-500 rounded-full shrink-0">
+        <div class="p-3 rounded-lg bg-muted/60 flex items-center gap-2 min-w-0">
+          <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-dimmed shrink-0" />
+          <span class="text-sm text-default truncate">{{ result.fetchedUrl }}</span>
+          <span class="px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full shrink-0">
             {{ result.strategy }}
           </span>
         </div>
@@ -376,12 +376,12 @@ const visualResources = computed(() => {
           :initial="{ opacity: 0, y: 20 }"
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.3 }"
-          class="text-center p-6 rounded-xl bg-gradient-to-b from-gray-50 to-white dark:from-gray-800/50 dark:to-gray-900 border border-gray-200 dark:border-gray-800"
+          class="text-center p-6 rounded-xl bg-muted/50 border border-default"
         >
           <p class="text-5xl sm:text-6xl font-black tracking-tight" :class="getWeightColor(result.totalSize)">
             {{ formatBytes(result.totalSize) }}
           </p>
-          <p class="text-sm text-gray-500 mt-2">
+          <p class="text-sm text-muted mt-2">
             Total Transfer Size
           </p>
           <div class="mt-3 inline-flex items-center gap-2">
@@ -391,7 +391,7 @@ const visualResources = computed(() => {
             >
               {{ getWeightLabel(result.totalSize) }}
             </span>
-            <span class="text-xs text-gray-500">
+            <span class="text-xs text-muted">
               {{ getPercentilePosition(result.totalSize).percentile }} of all websites
             </span>
           </div>
@@ -404,11 +404,11 @@ const visualResources = computed(() => {
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.3, delay: 0.1 }"
         >
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-cyan-500" />
             HTTP Archive Comparison
           </h2>
-          <div class="p-4 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+          <div class="p-4 rounded-lg bg-muted/60">
             <!-- Percentile scale -->
             <div class="relative h-6 mb-2">
               <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2 rounded-full bg-gradient-to-r from-green-400 via-orange-400 to-red-500" />
@@ -418,7 +418,7 @@ const visualResources = computed(() => {
                 :style="{ left: `${Math.min(getPercentilePosition(result.totalSize).position, 95)}%` }"
               />
             </div>
-            <div class="flex justify-between text-[10px] text-gray-500 mt-1">
+            <div class="flex justify-between text-[10px] text-muted mt-1">
               <span v-for="p in httpArchivePercentiles" :key="p.label" class="text-center">
                 <span class="block font-medium">{{ p.label }}</span>
                 <span>{{ formatBytes(p.kb * 1024) }}</span>
@@ -435,35 +435,35 @@ const visualResources = computed(() => {
           :transition="{ duration: 0.3, delay: 0.15 }"
           class="grid grid-cols-2 sm:grid-cols-4 gap-3"
         >
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ result.totalRequests }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Requests
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ formatBytes(result.totalUncompressedSize) }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Uncompressed
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ result.compressionRatio.toFixed(1) }}x
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Compression Ratio
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
             <p class="text-lg font-bold" :class="result.performanceScore >= 90 ? 'text-green-500' : result.performanceScore >= 50 ? 'text-orange-500' : 'text-red-500'">
               {{ result.performanceScore }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Perf Score
             </p>
           </div>
@@ -476,7 +476,7 @@ const visualResources = computed(() => {
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.3, delay: 0.2 }"
         >
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-cyan-500" />
             Resource Breakdown
           </h2>
@@ -497,16 +497,16 @@ const visualResources = computed(() => {
             <div
               v-for="res in visualResources"
               :key="res.type"
-              class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700"
+              class="p-3 rounded-lg bg-muted/60 border border-default"
             >
               <div class="flex items-center gap-2 mb-1">
                 <div class="w-2.5 h-2.5 rounded-full" :class="[resourceColors[res.type] || 'bg-gray-400']" />
-                <span class="text-xs font-medium text-gray-900 dark:text-white">{{ res.label }}</span>
+                <span class="text-xs font-medium text-highlighted">{{ res.label }}</span>
               </div>
-              <p class="text-sm font-bold text-gray-900 dark:text-white">
+              <p class="text-sm font-bold text-highlighted">
                 {{ formatBytes(res.size) }}
               </p>
-              <p class="text-[10px] text-gray-500">
+              <p class="text-[10px] text-muted">
                 {{ res.count }} {{ res.count === 1 ? 'request' : 'requests' }} · {{ result.totalSize > 0 ? ((res.size / result.totalSize) * 100).toFixed(0) : 0 }}%
               </p>
             </div>
@@ -521,18 +521,18 @@ const visualResources = computed(() => {
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.3, delay: 0.25 }"
         >
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-arrow-trending-up" class="w-4 h-4 text-cyan-500" />
             Largest Resources
           </h2>
-          <div class="rounded-lg border border-gray-200 dark:border-gray-800 overflow-x-auto">
+          <div class="rounded-lg border border-default overflow-x-auto">
             <table class="w-full text-xs">
-              <thead class="bg-gray-50 dark:bg-gray-800/50">
+              <thead class="bg-muted/60">
                 <tr>
-                  <th class="text-left p-2 font-medium text-gray-600 dark:text-gray-400">
+                  <th class="text-left p-2 font-medium text-muted">
                     URL
                   </th>
-                  <th class="text-right p-2 font-medium text-gray-600 dark:text-gray-400 w-24">
+                  <th class="text-right p-2 font-medium text-muted w-24">
                     Size
                   </th>
                 </tr>
@@ -541,12 +541,12 @@ const visualResources = computed(() => {
                 <tr
                   v-for="(res, idx) in result.largestResources"
                   :key="idx"
-                  class="border-t border-gray-100 dark:border-gray-800/50 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors"
+                  class="border-t border-default/50 hover:bg-muted/50 transition-colors"
                 >
                   <td class="p-2 font-mono truncate max-w-[400px]" :title="res.url">
                     {{ truncateUrl(res.url) }}
                   </td>
-                  <td class="p-2 text-right font-mono text-gray-600 dark:text-gray-400">
+                  <td class="p-2 text-right font-mono text-muted">
                     {{ formatBytes(res.size) }}
                   </td>
                 </tr>
@@ -563,23 +563,23 @@ const visualResources = computed(() => {
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.3, delay: 0.3 }"
         >
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-server-stack" class="w-4 h-4 text-cyan-500" />
             Third-Party Weight
-            <span class="text-xs font-normal text-gray-500">{{ result.thirdPartyPercent.toFixed(0) }}% of total</span>
+            <span class="text-xs font-normal text-muted">{{ result.thirdPartyPercent.toFixed(0) }}% of total</span>
           </h2>
           <div class="space-y-2">
             <div
               v-for="tp in result.thirdPartyDomains"
               :key="tp.entity"
-              class="flex items-center gap-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-800/50"
+              class="flex items-center gap-3 p-2 rounded-lg bg-muted/60"
             >
               <div class="flex-1 min-w-0">
-                <p class="text-xs font-medium text-gray-900 dark:text-white truncate">
+                <p class="text-xs font-medium text-highlighted truncate">
                   {{ tp.entity }}
                 </p>
                 <div class="flex items-center gap-2 mt-1">
-                  <div class="flex-1 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                  <div class="flex-1 h-1.5 rounded-full bg-accented overflow-hidden">
                     <div
                       class="h-full rounded-full bg-red-400"
                       :style="{ width: `${(result.thirdPartyDomains[0]?.size || 0) > 0 ? (tp.size / result.thirdPartyDomains[0]!.size) * 100 : 0}%` }"
@@ -588,7 +588,7 @@ const visualResources = computed(() => {
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <p class="text-xs font-bold text-gray-900 dark:text-white">
+                <p class="text-xs font-bold text-highlighted">
                   {{ formatBytes(tp.size) }}
                 </p>
               </div>
@@ -644,10 +644,10 @@ const visualResources = computed(() => {
         <div class="p-4 rounded-xl bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-950/30 dark:to-blue-950/30 border border-cyan-200 dark:border-cyan-800">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 Dive deeper into performance
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 Analyze LCP, network requests, and full Lighthouse reports
               </p>
             </div>
@@ -674,24 +674,20 @@ const visualResources = computed(() => {
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
-          <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          <p class="text-sm text-muted mb-4">
             Explore more performance tools
           </p>
           <div class="flex flex-wrap justify-center gap-3">
-            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-chart-bar" class="w-4 h-4" />
+            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-heroicons-chart-bar">
               Full PSI Report
             </UButton>
-            <UButton to="/tools/lcp-finder" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-photo" class="w-4 h-4" />
+            <UButton to="/tools/lcp-finder" variant="outline" size="sm" icon="i-heroicons-photo">
               LCP Finder
             </UButton>
-            <UButton to="/tools/har-viewer" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-document-magnifying-glass" class="w-4 h-4" />
+            <UButton to="/tools/har-viewer" variant="outline" size="sm" icon="i-heroicons-document-magnifying-glass">
               HAR Viewer
             </UButton>
-            <UButton to="/tools/json-size" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-code-bracket-square" class="w-4 h-4" />
+            <UButton to="/tools/json-size" variant="outline" size="sm" icon="i-heroicons-code-bracket-square">
               JSON Size
             </UButton>
           </div>

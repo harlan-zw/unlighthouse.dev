@@ -5,9 +5,14 @@ const route = useRoute()
 const filter = ref('')
 const navigation = inject<Ref<any[]>>('navigation')
 
-// Find the active pillar (guide, integrations, api-doc) and return its children
+// Find the active pillar (guide, integrations, api-doc, glossary) and return its children
 const bottom = computed(() => {
-  const pillars = ['guide', 'integrations', 'api-doc']
+  const pillars = [
+    'guide',
+    'integrations',
+    'api-doc',
+    'glossary',
+  ]
   const activePillar = pillars.find(p => unversionedDocPath(route.path).startsWith(`/${p}`))
 
   if (!activePillar || !navigation?.value?.length)

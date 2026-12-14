@@ -108,7 +108,7 @@ function getStatusBadgeClass(status: number): string {
     return 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300'
   if (status >= 500)
     return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
-  return 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'
+  return 'bg-muted text-muted'
 }
 
 const timingColors: Record<string, string> = {
@@ -207,10 +207,10 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
 
     <ToolCard icon="i-heroicons-document-magnifying-glass" title="HAR File Analyzer" color="sky" max-width="max-w-5xl">
       <div v-if="report" class="flex items-center justify-end gap-1 sm:gap-2 px-4 sm:px-6 py-2">
-        <span class="px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full">
+        <span class="px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full">
           HAR {{ report.version }}
         </span>
-        <span class="px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full">
+        <span class="px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full">
           {{ report.totalRequests }} requests
         </span>
         <UButton variant="ghost" color="neutral" size="xs" @click="clear">
@@ -243,10 +243,10 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
             <div class="w-16 h-16 rounded-2xl bg-sky-500/10 flex items-center justify-center mb-4">
               <UIcon name="i-heroicons-arrow-up-tray" class="w-8 h-8 text-sky-500" />
             </div>
-            <p class="text-base font-medium text-gray-900 dark:text-white mb-2">
+            <p class="text-base font-medium text-highlighted mb-2">
               Drop your HAR file here
             </p>
-            <p class="text-sm text-gray-500 mb-4">
+            <p class="text-sm text-muted mb-4">
               or click to browse files
             </p>
             <div class="flex flex-wrap justify-center gap-2">
@@ -262,11 +262,11 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
           </div>
         </div>
 
-        <div class="mt-6 p-4 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
-          <p class="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <div class="mt-6 p-4 rounded-lg bg-muted/60 border border-default">
+          <p class="text-xs font-medium text-default mb-2">
             How to export a HAR file:
           </p>
-          <ol class="text-xs text-gray-600 dark:text-gray-400 space-y-1 list-decimal list-inside">
+          <ol class="text-xs text-muted space-y-1 list-decimal list-inside">
             <li>Open Chrome DevTools (F12) → Network tab</li>
             <li>Reload the page to capture all requests</li>
             <li>Right-click the request list → "Save all as HAR with content"</li>
@@ -292,60 +292,60 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
       <!-- Results -->
       <div v-if="report" class="p-4 sm:p-6 space-y-6">
         <!-- Page Info -->
-        <div v-if="report?.pages?.length" class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50">
+        <div v-if="report?.pages?.length" class="p-3 rounded-lg bg-muted/60">
           <div class="flex items-center gap-2 min-w-0">
-            <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-gray-400 shrink-0" />
-            <span class="text-sm text-gray-700 dark:text-gray-300 truncate">{{ report.pages[0]?.title }}</span>
+            <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-dimmed shrink-0" />
+            <span class="text-sm text-default truncate">{{ report.pages[0]?.title }}</span>
           </div>
         </div>
 
         <!-- Summary Stats -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ report?.totalRequests }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Requests
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ formatBytes(report?.totalTransferSize || 0) }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Transfer Size
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ formatMs(report?.totalTime || 0) }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Total Time
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ report?.domainBreakdown?.length }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Domains
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ (report.cacheStats.hitRate * 100).toFixed(0) }}%
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Cache Hit Rate
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ formatBytes(report.totalSize) }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Uncompressed
             </p>
           </div>
@@ -353,39 +353,39 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
 
         <!-- Waterfall Chart -->
         <div>
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-bars-3" class="w-4 h-4 text-sky-500" />
             Network Waterfall
-            <span class="text-xs font-normal text-gray-500">(first {{ waterfallEntries.length }} requests)</span>
+            <span class="text-xs font-normal text-muted">(first {{ waterfallEntries.length }} requests)</span>
           </h2>
 
           <!-- Timing legend -->
           <div class="flex flex-wrap gap-3 mb-3">
             <div v-for="(color, phase) in timingColors" :key="phase" class="flex items-center gap-1">
               <div class="w-3 h-2 rounded-sm" :class="[color]" />
-              <span class="text-[10px] text-gray-500 capitalize">{{ phase === 'wait' ? 'TTFB' : phase }}</span>
+              <span class="text-[10px] text-muted capitalize">{{ phase === 'wait' ? 'TTFB' : phase }}</span>
             </div>
           </div>
 
-          <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
+          <div class="overflow-x-auto rounded-lg border border-default">
             <div class="min-w-[700px]">
               <div
                 v-for="(entry, idx) in waterfallEntries"
                 :key="idx"
-                class="flex items-center gap-2 px-3 py-1 border-b border-gray-100 dark:border-gray-800/50 hover:bg-gray-50 dark:hover:bg-gray-800/30 text-xs"
+                class="flex items-center gap-2 px-3 py-1 border-b border-default/50 hover:bg-muted/50 text-xs"
               >
                 <!-- URL + status -->
                 <div class="w-[280px] shrink-0 flex items-center gap-2 min-w-0">
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-mono shrink-0" :class="[getStatusBadgeClass(entry.status)]">
                     {{ entry.status }}
                   </span>
-                  <span class="truncate text-gray-700 dark:text-gray-300 font-mono" :title="entry.url">
+                  <span class="truncate text-default font-mono" :title="entry.url">
                     {{ truncateUrl(entry.url, 40) }}
                   </span>
                 </div>
 
                 <!-- Timing bar -->
-                <div class="flex-1 h-5 relative bg-gray-100 dark:bg-gray-800 rounded-sm overflow-hidden">
+                <div class="flex-1 h-5 relative bg-muted rounded-sm overflow-hidden">
                   <div
                     class="absolute top-0 h-full flex rounded-sm overflow-hidden"
                     :style="getTimingBarStyle(entry)"
@@ -401,7 +401,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
                 </div>
 
                 <!-- Time -->
-                <div class="w-[60px] shrink-0 text-right text-gray-500 font-mono">
+                <div class="w-[60px] shrink-0 text-right text-muted font-mono">
                   {{ formatMs(entry.time) }}
                 </div>
               </div>
@@ -411,7 +411,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
 
         <!-- Resource Breakdown -->
         <div>
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-sky-500" />
             Resource Breakdown
           </h2>
@@ -432,16 +432,16 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
             <div
               v-for="res in report.resourceBreakdown"
               :key="res.type"
-              class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700"
+              class="p-3 rounded-lg bg-muted/60 border border-default"
             >
               <div class="flex items-center gap-2 mb-1">
                 <div class="w-2.5 h-2.5 rounded-full" :class="[resourceColors[res.type] || 'bg-gray-400']" />
-                <span class="text-xs font-medium text-gray-900 dark:text-white">{{ res.label }}</span>
+                <span class="text-xs font-medium text-highlighted">{{ res.label }}</span>
               </div>
-              <p class="text-sm font-bold text-gray-900 dark:text-white">
+              <p class="text-sm font-bold text-highlighted">
                 {{ formatBytes(res.size) }}
               </p>
-              <p class="text-[10px] text-gray-500">
+              <p class="text-[10px] text-muted">
                 {{ res.count }} {{ res.count === 1 ? 'request' : 'requests' }}
               </p>
             </div>
@@ -450,28 +450,28 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
 
         <!-- Request Table -->
         <div>
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-table-cells" class="w-4 h-4 text-sky-500" />
             All Requests
           </h2>
 
-          <div class="rounded-lg border border-gray-200 dark:border-gray-800 overflow-x-auto">
+          <div class="rounded-lg border border-default overflow-x-auto">
             <table class="w-full text-xs">
-              <thead class="bg-gray-50 dark:bg-gray-800/50">
+              <thead class="bg-muted/60">
                 <tr>
-                  <th class="text-left p-2 font-medium text-gray-600 dark:text-gray-400 cursor-pointer hover:text-gray-900 dark:hover:text-white" @click="toggleSort('url')">
+                  <th class="text-left p-2 font-medium text-muted cursor-pointer hover:text-highlighted" @click="toggleSort('url')">
                     <span class="flex items-center gap-1">URL <UIcon :name="getSortIcon('url')" class="w-3 h-3" /></span>
                   </th>
-                  <th class="text-left p-2 font-medium text-gray-600 dark:text-gray-400 cursor-pointer hover:text-gray-900 dark:hover:text-white w-16" @click="toggleSort('status')">
+                  <th class="text-left p-2 font-medium text-muted cursor-pointer hover:text-highlighted w-16" @click="toggleSort('status')">
                     <span class="flex items-center gap-1">Status <UIcon :name="getSortIcon('status')" class="w-3 h-3" /></span>
                   </th>
-                  <th class="text-left p-2 font-medium text-gray-600 dark:text-gray-400 w-20">
+                  <th class="text-left p-2 font-medium text-muted w-20">
                     Type
                   </th>
-                  <th class="text-right p-2 font-medium text-gray-600 dark:text-gray-400 cursor-pointer hover:text-gray-900 dark:hover:text-white w-20" @click="toggleSort('size')">
+                  <th class="text-right p-2 font-medium text-muted cursor-pointer hover:text-highlighted w-20" @click="toggleSort('size')">
                     <span class="flex items-center justify-end gap-1">Size <UIcon :name="getSortIcon('size')" class="w-3 h-3" /></span>
                   </th>
-                  <th class="text-right p-2 font-medium text-gray-600 dark:text-gray-400 cursor-pointer hover:text-gray-900 dark:hover:text-white w-20" @click="toggleSort('time')">
+                  <th class="text-right p-2 font-medium text-muted cursor-pointer hover:text-highlighted w-20" @click="toggleSort('time')">
                     <span class="flex items-center justify-end gap-1">Time <UIcon :name="getSortIcon('time')" class="w-3 h-3" /></span>
                   </th>
                 </tr>
@@ -479,14 +479,14 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
               <tbody>
                 <template v-for="(entry, idx) in sortedEntries" :key="idx">
                   <tr
-                    class="border-t border-gray-100 dark:border-gray-800/50 hover:bg-gray-50 dark:hover:bg-gray-800/30 cursor-pointer"
+                    class="border-t border-default/50 hover:bg-muted/50 cursor-pointer"
                     @click="expandedEntry = expandedEntry === idx ? null : idx"
                   >
                     <td class="p-2 font-mono truncate max-w-[300px]" :title="entry.url">
                       <div class="flex items-center gap-1">
                         <UIcon
                           :name="expandedEntry === idx ? 'i-heroicons-chevron-down' : 'i-heroicons-chevron-right'"
-                          class="w-3 h-3 shrink-0 text-gray-400"
+                          class="w-3 h-3 shrink-0 text-dimmed"
                         />
                         <span class="truncate">{{ truncateUrl(entry.url, 50) }}</span>
                       </div>
@@ -497,35 +497,35 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
                       </span>
                     </td>
                     <td class="p-2">
-                      <span class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-[10px] font-medium text-gray-600 dark:text-gray-400">
+                      <span class="px-1.5 py-0.5 rounded bg-muted text-[10px] font-medium text-muted">
                         {{ entry.type }}
                       </span>
                     </td>
-                    <td class="p-2 text-right font-mono text-gray-600 dark:text-gray-400">
+                    <td class="p-2 text-right font-mono text-muted">
                       {{ formatBytes(entry.transferSize) }}
                     </td>
-                    <td class="p-2 text-right font-mono text-gray-600 dark:text-gray-400">
+                    <td class="p-2 text-right font-mono text-muted">
                       {{ formatMs(entry.time) }}
                     </td>
                   </tr>
 
                   <!-- Expanded details -->
-                  <tr v-if="expandedEntry === idx" class="bg-gray-50 dark:bg-gray-800/30">
+                  <tr v-if="expandedEntry === idx" class="bg-muted/40">
                     <td colspan="5" class="p-3">
                       <div class="space-y-3">
                         <!-- Full URL -->
                         <div>
-                          <p class="text-[10px] font-medium text-gray-500 mb-1">
+                          <p class="text-[10px] font-medium text-muted mb-1">
                             Full URL
                           </p>
-                          <p class="text-xs font-mono text-gray-700 dark:text-gray-300 break-all">
+                          <p class="text-xs font-mono text-default break-all">
                             {{ entry.url }}
                           </p>
                         </div>
 
                         <!-- Timing breakdown -->
                         <div>
-                          <p class="text-[10px] font-medium text-gray-500 mb-1">
+                          <p class="text-[10px] font-medium text-muted mb-1">
                             Timing
                           </p>
                           <div class="flex flex-wrap gap-2">
@@ -533,7 +533,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
                               v-for="(val, phase) in entry.timings"
                               :key="phase"
                               class="px-2 py-0.5 rounded text-[10px] font-mono"
-                              :class="val > 0 ? 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300' : 'text-gray-400'"
+                              :class="val > 0 ? 'bg-muted text-default' : 'text-dimmed'"
                             >
                               {{ phase }}: {{ formatMs(val) }}
                             </span>
@@ -541,12 +541,12 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
                         </div>
 
                         <!-- Info row -->
-                        <div class="flex flex-wrap gap-4 text-[10px] text-gray-500">
-                          <span>Method: <strong class="text-gray-700 dark:text-gray-300">{{ entry.method }}</strong></span>
-                          <span>Protocol: <strong class="text-gray-700 dark:text-gray-300">{{ entry.protocol }}</strong></span>
-                          <span>Domain: <strong class="text-gray-700 dark:text-gray-300">{{ entry.domain }}</strong></span>
+                        <div class="flex flex-wrap gap-4 text-[10px] text-muted">
+                          <span>Method: <strong class="text-default">{{ entry.method }}</strong></span>
+                          <span>Protocol: <strong class="text-default">{{ entry.protocol }}</strong></span>
+                          <span>Domain: <strong class="text-default">{{ entry.domain }}</strong></span>
                           <span v-if="entry.fromCache" class="text-green-600 dark:text-green-400">From Cache</span>
-                          <span>Uncompressed: <strong class="text-gray-700 dark:text-gray-300">{{ formatBytes(entry.size) }}</strong></span>
+                          <span>Uncompressed: <strong class="text-default">{{ formatBytes(entry.size) }}</strong></span>
                         </div>
                       </div>
                     </td>
@@ -559,7 +559,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
 
         <!-- Domain Breakdown -->
         <div>
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-server-stack" class="w-4 h-4 text-sky-500" />
             Domain Breakdown
           </h2>
@@ -567,14 +567,14 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
             <div
               v-for="domain in report.domainBreakdown.slice(0, 10)"
               :key="domain.domain"
-              class="flex items-center gap-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-800/50"
+              class="flex items-center gap-3 p-2 rounded-lg bg-muted/60"
             >
               <div class="flex-1 min-w-0">
-                <p class="text-xs font-medium text-gray-900 dark:text-white truncate">
+                <p class="text-xs font-medium text-highlighted truncate">
                   {{ domain.domain }}
                 </p>
                 <div class="flex items-center gap-2 mt-1">
-                  <div class="flex-1 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                  <div class="flex-1 h-1.5 rounded-full bg-accented overflow-hidden">
                     <div
                       class="h-full rounded-full bg-sky-500"
                       :style="{ width: `${report.domainBreakdown[0] ? (domain.size / report.domainBreakdown[0].size) * 100 : 0}%` }"
@@ -583,10 +583,10 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <p class="text-xs font-bold text-gray-900 dark:text-white">
+                <p class="text-xs font-bold text-highlighted">
                   {{ formatBytes(domain.size) }}
                 </p>
-                <p class="text-[10px] text-gray-500">
+                <p class="text-[10px] text-muted">
                   {{ domain.count }} reqs
                 </p>
               </div>
@@ -596,7 +596,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
 
         <!-- Protocol Breakdown -->
         <div>
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-signal" class="w-4 h-4 text-sky-500" />
             Protocol Distribution
           </h2>
@@ -604,15 +604,15 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
             <div
               v-for="proto in report.protocolBreakdown"
               :key="proto.protocol"
-              class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 text-center"
+              class="p-3 rounded-lg bg-muted/60 border border-default text-center"
             >
-              <p class="text-sm font-bold text-gray-900 dark:text-white uppercase">
+              <p class="text-sm font-bold text-highlighted uppercase">
                 {{ proto.protocol }}
               </p>
               <p class="text-lg font-bold text-sky-700 dark:text-sky-400">
                 {{ proto.count }}
               </p>
-              <p class="text-[10px] text-gray-500">
+              <p class="text-[10px] text-muted">
                 {{ ((proto.count / report.totalRequests) * 100).toFixed(0) }}% of requests
               </p>
             </div>
@@ -623,10 +623,10 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <div class="p-4 rounded-xl bg-default border border-default">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 Want to analyze performance further?
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 Use our Lighthouse tools for deeper performance insights
               </p>
             </div>
@@ -653,20 +653,17 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
-          <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          <p class="text-sm text-muted mb-4">
             Explore more performance tools
           </p>
           <div class="flex flex-wrap justify-center gap-3">
-            <UButton to="/tools/lighthouse-report-viewer" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-document-chart-bar" class="w-4 h-4" />
+            <UButton to="/tools/lighthouse-report-viewer" variant="outline" size="sm" icon="i-heroicons-document-chart-bar">
               Lighthouse Viewer
             </UButton>
-            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-chart-bar" class="w-4 h-4" />
+            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-heroicons-chart-bar">
               PageSpeed Insights
             </UButton>
-            <UButton to="/tools/cwv-checker" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-check-badge" class="w-4 h-4" />
+            <UButton to="/tools/cwv-checker" variant="outline" size="sm" icon="i-heroicons-check-badge">
               CWV Checker
             </UButton>
           </div>

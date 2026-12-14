@@ -7,6 +7,7 @@ import { useIsHydrating } from '~/composables/data'
 const route = useRoute()
 const navOpen = ref(false)
 const version = computed(() => docsVersion(route.path))
+const isGlossary = computed(() => route.path.startsWith('/glossary'))
 const { data: versionPaths } = await useAsyncData('docs-version-paths', async () => {
   const [stable, beta] = await Promise.all([
     queryCollection('root').select('path').all(),
@@ -98,7 +99,7 @@ const subSectionLinks = computed(() => {
             </NuxtLink>
           </div>
         </div>
-        <USelect :model-value="version" :items="versions" value-key="value" :aria-label="versionAriaLabel" class="w-32 shrink-0" :ui="{ base: 'min-h-11' }" @update:model-value="changeVersion" />
+        <USelect v-if="!isGlossary" :model-value="version" :items="versions" value-key="value" :aria-label="versionAriaLabel" class="w-32 shrink-0" :ui="{ base: 'min-h-11' }" @update:model-value="changeVersion" />
       </div>
     </div>
     <div class="relative mb-20 px-5">
@@ -118,7 +119,7 @@ const subSectionLinks = computed(() => {
     <UDrawer v-model:open="navOpen">
       <template #content>
         <div class="px-5">
-          <USelect :model-value="version" :items="versions" value-key="value" :aria-label="versionAriaLabel" class="w-full mt-5" @update:model-value="changeVersion" />
+          <USelect v-if="!isGlossary" :model-value="version" :items="versions" value-key="value" :aria-label="versionAriaLabel" class="w-full mt-5" @update:model-value="changeVersion" />
           <div class="space-y-2 mb-3 mt-5 px-5">
             <div class="flex gap-4 justify-center">
               <NuxtLink

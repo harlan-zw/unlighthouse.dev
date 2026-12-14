@@ -82,12 +82,12 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
       </template>
       <template v-else>
         <UTooltip text="Looks good!">
-          <UButton aria-label="This page was helpful" type="button" color="neutral" variant="soft" class="cursor-pointer hover:bg-success/10 hover:text-success" size="lg" @click="thumbs('up')">
+          <UButton aria-label="This page was helpful" type="button" color="neutral" variant="soft" :ui="{ base: 'cursor-pointer hover:bg-success/10 hover:text-success' }" size="lg" @click="thumbs('up')">
             <UIcon name="i-carbon-thumbs-up" class="w-6 h-6" />
           </UButton>
         </UTooltip>
         <UTooltip text="It needs some work.">
-          <UButton aria-label="This page needs improvement" type="button" color="neutral" variant="soft" class="cursor-pointer hover:bg-error/10 hover:text-error" size="lg" @click="thumbs('down')">
+          <UButton aria-label="This page needs improvement" type="button" color="neutral" variant="soft" :ui="{ base: 'cursor-pointer hover:bg-error/10 hover:text-error' }" size="lg" @click="thumbs('down')">
             <UIcon name="i-carbon-thumbs-down" class="w-6 h-6" />
           </UButton>
         </UTooltip>

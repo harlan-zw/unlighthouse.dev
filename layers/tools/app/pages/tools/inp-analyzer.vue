@@ -343,27 +343,27 @@ const insights = computed<ToolInsight[]>(() => {
                 'text-red-700 dark:text-red-400': result.field.inp.rating === 'poor',
               }"
             >{{ result.field.inp.displayValue }}</span>
-            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Real INP, 75th percentile</span>
-            <span class="text-xs text-gray-500">Chrome UX Report</span>
+            <span class="text-sm font-medium text-default">Real INP, 75th percentile</span>
+            <span class="text-xs text-muted">Chrome UX Report</span>
           </div>
           <ToolFieldSource :source="result.field.source" class="mt-3" />
-          <div class="mt-3 flex h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+          <div class="mt-3 flex h-2 overflow-hidden rounded-full bg-accented">
             <div class="bg-green-500" :style="{ width: `${result.field.inp.histogram.good}%` }" />
             <div class="bg-orange-400" :style="{ width: `${result.field.inp.histogram.needsImprovement}%` }" />
             <div class="bg-red-500" :style="{ width: `${result.field.inp.histogram.poor}%` }" />
           </div>
-          <div class="mt-2 text-xs text-gray-600 dark:text-gray-400">
+          <div class="mt-2 text-xs text-muted">
             {{ result.field.inp.histogram.good }}% of visits are good, {{ result.field.inp.histogram.needsImprovement }}% need improvement, {{ result.field.inp.histogram.poor }}% are poor.
           </div>
         </div>
-        <div v-else class="mb-6 p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 text-sm text-gray-600 dark:text-gray-400">
+        <div v-else class="mb-6 p-4 rounded-xl bg-muted/60 text-sm text-muted">
           No field INP is available for this URL or origin. Chrome only reports it once a page gets enough traffic, so everything below is lab data, with Total Blocking Time standing in for INP.
         </div>
 
         <!-- Hero: Score + TBT Info -->
         <div class="flex flex-col sm:flex-row gap-4 mb-6">
           <!-- TBT Score Card -->
-          <div class="sm:w-1/2 p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 space-y-4">
+          <div class="sm:w-1/2 p-4 rounded-xl bg-muted/60 space-y-4">
             <div class="flex items-center gap-3 sm:gap-4">
               <div
                 class="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white text-lg sm:text-xl font-bold shadow-lg shrink-0 relative"
@@ -396,10 +396,10 @@ const insights = computed<ToolInsight[]>(() => {
                 >
                   {{ result.tbt.displayValue }}
                 </div>
-                <div class="text-xs text-gray-500">
+                <div class="text-xs text-muted">
                   Total Blocking Time
                 </div>
-                <div class="text-[10px] text-gray-400 mt-0.5">
+                <div class="text-[10px] text-dimmed mt-0.5">
                   Lab proxy for INP
                 </div>
               </div>
@@ -411,7 +411,7 @@ const insights = computed<ToolInsight[]>(() => {
                 class="px-2 py-1 rounded-md text-xs font-medium"
                 :class="result.taskMetrics.numTasksOver50ms > 5
                   ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400'"
+                  : 'bg-muted text-muted'"
               >
                 {{ result.taskMetrics.numTasksOver50ms }} tasks &gt;50ms
               </span>
@@ -435,7 +435,7 @@ const insights = computed<ToolInsight[]>(() => {
                 class="px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1.5"
                 :class="{
                   'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300': result.framework === 'nuxt',
-                  'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300': result.framework === 'next',
+                  'bg-muted text-default': result.framework === 'next',
                   'bg-amber-500/15 text-amber-700 dark:text-amber-300': result.framework === 'vite',
                 }"
               >
@@ -448,7 +448,7 @@ const insights = computed<ToolInsight[]>(() => {
           </div>
 
           <!-- Threshold Bar -->
-          <div class="sm:w-1/2 p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50">
+          <div class="sm:w-1/2 p-4 rounded-xl bg-muted/60">
             <div class="flex items-center gap-2 mb-3">
               <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-cyan-500" />
               <span class="text-sm font-semibold">TBT Threshold</span>
@@ -473,12 +473,12 @@ const insights = computed<ToolInsight[]>(() => {
                       'bg-red-500': result.tbt.score < 50,
                     }"
                   />
-                  <div class="w-0.5 h-2 bg-gray-400 dark:bg-gray-600" />
+                  <div class="w-0.5 h-2 bg-accented" />
                   <span class="text-[10px] font-bold tabular-nums mt-0.5">{{ result.tbt.displayValue }}</span>
                 </div>
               </div>
             </div>
-            <div class="flex justify-between mt-6 text-[10px] text-gray-500">
+            <div class="flex justify-between mt-6 text-[10px] text-muted">
               <span>0ms</span>
               <span class="text-green-600 font-medium hidden sm:inline">≤200ms Good</span>
               <span class="text-green-600 font-medium sm:hidden">Good</span>
@@ -491,22 +491,22 @@ const insights = computed<ToolInsight[]>(() => {
         <ToolInsightList :insights="insights" />
 
         <!-- Main Thread Breakdown - Oscilloscope Style -->
-        <div class="mb-6 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+        <div class="mb-6 rounded-xl border border-default overflow-hidden">
           <div class="px-4 py-3 bg-default border-b border-default">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <UIcon name="i-heroicons-cpu-chip" class="w-4 h-4 text-cyan-500" />
                 <span class="text-sm font-semibold">Main Thread Breakdown</span>
               </div>
-              <span class="text-xs text-gray-500 tabular-nums">{{ formatMs(result.mainThread.total) }} total</span>
+              <span class="text-xs text-muted tabular-nums">{{ formatMs(result.mainThread.total) }} total</span>
             </div>
           </div>
-          <div class="p-4 bg-gray-900">
+          <div class="p-4 bg-[#0D1016]">
             <!-- Oscilloscope-style stacked bar -->
             <div class="relative">
               <!-- Grid lines -->
               <div class="absolute inset-0 flex">
-                <div v-for="i in 10" :key="i" class="flex-1 border-r border-gray-800/50" />
+                <div v-for="i in 10" :key="i" class="flex-1 border-r border-white/10" />
               </div>
               <!-- Stacked bar -->
               <div class="relative flex h-8 rounded overflow-hidden">
@@ -534,7 +534,7 @@ const insights = computed<ToolInsight[]>(() => {
                 class="flex items-center gap-1.5 text-xs min-w-0"
               >
                 <span :class="getCategoryColor(item.group)" class="w-2 h-2 rounded-sm shrink-0" />
-                <span class="text-gray-400 truncate flex-1 text-[10px] sm:text-xs">{{ item.label }}</span>
+                <span class="text-dimmed truncate flex-1 text-[10px] sm:text-xs">{{ item.label }}</span>
                 <span class="text-gray-300 font-medium tabular-nums shrink-0 text-[10px] sm:text-xs">{{ formatMs(item.duration) }}</span>
               </div>
             </div>
@@ -558,9 +558,9 @@ const insights = computed<ToolInsight[]>(() => {
               <span class="text-sm font-semibold">Third-Party Blocking</span>
             </div>
 
-            <div v-if="result.thirdParties.length === 0" class="text-center py-8 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/30">
+            <div v-if="result.thirdParties.length === 0" class="text-center py-8 rounded-xl border border-default bg-muted/40">
               <UIcon name="i-heroicons-check-circle" class="w-8 h-8 text-green-500 mx-auto mb-2" />
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-muted">
                 No significant third-party blocking
               </p>
             </div>
@@ -573,19 +573,19 @@ const insights = computed<ToolInsight[]>(() => {
                 :initial="{ opacity: 0, x: -10 }"
                 :animate="{ opacity: 1, x: 0 }"
                 :transition="{ duration: 0.2, delay: idx * 0.05 }"
-                class="p-3 rounded-lg border border-gray-200 dark:border-gray-800 hover:border-orange-300 dark:hover:border-orange-800 transition-colors"
+                class="p-3 rounded-lg border border-default hover:border-orange-300 dark:hover:border-orange-800 transition-colors"
               >
                 <div class="flex items-center justify-between gap-3">
                   <div class="min-w-0">
-                    <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+                    <p class="text-sm font-medium text-highlighted truncate">
                       {{ tp.entity }}
                     </p>
                     <div class="flex items-center gap-2 mt-1">
-                      <span class="text-[10px] text-gray-500">
+                      <span class="text-[10px] text-muted">
                         {{ formatBytes(tp.transferSize) }}
                       </span>
-                      <span class="text-[10px] text-gray-400">•</span>
-                      <span class="text-[10px] text-gray-500">
+                      <span class="text-[10px] text-dimmed">•</span>
+                      <span class="text-[10px] text-muted">
                         {{ formatMs(tp.mainThreadTime) }} main thread
                       </span>
                     </div>
@@ -607,9 +607,9 @@ const insights = computed<ToolInsight[]>(() => {
               <span class="text-sm font-semibold">Script Evaluation</span>
             </div>
 
-            <div v-if="result.scripts.length === 0" class="text-center py-8 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/30">
+            <div v-if="result.scripts.length === 0" class="text-center py-8 rounded-xl border border-default bg-muted/40">
               <UIcon name="i-heroicons-check-circle" class="w-8 h-8 text-green-500 mx-auto mb-2" />
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-muted">
                 No heavy scripts detected
               </p>
             </div>
@@ -622,24 +622,24 @@ const insights = computed<ToolInsight[]>(() => {
                 :initial="{ opacity: 0, x: -10 }"
                 :animate="{ opacity: 1, x: 0 }"
                 :transition="{ duration: 0.2, delay: idx * 0.05 }"
-                class="p-3 rounded-lg border border-gray-200 dark:border-gray-800"
+                class="p-3 rounded-lg border border-default"
               >
                 <div class="flex items-center justify-between gap-3">
                   <div class="min-w-0">
-                    <p class="text-xs font-mono text-gray-700 dark:text-gray-300 truncate" :title="script.url">
+                    <p class="text-xs font-mono text-default truncate" :title="script.url">
                       {{ shortenUrl(script.url) }}
                     </p>
                     <div class="flex items-center gap-2 mt-1">
                       <span class="text-[10px] text-cyan-600 dark:text-cyan-400">
                         {{ formatMs(script.scripting) }} eval
                       </span>
-                      <span class="text-[10px] text-gray-400">•</span>
-                      <span class="text-[10px] text-gray-500">
+                      <span class="text-[10px] text-dimmed">•</span>
+                      <span class="text-[10px] text-muted">
                         {{ formatMs(script.scriptParseCompile) }} parse
                       </span>
                     </div>
                   </div>
-                  <span class="text-sm font-bold text-gray-900 dark:text-white tabular-nums shrink-0">
+                  <span class="text-sm font-bold text-highlighted tabular-nums shrink-0">
                     {{ formatMs(script.total) }}
                   </span>
                 </div>
@@ -662,7 +662,7 @@ const insights = computed<ToolInsight[]>(() => {
               :initial="{ opacity: 0, y: 10 }"
               :animate="{ opacity: 1, y: 0 }"
               :transition="{ duration: 0.2, delay: idx * 0.03 }"
-              class="p-3 rounded-lg border border-gray-200 dark:border-gray-800 hover:border-cyan-300 dark:hover:border-cyan-800 transition-colors"
+              class="p-3 rounded-lg border border-default hover:border-cyan-300 dark:hover:border-cyan-800 transition-colors"
             >
               <div class="flex items-start gap-3">
                 <div
@@ -674,10 +674,10 @@ const insights = computed<ToolInsight[]>(() => {
                   </span>
                 </div>
                 <div class="flex-1 min-w-0">
-                  <p class="text-sm font-medium text-gray-900 dark:text-white leading-snug">
+                  <p class="text-sm font-medium text-highlighted leading-snug">
                     {{ opp.title }}
                   </p>
-                  <p v-if="opp.displayValue" class="text-xs text-gray-500 mt-1">
+                  <p v-if="opp.displayValue" class="text-xs text-muted mt-1">
                     {{ opp.displayValue }}
                   </p>
                 </div>
@@ -690,10 +690,10 @@ const insights = computed<ToolInsight[]>(() => {
         <div class="mt-6 p-3 sm:p-4 rounded-xl bg-default border border-default">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 Want the full performance report?
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 See all Core Web Vitals and optimization opportunities
               </p>
             </div>
@@ -715,7 +715,7 @@ const insights = computed<ToolInsight[]>(() => {
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">
+          <h3 class="text-sm font-semibold text-highlighted mb-4">
             Related Tools
           </h3>
           <div class="flex flex-wrap justify-center gap-2">

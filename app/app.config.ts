@@ -78,10 +78,10 @@ export default ({
       variants: {
         active: {
           true: {
-            link: 'text-toned after:-left-[1px] font-semibold rounded-[10px] after:rounded-[10px] after:w-full after:h-full after:absolute after:bottom-0 after:block after:bg-elevated/50 after:shadow-xs',
+            link: 'bg-elevated text-highlighted font-semibold rounded-[10px] shadow-xs ring-1 ring-default',
           },
           false: {
-            link: 'text-toned',
+            link: 'text-toned hover:text-highlighted',
             linkLeadingIcon: 'text-dimmed',
           },
         },

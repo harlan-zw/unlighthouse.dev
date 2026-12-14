@@ -21,29 +21,29 @@ const tabs = [
 
 <template>
   <div class="my-6 not-prose">
-    <div class="rounded-xl border border-default overflow-hidden bg-[#1e1e1e] shadow-xl">
+    <div class="rounded-xl border border-default overflow-hidden bg-[#0D1016] shadow-xl">
       <!-- Title bar -->
-      <div class="flex items-center gap-2 px-4 h-10 bg-[#2d2d2d]">
+      <div class="flex items-center gap-2 px-4 h-10 bg-[#131720]">
         <span class="w-3 h-3 rounded-full bg-[#ff5f57]" />
         <span class="w-3 h-3 rounded-full bg-[#febc2e]" />
         <span class="w-3 h-3 rounded-full bg-[#28c840]" />
-        <div class="flex-1 ml-4 px-3 py-1 rounded-md bg-[#1e1e1e] text-[13px] text-white/50 font-mono">
+        <div class="flex-1 ml-4 px-3 py-1 rounded-md bg-[#0D1016] text-[13px] text-white/60 font-mono">
           https://example.com
         </div>
       </div>
 
       <!-- DevTools tabs -->
-      <div class="flex items-center gap-0 px-3 h-9 bg-[#252525] border-b border-[#3d3d3d]">
+      <div class="flex items-center gap-0 px-3 h-9 bg-[#131720] border-b border-white/10">
         <div
           v-for="tab in tabs"
           :key="tab"
           class="px-4 py-2 text-xs relative"
-          :class="tab === 'Lighthouse' ? 'text-[#8B5CF6]' : 'text-white/40'"
+          :class="tab === 'Lighthouse' ? 'text-[#34D399]' : 'text-white/45'"
         >
           {{ tab }}
           <div
             v-if="tab === 'Lighthouse'"
-            class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#8B5CF6]"
+            class="absolute bottom-0 left-0 right-0 h-0.5 bg-[#10B981]"
           />
         </div>
       </div>

@@ -259,7 +259,7 @@ const keyBarColors = [
 
     <ToolCard icon="i-heroicons-code-bracket-square" title="JSON Size Analysis" color="emerald" max-width="max-w-5xl">
       <div class="flex items-center justify-end gap-2 px-4 sm:px-6 py-2">
-        <span v-if="charCount > 0" class="px-2 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-full">
+        <span v-if="charCount > 0" class="px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full">
           {{ charCount.toLocaleString() }} chars
         </span>
         <UButton v-if="inputText" variant="ghost" color="neutral" size="xs" @click="clearInput">
@@ -309,40 +309,40 @@ const keyBarColors = [
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.3 }"
         >
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-primary" />
             Size Summary
           </h2>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-              <p class="text-lg font-bold text-gray-900 dark:text-white">
+            <div class="p-3 rounded-lg bg-muted/60 text-center">
+              <p class="text-lg font-bold text-highlighted">
                 {{ formatBytes(analysis.rawSize) }}
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 Raw Size
               </p>
             </div>
-            <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-              <p class="text-lg font-bold text-gray-900 dark:text-white">
+            <div class="p-3 rounded-lg bg-muted/60 text-center">
+              <p class="text-lg font-bold text-highlighted">
                 {{ formatBytes(analysis.minifiedSize) }}
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 Minified
               </p>
             </div>
-            <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-              <p class="text-lg font-bold text-gray-900 dark:text-white">
+            <div class="p-3 rounded-lg bg-muted/60 text-center">
+              <p class="text-lg font-bold text-highlighted">
                 {{ formatBytes(analysis.gzipEstimate) }}
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 Gzip Est.
               </p>
             </div>
-            <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-              <p class="text-lg font-bold text-gray-900 dark:text-white">
+            <div class="p-3 rounded-lg bg-muted/60 text-center">
+              <p class="text-lg font-bold text-highlighted">
                 {{ formatBytes(analysis.brotliEstimate) }}
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 Brotli Est.
               </p>
             </div>
@@ -365,27 +365,27 @@ const keyBarColors = [
               Savings
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ analysis.maxDepth }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Max Depth
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ analysis.keyCount.toLocaleString() }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Total Keys
             </p>
           </div>
-          <div class="p-3 rounded-lg bg-gray-50 dark:bg-gray-800/50 text-center">
-            <p class="text-lg font-bold text-gray-900 dark:text-white">
+          <div class="p-3 rounded-lg bg-muted/60 text-center">
+            <p class="text-lg font-bold text-highlighted">
               {{ analysis.uniqueKeys }}
             </p>
-            <p class="text-xs text-gray-500">
+            <p class="text-xs text-muted">
               Unique Keys
             </p>
           </div>
@@ -409,7 +409,7 @@ const keyBarColors = [
           :animate="{ opacity: 1, y: 0 }"
           :transition="{ duration: 0.3, delay: 0.2 }"
         >
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-primary" />
             Size by Key
           </h2>
@@ -431,15 +431,15 @@ const keyBarColors = [
             <div
               v-for="(key, idx) in analysis.topLevelKeys"
               :key="key.key"
-              class="flex items-center gap-3 p-2 rounded-lg bg-gray-50 dark:bg-gray-800/50"
+              class="flex items-center gap-3 p-2 rounded-lg bg-muted/60"
             >
               <div class="w-2.5 h-2.5 rounded-full shrink-0" :class="keyBarColors[idx % keyBarColors.length]" />
               <div class="flex-1 min-w-0">
-                <p class="text-xs font-medium font-mono text-gray-900 dark:text-white truncate">
+                <p class="text-xs font-medium font-mono text-highlighted truncate">
                   {{ key.key }}
                 </p>
                 <div class="flex items-center gap-2 mt-1">
-                  <div class="flex-1 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+                  <div class="flex-1 h-1.5 rounded-full bg-accented overflow-hidden">
                     <div
                       class="h-full rounded-full"
                       :class="keyBarColors[idx % keyBarColors.length]"
@@ -449,10 +449,10 @@ const keyBarColors = [
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <p class="text-xs font-bold text-gray-900 dark:text-white">
+                <p class="text-xs font-bold text-highlighted">
                   {{ formatBytes(key.size) }}
                 </p>
-                <p class="text-[10px] text-gray-500">
+                <p class="text-[10px] text-muted">
                   {{ key.percent.toFixed(1) }}%
                 </p>
               </div>
@@ -468,7 +468,7 @@ const keyBarColors = [
           :transition="{ duration: 0.3, delay: 0.25 }"
         >
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+            <h2 class="text-sm font-semibold text-highlighted flex items-center gap-2">
               <UIcon name="i-heroicons-code-bracket" class="w-4 h-4 text-primary" />
               Minified Output
             </h2>
@@ -477,8 +477,8 @@ const keyBarColors = [
               {{ copied ? 'Copied' : 'Copy' }}
             </UButton>
           </div>
-          <div class="relative rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 overflow-hidden">
-            <pre class="p-4 text-xs font-mono text-gray-700 dark:text-gray-300 overflow-x-auto max-h-48 whitespace-pre-wrap break-all">{{ analysis.minifiedText }}</pre>
+          <div class="relative rounded-lg bg-muted/60 border border-default overflow-hidden">
+            <pre class="p-4 text-xs font-mono text-default overflow-x-auto max-h-48 whitespace-pre-wrap break-all">{{ analysis.minifiedText }}</pre>
           </div>
         </div>
 
@@ -486,10 +486,10 @@ const keyBarColors = [
         <div class="p-4 rounded-xl bg-default border border-default">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
             <div class="text-center sm:text-left">
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 Analyze your full page performance
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 Check how JSON payloads impact your Lighthouse score
               </p>
             </div>
@@ -513,20 +513,17 @@ const keyBarColors = [
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
-          <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          <p class="text-sm text-muted mb-4">
             Explore more performance tools
           </p>
           <div class="flex flex-wrap justify-center gap-3">
-            <UButton to="/tools/har-viewer" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-document-magnifying-glass" class="w-4 h-4" />
+            <UButton to="/tools/har-viewer" variant="outline" size="sm" icon="i-heroicons-document-magnifying-glass">
               HAR Viewer
             </UButton>
-            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-chart-bar" class="w-4 h-4" />
+            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-heroicons-chart-bar">
               PageSpeed Insights
             </UButton>
-            <UButton to="/tools/lighthouse-report-viewer" variant="outline" size="sm" class="gap-2">
-              <UIcon name="i-heroicons-document-chart-bar" class="w-4 h-4" />
+            <UButton to="/tools/lighthouse-report-viewer" variant="outline" size="sm" icon="i-heroicons-document-chart-bar">
               Lighthouse Viewer
             </UButton>
           </div>

@@ -191,8 +191,9 @@ const cwvMetrics = computed(() => {
             <UButton
               type="submit"
               size="lg"
+              color="primary"
               :disabled="!urlInput.trim() || loading"
-              class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium flex-1 sm:flex-none"
+              class="flex-1 sm:flex-none justify-center"
             >
               <span class="sm:hidden">Test</span>
               <span class="hidden sm:inline">Run CWV Test</span>
@@ -214,7 +215,7 @@ const cwvMetrics = computed(() => {
         <div>
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-heroicons-bolt" class="w-5 h-5 text-emerald-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-semibold text-highlighted">
               Performance metrics
             </h3>
           </div>
@@ -235,7 +236,7 @@ const cwvMetrics = computed(() => {
                 class="absolute top-2 right-2 px-1.5 py-0.5 text-[9px] font-medium rounded"
                 :class="metric.source === 'field'
                   ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-500'"
+                  : 'bg-muted text-muted'"
               >
                 {{ metric.source === 'field' ? 'Field' : 'Lab' }}
               </span>
@@ -255,7 +256,7 @@ const cwvMetrics = computed(() => {
               <div class="text-xs font-medium uppercase" :class="ratingColors[metric.rating]?.text || ratingColors.poor.text">
                 {{ metric.rating.replace('-', ' ') }}
               </div>
-              <div class="text-[10px] text-gray-500 mt-2">
+              <div class="text-[10px] text-muted mt-2">
                 {{ metric.description }}
               </div>
 
@@ -282,7 +283,7 @@ const cwvMetrics = computed(() => {
         <div v-if="result.filmstrip.length">
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-heroicons-film" class="w-5 h-5 text-blue-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-semibold text-highlighted">
               Page Load Timeline
             </h3>
           </div>
@@ -293,7 +294,7 @@ const cwvMetrics = computed(() => {
                 :key="idx"
                 class="flex flex-col items-center"
               >
-                <div class="w-16 h-28 sm:w-20 sm:h-36 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800">
+                <div class="w-16 h-28 sm:w-20 sm:h-36 rounded-lg overflow-hidden border border-default bg-muted">
                   <img
                     :src="frame.data"
                     :alt="`Frame at ${frame.timing >= 1000 ? `${(frame.timing / 1000).toFixed(1)}s` : `${frame.timing}ms`}`"
@@ -302,7 +303,7 @@ const cwvMetrics = computed(() => {
                     class="w-full h-full object-cover object-top"
                   >
                 </div>
-                <span class="text-[9px] sm:text-[10px] font-medium text-gray-500 mt-1 tabular-nums">
+                <span class="text-[9px] sm:text-[10px] font-medium text-muted mt-1 tabular-nums">
                   {{ frame.timing >= 1000 ? `${(frame.timing / 1000).toFixed(1)}s` : `${frame.timing}ms` }}
                 </span>
               </div>
@@ -314,17 +315,17 @@ const cwvMetrics = computed(() => {
         <div v-if="result.lab.fcp || result.lab.tbt || result.lab.si">
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-heroicons-beaker" class="w-5 h-5 text-primary" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-semibold text-highlighted">
               Lighthouse lab results
             </h3>
-            <span class="text-xs text-gray-500">(Lighthouse)</span>
+            <span class="text-xs text-muted">(Lighthouse)</span>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div
               v-for="(metric, key) in { fcp: result.lab.fcp, tbt: result.lab.tbt, si: result.lab.si, ttfb: result.lab.ttfb }"
               :key="key"
-              class="p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/30"
+              class="p-3 rounded-lg border border-default bg-muted/40"
             >
               <div class="text-xs font-medium text-muted mb-1">
                 {{ key.toUpperCase() }}
@@ -336,10 +337,10 @@ const cwvMetrics = computed(() => {
               >
                 {{ metric.displayValue }}
               </div>
-              <div v-else class="text-lg font-bold text-gray-400">
+              <div v-else class="text-lg font-bold text-dimmed">
                 N/A
               </div>
-              <div class="text-[10px] text-gray-500 mt-1 truncate">
+              <div class="text-[10px] text-muted mt-1 truncate">
                 {{ metricDefinitions[key as keyof typeof metricDefinitions]?.name }}
               </div>
             </div>
@@ -350,11 +351,11 @@ const cwvMetrics = computed(() => {
         <div v-if="result.screenshot">
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-heroicons-photo" class="w-5 h-5 text-sky-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-semibold text-highlighted">
               Page Screenshot
             </h3>
           </div>
-          <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 max-h-[400px] overflow-y-auto">
+          <div class="rounded-xl overflow-hidden border border-default bg-muted max-h-[400px] overflow-y-auto">
             <img
               :src="result.screenshot.data"
               alt="Page screenshot"
@@ -369,7 +370,7 @@ const cwvMetrics = computed(() => {
         <div v-if="result.recommendations.length">
           <div class="flex items-center gap-2 mb-4">
             <UIcon name="i-heroicons-light-bulb" class="w-5 h-5 text-amber-500" />
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+            <h3 class="text-lg font-semibold text-highlighted">
               Recommendations
             </h3>
           </div>
@@ -388,10 +389,10 @@ const cwvMetrics = computed(() => {
                   {{ rec.metric.toUpperCase() }}
                 </span>
                 <div class="flex-1 min-w-0">
-                  <h4 class="font-medium text-gray-900 dark:text-white">
+                  <h4 class="font-medium text-highlighted">
                     {{ rec.title }}
                   </h4>
-                  <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <p class="text-sm text-muted mt-1">
                     {{ rec.description }}
                   </p>
                   <div class="flex gap-2 mt-3">
@@ -426,10 +427,10 @@ const cwvMetrics = computed(() => {
               <UIcon name="i-heroicons-magnifying-glass-circle" class="w-6 h-6 text-primary" />
             </div>
             <div class="flex-1">
-              <h3 class="font-semibold text-gray-900 dark:text-white">
+              <h3 class="font-semibold text-highlighted">
                 This tests ONE page
               </h3>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p class="text-sm text-muted mt-1">
                 Your site has hundreds of pages. Scan them all with Unlighthouse CLI:
               </p>
               <div class="mt-3 p-3 rounded-lg bg-[#111316] dark:bg-[#07080A] border border-default font-mono text-sm text-emerald-400">
@@ -456,13 +457,13 @@ const cwvMetrics = computed(() => {
         </div>
 
         <!-- Google PSI Link -->
-        <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
+        <div class="p-4 rounded-xl bg-muted/60 border border-default">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm font-medium text-gray-900 dark:text-white">
+              <p class="text-sm font-medium text-highlighted">
                 View on Google PageSpeed Insights
               </p>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-muted">
                 See the full Lighthouse report
               </p>
             </div>
@@ -491,7 +492,7 @@ const cwvMetrics = computed(() => {
 
         <!-- Related Resources -->
         <div class="mt-10 text-center">
-          <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">
+          <h3 class="text-sm font-semibold text-highlighted mb-4">
             Optimize Your Core Web Vitals
           </h3>
           <div class="flex flex-wrap justify-center gap-2">
