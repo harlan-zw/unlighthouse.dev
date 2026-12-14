@@ -1,38 +1,67 @@
 import type { ThumbsFeedbackResponse } from '~~/types/schemas'
 import { eq, sql } from 'drizzle-orm'
 import { createError, defineEventHandler, getHeader, readValidatedBody } from 'h3'
-import { parseURL } from 'ufo'
 import { ThumbsFeedbackSchema } from '~~/types/schemas'
 import { getSessionId } from '#server/utils/analytics'
 import { feedback } from '../database/schema'
-import { getDB } from '../utils/db'
+import { getD1, getDB } from '../utils/db'
+import { resolveFeedbackPath, updateFeedbackThumbReason } from '../utils/feedback-thumbs'
 import { checkFeedbackRateLimit } from '../utils/rate-limit'
 
 export default defineEventHandler(async (event): Promise<ThumbsFeedbackResponse> => {
   await checkFeedbackRateLimit(event)
-  const { thumbs, path: explicitPath, toolId, context } = await readValidatedBody(event, ThumbsFeedbackSchema.parse)
-  const referrer = parseURL(getHeader(event, 'Referer')).pathname
-  const path = toolId || explicitPath || referrer || '/'
-  const feedbackId = crypto.randomUUID()
+  const { thumbs, path: explicitPath, toolId, feedbackId: existingFeedbackId, reason, context } = await readValidatedBody(event, ThumbsFeedbackSchema.parse)
+  const path = resolveFeedbackPath({
+    toolId,
+    path: explicitPath,
+    referer: getHeader(event, 'Referer'),
+  })
+  const isReasonUpdate = Boolean(existingFeedbackId && reason && thumbs === 'down')
+  const feedbackId = isReasonUpdate
+    ? existingFeedbackId!
+    : crypto.randomUUID()
 
   if (!import.meta.dev) {
-    const session = await getUserSession(event).catch((error) => {
-      console.warn('[feedback] Failed to read the user session; recording anonymous feedback', error)
-      return null
-    })
     const db = getDB(event)
 
-    await db.insert(feedback).values({
-      id: feedbackId,
-      path,
-      thumb: thumbs,
-      metadata: { ...context, toolId },
-      userId: (session?.user as Record<string, string> | undefined)?.id || null,
-      sessionId: getSessionId(event),
-    }).catch((err) => {
-      console.error('Failed to save thumbs feedback:', err)
-      throw createError({ statusCode: 500, message: 'Failed to save feedback' })
-    })
+    if (isReasonUpdate) {
+      const d1 = getD1(event)
+      if (d1) {
+        await updateFeedbackThumbReason(d1, {
+          feedbackId,
+          path,
+          reason: reason!,
+          now: new Date(),
+        }).catch((err) => {
+          console.error('Failed to update feedback reason:', err)
+          throw createError({ statusCode: 500, message: 'Failed to save feedback' })
+        })
+      }
+    }
+    else {
+      const session = await getUserSession(event).catch((error) => {
+        console.warn('[feedback] Failed to read the user session; recording anonymous feedback', error)
+        return null
+      })
+
+      await db.insert(feedback).values({
+        id: feedbackId,
+        path,
+        thumb: thumbs,
+        metadata: {
+          ...context,
+          toolId,
+          ...(reason
+            ? { reason }
+            : {}),
+        },
+        userId: (session?.user as Record<string, string> | undefined)?.id || null,
+        sessionId: getSessionId(event),
+      }).catch((err) => {
+        console.error('Failed to save thumbs feedback:', err)
+        throw createError({ statusCode: 500, message: 'Failed to save feedback' })
+      })
+    }
 
     const rows = await db.select({
       thumb: feedback.thumb,

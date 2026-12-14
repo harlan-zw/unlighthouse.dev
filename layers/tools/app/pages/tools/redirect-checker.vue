@@ -483,7 +483,7 @@ async function copyJson() {
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-5xl mx-auto">
-        <ToolFeedback tool-id="redirect-checker" :ready="!!result" :context="{ redirectCount: result?.redirectCount ?? 0, loopDetected: result?.loopDetected ?? false }" />
+        <ToolFeedback tool-id="redirect-checker" :ready="!!result" :has-error="!!error" :context="{ url: urlInput, redirectCount: result?.redirectCount ?? 0, loopDetected: result?.loopDetected ?? false, hasError: !!error }" />
         <ToolFaq :faqs="faqs" color="sky" />
       </div>
     </section>

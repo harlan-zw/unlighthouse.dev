@@ -2,7 +2,6 @@ import type { CommentFeedbackResponse } from '~~/types/schemas'
 import type { FeedbackAlertSource, FeedbackEmailBinding } from '../utils/feedback-operator-alert'
 import { createError, defineEventHandler, getHeader, readValidatedBody } from 'h3'
 import { useRuntimeConfig } from 'nuxt/server'
-import { parseURL } from 'ufo'
 import { CommentFeedbackSchema } from '~~/types/schemas'
 import { getSessionId } from '#server/utils/analytics'
 import { feedback } from '../database/schema'
@@ -12,14 +11,18 @@ import {
   isQualityComment,
   owedFeedbackOperatorAlert,
 } from '../utils/feedback-operator-alert'
+import { resolveFeedbackPath } from '../utils/feedback-thumbs'
 import { checkFeedbackRateLimit } from '../utils/rate-limit'
 import { getWorkerEnv } from '../utils/worker-env'
 
 export default defineEventHandler(async (event): Promise<CommentFeedbackResponse> => {
   await checkFeedbackRateLimit(event)
-  const { comment, path: explicitPath, toolId, thumbFeedbackId, context } = await readValidatedBody(event, CommentFeedbackSchema.parse)
-  const referrer = parseURL(getHeader(event, 'Referer')).pathname
-  const path = toolId || explicitPath || referrer || '/'
+  const { comment, path: explicitPath, toolId, thumbFeedbackId, reason, context } = await readValidatedBody(event, CommentFeedbackSchema.parse)
+  const path = resolveFeedbackPath({
+    toolId,
+    path: explicitPath,
+    referer: getHeader(event, 'Referer'),
+  })
   const feedbackId = crypto.randomUUID()
 
   if (!import.meta.dev) {
@@ -48,6 +51,9 @@ export default defineEventHandler(async (event): Promise<CommentFeedbackResponse
         ...context,
         toolId,
         thumbFeedbackId,
+        ...(reason
+          ? { reason }
+          : {}),
         ...(owesAlert
           ? {
               operatorAlert: owedFeedbackOperatorAlert(source, now),

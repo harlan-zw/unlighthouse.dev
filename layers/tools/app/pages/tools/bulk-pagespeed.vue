@@ -860,7 +860,7 @@ https://example.com/pricing"
 
         <!-- Feedback -->
         <div class="px-4 sm:px-6 pb-4">
-          <ToolFeedback v-if="summary" tool-id="bulk-pagespeed" :context="{ device, urlCount: summary.totalUrls }" />
+          <ToolFeedback v-if="summary" tool-id="bulk-pagespeed" :has-error="summary.errorCount > 0" :context="{ device, urlCount: summary.totalUrls, errorCount: summary.errorCount, hasError: summary.errorCount > 0 }" />
         </div>
       </div>
 
