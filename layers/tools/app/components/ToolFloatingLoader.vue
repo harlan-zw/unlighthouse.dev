@@ -7,7 +7,7 @@ const props = withDefaults(defineProps<{
   color?: ToolColor
   startedAt?: number
 }>(), {
-  color: 'cyan',
+  color: 'sky',
 })
 
 const { elapsedLabel } = useToolElapsed(() => props.startedAt)
@@ -25,7 +25,7 @@ const { elapsedLabel } = useToolElapsed(() => props.startedAt)
     >
       <div v-if="show" class="fixed bottom-4 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2">
         <div role="status" aria-live="polite" aria-busy="true" class="inline-flex max-w-full items-center gap-3 rounded-full border border-default bg-default px-4 py-2 shadow-lg">
-          <UIcon name="i-heroicons-arrow-path" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" :class="toolIconClass(color)" />
+          <UIcon name="i-carbon-renew" class="size-4 shrink-0 animate-spin motion-reduce:animate-none" :class="toolIconClass(color)" />
           <span class="truncate text-sm text-toned">{{ message || 'Working...' }}</span>
           <span class="shrink-0 text-xs tabular-nums text-muted">{{ elapsedLabel }}</span>
         </div>

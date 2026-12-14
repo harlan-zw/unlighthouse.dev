@@ -3,7 +3,7 @@ import type { ParsedHarEntry } from '../../utils/har'
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-document-magnifying-glass',
+    icon: 'i-carbon-search',
     ariaLabel: 'HAR File Viewer',
   },
 })
@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     question: 'Is my data safe when using this HAR viewer?',
-    answer: 'Yes. This viewer runs entirely in your browser — your HAR file is never uploaded to any server. However, OWASP warns that HAR files pose a major security risk as they capture full request payloads, including plaintext passwords in postData and active Cookie session tokens. Never share raw HAR files publicly without first sanitizing sensitive headers.',
+    answer: 'Yes. This viewer runs entirely in your browser, so your HAR file is never uploaded to any server. However, OWASP warns that HAR files pose a major security risk as they capture full request payloads, including plaintext passwords in postData and active Cookie session tokens. Never share raw HAR files publicly without first sanitizing sensitive headers.',
   },
   {
     question: 'How do I read a waterfall chart?',
@@ -36,7 +36,7 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'HAR File Viewer - Analyze HTTP Archive Files Online Free',
+  title: 'HAR File Viewer: Analyze HTTP Archive Files Online',
   description: 'Free HAR file viewer and network analyzer. Upload HAR files to visualize waterfall charts, request timing, resource breakdown, and protocol analysis. Entirely client-side, no data uploaded.',
   faqs,
 })
@@ -112,23 +112,23 @@ function getStatusBadgeClass(status: number): string {
 }
 
 const timingColors: Record<string, string> = {
-  blocked: 'bg-gray-400',
+  blocked: 'bg-zinc-400',
   dns: 'bg-sky-500',
-  connect: 'bg-orange-500',
+  connect: 'bg-amber-500',
   ssl: 'bg-rose-500',
-  send: 'bg-green-500',
-  wait: 'bg-blue-500',
-  receive: 'bg-cyan-500',
+  send: 'bg-emerald-500',
+  wait: 'bg-sky-600',
+  receive: 'bg-emerald-400',
 }
 
 const resourceColors: Record<string, string> = {
   script: 'bg-amber-500',
   font: 'bg-rose-500',
-  stylesheet: 'bg-blue-500',
-  document: 'bg-green-500',
-  image: 'bg-pink-500',
-  other: 'bg-gray-400',
-  media: 'bg-cyan-500',
+  stylesheet: 'bg-sky-500',
+  document: 'bg-emerald-500',
+  image: 'bg-rose-400',
+  other: 'bg-zinc-400',
+  media: 'bg-sky-400',
 }
 
 const sortedEntries = computed(() => {
@@ -167,8 +167,8 @@ function toggleSort(key: typeof sortKey.value) {
 
 function getSortIcon(key: string) {
   if (sortKey.value !== key)
-    return 'i-heroicons-arrows-up-down'
-  return sortAsc.value ? 'i-heroicons-chevron-up' : 'i-heroicons-chevron-down'
+    return 'i-carbon-arrows-vertical'
+  return sortAsc.value ? 'i-carbon-chevron-up' : 'i-carbon-chevron-down'
 }
 
 // Waterfall: show top 100 entries by start time
@@ -205,7 +205,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
   <div class="min-h-screen">
     <ToolPageHero title="HAR File" accent="Viewer" description="Upload a HAR file to analyze network requests, waterfall timing, and resource breakdown. Entirely client-side." color="sky" />
 
-    <ToolCard icon="i-heroicons-document-magnifying-glass" title="HAR File Analyzer" color="sky" max-width="max-w-5xl">
+    <ToolCard icon="i-carbon-search" title="HAR File Analyzer" color="sky" max-width="max-w-5xl">
       <div v-if="report" class="flex items-center justify-end gap-1 sm:gap-2 px-4 sm:px-6 py-2">
         <span class="px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full">
           HAR {{ report.version }}
@@ -214,7 +214,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
           {{ report.totalRequests }} requests
         </span>
         <UButton variant="ghost" color="neutral" size="xs" @click="clear">
-          <UIcon name="i-heroicons-x-mark" class="w-4 h-4" />
+          <UIcon name="i-carbon-close" class="w-4 h-4" />
           <span class="hidden sm:inline">Clear</span>
         </UButton>
       </div>
@@ -240,9 +240,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
           >
 
           <div class="flex flex-col items-center">
-            <div class="w-16 h-16 rounded-2xl bg-sky-500/10 flex items-center justify-center mb-4">
-              <UIcon name="i-heroicons-arrow-up-tray" class="w-8 h-8 text-sky-500" />
-            </div>
+            <UIcon name="i-carbon-upload" class="w-8 h-8 text-muted mb-3" aria-hidden="true" />
             <p class="text-base font-medium text-highlighted mb-2">
               Drop your HAR file here
             </p>
@@ -251,11 +249,11 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
             </p>
             <div class="flex flex-wrap justify-center gap-2">
               <UButton variant="soft" size="sm" color="primary" @click.stop="showPasteModal = true">
-                <UIcon name="i-heroicons-clipboard-document" class="w-4 h-4 mr-1" />
+                <UIcon name="i-carbon-copy" class="w-4 h-4 mr-1" />
                 Paste JSON
               </UButton>
               <UButton variant="soft" size="sm" color="neutral" @click.stop="loadSample">
-                <UIcon name="i-heroicons-beaker" class="w-4 h-4 mr-1" />
+                <UIcon name="i-carbon-chemistry" class="w-4 h-4 mr-1" />
                 Load Sample
               </UButton>
             </div>
@@ -281,7 +279,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         v-if="error"
         color="error"
         variant="subtle"
-        icon="i-heroicons-exclamation-circle"
+        icon="i-carbon-warning"
         class="mx-4 sm:mx-6 my-4"
       >
         <template #title>
@@ -294,7 +292,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <!-- Page Info -->
         <div v-if="report?.pages?.length" class="p-3 rounded-lg bg-muted/60">
           <div class="flex items-center gap-2 min-w-0">
-            <UIcon name="i-heroicons-globe-alt" class="w-4 h-4 text-dimmed shrink-0" />
+            <UIcon name="i-carbon-globe" class="w-4 h-4 text-dimmed shrink-0" />
             <span class="text-sm text-default truncate">{{ report.pages[0]?.title }}</span>
           </div>
         </div>
@@ -354,7 +352,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <!-- Waterfall Chart -->
         <div>
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-bars-3" class="w-4 h-4 text-sky-500" />
+            <UIcon name="i-carbon-menu" class="w-4 h-4 text-sky-500" />
             Network Waterfall
             <span class="text-xs font-normal text-muted">(first {{ waterfallEntries.length }} requests)</span>
           </h2>
@@ -412,7 +410,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <!-- Resource Breakdown -->
         <div>
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-chart-pie" class="w-4 h-4 text-sky-500" />
+            <UIcon name="i-carbon-chart-pie" class="w-4 h-4 text-sky-500" />
             Resource Breakdown
           </h2>
 
@@ -451,7 +449,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <!-- Request Table -->
         <div>
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-table-cells" class="w-4 h-4 text-sky-500" />
+            <UIcon name="i-carbon-table" class="w-4 h-4 text-sky-500" />
             All Requests
           </h2>
 
@@ -485,7 +483,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
                     <td class="p-2 font-mono truncate max-w-[300px]" :title="entry.url">
                       <div class="flex items-center gap-1">
                         <UIcon
-                          :name="expandedEntry === idx ? 'i-heroicons-chevron-down' : 'i-heroicons-chevron-right'"
+                          :name="expandedEntry === idx ? 'i-carbon-chevron-down' : 'i-carbon-chevron-right'"
                           class="w-3 h-3 shrink-0 text-dimmed"
                         />
                         <span class="truncate">{{ truncateUrl(entry.url, 50) }}</span>
@@ -560,7 +558,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <!-- Domain Breakdown -->
         <div>
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-server-stack" class="w-4 h-4 text-sky-500" />
+            <UIcon name="i-carbon-data-base" class="w-4 h-4 text-sky-500" />
             Domain Breakdown
           </h2>
           <div class="space-y-2">
@@ -597,7 +595,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <!-- Protocol Breakdown -->
         <div>
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
-            <UIcon name="i-heroicons-signal" class="w-4 h-4 text-sky-500" />
+            <UIcon name="i-carbon-connection-signal" class="w-4 h-4 text-sky-500" />
             Protocol Distribution
           </h2>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -649,7 +647,7 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
         <ToolFeedback tool-id="har-viewer" :ready="!!report" :context="{ hasReport: !!report }" />
 
         <!-- FAQ -->
-        <ToolFaq :faqs="faqs" color="cyan" />
+        <ToolFaq :faqs="faqs" color="sky" />
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
@@ -657,14 +655,14 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
             Explore more performance tools
           </p>
           <div class="flex flex-wrap justify-center gap-3">
-            <UButton to="/tools/lighthouse-report-viewer" variant="outline" size="sm" icon="i-heroicons-document-chart-bar">
+            <UButton to="/tools/lighthouse-report-viewer" variant="outline" size="sm" icon="i-carbon-document-view">
               Lighthouse Viewer
             </UButton>
-            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-heroicons-chart-bar">
+            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-carbon-chart-bar">
               PageSpeed Insights
             </UButton>
-            <UButton to="/tools/cwv-checker" variant="outline" size="sm" icon="i-heroicons-check-badge">
-              CWV Checker
+            <UButton to="/tools/cwv-checker" variant="outline" size="sm" icon="i-carbon-checkmark-outline">
+              Core Web Vitals Checker
             </UButton>
           </div>
         </div>
@@ -678,11 +676,12 @@ function getTimingPhaseWidths(entry: ParsedHarEntry) {
           <h3 class="text-lg font-semibold mb-4">
             Paste HAR JSON
           </h3>
-          <UTextarea
+          <textarea
             v-model="pasteText"
             placeholder="Paste your HAR JSON here..."
-            :rows="10"
-            :ui="{ root: 'w-full', base: 'font-mono text-xs' }"
+            rows="10"
+            spellcheck="false"
+            class="w-full rounded-lg border border-default bg-default px-3 py-2 font-mono text-xs text-highlighted placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-primary resize-y"
           />
           <div class="flex justify-end gap-2 mt-4">
             <UButton variant="ghost" @click="showPasteModal = false">

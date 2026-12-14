@@ -7,7 +7,7 @@ defineProps<{
 <template>
   <div v-if="insights.length" class="mb-6">
     <div class="flex items-center gap-2 mb-3">
-      <UIcon name="i-heroicons-light-bulb" class="w-4 h-4 text-primary" />
+      <UIcon name="i-carbon-idea" class="w-4 h-4 text-primary" />
       <span class="text-sm font-semibold text-highlighted">Insights</span>
     </div>
     <div class="space-y-2">
@@ -26,9 +26,9 @@ defineProps<{
             :name="insight.icon"
             class="w-5 h-5 shrink-0 mt-0.5"
             :class="{
-              'text-emerald-600 dark:text-emerald-400': insight.type === 'positive',
-              'text-sky-600 dark:text-sky-400': insight.type === 'info',
-              'text-amber-600 dark:text-amber-400': insight.type === 'warning',
+              'text-emerald-700 dark:text-emerald-400': insight.type === 'positive',
+              'text-sky-700 dark:text-sky-400': insight.type === 'info',
+              'text-amber-700 dark:text-amber-400': insight.type === 'warning',
             }"
           />
           <div>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
+import { usePreferredReducedMotion } from '@vueuse/core'
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-photo',
+    icon: 'i-carbon-image',
     ariaLabel: 'LCP Element Finder',
   },
 })
@@ -11,18 +12,18 @@ definePageMeta({
 const faqs = [
   {
     question: 'What is Largest Contentful Paint (LCP)?',
-    answer: 'Largest Contentful Paint (LCP) is a Core Web Vital that measures loading performance. It marks the time when the largest content element (usually an image or text block) becomes visible in the viewport. A good LCP score is 2.5 seconds or less.',
+    answer: 'Largest Contentful Paint (LCP) is a Core Web Vital that measures loading performance. It marks the time when the largest content element (usually an image or text block) becomes visible in the viewport. A good LCP is 2.5 seconds or less.',
   },
   {
     question: 'How do I find my LCP element?',
-    answer: 'This tool identifies your LCP element automatically by running a Lighthouse audit. It shows you exactly which element is your LCP—typically a hero image, video poster, or large text heading—along with timing breakdowns and optimization recommendations.',
+    answer: 'This tool identifies your LCP element automatically by running a Lighthouse audit. It shows which element is your LCP (typically a hero image, video poster, or large heading) along with timing breakdowns and optimization steps.',
   },
   {
     question: 'Why is my LCP image lazy-loaded?',
     answer: 'Lazy-loading your LCP image is a common mistake that significantly hurts performance. Images above the fold (visible without scrolling) should load immediately with fetchpriority="high" and never use loading="lazy". This tool detects if your LCP is incorrectly lazy-loaded.',
   },
   {
-    question: 'How do I improve my LCP score?',
+    question: 'How do I improve LCP?',
     answer: 'To improve LCP: preload your LCP image with <link rel="preload">, add fetchpriority="high" to the LCP element, use modern image formats (WebP/AVIF), optimize server response time (TTFB), remove render-blocking resources, and ensure the LCP element is in the initial HTML (not injected by JavaScript).',
   },
   {
@@ -32,7 +33,7 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'LCP Element Finder - Identify Your Largest Contentful Paint',
+  title: 'LCP Element Finder: Identify Largest Contentful Paint',
   description: 'Free LCP test tool. Find your Largest Contentful Paint element, see timing breakdowns, and get actionable recommendations to improve loading speed.',
   faqs,
 })
@@ -69,7 +70,7 @@ const lcpPhases = computed(() => {
       duration: isImage ? 800 : 600,
       percentage: isImage ? 25 : 30,
       color: '#0EA5E9',
-      icon: 'i-heroicons-server',
+      icon: 'i-carbon-bare-metal-server',
       description: 'Time waiting for the server to respond with the first byte of HTML.',
       tips: [
         'Use a CDN to serve content closer to users',
@@ -86,7 +87,7 @@ const lcpPhases = computed(() => {
       duration: isImage ? 400 : 0,
       percentage: isImage ? 15 : 0,
       color: '#10B981',
-      icon: 'i-heroicons-clock',
+      icon: 'i-carbon-time',
       description: 'Time between TTFB and when the browser starts loading the LCP resource.',
       tips: [
         'Add <link rel="preload"> for LCP image',
@@ -103,7 +104,7 @@ const lcpPhases = computed(() => {
       duration: isImage ? 600 : 0,
       percentage: isImage ? 25 : 0,
       color: '#F59E0B',
-      icon: 'i-heroicons-arrow-down-tray',
+      icon: 'i-carbon-download',
       description: 'Time spent downloading the LCP image or video resource.',
       tips: [
         'Compress images with WebP or AVIF',
@@ -120,7 +121,7 @@ const lcpPhases = computed(() => {
       duration: isImage ? 700 : 1400,
       percentage: isImage ? 35 : 70,
       color: '#F43F5E',
-      icon: 'i-heroicons-paint-brush',
+      icon: 'i-carbon-paint-brush',
       description: 'Time from resource loaded (or TTFB for text) until the element is painted.',
       tips: [
         'Reduce JavaScript bundle size',
@@ -153,10 +154,16 @@ const currentAnimationPhase = computed(() => {
   return null
 })
 
+const reducedMotion = usePreferredReducedMotion()
+
 // Animation playback - 4x slower (each phase takes ~1.2s to animate)
 function playAnimation() {
   if (isAnimating.value)
     return
+  if (reducedMotion.value === 'reduce') {
+    animationProgress.value = lcpPhases.value.map(() => 1)
+    return
+  }
   isAnimating.value = true
   animationProgress.value = lcpPhases.value.map(() => 0)
 
@@ -219,7 +226,12 @@ function scrollToLcpElement() {
 
   // Center the element in the viewport
   const scrollTop = Math.max(0, scaledTop - containerHeight / 3)
-  container.scrollTo({ top: scrollTop, behavior: 'smooth' })
+  container.scrollTo({
+    top: scrollTop,
+    behavior: reducedMotion.value === 'reduce'
+      ? 'auto'
+      : 'smooth',
+  })
 }
 
 watch(result, (val) => {
@@ -350,7 +362,7 @@ const insights = computed<LcpInsight[]>(() => {
     if (lcpScore >= 90) {
       items.push({
         type: 'positive',
-        icon: 'i-heroicons-check-circle',
+        icon: 'i-carbon-checkmark-outline',
         title: 'Text LCP is optimal',
         description: 'Text elements typically have the fastest LCP since they don\'t require external resources. Your page is well optimized.',
       })
@@ -358,7 +370,7 @@ const insights = computed<LcpInsight[]>(() => {
     else if (lcpScore >= 50) {
       items.push({
         type: 'info',
-        icon: 'i-heroicons-information-circle',
+        icon: 'i-carbon-information',
         title: 'Text LCP is solid',
         description: 'Having text as your LCP element is generally ideal. Further optimization is possible but may have diminishing returns.',
       })
@@ -366,7 +378,7 @@ const insights = computed<LcpInsight[]>(() => {
     else {
       items.push({
         type: 'warning',
-        icon: 'i-heroicons-exclamation-triangle',
+        icon: 'i-carbon-warning-alt',
         title: 'Text LCP is slow',
         description: 'Despite being text (which is good), your LCP is delayed. Check if JavaScript is blocking the initial render or if custom fonts are causing delays.',
       })
@@ -376,7 +388,7 @@ const insights = computed<LcpInsight[]>(() => {
     if (renderDelay > 500) {
       items.push({
         type: 'warning',
-        icon: 'i-heroicons-clock',
+        icon: 'i-carbon-time',
         title: `${formatMs(renderDelay)} render delay`,
         description: framework === 'nuxt'
           ? 'For Nuxt: ensure you\'re using SSR (not SPA mode), add @nuxt/fonts module for automatic font optimization, and use font-display: optional for fastest text paint.'
@@ -413,7 +425,7 @@ const insights = computed<LcpInsight[]>(() => {
     if (allDiscoveryGood && lcpScore >= 90) {
       items.push({
         type: 'positive',
-        icon: 'i-heroicons-check-circle',
+        icon: 'i-carbon-checkmark-outline',
         title: 'Image LCP is well optimized',
         description: 'Your LCP image has proper priority hints and is loading efficiently.',
       })
@@ -421,7 +433,7 @@ const insights = computed<LcpInsight[]>(() => {
     else if (!discovery?.priorityHinted) {
       items.push({
         type: 'warning',
-        icon: 'i-heroicons-arrow-up-circle',
+        icon: 'i-carbon-arrow-up',
         title: 'Add fetchpriority="high"',
         description: 'This tells the browser to prioritize loading the LCP image, which can significantly improve load times.',
       })
@@ -430,7 +442,7 @@ const insights = computed<LcpInsight[]>(() => {
     if (loadTime > 1000) {
       items.push({
         type: 'warning',
-        icon: 'i-heroicons-photo',
+        icon: 'i-carbon-image',
         title: `Image takes ${formatMs(loadTime)} to load`,
         description: 'Consider compressing the image, using modern formats (WebP/AVIF), or serving from a CDN closer to users.',
       })
@@ -441,7 +453,7 @@ const insights = computed<LcpInsight[]>(() => {
   if (ttfb > 600) {
     items.push({
       type: 'warning',
-      icon: 'i-heroicons-server',
+      icon: 'i-carbon-bare-metal-server',
       title: `Slow server response (${formatMs(ttfb)})`,
       description: 'Time to First Byte is high. Consider server-side caching, a CDN, or optimizing your server response time.',
     })
@@ -451,7 +463,7 @@ const insights = computed<LcpInsight[]>(() => {
   if (loadDelay > 500) {
     items.push({
       type: 'warning',
-      icon: 'i-heroicons-queue-list',
+      icon: 'i-carbon-list',
       title: `${formatMs(loadDelay)} resource delay`,
       description: 'The LCP resource started loading late. Check for render-blocking resources or consider preloading critical assets.',
     })
@@ -470,7 +482,7 @@ const insights = computed<LcpInsight[]>(() => {
       color="emerald"
     />
 
-    <ToolCard icon="i-heroicons-photo" title="LCP Analysis" color="emerald">
+    <ToolCard icon="i-carbon-image" title="LCP Analysis" color="emerald">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
@@ -479,7 +491,7 @@ const insights = computed<LcpInsight[]>(() => {
             placeholder="Enter URL (e.g., example.com)"
             size="lg"
             class="flex-1"
-            icon="i-heroicons-globe-alt"
+            icon="i-carbon-globe"
             :disabled="loading"
           />
           <div class="flex gap-2 justify-between sm:justify-start">
@@ -547,22 +559,22 @@ const insights = computed<LcpInsight[]>(() => {
               <!-- Score + Time -->
               <div class="flex items-center gap-4">
                 <div
-                  class="w-14 h-14 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg shrink-0"
+                  class="w-14 h-14 rounded-full flex items-center justify-center text-[#07080A] font-mono tabular-nums text-xl font-bold shrink-0"
                   :class="{
-                    'bg-green-500': result.lcp.score >= 90,
-                    'bg-orange-500': result.lcp.score >= 50 && result.lcp.score < 90,
-                    'bg-red-500': result.lcp.score < 50,
+                    'bg-emerald-500': result.lcp.score >= 90,
+                    'bg-amber-500': result.lcp.score >= 50 && result.lcp.score < 90,
+                    'bg-rose-500': result.lcp.score < 50,
                   }"
                 >
                   {{ Math.round(result.lcp.score) }}
                 </div>
                 <div>
                   <div
-                    class="text-2xl font-bold tabular-nums"
+                    class="text-2xl font-bold font-mono tabular-nums"
                     :class="{
-                      'text-green-600 dark:text-green-400': result.lcp.score >= 90,
-                      'text-orange-600 dark:text-orange-400': result.lcp.score >= 50 && result.lcp.score < 90,
-                      'text-red-600 dark:text-red-400': result.lcp.score < 50,
+                      'text-emerald-700 dark:text-emerald-400': result.lcp.score >= 90,
+                      'text-amber-700 dark:text-amber-400': result.lcp.score >= 50 && result.lcp.score < 90,
+                      'text-rose-700 dark:text-rose-400': result.lcp.score < 50,
                     }"
                   >
                     {{ result.lcp.displayValue }}
@@ -605,7 +617,7 @@ const insights = computed<LcpInsight[]>(() => {
               <div v-if="result.discovery" class="border-t border-default pt-3 space-y-1.5">
                 <div class="flex items-center gap-2 text-xs">
                   <UIcon
-                    :name="result.discovery.eagerlyLoaded ? 'i-heroicons-check-circle' : 'i-heroicons-x-circle'"
+                    :name="result.discovery.eagerlyLoaded ? 'i-carbon-checkmark-outline' : 'i-carbon-close-outline'"
                     :class="result.discovery.eagerlyLoaded ? 'text-green-500' : 'text-red-500'"
                     class="w-4 h-4"
                   />
@@ -615,7 +627,7 @@ const insights = computed<LcpInsight[]>(() => {
                 </div>
                 <div class="flex items-center gap-2 text-xs">
                   <UIcon
-                    :name="result.discovery.requestDiscoverable ? 'i-heroicons-check-circle' : 'i-heroicons-x-circle'"
+                    :name="result.discovery.requestDiscoverable ? 'i-carbon-checkmark-outline' : 'i-carbon-close-outline'"
                     :class="result.discovery.requestDiscoverable ? 'text-green-500' : 'text-red-500'"
                     class="w-4 h-4"
                   />
@@ -625,7 +637,7 @@ const insights = computed<LcpInsight[]>(() => {
                 </div>
                 <div class="flex items-center gap-2 text-xs">
                   <UIcon
-                    :name="result.discovery.priorityHinted ? 'i-heroicons-check-circle' : 'i-heroicons-x-circle'"
+                    :name="result.discovery.priorityHinted ? 'i-carbon-checkmark-outline' : 'i-carbon-close-outline'"
                     :class="result.discovery.priorityHinted ? 'text-green-500' : 'text-orange-500'"
                     class="w-4 h-4"
                   />
@@ -641,7 +653,7 @@ const insights = computed<LcpInsight[]>(() => {
         <!-- Insights Section -->
         <div v-if="insights.length" class="mb-6">
           <div class="flex items-center gap-2 mb-3">
-            <UIcon name="i-heroicons-light-bulb" class="w-4 h-4 text-primary" />
+            <UIcon name="i-carbon-idea" class="w-4 h-4 text-primary" />
             <span class="text-sm font-semibold">Insights</span>
           </div>
           <div class="space-y-2">
@@ -702,7 +714,7 @@ const insights = computed<LcpInsight[]>(() => {
             <!-- Threshold Bar -->
             <div class="p-4 rounded-xl bg-muted/60">
               <div class="flex items-center gap-2 mb-3">
-                <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-primary" />
+                <UIcon name="i-carbon-chart-bar" class="w-4 h-4 text-primary" />
                 <span class="text-sm font-semibold">LCP Threshold</span>
               </div>
               <div class="relative">
@@ -742,7 +754,7 @@ const insights = computed<LcpInsight[]>(() => {
             <div v-if="result.phases?.length" class="rounded-xl border border-default overflow-hidden">
               <div class="px-4 py-3 bg-default border-b border-default">
                 <div class="flex items-center gap-2">
-                  <UIcon name="i-heroicons-clock" class="w-4 h-4 text-primary" />
+                  <UIcon name="i-carbon-time" class="w-4 h-4 text-primary" />
                   <span class="text-sm font-semibold">Time Breakdown</span>
                 </div>
               </div>
@@ -785,12 +797,12 @@ const insights = computed<LcpInsight[]>(() => {
           <!-- Right: Opportunities -->
           <div>
             <div class="flex items-center gap-2 mb-3">
-              <UIcon name="i-heroicons-light-bulb" class="w-4 h-4 text-orange-500" />
+              <UIcon name="i-carbon-idea" class="w-4 h-4 text-orange-500" />
               <span class="text-sm font-semibold">Opportunities</span>
             </div>
 
             <div v-if="result.opportunities.length === 0" class="text-center py-8 rounded-xl border border-default bg-muted/40">
-              <UIcon name="i-heroicons-check-circle" class="w-8 h-8 text-green-500 mx-auto mb-2" />
+              <UIcon name="i-carbon-checkmark-outline" class="w-8 h-8 text-green-500 mx-auto mb-2" />
               <p class="text-sm text-muted">
                 No major opportunities found.
               </p>
@@ -852,7 +864,7 @@ const insights = computed<LcpInsight[]>(() => {
         <!-- Feedback -->
         <ToolFeedback tool-id="lcp" :ready="!!result" :context="{ url: urlInput, strategy }" />
       </div>
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-photo" message="Enter a URL to find the LCP element" />
+      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-image" message="Enter a URL to find the LCP element" />
     </ToolCard>
 
     <!-- Educational Content -->
@@ -865,13 +877,11 @@ const insights = computed<LcpInsight[]>(() => {
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
               <div>
                 <h2 class="text-lg sm:text-xl font-bold text-highlighted flex items-center gap-2">
-                  <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-700">
-                    <UIcon name="i-heroicons-chart-bar-square" class="w-4 h-4 text-white" />
-                  </span>
+                  <UIcon name="i-carbon-analytics" class="w-5 h-5 text-muted" aria-hidden="true" />
                   LCP Phases Breakdown
                 </h2>
                 <p class="text-sm text-muted mt-1">
-                  See how time is spent loading your largest element
+                  Illustrative timeline showing how time splits across loading your largest element.
                 </p>
               </div>
 
@@ -879,20 +889,20 @@ const insights = computed<LcpInsight[]>(() => {
               <div class="inline-flex p-1 rounded-lg bg-muted border border-default">
                 <button
                   type="button"
-                  class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors duration-200 cursor-pointer"
+                  class="flex items-center gap-2 min-h-11 sm:min-h-9 px-3 rounded-md text-sm font-medium transition-colors duration-200 cursor-pointer"
                   :class="lcpPhaseMode === 'image' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted'"
                   @click="lcpPhaseMode = 'image'"
                 >
-                  <UIcon name="i-heroicons-photo" class="w-4 h-4" />
+                  <UIcon name="i-carbon-image" class="w-4 h-4" />
                   <span>Image</span>
                 </button>
                 <button
                   type="button"
-                  class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors duration-200 cursor-pointer"
+                  class="flex items-center gap-2 min-h-11 sm:min-h-9 px-3 rounded-md text-sm font-medium transition-colors duration-200 cursor-pointer"
                   :class="lcpPhaseMode === 'text' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted'"
                   @click="lcpPhaseMode = 'text'"
                 >
-                  <UIcon name="i-heroicons-bars-3-bottom-left" class="w-4 h-4" />
+                  <UIcon name="i-carbon-text-align-left" class="w-4 h-4" />
                   <span>Text</span>
                 </button>
               </div>
@@ -905,19 +915,19 @@ const insights = computed<LcpInsight[]>(() => {
                 <div class="flex items-center gap-3">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-200 cursor-pointer"
+                    class="inline-flex items-center gap-2 min-h-11 sm:min-h-9 px-3.5 rounded-lg text-sm font-medium transition-colors duration-200 cursor-pointer"
                     :class="isAnimating
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 cursor-not-allowed'
                       : 'bg-emerald-700 hover:bg-emerald-600 text-white'"
                     :disabled="isAnimating"
                     @click="playAnimation"
                   >
-                    <UIcon :name="isAnimating ? 'i-heroicons-arrow-path' : 'i-heroicons-play'" :class="isAnimating ? 'animate-spin' : ''" class="w-4 h-4" />
-                    <span>{{ isAnimating ? 'Playing...' : 'Play Animation' }}</span>
+                    <UIcon :name="isAnimating ? 'i-carbon-renew' : 'i-carbon-play-filled-alt'" :class="isAnimating ? 'animate-spin motion-reduce:animate-none' : ''" class="w-4 h-4" />
+                    <span>{{ isAnimating ? 'Playing...' : 'Play simulation' }}</span>
                   </button>
-                  <span class="text-xs text-dimmed">Slowed 4× for clarity</span>
+                  <span class="text-xs text-muted">Slowed 4× for clarity</span>
                 </div>
-                <span class="text-xs text-muted tabular-nums">Total: {{ totalDuration }}ms</span>
+                <span class="text-xs font-mono text-muted tabular-nums">Total: {{ totalDuration }}ms</span>
               </div>
 
               <!-- Two column: Timeline + Wireframe -->
@@ -926,16 +936,16 @@ const insights = computed<LcpInsight[]>(() => {
                 <div class="relative h-14 sm:h-16 lg:h-auto lg:min-h-[180px] rounded-xl bg-muted/70 border border-default overflow-hidden">
                   <!-- Timeline labels -->
                   <div class="absolute inset-x-0 top-0 flex justify-between px-3 pt-1">
-                    <span class="text-[10px] text-dimmed">0ms</span>
-                    <span class="text-[10px] text-dimmed">LCP</span>
+                    <span class="text-xs font-mono text-muted">0ms</span>
+                    <span class="text-xs font-mono text-muted">LCP</span>
                   </div>
 
                   <!-- Phase bars - horizontal on mobile, vertical on desktop -->
-                  <div class="absolute inset-x-3 bottom-2 top-5 flex lg:flex-col items-stretch gap-1">
+                  <div class="absolute inset-x-3 bottom-2 top-6 flex lg:flex-col items-stretch gap-1">
                     <div
                       v-for="(phase, idx) in lcpPhases"
                       :key="phase.id"
-                      class="relative rounded cursor-pointer transition-all duration-200 flex items-center justify-center group"
+                      class="relative rounded cursor-pointer transition-all duration-200 motion-reduce:transition-none flex items-center justify-center group"
                       :class="[
                         phaseHovered && phaseHovered !== phase.id ? 'opacity-40' : 'opacity-100',
                       ]"
@@ -952,13 +962,13 @@ const insights = computed<LcpInsight[]>(() => {
                       <!-- Phase label inside bar -->
                       <span
                         v-if="phase.percentage >= 15 && (!isAnimating || (animationProgress[idx] !== undefined && animationProgress[idx] > 0.5))"
-                        class="text-[10px] sm:text-xs font-semibold text-white drop-shadow whitespace-nowrap"
+                        class="text-xs font-semibold text-[#07080A] whitespace-nowrap"
                       >
                         {{ phase.shortLabel }}
                       </span>
 
                       <!-- Duration tooltip on hover -->
-                      <div class="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-inverted text-[10px] text-inverted opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
+                      <div class="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded bg-inverted text-xs font-mono text-inverted opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
                         {{ phase.duration }}ms
                       </div>
                     </div>
@@ -967,20 +977,18 @@ const insights = computed<LcpInsight[]>(() => {
 
                 <!-- Right: Wireframe Preview -->
                 <div class="hidden lg:block">
-                  <div class="relative h-[180px] rounded-lg border border-default bg-default overflow-hidden shadow-xs">
-                    <!-- Browser chrome -->
-                    <div class="h-5 bg-muted border-b border-default flex items-center px-2 gap-1">
-                      <span class="w-2 h-2 rounded-full bg-accented" />
-                      <span class="w-2 h-2 rounded-full bg-accented" />
-                      <span class="w-2 h-2 rounded-full bg-accented" />
-                      <div class="flex-1 mx-2 h-2.5 rounded bg-elevated border border-default" />
+                  <div class="relative h-[180px] rounded-lg border border-default bg-default overflow-hidden">
+                    <!-- Machined viewport header -->
+                    <div class="h-6 bg-elevated border-b border-default flex items-center px-2 gap-1.5">
+                      <UIcon name="i-carbon-globe" class="size-3 text-muted shrink-0" aria-hidden="true" />
+                      <span class="text-[10px] font-mono text-muted truncate">example.com</span>
                     </div>
 
                     <!-- Page content -->
                     <div class="p-2 space-y-2">
                       <!-- Header skeleton -->
                       <div
-                        class="h-3 rounded transition-all duration-500"
+                        class="h-3 rounded transition-all duration-500 motion-reduce:transition-none"
                         :class="{
                           'bg-muted': currentAnimationPhase === null || currentAnimationPhase === 'ttfb',
                           'bg-accented': currentAnimationPhase && currentAnimationPhase !== 'ttfb' && currentAnimationPhase !== 'complete',
@@ -991,13 +999,13 @@ const insights = computed<LcpInsight[]>(() => {
 
                       <!-- Hero image placeholder (LCP element) -->
                       <div
-                        class="h-16 rounded transition-all duration-500 relative overflow-hidden"
+                        class="h-16 rounded transition-all duration-500 motion-reduce:transition-none relative overflow-hidden"
                         :class="{
                           'bg-muted': currentAnimationPhase === null || currentAnimationPhase === 'ttfb',
                           'bg-accented': currentAnimationPhase === 'loadDelay',
                           'bg-gradient-to-r from-muted via-accented to-muted': currentAnimationPhase === 'loadDuration',
                           'bg-emerald-500/15': currentAnimationPhase === 'renderDelay',
-                          'bg-gradient-to-br from-sky-500 via-emerald-500 to-amber-500': currentAnimationPhase === 'complete',
+                          'bg-emerald-500/20 border border-emerald-500/40': currentAnimationPhase === 'complete',
                         }"
                       >
                         <!-- Loading shimmer during loadDuration -->
@@ -1010,12 +1018,12 @@ const insights = computed<LcpInsight[]>(() => {
                           v-if="currentAnimationPhase === 'complete'"
                           class="absolute inset-0 flex items-center justify-center"
                         >
-                          <UIcon name="i-heroicons-photo" class="w-8 h-8 text-white/80" />
+                          <UIcon name="i-carbon-image" class="w-7 h-7 text-emerald-700 dark:text-emerald-400" />
                         </div>
                         <!-- Phase indicator -->
                         <div
                           v-if="currentAnimationPhase && currentAnimationPhase !== 'complete'"
-                          class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[8px] font-medium bg-black/50 text-white"
+                          class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#07080A]/80 text-[#F2EFE8]"
                         >
                           {{ currentAnimationPhase === 'ttfb' ? 'Waiting...' : currentAnimationPhase === 'loadDelay' ? 'Discovering...' : currentAnimationPhase === 'loadDuration' ? 'Loading...' : 'Rendering...' }}
                         </div>
@@ -1024,7 +1032,7 @@ const insights = computed<LcpInsight[]>(() => {
                       <!-- Text lines - skeleton to rendered -->
                       <div class="space-y-1.5">
                         <div
-                          class="h-2 rounded transition-all duration-500"
+                          class="h-2 rounded transition-all duration-500 motion-reduce:transition-none"
                           :class="{
                             'bg-muted': currentAnimationPhase === null || currentAnimationPhase === 'ttfb',
                             'bg-accented': currentAnimationPhase && currentAnimationPhase !== 'ttfb' && currentAnimationPhase !== 'complete',
@@ -1033,7 +1041,7 @@ const insights = computed<LcpInsight[]>(() => {
                           :style="{ width: currentAnimationPhase === null || currentAnimationPhase === 'ttfb' ? '0%' : '100%' }"
                         />
                         <div
-                          class="h-2 rounded transition-all duration-500"
+                          class="h-2 rounded transition-all duration-500 motion-reduce:transition-none"
                           :class="{
                             'bg-muted': currentAnimationPhase === null || currentAnimationPhase === 'ttfb',
                             'bg-accented': currentAnimationPhase && currentAnimationPhase !== 'ttfb' && currentAnimationPhase !== 'complete',
@@ -1042,7 +1050,7 @@ const insights = computed<LcpInsight[]>(() => {
                           :style="{ width: currentAnimationPhase === null || currentAnimationPhase === 'ttfb' ? '0%' : '80%' }"
                         />
                         <div
-                          class="h-2 rounded transition-all duration-500"
+                          class="h-2 rounded transition-all duration-500 motion-reduce:transition-none"
                           :class="{
                             'bg-muted': currentAnimationPhase === null || currentAnimationPhase === 'ttfb',
                             'bg-accented': currentAnimationPhase && currentAnimationPhase !== 'ttfb' && currentAnimationPhase !== 'complete',
@@ -1054,14 +1062,14 @@ const insights = computed<LcpInsight[]>(() => {
                     </div>
 
                     <!-- Current phase label -->
-                    <div class="absolute bottom-0 inset-x-0 bg-[#111316]/90 px-2 py-1">
-                      <p class="text-[9px] text-center font-medium text-[#F2EFE8] truncate">
+                    <div class="absolute bottom-0 inset-x-0 bg-[#07080A]/90 px-2 py-1">
+                      <p class="text-[10px] text-center font-mono font-medium text-[#F2EFE8] truncate">
                         {{ currentAnimationPhase === null ? 'Click Play to start'
-                          : currentAnimationPhase === 'ttfb' ? '⏳ Waiting for server response...'
-                            : currentAnimationPhase === 'loadDelay' ? '🔍 Browser discovering LCP image...'
-                              : currentAnimationPhase === 'loadDuration' ? '📥 Downloading LCP image...'
-                                : currentAnimationPhase === 'renderDelay' ? '🎨 Rendering element...'
-                                  : '✅ LCP Complete!' }}
+                          : currentAnimationPhase === 'ttfb' ? 'Waiting for server...'
+                            : currentAnimationPhase === 'loadDelay' ? 'Discovering LCP element...'
+                              : currentAnimationPhase === 'loadDuration' ? 'Downloading image...'
+                                : currentAnimationPhase === 'renderDelay' ? 'Painting frame...'
+                                  : 'LCP complete' }}
                       </p>
                     </div>
                   </div>
@@ -1083,7 +1091,7 @@ const insights = computed<LcpInsight[]>(() => {
                     :style="{ backgroundColor: phase.color }"
                   />
                   <span class="text-xs text-muted">{{ phase.shortLabel }}</span>
-                  <span class="text-xs text-dimmed tabular-nums">{{ phase.duration }}ms</span>
+                  <span class="text-xs font-mono text-muted tabular-nums">{{ phase.duration }}ms</span>
                 </div>
               </div>
             </div>
@@ -1093,33 +1101,31 @@ const insights = computed<LcpInsight[]>(() => {
               <div
                 v-for="phase in lcpPhases"
                 :key="phase.id"
-                class="group relative rounded-xl border transition-shadow duration-200 bg-muted/50 border-default"
-                :class="phaseHovered === phase.id ? 'ring-2 ring-emerald-500' : ''"
+                class="group relative rounded-xl border transition-colors duration-200 bg-default border-default"
+                :class="phaseHovered === phase.id ? 'border-emerald-500' : ''"
                 @mouseenter="phaseHovered = phase.id"
                 @mouseleave="phaseHovered = null"
               >
                 <div class="p-4">
                   <!-- Phase header -->
                   <div class="flex items-start justify-between mb-3">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2.5">
                       <span
-                        class="inline-flex items-center justify-center w-8 h-8 rounded-lg"
+                        class="w-2.5 h-2.5 rounded-full shrink-0"
                         :style="{ backgroundColor: phase.color }"
-                      >
-                        <UIcon :name="phase.icon" class="w-4 h-4 text-white" />
-                      </span>
+                      />
                       <div>
                         <h3 class="text-sm font-semibold text-highlighted">
                           {{ phase.label }}
                         </h3>
-                        <p class="text-xs text-dimmed">
+                        <p class="text-xs text-muted">
                           Phase {{ lcpPhases.indexOf(phase) + 1 }} of {{ lcpPhases.length }}
                         </p>
                       </div>
                     </div>
                     <div class="text-right">
-                      <span class="text-lg font-bold tabular-nums text-primary">{{ phase.duration }}ms</span>
-                      <p class="text-[10px] text-dimmed">
+                      <span class="text-lg font-bold font-mono tabular-nums text-primary">{{ phase.duration }}ms</span>
+                      <p class="text-xs font-mono text-muted">
                         {{ phase.percentage }}%
                       </p>
                     </div>
@@ -1141,7 +1147,7 @@ const insights = computed<LcpInsight[]>(() => {
                         :key="tipIdx"
                         class="flex items-start gap-1.5 text-xs text-muted"
                       >
-                        <UIcon name="i-heroicons-check-circle" class="w-3.5 h-3.5 mt-0.5 shrink-0 text-primary" />
+                        <UIcon name="i-carbon-checkmark-outline" class="w-3.5 h-3.5 mt-0.5 shrink-0 text-primary" />
                         <span>{{ tip }}</span>
                       </li>
                     </ul>
@@ -1164,7 +1170,7 @@ const insights = computed<LcpInsight[]>(() => {
                 class="mt-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25"
               >
                 <div class="flex items-start gap-3">
-                  <UIcon name="i-heroicons-information-circle" class="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                  <UIcon name="i-carbon-information" class="w-5 h-5 text-primary shrink-0 mt-0.5" />
                   <div>
                     <p class="text-sm font-medium text-emerald-800 dark:text-emerald-300">
                       Text LCP has fewer phases
@@ -1178,7 +1184,7 @@ const insights = computed<LcpInsight[]>(() => {
             </Transition>
 
             <!-- Source attribution -->
-            <p class="text-[10px] text-dimmed text-center mt-6">
+            <p class="text-xs text-muted text-center mt-6">
               Based on <a href="https://www.debugbear.com/docs/lcp-by-phase" target="_blank" class="text-primary hover:underline">DebugBear</a> and <a href="https://web.dev/articles/optimize-lcp" target="_blank" class="text-primary hover:underline">web.dev</a>
             </p>
           </div>
@@ -1231,5 +1237,11 @@ const insights = computed<LcpInsight[]>(() => {
 
 .animate-shimmer {
   animation: shimmer 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer {
+    animation: none;
+  }
 }
 </style>

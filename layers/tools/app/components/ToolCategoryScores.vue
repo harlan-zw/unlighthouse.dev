@@ -14,12 +14,12 @@ defineProps<{
 }>()
 
 const categoryIcons: Record<string, string> = {
-  'performance': 'i-heroicons-bolt',
-  'accessibility': 'i-heroicons-eye',
-  'best-practices': 'i-heroicons-check-badge',
-  'seo': 'i-heroicons-magnifying-glass',
-  'agentic-browsing': 'i-heroicons-cpu-chip',
-  'pwa': 'i-heroicons-device-phone-mobile',
+  'performance': 'i-carbon-flash',
+  'accessibility': 'i-carbon-accessibility',
+  'best-practices': 'i-carbon-checkmark-outline',
+  'seo': 'i-carbon-search',
+  'agentic-browsing': 'i-carbon-bot',
+  'pwa': 'i-carbon-mobile',
 }
 
 function getRatingLabel(score: number | null): string {
@@ -46,26 +46,26 @@ function getRatingLabel(score: number | null): string {
     >
       <!-- Score Circle -->
       <div
-        class="w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white text-base sm:text-xl font-bold mb-2 shadow-lg"
+        class="w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-[#07080A] font-mono tabular-nums text-base sm:text-xl font-bold mb-2"
         :class="getScoreBgClass(cat.display.score)"
       >
-        {{ cat.display._tag === 'Fraction' ? `${cat.display.numPassed}/${cat.display.numPassableAudits}` : cat.display.score !== null ? Math.round(cat.display.score * 100) : '—' }}
+        {{ cat.display._tag === 'Fraction' ? `${cat.display.numPassed}/${cat.display.numPassableAudits}` : cat.display.score !== null ? Math.round(cat.display.score * 100) : '-' }}
       </div>
 
       <!-- Category Name -->
       <div class="flex items-center gap-1.5 mb-1">
-        <UIcon :name="categoryIcons[cat.id] || 'i-heroicons-document'" class="w-3.5 h-3.5 text-muted" />
+        <UIcon :name="categoryIcons[cat.id] || 'i-carbon-document'" class="w-3.5 h-3.5 text-muted" />
         <span class="text-xs font-medium text-highlighted">{{ cat.label }}</span>
       </div>
 
       <!-- Rating Label -->
       <span
-        class="text-[10px] font-medium"
+        class="text-xs font-medium"
         :class="{
           'text-emerald-700 dark:text-emerald-400': getScoreRating(cat.display.score) === 'pass',
           'text-amber-700 dark:text-amber-400': getScoreRating(cat.display.score) === 'average',
           'text-rose-700 dark:text-rose-400': getScoreRating(cat.display.score) === 'fail',
-          'text-dimmed': getScoreRating(cat.display.score) === 'unknown',
+          'text-muted': getScoreRating(cat.display.score) === 'unknown',
         }"
       >
         {{ getRatingLabel(cat.display.score) }}

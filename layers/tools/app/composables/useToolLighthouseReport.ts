@@ -109,11 +109,11 @@ export function getScoreColorClass(score: number | null): string {
   const rating = getScoreRating(score)
   switch (rating) {
     case 'pass':
-      return 'text-green-600 dark:text-green-400'
+      return 'text-emerald-700 dark:text-emerald-400'
     case 'average':
-      return 'text-orange-600 dark:text-orange-400'
+      return 'text-amber-700 dark:text-amber-400'
     case 'fail':
-      return 'text-red-600 dark:text-red-400'
+      return 'text-rose-700 dark:text-rose-400'
     default:
       return 'text-muted'
   }
@@ -123,12 +123,12 @@ export function getScoreBgClass(score: number | null): string {
   const rating = getScoreRating(score)
   switch (rating) {
     case 'pass':
-      return 'bg-green-500'
+      return 'bg-emerald-500'
     case 'average':
-      return 'bg-orange-500'
+      return 'bg-amber-500'
     case 'fail':
-      return 'bg-red-500'
+      return 'bg-rose-500'
     default:
-      return 'bg-gray-400'
+      return 'bg-zinc-400'
   }
 }

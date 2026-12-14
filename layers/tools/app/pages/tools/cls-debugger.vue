@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
+import { usePreferredReducedMotion } from '@vueuse/core'
 
 definePageMeta({
   breadcrumb: {
-    icon: 'i-heroicons-arrows-pointing-out',
+    icon: 'i-carbon-fit-to-screen',
     ariaLabel: 'CLS Debugger',
   },
 })
@@ -32,7 +33,7 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'CLS Debugger - Free Layout Shift Testing Tool',
+  title: 'CLS Debugger: Free Layout Shift Testing Tool',
   description: 'Free CLS testing tool. Enter a URL to find which elements cause Cumulative Layout Shift and get actionable fixes. No signup required.',
   faqs,
 })
@@ -122,6 +123,8 @@ interface ClsResult {
   screenshot: { data: string, width: number, height: number } | null
 }
 
+const reducedMotion = usePreferredReducedMotion()
+
 function scrollToShiftElement(idx: number) {
   const container = screenshotRef.value
   const val = result.value
@@ -135,7 +138,12 @@ function scrollToShiftElement(idx: number) {
   const scaledTop = element.boundingRect.top * scale
   const containerHeight = container.clientHeight
   const scrollTop = Math.max(0, scaledTop - containerHeight / 3)
-  container.scrollTo({ top: scrollTop, behavior: 'smooth' })
+  container.scrollTo({
+    top: scrollTop,
+    behavior: reducedMotion.value === 'reduce'
+      ? 'auto'
+      : 'smooth',
+  })
 }
 
 function analyze() {
@@ -178,17 +186,17 @@ const thresholdPosition = computed(() => {
 // Severity color helper
 function getSeverityColor(severity: 'high' | 'medium' | 'low') {
   return {
-    high: 'text-red-500',
-    medium: 'text-orange-500',
-    low: 'text-yellow-500',
+    high: 'text-rose-700 dark:text-rose-400',
+    medium: 'text-amber-700 dark:text-amber-400',
+    low: 'text-sky-700 dark:text-sky-400',
   }[severity]
 }
 
 function getSeverityBg(severity: 'high' | 'medium' | 'low') {
   return {
-    high: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
-    medium: 'bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800',
-    low: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800',
+    high: 'bg-rose-500/8 border-rose-500/30',
+    medium: 'bg-amber-500/8 border-amber-500/30',
+    low: 'bg-sky-500/8 border-sky-500/30',
   }[severity]
 }
 
@@ -207,7 +215,7 @@ const insights = computed<ToolInsight[]>(() => {
   if (cls.score >= 90) {
     items.push({
       type: 'positive',
-      icon: 'i-heroicons-check-circle',
+      icon: 'i-carbon-checkmark-outline',
       title: 'Excellent layout stability',
       description: 'Your page has minimal layout shift. Users will have a smooth visual experience.',
     })
@@ -215,7 +223,7 @@ const insights = computed<ToolInsight[]>(() => {
   else if (cls.score >= 50) {
     items.push({
       type: 'info',
-      icon: 'i-heroicons-information-circle',
+      icon: 'i-carbon-information',
       title: 'Some layout shifts detected',
       description: 'Your CLS is acceptable but could be improved. Focus on the elements listed below.',
     })
@@ -223,7 +231,7 @@ const insights = computed<ToolInsight[]>(() => {
   else {
     items.push({
       type: 'warning',
-      icon: 'i-heroicons-exclamation-triangle',
+      icon: 'i-carbon-warning-alt',
       title: 'Significant layout instability',
       description: 'Users are experiencing jarring layout shifts. This directly impacts Core Web Vitals and SEO.',
     })
@@ -233,7 +241,7 @@ const insights = computed<ToolInsight[]>(() => {
   if (unsizedImages.length > 0) {
     items.push({
       type: 'warning',
-      icon: 'i-heroicons-photo',
+      icon: 'i-carbon-image',
       title: `${unsizedImages.length} image${unsizedImages.length > 1
         ? 's'
         : ''} missing dimensions`,
@@ -245,7 +253,7 @@ const insights = computed<ToolInsight[]>(() => {
   if (shiftElements.length > 3) {
     items.push({
       type: 'warning',
-      icon: 'i-heroicons-squares-2x2',
+      icon: 'i-carbon-grid',
       title: `${shiftElements.length} elements shifting`,
       description: 'Multiple elements are causing shifts. Check for common causes like late-loading content or injected ads.',
     })
@@ -282,7 +290,7 @@ const insights = computed<ToolInsight[]>(() => {
       color="amber"
     />
 
-    <ToolCard icon="i-heroicons-arrows-pointing-out" title="CLS Analysis" color="amber" max-width="max-w-5xl">
+    <ToolCard icon="i-carbon-fit-to-screen" title="CLS Analysis" color="amber" max-width="max-w-5xl">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="flex flex-col gap-3" @submit.prevent="analyze">
@@ -291,7 +299,7 @@ const insights = computed<ToolInsight[]>(() => {
             placeholder="Enter URL (e.g., example.com)"
             size="lg"
             class="flex-1"
-            icon="i-heroicons-globe-alt"
+            icon="i-carbon-globe"
             :disabled="loading"
           />
           <div class="flex gap-2 justify-between sm:justify-start">
@@ -317,7 +325,7 @@ const insights = computed<ToolInsight[]>(() => {
       <ToolError :error="error" />
 
       <!-- Empty State -->
-      <ToolEmptyState v-if="!result && !loading && !error" icon="i-heroicons-arrows-pointing-out" message="Enter a URL to debug layout shifts" />
+      <ToolEmptyState v-if="!result && !loading && !error" icon="i-carbon-fit-to-screen" message="Enter a URL to debug layout shifts" />
 
       <!-- Results -->
       <div v-if="result" class="p-4 sm:p-6">
@@ -345,8 +353,8 @@ const insights = computed<ToolInsight[]>(() => {
                   class="absolute border-2 rounded-sm pointer-events-none transition-all duration-300"
                   :class="[
                     selectedElement === idx
-                      ? 'border-cyan-400 bg-cyan-400/30 ring-2 ring-cyan-400 ring-offset-1'
-                      : 'border-red-400/70 bg-red-400/20',
+                      ? 'border-sky-500 bg-sky-500/25 ring-2 ring-sky-500 ring-offset-1'
+                      : 'border-rose-500/80 bg-rose-500/20',
                   ]"
                   :style="{
                     top: `${(element.boundingRect!.top / result.screenshot!.height) * 100}%`,
@@ -356,8 +364,8 @@ const insights = computed<ToolInsight[]>(() => {
                   }"
                 >
                   <span
-                    class="absolute -top-5 left-0 px-1.5 py-0.5 text-[9px] font-bold text-white rounded whitespace-nowrap"
-                    :class="selectedElement === idx ? 'bg-cyan-500' : 'bg-red-500'"
+                    class="absolute -top-5 left-0 px-1.5 py-0.5 text-[10px] font-mono font-bold text-[#07080A] rounded whitespace-nowrap"
+                    :class="selectedElement === idx ? 'bg-sky-500' : 'bg-rose-500'"
                   >
                     {{ formatScore(element.score) }}
                   </span>
@@ -372,22 +380,22 @@ const insights = computed<ToolInsight[]>(() => {
               <!-- Score + Value -->
               <div class="flex items-center gap-4">
                 <div
-                  class="w-14 h-14 rounded-full flex items-center justify-center text-white text-xl font-bold shadow-lg shrink-0"
+                  class="w-14 h-14 rounded-full flex items-center justify-center text-[#07080A] font-mono tabular-nums text-xl font-bold shrink-0"
                   :class="{
-                    'bg-green-500': result.cls.score >= 90,
-                    'bg-orange-500': result.cls.score >= 50 && result.cls.score < 90,
-                    'bg-red-500': result.cls.score < 50,
+                    'bg-emerald-500': result.cls.score >= 90,
+                    'bg-amber-500': result.cls.score >= 50 && result.cls.score < 90,
+                    'bg-rose-500': result.cls.score < 50,
                   }"
                 >
                   {{ Math.round(result.cls.score) }}
                 </div>
                 <div>
                   <div
-                    class="text-2xl font-bold tabular-nums"
+                    class="text-2xl font-bold font-mono tabular-nums"
                     :class="{
-                      'text-green-600 dark:text-green-400': result.cls.score >= 90,
-                      'text-orange-600 dark:text-orange-400': result.cls.score >= 50 && result.cls.score < 90,
-                      'text-red-600 dark:text-red-400': result.cls.score < 50,
+                      'text-emerald-700 dark:text-emerald-400': result.cls.score >= 90,
+                      'text-amber-700 dark:text-amber-400': result.cls.score >= 50 && result.cls.score < 90,
+                      'text-rose-700 dark:text-rose-400': result.cls.score < 50,
                     }"
                   >
                     {{ result.cls.displayValue }}
@@ -456,7 +464,7 @@ const insights = computed<ToolInsight[]>(() => {
             <!-- Threshold Bar -->
             <div class="p-4 rounded-xl bg-muted/60">
               <div class="flex items-center gap-2 mb-3">
-                <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-cyan-500" />
+                <UIcon name="i-carbon-chart-bar" class="w-4 h-4 text-muted" />
                 <span class="text-sm font-semibold">CLS Threshold</span>
               </div>
               <div class="relative">
@@ -496,7 +504,7 @@ const insights = computed<ToolInsight[]>(() => {
             <div v-if="result.shiftElements.length" class="rounded-xl border border-default overflow-hidden">
               <div class="px-4 py-3 bg-default border-b border-default">
                 <div class="flex items-center gap-2">
-                  <UIcon name="i-heroicons-arrows-pointing-out" class="w-4 h-4 text-cyan-500" />
+                  <UIcon name="i-carbon-fit-to-screen" class="w-4 h-4 text-muted" />
                   <span class="text-sm font-semibold">Elements Causing Shifts</span>
                 </div>
               </div>
@@ -506,7 +514,7 @@ const insights = computed<ToolInsight[]>(() => {
                   :key="idx"
                   type="button"
                   class="w-full p-3 text-left hover:bg-muted/60 transition-colors"
-                  :class="{ 'bg-cyan-50 dark:bg-cyan-900/20': selectedElement === idx }"
+                  :class="{ 'bg-sky-500/10': selectedElement === idx }"
                   @click="scrollToShiftElement(idx)"
                 >
                   <div class="flex items-start gap-3">
@@ -525,11 +533,11 @@ const insights = computed<ToolInsight[]>(() => {
                       <p class="text-sm font-medium text-highlighted truncate">
                         {{ element.nodeLabel || 'Unknown element' }}
                       </p>
-                      <code v-if="element.selector" class="block text-[10px] text-cyan-600 dark:text-cyan-400 truncate mt-0.5">
+                      <code v-if="element.selector" class="block text-xs text-sky-700 dark:text-sky-400 truncate mt-0.5">
                         {{ element.selector }}
                       </code>
                     </div>
-                    <UIcon name="i-heroicons-eye" class="w-4 h-4 text-dimmed shrink-0" />
+                    <UIcon name="i-carbon-view" class="w-4 h-4 text-dimmed shrink-0" />
                   </div>
                 </button>
               </div>
@@ -537,7 +545,7 @@ const insights = computed<ToolInsight[]>(() => {
 
             <!-- No shifts message -->
             <div v-else class="text-center py-8 rounded-xl border border-default bg-muted/40">
-              <UIcon name="i-heroicons-check-circle" class="w-8 h-8 text-green-500 mx-auto mb-2" />
+              <UIcon name="i-carbon-checkmark-outline" class="w-8 h-8 text-green-500 mx-auto mb-2" />
               <p class="text-sm text-muted">
                 No significant layout shifts detected!
               </p>
@@ -552,7 +560,7 @@ const insights = computed<ToolInsight[]>(() => {
             <!-- Common Causes -->
             <div v-if="result.clsCauses.length">
               <div class="flex items-center gap-2 mb-3">
-                <UIcon name="i-heroicons-exclamation-triangle" class="w-4 h-4 text-orange-500" />
+                <UIcon name="i-carbon-warning-alt" class="w-4 h-4 text-orange-500" />
                 <span class="text-sm font-semibold">Common Causes Found</span>
               </div>
               <div class="space-y-2">
@@ -564,7 +572,7 @@ const insights = computed<ToolInsight[]>(() => {
                 >
                   <div class="flex items-start gap-2">
                     <UIcon
-                      name="i-heroicons-exclamation-circle"
+                      name="i-carbon-warning"
                       class="w-4 h-4 shrink-0 mt-0.5"
                       :class="getSeverityColor(cause.severity)"
                     />
@@ -585,7 +593,7 @@ const insights = computed<ToolInsight[]>(() => {
             <div v-if="result.unsizedImages.length" class="rounded-xl border border-default overflow-hidden">
               <div class="px-4 py-3 bg-default border-b border-default">
                 <div class="flex items-center gap-2">
-                  <UIcon name="i-heroicons-photo" class="w-4 h-4 text-orange-500" />
+                  <UIcon name="i-carbon-image" class="w-4 h-4 text-orange-500" />
                   <span class="text-sm font-semibold">Images Missing Dimensions</span>
                 </div>
               </div>
@@ -607,7 +615,7 @@ const insights = computed<ToolInsight[]>(() => {
 
             <!-- No causes found -->
             <div v-if="!result.clsCauses.length && !result.unsizedImages.length && result.cls.score >= 90" class="text-center py-8 rounded-xl border border-default bg-muted/40">
-              <UIcon name="i-heroicons-sparkles" class="w-8 h-8 text-green-500 mx-auto mb-2" />
+              <UIcon name="i-carbon-meter" class="w-8 h-8 text-green-500 mx-auto mb-2" />
               <p class="text-sm text-muted">
                 No common CLS issues detected!
               </p>
@@ -643,7 +651,7 @@ const insights = computed<ToolInsight[]>(() => {
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
       <div class="max-w-6xl mx-auto">
         <!-- FAQ Section -->
-        <ToolFaq :faqs="faqs" color="cyan" />
+        <ToolFaq :faqs="faqs" color="sky" />
 
         <!-- Related Tools -->
         <div class="text-center mt-12">
@@ -651,13 +659,13 @@ const insights = computed<ToolInsight[]>(() => {
             Explore more Core Web Vitals tools
           </p>
           <div class="flex flex-wrap justify-center gap-3">
-            <UButton to="/tools/lcp-finder" variant="outline" size="sm" icon="i-heroicons-photo">
+            <UButton to="/tools/lcp-finder" variant="outline" size="sm" icon="i-carbon-image">
               LCP Finder
             </UButton>
-            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-heroicons-chart-bar">
+            <UButton to="/tools/pagespeed-insights-performance" variant="outline" size="sm" icon="i-carbon-chart-bar">
               Full Performance Report
             </UButton>
-            <UButton to="/learn-lighthouse/cls" variant="outline" size="sm" icon="i-heroicons-book-open">
+            <UButton to="/learn-lighthouse/cls" variant="outline" size="sm" icon="i-carbon-book">
               CLS Optimization Guide
             </UButton>
           </div>
