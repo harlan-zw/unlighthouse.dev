@@ -20,7 +20,7 @@ useHead({
       name: 'theme-color',
       content: computed(() => colorMode.value === 'dark'
         ? '#07080A'
-        : '#F2EFE8'),
+        : '#F7F6F2'),
     },
     { name: 'color-scheme', content: 'light dark' },
   ],
@@ -158,7 +158,7 @@ const shouldMountToolBackgroundIndicator = computed(() =>
     >
       Skip to main content
     </a>
-    <Header class="z-100" />
+    <Header />
     <main id="main-content" tabindex="-1">
       <NuxtLayout>
         <NuxtPage />

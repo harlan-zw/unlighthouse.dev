@@ -128,7 +128,7 @@ components:
 
 ## Component Rules
 
-- Header stays borderless with left `<Logo />`, flat horizontal center navigation with active route indicators, right `44px` rounded-full pill controls (`Search /`, GitHub stars, zero-flash Carbon color mode toggle, `Try v1`), sticky positioning on content pages, and a focus-trapped Reka Dialog mobile drawer.
+- Header uses a floating rounded-lg card (`max-w-[1120px]`, matching `gscdump.com`) with `<Logo />`, words-only center navigation with a short Signal Emerald active underline, quiet ghost Search / GitHub / color mode controls, and a compact `Try v1` action; on desktop scroll it condenses to `lg:w-fit` by folding the wordmark and secondary icons.
 - Cards use elevated Warm Paper (`#FCFBF9`) or Panel Dark (`#0E1118`) surfaces with a single subtle border (`border-default`) and zero nested card chrome; inputs, outline buttons, popovers, and active pills lift to `--ui-bg-control` (`#FFFFFF` light / `#141923` dark).
 - Tool pages and OG cards (`Docs.satori.vue`, `NuxtSeo.satori.vue`) stay strictly inside the optical spectrum (`#0EA5E9`, `#10B981`, `#F59E0B`, `#F43F5E`) with no violet, indigo, or teal regressions.
 - Mobile interactive targets stay at least `44x44px` with visible focus outlines.

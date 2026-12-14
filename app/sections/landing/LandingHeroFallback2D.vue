@@ -142,27 +142,20 @@ const stageVars = computed(() => {
   left: 24%;
   width: 44%;
   height: 118%;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 250, 240, 0) 0%,
-    rgba(255, 250, 238, 0.26) 48%,
-    rgba(255, 250, 240, 0) 100%
+  background: var(
+    --ul-fb-shaft-bg,
+    linear-gradient(
+      90deg,
+      rgba(255, 250, 240, 0) 0%,
+      rgba(255, 250, 238, 0.26) 48%,
+      rgba(255, 250, 240, 0) 100%
+    )
   );
-  mix-blend-mode: soft-light;
+  mix-blend-mode: var(--ul-fb-shaft-blend, soft-light);
   filter: blur(30px);
   transform: translate3d(var(--ul-beam-shift, 0px), 0, 0) rotate(var(--ul-beam-rot, -24deg));
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
-}
-
-:global(.dark) .ul-fb-wall-shaft {
-  background: linear-gradient(
-    90deg,
-    rgba(196, 214, 245, 0) 0%,
-    rgba(196, 214, 245, 0.16) 48%,
-    rgba(196, 214, 245, 0) 100%
-  );
-  mix-blend-mode: screen;
 }
 
 .ul-fb-caustics-group {
@@ -175,8 +168,8 @@ const stageVars = computed(() => {
   align-items: flex-start;
   justify-content: center;
   gap: clamp(16px, 3vw, 44px);
-  mix-blend-mode: multiply;
-  opacity: 0.44;
+  mix-blend-mode: var(--ul-fb-caustics-blend, multiply);
+  opacity: var(--ul-fb-caustics-opacity, 0.44);
   transform-origin: center top;
   transform:
     translate3d(calc(-50% + var(--ul-caustic-shift, 0px)), 0, 0)
@@ -184,11 +177,6 @@ const stageVars = computed(() => {
     scaleY(var(--ul-caustic-stretch, 1));
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
-}
-
-:global(.dark) .ul-fb-caustics-group {
-  mix-blend-mode: screen;
-  opacity: 0.78;
 }
 
 .ul-fb-caustic {

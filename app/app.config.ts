@@ -7,7 +7,7 @@ export default ({
   ui: {
     header: {
       slots: {
-        center: 'flex-1 flex justify-start',
+        center: 'flex-1 flex justify-center',
       },
     },
     icons: {
