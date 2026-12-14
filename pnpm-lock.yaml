@@ -216,6 +216,9 @@ catalogs:
     reka-ui:
       specifier: 2.12.0
       version: 2.12.0
+    riplh:
+      specifier: ^0.2.9
+      version: 0.2.9
     satori:
       specifier: ^0.47.1
       version: 0.47.1
@@ -335,6 +338,9 @@ importers:
       reka-ui:
         specifier: 'catalog:'
         version: 2.12.0(vue@3.5.46(typescript@6.0.3))
+      riplh:
+        specifier: 'catalog:'
+        version: 0.2.9
       satori:
         specifier: 'catalog:'
         version: 0.47.1
@@ -3134,6 +3140,58 @@ packages:
   '@resvg/resvg-wasm@2.6.2':
     resolution: {integrity: sha512-FqALmHI8D4o6lk/LRWDnhw95z5eO+eAa6ORjVg09YRR7BkcM6oPHU9uyC0gtQG5vpFLvgpeU4+zEAz2H8APHNw==}
     engines: {node: '>= 10'}
+
+  '@riplh/rust-darwin-arm64@0.2.9':
+    resolution: {integrity: sha512-y7KbP+OLzoKudcRGcMxgSjvgVPqxKGdhd7hRBIrdEI1UIkD3Zn5RAEKzEO1xMMmrJYC+Cygnm0QA91Dw/XkCzg==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@riplh/rust-darwin-x64@0.2.9':
+    resolution: {integrity: sha512-ypXZ2YrJqZxbbaplhunKersu284aF0hvdbLp8ztfV9Gm4OWAQMATrzFvAz089gqDBg4uBCSHXAbsaRkN00kpPg==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@riplh/rust-linux-arm64-gnu@0.2.9':
+    resolution: {integrity: sha512-M1RIlMf8ehNHBaRI/Aj4rUseZmoS67RJ89IG4llJCDt9e6L0GNkFOkqIoc7xnUnIEvQd8DnYAKDaarOzpeO3sw==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@riplh/rust-linux-arm64-musl@0.2.9':
+    resolution: {integrity: sha512-R28cYniW88EzCtnhDpwuayXk7zuGdQHk3ywB+V/dX3bTcPsGFsOvjCs2A8WzEbsjxPRNEwD8uQLf8UNDEp9Ujw==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@riplh/rust-linux-x64-gnu@0.2.9':
+    resolution: {integrity: sha512-5oZtJWeqe9n5MCgLZt/fN0hKSxuvJAQszdqNphigoWEvnBXDg/dnYehNNufJMNcQIeOUu/MDnf7uPoiSsYXx/A==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@riplh/rust-linux-x64-musl@0.2.9':
+    resolution: {integrity: sha512-pSeIrxGzzOhxnKo8/9Ov+EsbzSKmeXnTAdGzI/RTgH2jbbGYOGQ0jicTWhmrQJueIhm67pBLpU4Ue/V9p5Rlzg==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@riplh/rust-win32-arm64-msvc@0.2.9':
+    resolution: {integrity: sha512-pg3x1FcVJgRqtySadoerxnxGxWh7m4jnpLj1WMyWYWZ49O2RIX0aJTMCkRptHJPtUJ4NUNZxmRrHPgcHvbY2yA==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@riplh/rust-win32-x64-msvc@0.2.9':
+    resolution: {integrity: sha512-D0gzVPkZ2VyNFXjfsljOmjAJL0B/udibE0pAz+j3JT93M/YViHCTvfYuVBiIhYKuBNZgvinlsQmJobf/Z8OaHw==}
+    engines: {node: '>= 22.0.0'}
+    cpu: [x64]
+    os: [win32]
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
@@ -7636,6 +7694,9 @@ packages:
   parse-statements@1.0.11:
     resolution: {integrity: sha512-HlsyYdMBnbPQ9Jr/VgJ1YF4scnldvJpJxCVx6KgqPL4dxppsWrJHCIIxQXMJrqGnsRkNPATbeMJ8Yxu7JMsYcA==}
 
+  parse5-sax-parser@8.0.1:
+    resolution: {integrity: sha512-6eHc4FeWwv8uBX1yMZ8Vl5zcT61k8EpK/rgRwNl/BLY4pOkUqXI1RIwGSIvxyBXzl5TGj4TvIQBJGwTU4P+ddg==}
+
   parse5@8.1.1:
     resolution: {integrity: sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==}
 
@@ -7961,6 +8022,10 @@ packages:
     resolution: {integrity: sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==}
     engines: {iojs: '>=1.0.0', node: '>=0.10.0'}
 
+  riplh@0.2.9:
+    resolution: {integrity: sha512-/tCZqULvE5JDIaV8DmbA3QJiAitcJgiPVwxiZF340BIan3gPWHgg1tKi/KvXl3f+19xJ36k9oiWGkdwopJV8tg==}
+    hasBin: true
+
   rolldown-string@0.3.1:
     resolution: {integrity: sha512-dv8GOXkYqUQdI0rsXB8hmzO95pKWSuX2eg5/JSJa9czfEVIFuKNR7ZJDfat8LlmD35RAhWY+evS7/wXXqFDfSg==}
     engines: {node: '>=20.19.0'}
@@ -8034,6 +8099,10 @@ packages:
   satori@0.47.1:
     resolution: {integrity: sha512-hoRMFMXQ9o4VvcOZ+5pXKRAuWJkjvUzRz3fZJoFrAT3MVfuUvMWROe50lB7AREI1m9a0FAlEMDdQ3WPvHLm7FA==}
     engines: {node: '>=16'}
+
+  saxes@6.0.0:
+    resolution: {integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==}
+    engines: {node: '>=v12.22.7'}
 
   scslre@0.3.0:
     resolution: {integrity: sha512-3A6sD0WYP7+QrjbfNA2FN3FsOaGGFoekCVgTyypy53gPxhbkCIjtO6YWgdrfM+n/8sI8JeXZOIxsHjMTNxQ4nQ==}
@@ -9011,6 +9080,9 @@ packages:
   xml-naming@0.3.0:
     resolution: {integrity: sha512-ghig2TBE/H11aOVgmahA3MhimvkBr6JIYknH/Dhdk10nXwdbIqBJsbfMxpvFPG8bAw77gN29aQWvKpmVoPlvPQ==}
     engines: {node: '>=16.0.0'}
+
+  xmlchars@2.2.0:
+    resolution: {integrity: sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==}
 
   y18n@5.0.8:
     resolution: {integrity: sha512-0pfFzegeDWJHJIAmTLRP2DwHjdF5s7jo9tuztdQxAhINCdvS+3nGINqPd00AphqJR/0LhANUS6/+7SCb98YOfA==}
@@ -12191,6 +12263,30 @@ snapshots:
       '@resvg/resvg-js-win32-x64-msvc': 2.6.2
 
   '@resvg/resvg-wasm@2.6.2': {}
+
+  '@riplh/rust-darwin-arm64@0.2.9':
+    optional: true
+
+  '@riplh/rust-darwin-x64@0.2.9':
+    optional: true
+
+  '@riplh/rust-linux-arm64-gnu@0.2.9':
+    optional: true
+
+  '@riplh/rust-linux-arm64-musl@0.2.9':
+    optional: true
+
+  '@riplh/rust-linux-x64-gnu@0.2.9':
+    optional: true
+
+  '@riplh/rust-linux-x64-musl@0.2.9':
+    optional: true
+
+  '@riplh/rust-win32-arm64-msvc@0.2.9':
+    optional: true
+
+  '@riplh/rust-win32-x64-msvc@0.2.9':
+    optional: true
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
@@ -17546,6 +17642,10 @@ snapshots:
 
   parse-statements@1.0.11: {}
 
+  parse5-sax-parser@8.0.1:
+    dependencies:
+      parse5: 8.1.1
+
   parse5@8.1.1:
     dependencies:
       entities: 9.0.0
@@ -17872,6 +17972,20 @@ snapshots:
 
   reusify@1.1.0: {}
 
+  riplh@0.2.9:
+    dependencies:
+      parse5-sax-parser: 8.0.1
+      saxes: 6.0.0
+    optionalDependencies:
+      '@riplh/rust-darwin-arm64': 0.2.9
+      '@riplh/rust-darwin-x64': 0.2.9
+      '@riplh/rust-linux-arm64-gnu': 0.2.9
+      '@riplh/rust-linux-arm64-musl': 0.2.9
+      '@riplh/rust-linux-x64-gnu': 0.2.9
+      '@riplh/rust-linux-x64-musl': 0.2.9
+      '@riplh/rust-win32-arm64-msvc': 0.2.9
+      '@riplh/rust-win32-x64-msvc': 0.2.9
+
   rolldown-string@0.3.1(rolldown@1.2.19):
     dependencies:
       magic-string: 1.4.5
@@ -17993,6 +18107,10 @@ snapshots:
       linebreak: 1.1.0
       parse-css-color: 0.2.1
       postcss-value-parser: 4.2.0
+
+  saxes@6.0.0:
+    dependencies:
+      xmlchars: 2.2.0
 
   scslre@0.3.0:
     dependencies:
@@ -19004,6 +19122,8 @@ snapshots:
   xml-name-validator@5.0.0: {}
 
   xml-naming@0.3.0: {}
+
+  xmlchars@2.2.0: {}
 
   y18n@5.0.8: {}
 

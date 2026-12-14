@@ -4,7 +4,7 @@ import type { CommentFeedbackSchemaOutput, ThumbsFeedbackResponse } from '../../
 import { useSessionStorage } from '@vueuse/core'
 import { CommentFeedbackSchema } from '../../../../types/schemas'
 
-const { toolId, ready, context } = defineProps<{
+const { toolId, ready, hasError, context } = defineProps<{
   toolId: string
   /**
    * Whether the tool has produced a result yet. The one comment this widget
@@ -13,6 +13,7 @@ const { toolId, ready, context } = defineProps<{
    * happened yet cannot say anything useful about it, so the widget waits.
    */
   ready?: boolean
+  hasError?: boolean
   context?: Record<string, unknown>
 }>()
 
@@ -100,7 +101,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
 </script>
 
 <template>
-  <UCard v-if="ready !== false && !hidden" class="mt-6">
+  <UCard v-if="(ready !== false || hasError) && !hidden" class="mt-6">
     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
       <div class="min-w-0">
         <div class="text-sm font-medium text-highlighted">

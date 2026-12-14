@@ -1,15 +1,16 @@
-import type { HttpStatusHeaders, HttpStatusRow } from '../../utils/http-inspect'
+import type { HttpHeaderEntry, HttpStatusHeaders, HttpStatusRow, HttpStatusUserAgentPreset } from '../../utils/http-inspect'
 import { defineEventHandler } from 'h3'
 import { trackToolUsage } from '#server/utils/analytics'
 import { assertPublicUrl, publicFetch } from '#server/utils/public-fetch'
 import { checkFreeToolRateLimit } from '#server/utils/rate-limit'
-import { inspectHttpStatusTarget } from '../../utils/http-inspect'
+import { inspectHttpStatusTarget, resolveUserAgentPreset } from '../../utils/http-inspect'
 import { parseBulkUrlInput, readJsonBodyCapped } from '../../utils/request-body'
 
-export type { HttpStatusHeaders, HttpStatusRow }
+export type { HttpHeaderEntry, HttpStatusHeaders, HttpStatusRow, HttpStatusUserAgentPreset }
 
 export interface HttpStatusResponse {
   followRedirects: boolean
+  userAgent: HttpStatusUserAgentPreset
   results: HttpStatusRow[]
   summary: {
     total: number
@@ -22,7 +23,6 @@ export interface HttpStatusResponse {
   }
 }
 
-const USER_AGENT = 'UnlighthouseStatusChecker/1.0 (+https://unlighthouse.dev/tools/http-status-checker)'
 const MAX_BODY_BYTES = 32 * 1024
 const MAX_URLS = 10
 const MAX_REDIRECTS = 5
@@ -36,6 +36,7 @@ export default defineEventHandler(async (event): Promise<HttpStatusResponse> => 
   const urls = parseBulkUrlInput(body, MAX_URLS)
 
   const followRedirects = body.followRedirects !== false
+  const { preset: userAgentPreset, userAgent } = resolveUserAgentPreset(body.userAgent)
   await trackToolUsage(event, 'http-status-checker', 'use', { resultCount: urls.length })
 
   const results: HttpStatusRow[] = Array.from({ length: urls.length })
@@ -52,7 +53,7 @@ export default defineEventHandler(async (event): Promise<HttpStatusResponse> => 
           method: 'GET',
           redirect: 'manual',
           headers: {
-            'user-agent': USER_AGENT,
+            'user-agent': userAgent,
             'accept-encoding': 'br, zstd, gzip',
           },
           signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -73,6 +74,7 @@ export default defineEventHandler(async (event): Promise<HttpStatusResponse> => 
 
   return {
     followRedirects,
+    userAgent: userAgentPreset,
     results,
     summary: {
       total: results.length,
