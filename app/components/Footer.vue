@@ -207,7 +207,7 @@ const copyrightYear = useState('footer-copyright-year', () => new Date().getFull
           <span>Copyright © 2023-{{ copyrightYear }} Harlan Wilton</span>
           <!-- eslint-disable-next-line harlanzw/link-lowercase -->
           <a href="https://github.com/harlan-zw/unlighthouse/blob/main/LICENSE.md" class="inline-flex items-center min-h-11 sm:min-h-8 hover:text-highlighted transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded">MIT License</a>
-          <a href="https://gscdump.com" target="_blank" rel="noopener" class="inline-flex items-center min-h-11 sm:min-h-8 hover:text-highlighted transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded">gscdump</a>
+          <a href="https://gscdump.com/?utm_source=unlighthouse&utm_medium=footer" target="_blank" rel="noopener" class="inline-flex items-center min-h-11 sm:min-h-8 hover:text-highlighted transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded">gscdump</a>
           <a href="https://skilld.dev" target="_blank" rel="noopener" class="inline-flex items-center min-h-11 sm:min-h-8 hover:text-highlighted transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded">skilld</a>
         </div>
       </UContainer>
