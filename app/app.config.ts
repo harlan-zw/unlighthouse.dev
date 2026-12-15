@@ -71,6 +71,9 @@ export default ({
       },
     },
     input: {
+      slots: {
+        base: 'rounded-[10px]',
+      },
       variants: {
         variant: {
           outline: 'text-highlighted bg-(--ui-bg-control) ring ring-inset ring-accented',
@@ -78,6 +81,9 @@ export default ({
       },
     },
     textarea: {
+      slots: {
+        base: 'rounded-[10px]',
+      },
       variants: {
         variant: {
           outline: 'text-highlighted bg-(--ui-bg-control) ring ring-inset ring-accented',
@@ -86,6 +92,7 @@ export default ({
     },
     select: {
       slots: {
+        base: 'rounded-[10px]',
         content: 'bg-(--ui-bg-control)',
       },
       variants: {
@@ -96,6 +103,7 @@ export default ({
     },
     selectMenu: {
       slots: {
+        base: 'rounded-[10px]',
         content: 'bg-(--ui-bg-control)',
       },
       variants: {
@@ -122,6 +130,17 @@ export default ({
       },
     },
     button: {
+      slots: {
+        base: 'rounded-[10px] font-semibold',
+      },
+      variants: {
+        size: {
+          xs: { base: 'px-2.5' },
+          sm: { base: 'px-3 text-sm' },
+          md: { base: 'px-3.5 py-2' },
+          lg: { base: 'px-4 py-2.5' },
+        },
+      },
       compoundVariants: [
         {
           color: 'neutral',
@@ -161,13 +180,13 @@ export default ({
     },
     contentNavigation: {
       slots: {
-        list: 'space-y-2',
+        list: 'space-y-0.5',
         listWithChildren: 'border-none transform mb-5',
       },
       variants: {
         active: {
           true: {
-            link: 'bg-(--ui-bg-control) dark:bg-white/[0.08] text-highlighted font-semibold rounded-[10px] ring-1 ring-accented/70 dark:ring-white/15 shadow-2xs',
+            link: 'bg-muted text-primary font-semibold rounded-lg',
             linkLeadingIcon: 'text-primary',
           },
           false: {
@@ -182,12 +201,52 @@ export default ({
           variant: 'pill',
           active: true,
           class: {
-            link: 'text-highlighted',
+            link: 'text-primary',
           },
         },
       ],
     },
+    pageHeader: {
+      slots: {
+        root: 'relative border-none pt-6 pb-0',
+        title: 'text-2xl sm:text-3xl',
+        headline: 'mb-2 text-sm font-medium text-muted flex items-center gap-1.5',
+      },
+    },
+    pageBody: {
+      base: 'mt-5 pb-12 space-y-8 text-[15px]',
+    },
     prose: {
+      p: {
+        base: 'my-4',
+      },
+      h2: {
+        slots: {
+          base: 'text-xl mt-9 mb-3',
+        },
+      },
+      h3: {
+        slots: {
+          base: 'text-lg mt-7 mb-2',
+        },
+      },
+      code: {
+        base: 'px-1 py-px text-[0.875em] font-normal rounded-sm inline-block leading-normal',
+        variants: {
+          color: {
+            neutral: 'border-0 text-highlighted bg-muted',
+          },
+        },
+      },
+      th: {
+        base: 'px-3 py-2.5 font-medium text-muted border-0 first:border-s-0 border-b border-default',
+      },
+      td: {
+        base: 'px-3 py-3 border-0 first:border-s-0 border-b border-default',
+      },
+      thead: {
+        base: 'bg-transparent',
+      },
       pre: {
         slots: {
           base: 'group font-mono text-sm/6 border border-muted bg-elevated rounded-md px-4 py-3 whitespace-pre-wrap wrap-break-word overflow-x-auto outline-primary/25 focus-visible:outline-3 focus-visible:border-primary **:[.line]:block **:[.line.highlight]:-mx-4 **:[.line.highlight]:px-4 **:[.line.highlight]:bg-accented/50!',

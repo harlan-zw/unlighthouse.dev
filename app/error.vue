@@ -160,13 +160,13 @@ if (import.meta.client && props.error.statusCode === 404) {
             <div class="flex flex-wrap gap-3 pt-2">
               <NuxtLink
                 to="/"
-                class="inline-flex items-center justify-center min-h-11 px-5 py-2.5 rounded-full bg-inverted text-inverted text-sm font-semibold hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="ul-primary-button"
               >
                 Back to home
               </NuxtLink>
               <NuxtLink
                 to="/v1/guide/getting-started/installation"
-                class="inline-flex items-center justify-center min-h-11 px-5 py-2.5 rounded-full bg-elevated text-highlighted border border-default text-sm font-semibold hover:border-accented transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="ul-outline-button"
               >
                 Read v1 docs
               </NuxtLink>
