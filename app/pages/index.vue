@@ -2,6 +2,7 @@
 import type { HeroPulseMode } from '~/sections/landing/LandingHeroStage.vue'
 import { usePreferredReducedMotion, useTimeoutFn } from '@vueuse/core'
 import { highlightCode } from '~~/shared/rangi'
+import { canAttemptHero3D, readHeroEngineRequest } from '~/sections/landing/heroCapability'
 import LandingAgentRack from '~/sections/landing/LandingAgentRack.vue'
 import LandingCiWorkbench from '~/sections/landing/LandingCiWorkbench.vue'
 import LandingEcosystemFooter from '~/sections/landing/LandingEcosystemFooter.vue'
@@ -11,6 +12,22 @@ import LandingScanShowcase from '~/sections/landing/LandingScanShowcase.vue'
 // The 3D stage owns the first paint. The splash only appears when 3D cannot start.
 const heroStageMode = ref<'pending' | '3d' | '2d'>('pending')
 const HERO_3D_TIMEOUT_MS = 6000
+// The stage chunk loads only after a GPU check passes. Without GPU 3D, the static hero shows at once.
+const hero3DAllowed = ref(false)
+
+onMounted(() => {
+  canAttemptHero3D(readHeroEngineRequest())
+    .then((allowed) => {
+      if (allowed)
+        hero3DAllowed.value = true
+      else
+        heroStageMode.value = '2d'
+    })
+    .catch(() => {
+      // A GPU check that throws means no usable 3D, so show the static hero.
+      heroStageMode.value = '2d'
+    })
+})
 
 const LandingHeroStage = defineAsyncComponent({
   loader: () => import('~/sections/landing/LandingHeroStage.vue'),
@@ -219,17 +236,11 @@ async function copyCurrentCommand() {
         <div class="ul-hero-backdrop-bench" />
       </div>
       <Transition name="ul-hero-fallback">
-        <LandingHeroFallback2D
-          v-if="heroStageMode === '2d'"
-          :pointer-x="heroPointerX"
-          :pointer-y="heroPointerY"
-          :pointer-active="heroPointerActive"
-          :pulse-seq="heroPulseSeq"
-          active
-        />
+        <LandingHeroFallback2D v-if="heroStageMode === '2d'" />
       </Transition>
       <ClientOnly>
         <LandingHeroStage
+          v-if="hero3DAllowed"
           :pointer-x="heroPointerX"
           :pointer-y="heroPointerY"
           :pointer-active="heroPointerActive"

@@ -3,6 +3,7 @@ import type * as THREE from 'three'
 import type { HeroPulseMode, OpticalInputState } from './heroOpticalPhysics'
 import type { WebGPUOpticalController } from './heroOpticalWebGPU'
 import { usePreferredReducedMotion } from '@vueuse/core'
+import { hasWebGL, isFallbackAdapter, readHeroEngineRequest } from './heroCapability'
 import { createOpticalPhysics } from './heroOpticalPhysics'
 import {
   BENCH_OVERLAY_VERTEX_SHADER,
@@ -149,33 +150,6 @@ watch(() => pulseSeq, (seq, prev) => {
     triggerPulseFn?.(pulseMode, pulseOriginX)
 })
 
-function resolveRequestedEngine(): 'auto' | 'webgpu' | 'webgl' | '2d' {
-  if (typeof window === 'undefined')
-    return '2d'
-  const param = new URLSearchParams(window.location.search).get('hero')
-  if (param === '2d' || param === 'webgl' || param === 'webgpu')
-    return param
-
-  const nav = navigator as Navigator & { connection?: { saveData?: boolean } }
-  if (nav.connection?.saveData)
-    return '2d'
-
-  return 'auto'
-}
-
-function hasWebGLSupport(): boolean {
-  try {
-    const testCanvas = document.createElement('canvas')
-    return Boolean(
-      testCanvas.getContext('webgl2', { failIfMajorPerformanceCaveat: false })
-      || testCanvas.getContext('webgl', { failIfMajorPerformanceCaveat: false }),
-    )
-  }
-  catch {
-    return false
-  }
-}
-
 function createStarPrismGeometry(Three: typeof THREE): THREE.ExtrudeGeometry {
   const rx = 0.66
   const ry = 0.78
@@ -221,7 +195,7 @@ async function initStage() {
     : 0
   liveInput.reduced = reducedMotion.value === 'reduce'
 
-  const requested = resolveRequestedEngine()
+  const requested = readHeroEngineRequest()
   if (requested === '2d') {
     activateFallback2D()
     return
@@ -234,21 +208,22 @@ async function initStage() {
 
   // Tier 1: Vercel Labs @vgpu/core WebGPU raytraced optical prism engine
   if (requested === 'auto' || requested === 'webgpu') {
-    const startedWebGPU = await tryStartWebGPUStage(container, () => disposedBeforeMount)
+    const startedWebGPU = await tryStartWebGPUStage(container, () => disposedBeforeMount, requested === 'webgpu')
     if (startedWebGPU)
       return
     if (disposedBeforeMount)
       return
   }
 
-  // Tier 2: Three.js WebGL2 kinetic optical stage
-  if (!hasWebGLSupport()) {
+  // Tier 2: Three.js WebGL2 kinetic optical stage. Software WebGL runs at single digit FPS, so it gets the static hero.
+  const allowSoftware = requested === 'webgl'
+  if (!hasWebGL({ allowSoftware })) {
     activateFallback2D()
     return
   }
 
   // Scene setup can still throw (shader compile, texture upload); fall back to the splash.
-  await startWebGLStage(container, () => disposedBeforeMount).catch(() => {
+  await startWebGLStage(container, () => disposedBeforeMount, allowSoftware).catch(() => {
     if (!disposedBeforeMount)
       activateFallback2D()
   })
@@ -267,6 +242,7 @@ function activateFallback2D() {
 async function tryStartWebGPUStage(
   container: HTMLElement,
   isDisposed: () => boolean,
+  allowFallbackAdapter: boolean,
 ): Promise<boolean> {
   if (typeof navigator === 'undefined' || !('gpu' in navigator))
     return false
@@ -292,6 +268,9 @@ async function tryStartWebGPUStage(
   try {
     controller = await createWebGPUOpticalStage(canvas, () => {
       activateFallback2D()
+    }, {
+      // A fallback adapter renders on the CPU, so it gets the static hero unless ?hero=webgpu forces it.
+      acceptAdapter: adapter => allowFallbackAdapter || !isFallbackAdapter(adapter),
     })
   }
   catch {
@@ -439,6 +418,7 @@ async function tryStartWebGPUStage(
 async function startWebGLStage(
   container: HTMLElement,
   isDisposed: () => boolean,
+  allowSoftware: boolean,
 ) {
   let Three: typeof THREE
   try {
@@ -458,6 +438,7 @@ async function startWebGLStage(
       antialias: true,
       alpha: false,
       powerPreference: 'high-performance',
+      failIfMajorPerformanceCaveat: !allowSoftware,
     })
   }
   catch {
