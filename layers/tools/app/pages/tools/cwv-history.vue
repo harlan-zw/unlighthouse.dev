@@ -428,7 +428,7 @@ function getRating(rating: CruxRating | null | undefined) {
       color="sky"
     />
 
-    <ToolCard icon="i-carbon-chart-bar" title="CrUX Historical Data" color="sky">
+    <ToolCard title="CrUX Historical Data">
       <template #header-extra>
         <UPopover>
           <button
@@ -766,7 +766,7 @@ function getRating(rating: CruxRating | null | undefined) {
 
     <!-- Feedback, FAQ & Related Resources -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFeedback
           tool-id="cwv-history"
           :ready="!!result"

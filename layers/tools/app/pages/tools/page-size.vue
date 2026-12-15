@@ -467,15 +467,17 @@ const nextToolLinks = [
       color="sky"
     />
 
-    <ToolCard icon="i-carbon-meter" title="Page Size Analysis" color="sky" max-width="max-w-5xl">
+    <ToolCard title="Page Size Analysis">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
-        <form class="flex flex-col gap-3" @submit.prevent="analyze">
+        <form class="flex flex-col md:flex-row gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"
+            aria-label="Page URL"
             placeholder="Enter URL (e.g., example.com)"
             size="lg"
             class="flex-1"
+            :ui="{ base: 'h-full min-h-11' }"
             icon="i-carbon-globe"
             :disabled="loading"
           />
@@ -487,6 +489,7 @@ const nextToolLinks = [
               :disabled="!urlInput.trim() || loading"
               color="primary"
               size="lg"
+              class="flex-1 sm:flex-none justify-center"
             >
               <UIcon name="i-carbon-search" class="w-4 h-4 mr-1" />
               Check Size
@@ -941,7 +944,7 @@ const nextToolLinks = [
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-6xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFaq :faqs="faqs" color="sky" />
 
         <!-- Related Tools -->

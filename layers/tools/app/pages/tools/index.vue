@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { toolCatalog } from '~~/shared/tool-catalog'
-import { toolGroupSparkRole } from '../../utils/brand-spark'
 
 definePageMeta({
   breadcrumb: {
@@ -69,12 +68,10 @@ const scopeTagById: Record<string, string> = {
 const toolGroups = [
   {
     title: 'Core Web Vitals',
-    spark: toolGroupSparkRole.cwv,
     ids: ['lcp', 'cls', 'inp', 'cwv-check'] as const,
   },
   {
     title: 'Field and origin analysis',
-    spark: toolGroupSparkRole.field,
     ids: [
       'bulk-core-web-vitals',
       'cwv-history',
@@ -86,7 +83,6 @@ const toolGroups = [
   },
   {
     title: 'HTTP and staging',
-    spark: toolGroupSparkRole.http,
     ids: [
       'redirect-checker',
       'http-status-checker',
@@ -96,7 +92,6 @@ const toolGroups = [
   },
   {
     title: 'Lighthouse reports and payloads',
-    spark: toolGroupSparkRole.reports,
     ids: [
       'lighthouse-score-calculator',
       'lighthouse-report-viewer',
@@ -107,7 +102,6 @@ const toolGroups = [
   },
 ].map(group => ({
   title: group.title,
-  spark: group.spark,
   tools: group.ids
     .map(id => byId[id])
     .filter((t): t is NonNullable<typeof t> => Boolean(t))
@@ -117,54 +111,80 @@ const toolGroups = [
       scope: scopeTagById[tool.id] || '',
     })),
 }))
+
+const filter = ref('')
+const filterTerms = computed(() => filter.value.trim().toLowerCase().split(/\s+/).filter(Boolean))
+const visibleGroups = computed(() => toolGroups
+  .map(group => ({
+    ...group,
+    tools: group.tools.filter((tool) => {
+      const haystack = `${tool.title} ${tool.description} ${tool.scope} ${group.title}`.toLowerCase()
+      return filterTerms.value.every(term => haystack.includes(term))
+    }),
+  }))
+  .filter(group => group.tools.length))
+const visibleCount = computed(() => visibleGroups.value.reduce((total, group) => total + group.tools.length, 0))
 </script>
 
 <template>
   <div class="min-h-screen">
     <!-- Header -->
-    <section class="pt-12 pb-8 lg:pt-16 lg:pb-12 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-5xl mx-auto">
+    <section class="pt-8 pb-8 px-4 sm:px-6">
+      <div class="max-w-[77rem] mx-auto">
         <div class="flex flex-wrap items-baseline justify-between gap-4">
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.08] text-highlighted">
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-[1.08] text-highlighted">
             Performance Tools
           </h1>
-          <span class="font-mono text-xs text-muted tabular-nums">
+          <span class="text-sm text-muted tabular-nums">
             {{ toolCatalog.length }} tools · no signup
           </span>
         </div>
         <p class="mt-3 text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
           Inspect Chrome UX Report (CrUX) field data, run Lighthouse lab diagnostics, and analyze HAR or JSON payloads in your browser.
         </p>
+        <UInput
+          v-model="filter"
+          type="search"
+          size="lg"
+          icon="i-carbon-search"
+          aria-label="Filter tools"
+          placeholder="Filter tools, e.g. LCP, redirect, bulk"
+          class="mt-6 w-full max-w-md"
+          :ui="{ base: 'min-h-11' }"
+          @keydown.stop
+        />
+        <p role="status" class="sr-only">
+          {{ filterTerms.length ? `${visibleCount} of ${toolCatalog.length} tools shown` : '' }}
+        </p>
       </div>
     </section>
 
     <!-- Ruled Hairline Instrument Directory -->
-    <section class="px-4 sm:px-6 lg:px-8 pb-20">
-      <div class="max-w-5xl mx-auto space-y-12">
-        <div v-for="group in toolGroups" :key="group.title">
+    <section class="px-4 sm:px-6 pb-20">
+      <div class="max-w-[77rem] mx-auto space-y-8">
+        <div v-if="!visibleGroups.length" class="border-y border-default py-10 text-center">
+          <p class="text-sm text-muted">
+            No tool matches “{{ filter.trim() }}”.
+          </p>
+          <UButton color="neutral" variant="outline" class="mt-4 min-h-11" @click="filter = ''">
+            Show all {{ toolCatalog.length }} tools
+          </UButton>
+        </div>
+        <div v-for="group in visibleGroups" :key="group.title">
           <div class="flex items-baseline justify-between gap-4 mb-4">
             <h2 class="flex items-center gap-2 text-lg sm:text-xl font-bold tracking-tight text-highlighted">
-              <CategorySpark :role="group.spark" :size="14" />
               <span>{{ group.title }}</span>
             </h2>
-            <span class="font-mono text-xs text-muted tabular-nums">
-              {{ group.tools.length }}
-            </span>
           </div>
 
-          <ul class="grid grid-cols-1 md:grid-cols-2 border-y border-default divide-y md:divide-y-0 divide-default">
+          <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1 -mx-4">
             <li
-              v-for="(tool, idx) in group.tools"
+              v-for="tool in group.tools"
               :key="tool.to"
-              class="border-default"
-              :class="[
-                idx >= 2 ? 'md:border-t' : '',
-                idx % 2 === 1 ? 'md:border-l' : '',
-              ]"
             >
               <NuxtLink
                 :to="tool.to"
-                class="group flex items-start justify-between gap-4 p-5 min-h-11 hover:bg-elevated/70 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+                class="group flex items-start justify-between gap-4 rounded-xl p-4 min-h-11 hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
               >
                 <div class="flex items-start gap-3.5 min-w-0">
                   <UIcon
@@ -182,14 +202,9 @@ const toolGroups = [
                   </div>
                 </div>
                 <div class="flex items-center gap-2.5 shrink-0 mt-0.5">
-                  <span v-if="tool.scope" class="font-mono text-xs text-muted whitespace-nowrap">
+                  <span v-if="tool.scope" class="text-xs text-muted whitespace-nowrap">
                     {{ tool.scope }}
                   </span>
-                  <UIcon
-                    name="i-carbon-arrow-right"
-                    class="size-4 shrink-0 text-muted group-hover:text-highlighted group-hover:translate-x-0.5 transition-all"
-                    aria-hidden="true"
-                  />
                 </div>
               </NuxtLink>
             </li>

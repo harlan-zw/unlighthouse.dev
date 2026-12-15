@@ -506,7 +506,7 @@ function toggleJourney(id: string) {
 <template>
   <div class="min-h-screen bg-default">
     <!-- Header -->
-    <header class="sticky top-0 z-50 border-b border-default bg-[var(--ui-bg-elevated)]/80 backdrop-blur-xl">
+    <header class="border-b border-default bg-[var(--ui-bg-elevated)]/80 backdrop-blur-xl">
       <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <div class="flex items-center gap-4">
           <NuxtLink
