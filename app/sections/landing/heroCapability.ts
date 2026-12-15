@@ -27,12 +27,12 @@ export function readHeroEngineRequest(): HeroEngineRequest {
   })
 }
 
-/** True when WebGL runs on a GPU. Software WebGL counts only when `allowSoftware` is set. */
+/** True when WebGL 2 runs on a GPU. Software WebGL counts only when `allowSoftware` is set. */
 export function hasWebGL({ allowSoftware = false }: { allowSoftware?: boolean } = {}): boolean {
   try {
     const options: WebGLContextAttributes = { failIfMajorPerformanceCaveat: !allowSoftware }
+    // The three.js renderer needs WebGL 2, so a WebGL 1 context cannot run the 3D hero.
     const gl = document.createElement('canvas').getContext('webgl2', options)
-      ?? document.createElement('canvas').getContext('webgl', options)
     if (!gl)
       return false
     const debugInfo = gl.getExtension('WEBGL_debug_renderer_info')
