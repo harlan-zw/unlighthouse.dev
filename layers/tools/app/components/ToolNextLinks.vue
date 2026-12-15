@@ -46,7 +46,7 @@ function resolveLocation(link: ToolNextLinkItem) {
         v-for="link in visibleLinks"
         :key="link.id"
         :to="resolveLocation(link)"
-        class="group inline-flex items-center gap-2 min-h-11 sm:min-h-8 rounded-full border border-default bg-default px-3.5 py-1.5 text-xs sm:text-sm font-medium text-highlighted hover:border-primary/50 hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        class="group inline-flex items-center gap-2 min-h-11 sm:min-h-8 rounded-[10px] border border-default bg-default px-3.5 py-1.5 text-sm font-semibold text-highlighted hover:border-primary/50 hover:text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <UIcon v-if="link.icon" :name="link.icon" class="size-4 shrink-0 text-muted group-hover:text-primary transition-colors" aria-hidden="true" />
         <span>{{ link.label }}</span>

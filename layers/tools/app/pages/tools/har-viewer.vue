@@ -529,7 +529,7 @@ function headerEntries(record: Record<string, string>): Array<[string, string]> 
   <div class="min-h-screen">
     <ToolPageHero title="HAR File" accent="Viewer" description="Inspect HTTP Archive (HAR) waterfalls, request timings, headers, resource weights, and protocol breakdowns locally in your browser. Files never leave your device." color="sky" />
 
-    <ToolCard icon="i-carbon-search" title="HAR File Analyzer" color="sky" max-width="max-w-5xl">
+    <ToolCard title="HAR File Analyzer">
       <div v-if="report" class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2.5 border-b border-default">
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 text-[10px] font-medium bg-muted text-muted rounded-full font-mono">
@@ -779,7 +779,7 @@ function headerEntries(record: Record<string, string>): Array<[string, string]> 
               <button
                 type="button"
                 :aria-pressed="slowOnly"
-                class="min-h-11 sm:min-h-8 px-3 py-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer"
+                class="min-h-11 sm:min-h-8 px-3 py-1 rounded-[10px] border text-sm font-semibold transition-colors cursor-pointer"
                 :class="slowOnly
                   ? 'border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300'
                   : 'border-default bg-default text-muted hover:text-highlighted'"
@@ -802,32 +802,24 @@ function headerEntries(record: Record<string, string>): Array<[string, string]> 
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by resource type">
+            <div class="ul-segments" role="group" aria-label="Filter by resource type">
               <button
                 v-for="opt in resourceFilterOptions"
                 :key="opt.value"
                 type="button"
                 :aria-pressed="resourceFilter === opt.value"
-                class="min-h-9 sm:min-h-7 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer border"
-                :class="resourceFilter === opt.value
-                  ? 'border-sky-500/40 bg-sky-500/15 text-sky-800 dark:text-sky-300'
-                  : 'border-transparent bg-default/70 text-muted hover:text-highlighted'"
                 @click="resourceFilter = opt.value"
               >
                 {{ opt.label }}
               </button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by status code">
+            <div class="ul-segments" role="group" aria-label="Filter by status code">
               <button
                 v-for="opt in statusFilterOptions"
                 :key="opt.value"
                 type="button"
                 :aria-pressed="statusFilter === opt.value"
-                class="min-h-9 sm:min-h-7 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer border"
-                :class="statusFilter === opt.value
-                  ? 'border-sky-500/40 bg-sky-500/15 text-sky-800 dark:text-sky-300'
-                  : 'border-transparent bg-default/70 text-muted hover:text-highlighted'"
                 @click="statusFilter = opt.value"
               >
                 {{ opt.label }}
@@ -1241,7 +1233,7 @@ function headerEntries(record: Record<string, string>): Array<[string, string]> 
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-6xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <!-- Feedback -->
         <ToolFeedback
           tool-id="har-viewer"
@@ -1251,7 +1243,7 @@ function headerEntries(record: Record<string, string>): Array<[string, string]> 
         />
 
         <!-- HAR debugging guide -->
-        <section class="mt-14 max-w-5xl mx-auto">
+        <section class="mt-14 max-w-7xl mx-auto">
           <h2 class="text-xl font-semibold text-highlighted mb-4">
             What to check in a HAR waterfall
           </h2>

@@ -535,7 +535,7 @@ const reportMarkdown = computed(() => {
       color="amber"
     />
 
-    <ToolCard icon="i-carbon-grid" title="Bulk PageSpeed Test" color="amber" max-width="max-w-5xl">
+    <ToolCard title="Bulk PageSpeed Test">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-4" @submit.prevent="runTest()">
@@ -1058,7 +1058,7 @@ https://example.com/pricing"
 
     <!-- FAQ Section -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFaq :faqs="faqs" color="amber" />
 
         <!-- Related Guides -->
@@ -1090,7 +1090,7 @@ https://example.com/pricing"
 
     <!-- Upsell Section -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <div class="rounded-2xl bg-elevated border border-default p-6 md:p-8">
           <div class="flex items-center gap-2.5 mb-4">
             <UIcon name="i-carbon-rocket" class="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
@@ -1103,11 +1103,11 @@ https://example.com/pricing"
             Unlighthouse automatically discovers and audits hundreds of pages on your site. Get comprehensive performance insights with a single command.
           </p>
 
-          <div class="bg-[#111316] dark:bg-[#07080A] border border-default rounded-lg p-4 mb-6 font-mono text-sm">
-            <span class="text-emerald-400 font-bold">$</span>
-            <span class="text-[var(--ul-chalk)]"> npx unlighthouse@beta</span>
-            <span class="text-amber-400"> --site</span>
-            <span class="text-sky-400"> example.com</span>
+          <div class="bg-muted border border-default rounded-lg p-4 mb-6 font-mono text-sm">
+            <span class="text-success font-bold">$</span>
+            <span class="text-highlighted"> npx unlighthouse@beta</span>
+            <span class="text-muted"> --site</span>
+            <span class="text-highlighted"> example.com</span>
           </div>
 
           <div class="flex flex-col sm:flex-row gap-3">

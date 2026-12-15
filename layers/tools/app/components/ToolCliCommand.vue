@@ -60,7 +60,6 @@ async function copyCommand() {
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div class="min-w-0 space-y-1">
         <div class="flex items-center gap-2 text-sm font-semibold text-highlighted">
-          <CategorySpark role="emerald" :size="14" />
           <span>{{ label }}</span>
         </div>
         <p v-if="description" class="text-xs sm:text-sm text-muted leading-relaxed">

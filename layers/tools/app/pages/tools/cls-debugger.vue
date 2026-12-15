@@ -484,15 +484,17 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
       color="amber"
     />
 
-    <ToolCard icon="i-carbon-fit-to-screen" title="CLS Analysis" color="amber" max-width="max-w-5xl">
+    <ToolCard title="CLS Analysis">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
-        <form class="flex flex-col gap-3" @submit.prevent="analyze">
+        <form class="flex flex-col md:flex-row gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"
+            aria-label="Page URL"
             placeholder="Enter URL (e.g., example.com)"
             size="lg"
             class="flex-1"
+            :ui="{ base: 'h-full min-h-11' }"
             icon="i-carbon-globe"
             :disabled="loading"
           />
@@ -504,7 +506,7 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
               :loading="loading"
               :disabled="!urlInput.trim() || loading"
               color="primary"
-              class="flex-1 sm:flex-none"
+              class="flex-1 sm:flex-none justify-center"
             >
               <span class="sm:hidden">Find Shifts</span>
               <span class="hidden sm:inline">Find Layout Shifts</span>
@@ -1172,7 +1174,7 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-6xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <!-- FAQ Section -->
         <ToolFaq :faqs="faqs" color="amber" />
 

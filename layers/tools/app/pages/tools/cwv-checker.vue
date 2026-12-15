@@ -322,15 +322,17 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
       color="emerald"
     />
 
-    <ToolCard icon="i-carbon-checkmark-outline" title="Core Web Vitals assessment" color="emerald">
+    <ToolCard title="Core Web Vitals assessment">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
-        <form class="flex flex-col gap-3" @submit.prevent="analyze">
+        <form class="flex flex-col md:flex-row gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"
+            aria-label="Page URL"
             placeholder="Enter URL (e.g., example.com)"
             size="lg"
             class="flex-1"
+            :ui="{ base: 'h-full min-h-11' }"
             icon="i-carbon-globe"
             :disabled="loading"
           />
@@ -715,7 +717,7 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFaq :faqs="faqs" color="emerald" />
 
         <!-- Related Resources -->
