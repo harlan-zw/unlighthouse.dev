@@ -69,10 +69,10 @@ function formatIsoDate(iso: string) {
 </script>
 
 <template>
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+  <div class="max-w-(--ui-container) mx-auto px-4 sm:px-6 py-8">
     <header class="mb-12 flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-default">
       <div>
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-highlighted">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-highlighted">
           Releases
         </h1>
         <p v-if="releaseData?.fetchedAt" class="mt-2 font-mono text-xs text-muted">
@@ -106,7 +106,7 @@ function formatIsoDate(iso: string) {
         :key="release.name"
         class="py-8 first:pt-0 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start"
       >
-        <div class="lg:col-span-3 lg:sticky lg:top-24 flex flex-wrap lg:flex-col items-baseline gap-2">
+        <div class="lg:col-span-3 flex flex-wrap lg:flex-col items-baseline gap-2">
           <div class="flex items-center gap-2">
             <h2 class="font-mono text-lg font-bold text-highlighted">
               <a

@@ -107,13 +107,13 @@ async function copyCommand() {
 </script>
 
 <template>
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+  <div class="max-w-(--ui-container) mx-auto px-4 sm:px-6 py-8">
     <header class="mb-10">
       <div class="flex flex-wrap items-baseline justify-between gap-4">
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-highlighted">
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-highlighted">
           Web Performance Glossary
         </h1>
-        <span class="font-mono text-xs text-muted tabular-nums">
+        <span class="text-sm text-muted tabular-nums">
           {{ orderedTerms.length }} metrics
         </span>
       </div>
@@ -128,13 +128,13 @@ async function copyCommand() {
         <li v-for="term in orderedTerms" :key="term.path">
           <NuxtLink
             :to="term.path"
-            class="group grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 py-5 px-4 sm:px-5 min-h-11 hover:bg-elevated/70 transition-colors items-baseline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+            class="group grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 py-3.5 px-4 min-h-11 hover:bg-elevated/70 transition-colors items-baseline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
           >
             <div class="sm:col-span-4 flex flex-wrap sm:flex-col items-baseline sm:items-start gap-2 sm:gap-1">
               <span class="font-mono text-base font-bold text-highlighted group-hover:text-primary transition-colors">
                 {{ term.displayTitle }}
               </span>
-              <span class="font-mono text-xs text-muted">
+              <span class="text-sm text-muted">
                 {{ term.scope }}
               </span>
             </div>
@@ -156,12 +156,12 @@ async function copyCommand() {
     </section>
 
     <!-- Real Copyable Warm Obsidian Command Bar -->
-    <section class="rounded-2xl bg-[#0D1016] text-[#F2EFE8] border border-white/12 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <section class="rounded-2xl bg-elevated text-highlighted border border-default p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
       <div class="space-y-1.5 max-w-lg">
-        <h2 class="text-xl font-bold text-[#F2EFE8]">
+        <h2 class="text-xl font-bold text-highlighted">
           Measure these metrics across every route
         </h2>
-        <p class="text-sm text-[#A3A8B2] leading-relaxed">
+        <p class="text-sm text-muted leading-relaxed">
           Run Unlighthouse locally to inspect every page in one dashboard.
         </p>
       </div>
@@ -169,20 +169,20 @@ async function copyCommand() {
       <div class="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          class="inline-flex items-center gap-3 min-h-11 max-w-full px-4 py-2 rounded-full bg-[#07080A] text-[#F2EFE8] border border-white/15 font-mono text-xs sm:text-sm cursor-pointer hover:border-white/30 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-400"
+          class="inline-flex items-center gap-3 min-h-11 max-w-full px-4 py-2 rounded-[10px] bg-muted text-highlighted border border-default font-mono text-xs sm:text-sm cursor-pointer hover:border-accented transition-colors focus-visible:outline-2 focus-visible:outline-primary"
           @click="copyCommand"
         >
           <span class="sr-only">Copy command: </span>
-          <span class="text-[#34D399] select-none" aria-hidden="true">$</span>
+          <span class="text-success select-none" aria-hidden="true">$</span>
           <span class="truncate">{{ scanCmd }}</span>
-          <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold">
+          <span class="shrink-0 px-2.5 py-0.5 rounded-md bg-accented text-[11px] font-semibold">
             {{ copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Failed' : 'Copy' }}
           </span>
         </button>
 
         <NuxtLink
           to="/v1/guide/getting-started/installation"
-          class="inline-flex items-center justify-center gap-1.5 min-h-11 px-5 py-2 rounded-full bg-[#F2EFE8] text-[#111316] text-sm font-semibold hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-emerald-400"
+          class="ul-primary-button"
         >
           <span>Try v1 beta</span>
           <UIcon name="i-carbon-arrow-right" class="size-3.5" aria-hidden="true" />
