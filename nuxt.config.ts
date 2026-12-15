@@ -789,10 +789,6 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
   },
 
   app: {
-    pageTransition: {
-      name: 'page',
-      mode: 'out-in',
-    },
     head: {
       templateParams: {
         separator: '·',
