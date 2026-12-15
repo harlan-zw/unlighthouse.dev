@@ -71,6 +71,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Include the PR base commit for the reviewed HTML baseline.
+          fetch-depth: 2
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -111,3 +114,13 @@ jobs:
         run: |
           pnpm exec wrangler check startup --outfile "$RUNNER_TEMP/worker-startup.cpuprofile"
           pnpm exec wrangler deploy --dry-run
+
+      - name: Unlighthouse
+        uses: harlan-zw/unlighthouse/packages/github-action@09dcd9ef7f0350e7c40cf113ed7b37d0fa183c56
+        continue-on-error: true
+        timeout-minutes: 2
+        with:
+          build-dir: .output/public
+          paths: /,/glossary,/learn-lighthouse/lighthouse-ci
+          baseline: .github/unlighthouse.json
+          comment-on-pr: 'false'

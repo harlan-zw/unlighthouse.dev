@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "profile": "html-mobile-v1",
+  "repository": "harlan-zw/unlighthouse.dev",
+  "revision": "0e47af83626240c7e16a1b334775b0c17d109992",
+  "pages": [
+    {
+      "path": "/",
+      "title": true,
+      "description": true
+    },
+    {
+      "path": "/glossary",
+      "title": true,
+      "description": true
+    },
+    {
+      "path": "/learn-lighthouse/lighthouse-ci",
+      "title": true,
+      "description": true
+    }
+  ]
+}
