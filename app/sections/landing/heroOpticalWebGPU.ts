@@ -603,6 +603,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
 export async function createWebGPUOpticalStage(
   canvas: HTMLCanvasElement,
   onDeviceLost?: () => void,
+  { acceptAdapter }: { acceptAdapter?: (adapter: GPUAdapter) => boolean } = {},
 ): Promise<WebGPUOpticalController | null> {
   if (typeof navigator === 'undefined' || !('gpu' in navigator))
     return null
@@ -616,6 +617,9 @@ export async function createWebGPUOpticalStage(
     return null
   })
   if (!adapter)
+    return null
+
+  if (acceptAdapter && !acceptAdapter(adapter))
     return null
 
   const rawDevice = await adapter.requestDevice().catch(() => {
