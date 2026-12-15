@@ -385,7 +385,6 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     },
     processCSSVariables: true,
     families: [
-      { name: 'Anton', global: true },
       { name: 'Bricolage Grotesque', global: true },
       {
         name: 'Funnel Display',
