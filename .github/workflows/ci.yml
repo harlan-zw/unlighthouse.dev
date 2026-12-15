@@ -65,6 +65,8 @@ jobs:
       timeout-minutes: 30
 
   build:
+    outputs:
+      html-report: ${{ steps.unlighthouse.outputs.html-report }}
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
@@ -115,8 +117,13 @@ jobs:
           pnpm exec wrangler check startup --outfile "$RUNNER_TEMP/worker-startup.cpuprofile"
           pnpm exec wrangler deploy --dry-run
 
+      - name: Simulate a missing title in disposable PR output
+        run: |
+          sed -i 's/<title>[^<]*<\/title>/<title><\/title>/' .output/public/glossary.html
+
       - name: Unlighthouse
-        uses: harlan-zw/unlighthouse/packages/github-action@09dcd9ef7f0350e7c40cf113ed7b37d0fa183c56
+        id: unlighthouse
+        uses: harlan-zw/unlighthouse/packages/github-action@487c146c0989ed4dd172ecb1247cbdc1281adc29
         continue-on-error: true
         timeout-minutes: 2
         with:
@@ -124,3 +131,17 @@ jobs:
           paths: /,/glossary,/learn-lighthouse/lighthouse-ci
           baseline: .github/unlighthouse.json
           comment-on-pr: 'false'
+
+  unlighthouse-comment:
+    needs: build
+    if: github.event.pull_request.head.repo.full_name == github.repository && needs.build.outputs.html-report != ''
+    permissions:
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    continue-on-error: true
+    steps:
+      - name: Update Unlighthouse comment
+        uses: harlan-zw/unlighthouse/packages/github-action/comment@487c146c0989ed4dd172ecb1247cbdc1281adc29
+        with:
+          report: ${{ needs.build.outputs.html-report }}
