@@ -262,15 +262,13 @@ function clearInputs() {
       color="emerald"
     />
 
-    <ToolCard icon="i-carbon-password" title="HTTP Basic Authentication" subtitle="Runs in browser" color="emerald" max-width="max-w-4xl">
+    <ToolCard title="HTTP Basic Authentication" subtitle="Runs in browser">
       <!-- Mode Bar -->
       <div class="p-4 sm:p-6 border-b border-default flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Basic Auth mode" class="inline-flex rounded-lg border border-default p-0.5 bg-muted">
+        <div role="group" aria-label="Basic Auth mode" class="ul-segments">
           <button
             type="button"
             :aria-pressed="mode === 'encode'"
-            class="min-h-11 px-4 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer"
-            :class="mode === 'encode' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted'"
             @click="mode = 'encode'"
           >
             Encode
@@ -278,8 +276,6 @@ function clearInputs() {
           <button
             type="button"
             :aria-pressed="mode === 'decode'"
-            class="min-h-11 px-4 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer"
-            :class="mode === 'decode' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted'"
             @click="mode = 'decode'"
           >
             Decode
@@ -381,17 +377,13 @@ function clearInputs() {
         <!-- Generated Header & Snippets -->
         <div v-if="encoded && snippets" class="space-y-4 pt-2 border-t border-default">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div role="tablist" aria-label="Snippet format" class="flex flex-wrap gap-1.5">
+            <div role="tablist" aria-label="Snippet format" class="ul-segments">
               <button
                 v-for="tab in tabItems"
                 :key="tab.id"
                 type="button"
                 role="tab"
                 :aria-selected="activeTab === tab.id"
-                class="min-h-11 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors border cursor-pointer"
-                :class="activeTab === tab.id
-                  ? 'bg-default text-highlighted border-accented shadow-xs'
-                  : 'bg-transparent text-muted border-transparent hover:text-highlighted hover:bg-muted/60'"
                 @click="activeTab = tab.id"
               >
                 {{ tab.label }}
@@ -410,8 +402,8 @@ function clearInputs() {
             </UButton>
           </div>
 
-          <div class="rounded-xl border border-default bg-[var(--ul-ink)] dark:bg-[var(--ul-obsidian)] p-4 overflow-x-auto">
-            <pre class="font-mono text-sm text-[var(--ul-chalk)] whitespace-pre-wrap break-all">{{ activeSnippet }}</pre>
+          <div class="rounded-xl border border-default bg-muted p-4 overflow-x-auto">
+            <pre class="font-mono text-sm text-highlighted whitespace-pre-wrap break-all">{{ activeSnippet }}</pre>
           </div>
 
           <!-- Env var export helper when env mode is ON -->
@@ -566,7 +558,7 @@ function clearInputs() {
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFeedback
           tool-id="basic-auth-generator"
           :ready="hasOutput"
@@ -578,7 +570,7 @@ function clearInputs() {
     </section>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <div class="rounded-2xl bg-elevated border border-default p-6 sm:p-8">
           <h2 class="text-xl font-bold text-highlighted mb-2">
             Audit password-protected staging sites automatically

@@ -640,7 +640,7 @@ const keyBarColors = [
   <div class="min-h-screen">
     <ToolPageHero title="JSON Size" accent="Calculator" description="Measure raw and minified UTF-8 JSON bytes, real browser gzip compression, estimated brotli, nested path weight, and strip-null savings." color="emerald" />
 
-    <ToolCard icon="i-carbon-json" title="JSON Size Analysis" color="emerald" max-width="max-w-5xl">
+    <ToolCard title="JSON Size Analysis">
       <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-2.5 border-b border-default">
         <div class="flex items-center gap-2">
           <input
@@ -992,7 +992,7 @@ const keyBarColors = [
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-6xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFeedback
           tool-id="json-size"
           :ready="!!analysis"

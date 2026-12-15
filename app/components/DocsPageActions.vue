@@ -43,15 +43,15 @@ const items = computed(() => [
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
-    <UButton color="neutral" variant="ghost" :loading="copying" :icon="copied ? 'i-carbon-checkmark' : 'i-carbon-copy'" class="min-h-11" @click="copyPage">
+  <div class="-ms-2.5 flex flex-wrap items-center gap-1 text-sm text-muted">
+    <UButton color="neutral" variant="ghost" size="sm" :loading="copying" :icon="copied ? 'i-carbon-checkmark' : 'i-carbon-copy'" class="min-h-11 text-muted" @click="copyPage">
       {{ copied ? 'Copied' : 'Copy page' }}
     </UButton>
-    <UButton color="neutral" variant="ghost" :to="markdownUrl" target="_blank" icon="i-simple-icons-markdown" class="min-h-11">
-      View as Markdown
+    <UButton color="neutral" variant="ghost" size="sm" :to="markdownUrl" target="_blank" icon="i-carbon-document" class="min-h-11 text-muted">
+      <span><span class="max-sm:sr-only">View as </span>Markdown</span>
     </UButton>
     <UDropdownMenu :items="items">
-      <UButton color="neutral" variant="ghost" icon="i-carbon-overflow-menu-horizontal" aria-label="More page actions" class="min-h-11 min-w-11" />
+      <UButton color="neutral" variant="ghost" icon="i-carbon-overflow-menu-horizontal" aria-label="More page actions" class="min-h-11 min-w-11 text-muted" />
     </UDropdownMenu>
   </div>
 </template>

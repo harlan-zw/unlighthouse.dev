@@ -7,8 +7,8 @@ defineProps<{
 </script>
 
 <template>
-  <div class="p-8 text-center text-muted">
-    <p class="text-base text-highlighted font-medium">
+  <div class="px-4 py-6 sm:px-6 text-muted">
+    <p class="text-sm">
       {{ message }}
     </p>
     <p v-if="hint" class="text-sm text-muted mt-1.5">

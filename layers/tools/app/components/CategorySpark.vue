@@ -6,7 +6,7 @@ const {
   category,
   role,
   size = 14,
-  mono = false,
+  mono = true,
 } = defineProps<{
   category?: string
   role?: SparkRole
@@ -33,6 +33,7 @@ const fillColor = computed(() => mono ? 'currentColor' : sparkCssVar[resolvedRol
     fill="none"
     aria-hidden="true"
     class="inline-block shrink-0"
+    :class="{ 'text-dimmed': mono }"
   >
     <path
       :d="CATEGORY_SPARK_PATH"

@@ -323,7 +323,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
       color="amber"
     />
 
-    <ToolCard icon="i-carbon-compare" title="Core Web Vitals Comparison" color="amber" max-width="max-w-5xl">
+    <ToolCard title="Core Web Vitals Comparison">
       <template #header-extra>
         <UPopover>
           <button
@@ -809,7 +809,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
 
     <!-- Feedback, Guidance & FAQ Section -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-5xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFeedback
           tool-id="cwv-compare"
           :ready="!!result"
