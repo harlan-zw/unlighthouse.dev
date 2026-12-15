@@ -154,9 +154,9 @@ const tools = [
 </script>
 
 <template>
-  <div class="py-8 space-y-14">
+  <div class="py-8 space-y-10">
     <header class="space-y-3">
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-highlighted">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-highlighted">
         Learn Google Lighthouse
       </h1>
       <p class="text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
@@ -168,20 +168,19 @@ const tools = [
     <section aria-labelledby="cwv-heading">
       <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
         <h2 id="cwv-heading" class="flex items-center gap-2 text-xl font-bold tracking-tight text-highlighted">
-          <CategorySpark category="performance" :size="15" />
           <span>Core Web Vitals</span>
         </h2>
-        <span class="font-mono text-xs text-muted">
+        <span class="text-sm text-muted">
           Good thresholds (p75 field data)
         </span>
       </div>
 
-      <div class="grid md:grid-cols-3 border-y border-default divide-y md:divide-y-0 md:divide-x divide-default">
+      <div class="grid md:grid-cols-3 gap-x-4 gap-y-1 -mx-4">
         <NuxtLink
           v-for="metric in metrics"
           :key="metric.code"
           :to="metric.to"
-          class="group p-5 hover:bg-elevated/70 transition-colors flex flex-col justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+          class="group rounded-xl p-4 hover:bg-muted transition-colors flex flex-col justify-between gap-3 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
         >
           <div>
             <div class="flex items-baseline justify-between gap-2 mb-2">
@@ -199,7 +198,7 @@ const tools = [
               {{ metric.description }}
             </p>
           </div>
-          <span class="inline-flex items-center gap-1 font-mono text-xs text-muted group-hover:text-highlighted transition-colors">
+          <span class="inline-flex items-center gap-1 text-sm text-muted group-hover:text-highlighted transition-colors">
             <span>Read guide</span>
             <UIcon name="i-carbon-arrow-right" class="size-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
           </span>
@@ -213,19 +212,14 @@ const tools = [
         Guides
       </h2>
 
-      <ul class="grid md:grid-cols-2 border-y border-default divide-y md:divide-y-0 divide-default">
+      <ul class="grid md:grid-cols-2 gap-x-4 gap-y-1 -mx-4">
         <li
-          v-for="(guide, idx) in guides"
+          v-for="guide in guides"
           :key="guide.to"
-          class="border-default"
-          :class="[
-            idx >= 2 ? 'md:border-t' : '',
-            idx % 2 === 1 ? 'md:border-l' : '',
-          ]"
         >
           <NuxtLink
             :to="guide.to"
-            class="group flex items-start justify-between gap-4 p-5 min-h-11 hover:bg-elevated/70 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+            class="group flex items-start justify-between gap-4 rounded-xl p-4 min-h-11 hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
           >
             <div class="flex items-start gap-3.5 min-w-0">
               <UIcon :name="guide.icon" class="size-5 text-muted group-hover:text-highlighted shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
@@ -238,7 +232,6 @@ const tools = [
                 </p>
               </div>
             </div>
-            <UIcon name="i-carbon-arrow-right" class="size-4 text-muted group-hover:text-highlighted group-hover:translate-x-0.5 shrink-0 mt-1 transition-all" aria-hidden="true" />
           </NuxtLink>
         </li>
       </ul>
@@ -250,19 +243,14 @@ const tools = [
         Comparisons & Workflows
       </h2>
 
-      <ul class="grid md:grid-cols-2 border-y border-default divide-y md:divide-y-0 divide-default">
+      <ul class="grid md:grid-cols-2 gap-x-4 gap-y-1 -mx-4">
         <li
-          v-for="(item, idx) in comparisons"
+          v-for="item in comparisons"
           :key="item.to"
-          class="border-default"
-          :class="[
-            idx >= 2 ? 'md:border-t' : '',
-            idx % 2 === 1 ? 'md:border-l' : '',
-          ]"
         >
           <NuxtLink
             :to="item.to"
-            class="group flex items-start justify-between gap-4 p-5 min-h-11 hover:bg-elevated/70 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+            class="group flex items-start justify-between gap-4 rounded-xl p-4 min-h-11 hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
           >
             <div class="flex items-start gap-3.5 min-w-0">
               <UIcon :name="item.icon" class="size-5 text-muted group-hover:text-highlighted shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
@@ -275,7 +263,6 @@ const tools = [
                 </p>
               </div>
             </div>
-            <UIcon name="i-carbon-arrow-right" class="size-4 text-muted group-hover:text-highlighted group-hover:translate-x-0.5 shrink-0 mt-1 transition-all" aria-hidden="true" />
           </NuxtLink>
         </li>
       </ul>
@@ -287,13 +274,12 @@ const tools = [
         Audit Categories
       </h2>
 
-      <ul class="grid md:grid-cols-3 border-y border-default divide-y md:divide-y-0 md:divide-x divide-default">
+      <ul class="grid md:grid-cols-3 gap-x-4 gap-y-1 -mx-4">
         <li v-for="cat in categories" :key="cat.to">
           <NuxtLink
             :to="cat.to"
-            class="group flex items-start gap-3.5 p-5 min-h-11 hover:bg-elevated/70 transition-colors h-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+            class="group flex items-start gap-3.5 rounded-xl p-4 min-h-11 hover:bg-muted transition-colors h-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
           >
-            <CategorySpark :category="cat.id" :size="15" class="mt-1" />
             <div class="min-w-0">
               <h3 class="font-semibold text-highlighted group-hover:text-primary transition-colors">
                 {{ cat.title }}
@@ -313,16 +299,16 @@ const tools = [
         <h2 id="tools-heading" class="text-xl font-bold tracking-tight text-highlighted">
           Performance Tools
         </h2>
-        <NuxtLink to="/tools" class="min-h-11 sm:min-h-8 inline-flex items-center font-mono text-xs text-muted hover:text-highlighted underline underline-offset-4 transition-colors">
-          All tools →
+        <NuxtLink to="/tools" class="min-h-11 sm:min-h-8 inline-flex items-center text-sm text-muted hover:text-highlighted underline underline-offset-4 transition-colors">
+          All tools
         </NuxtLink>
       </div>
 
-      <ul class="grid md:grid-cols-3 border-y border-default divide-y md:divide-y-0 md:divide-x divide-default">
+      <ul class="grid md:grid-cols-3 gap-x-4 gap-y-1 -mx-4">
         <li v-for="tool in tools" :key="tool.to">
           <NuxtLink
             :to="tool.to"
-            class="group flex items-start gap-3.5 p-5 min-h-11 hover:bg-elevated/70 transition-colors h-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+            class="group flex items-start gap-3.5 rounded-xl p-4 min-h-11 hover:bg-muted transition-colors h-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
           >
             <UIcon :name="tool.icon" class="size-5 text-muted group-hover:text-highlighted shrink-0 mt-0.5 transition-colors" aria-hidden="true" />
             <div class="min-w-0">

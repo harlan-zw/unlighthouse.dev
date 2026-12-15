@@ -140,10 +140,10 @@ function transformLearnNav(res: any): NavSection[] {
   })
 }
 
-function detectActiveSection(path: string): string {
-  const segment = path.replace('/learn-lighthouse/', '').split('/')[0]
+function detectActiveSection(path: string): string | undefined {
+  const segment = path.replace(/^\/learn-lighthouse\/?/, '').split('/')[0]
   if (!segment)
-    return 'core-web-vitals'
+    return undefined
   for (const [key, config] of Object.entries(sectionConfig)) {
     if (config.paths.includes(segment))
       return key
@@ -202,7 +202,7 @@ const breadcrumbs = useBreadcrumbItems({
       }
     }
     return [
-      { icon: 'i-carbon-book', label: 'Learn Lighthouse' },
+      { label: 'Learn Lighthouse' },
       currSection
         ? { label: currSection.label }
         : false,
@@ -210,7 +210,7 @@ const breadcrumbs = useBreadcrumbItems({
         ? { label: currParent.title, to: currParent.to || currParent.path }
         : false,
       { label: currItem?.title || '' },
-    ] as (false | { label: string, icon?: string, to?: string })[]
+    ] as (false | { label: string, to?: string })[]
   }),
 })
 </script>
@@ -229,122 +229,99 @@ const breadcrumbs = useBreadcrumbItems({
           <UIcon name="i-carbon-menu" class="size-5 text-muted" aria-hidden="true" />
           <span>{{ currentSectionNav?.label || 'Learn Lighthouse' }}</span>
         </button>
-        <NuxtLink to="/learn-lighthouse" class="inline-flex items-center min-h-11 text-xs font-mono text-muted hover:text-highlighted">
+        <NuxtLink v-if="activeSection" to="/learn-lighthouse" class="inline-flex items-center min-h-11 text-sm text-muted hover:text-highlighted">
           All guides
         </NuxtLink>
       </div>
     </div>
 
-    <div class="relative mb-20 px-5">
-      <div class="max-w-[1400px] mx-auto lg:pt-5 relative">
-        <UPage :ui="{ left: 'lg:col-span-3 xl:col-span-2', center: 'col-span-5 lg:col-span-7 xl:col-span-8' }">
-          <template #left>
-            <UPageAside class="max-w-[280px]">
-              <div class="ul-sidebar-card flex flex-col mt-4">
+    <div class="lg:flex lg:gap-16 lg:max-w-(--ui-container) lg:mx-auto lg:px-6">
+      <SectionSidebar>
+        <NuxtLink
+          to="/learn-lighthouse"
+          class="flex items-center gap-2 mb-3 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-highlighted hover:text-primary transition-colors"
+          :class="{ 'ul-sidebar-item-active': !activeSection }"
+        >
+          <span>Learn Lighthouse</span>
+        </NuxtLink>
+
+        <!-- Section Switcher -->
+        <div class="space-y-0.5" :class="{ 'mb-3 pb-3 border-b border-default': currentSectionNav }">
+          <NuxtLink
+            v-for="section in allSections"
+            :key="section.key"
+            :to="section.items[0]?.to || section.items[0]?.path"
+            class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-all duration-150"
+            :class="[
+              activeSection === section.key
+                ? 'ul-sidebar-section-active'
+                : 'text-toned hover:text-highlighted hover:bg-default/80',
+            ]"
+          >
+            <span class="leading-snug">{{ section.label }}</span>
+          </NuxtLink>
+        </div>
+
+        <!-- Current Section Navigation -->
+        <nav v-if="currentSectionNav" aria-label="Section" class="space-y-0.5">
+          <template v-for="item in currentSectionNav.items" :key="item.path">
+            <NuxtLink
+              v-if="!item.children?.length"
+              :to="item.to || item.path"
+              class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-all duration-150"
+              :class="[
+                isActive(item.to || item.path)
+                  ? 'ul-sidebar-item-active'
+                  : 'text-toned hover:text-highlighted hover:bg-default/70',
+              ]"
+            >
+              <span>{{ item.title }}</span>
+            </NuxtLink>
+
+            <div v-else>
+              <NuxtLink
+                v-if="item.to"
+                :to="item.to"
+                class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-all duration-150"
+                :class="[
+                  isActive(item.to)
+                    ? 'ul-sidebar-item-active'
+                    : isInSection(item.path)
+                      ? 'text-highlighted font-medium'
+                      : 'text-toned hover:text-highlighted hover:bg-default/70',
+                ]"
+              >
+                <span>{{ item.title }}</span>
+              </NuxtLink>
+
+              <div
+                v-if="isInSection(item.path)"
+                class="ml-4 pl-3 mt-1 mb-2 border-l border-default space-y-0.5"
+              >
                 <NuxtLink
-                  to="/learn-lighthouse"
-                  class="flex items-center gap-2 mb-3 px-2.5 py-1.5 text-sm font-semibold text-highlighted hover:text-primary transition-colors"
+                  v-for="child in item.children"
+                  :key="child.path"
+                  :to="child.path"
+                  class="block px-2.5 py-1 text-[13px] rounded-md transition-colors"
+                  :class="[
+                    isActive(child.path)
+                      ? 'ul-sidebar-item-active'
+                      : 'text-muted hover:text-highlighted hover:bg-default/70',
+                  ]"
                 >
-                  <UIcon name="i-carbon-book" class="size-4 text-muted" aria-hidden="true" />
-                  <span>Learn Lighthouse</span>
+                  {{ child.title }}
                 </NuxtLink>
-
-                <!-- Section Switcher -->
-                <div class="mb-3 pb-3 border-b border-default space-y-1">
-                  <NuxtLink
-                    v-for="section in allSections"
-                    :key="section.key"
-                    :to="section.items[0]?.to || section.items[0]?.path"
-                    class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm transition-all duration-150"
-                    :class="[
-                      activeSection === section.key
-                        ? 'ul-sidebar-section-active'
-                        : 'text-toned hover:text-highlighted hover:bg-default/80',
-                    ]"
-                  >
-                    <UIcon
-                      :name="section.icon"
-                      class="size-4 shrink-0"
-                      :class="activeSection === section.key ? 'text-primary' : 'text-dimmed'"
-                      aria-hidden="true"
-                    />
-                    <span class="truncate">{{ section.label }}</span>
-                  </NuxtLink>
-                </div>
-
-                <!-- Current Section Navigation -->
-                <nav v-if="currentSectionNav" aria-label="Section" class="space-y-1">
-                  <template v-for="item in currentSectionNav.items" :key="item.path">
-                    <NuxtLink
-                      v-if="!item.children?.length"
-                      :to="item.to || item.path"
-                      class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-all duration-150"
-                      :class="[
-                        isActive(item.to || item.path)
-                          ? 'ul-sidebar-item-active'
-                          : 'text-toned hover:text-highlighted hover:bg-default/70',
-                      ]"
-                    >
-                      <UIcon
-                        :name="item.icon!"
-                        class="size-4 shrink-0"
-                        :class="isActive(item.to || item.path) ? 'text-primary' : 'text-dimmed'"
-                        aria-hidden="true"
-                      />
-                      <span>{{ item.title }}</span>
-                    </NuxtLink>
-
-                    <div v-else>
-                      <NuxtLink
-                        v-if="item.to"
-                        :to="item.to"
-                        class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-sm transition-all duration-150"
-                        :class="[
-                          isActive(item.to)
-                            ? 'ul-sidebar-item-active'
-                            : isInSection(item.path)
-                              ? 'text-highlighted font-medium'
-                              : 'text-toned hover:text-highlighted hover:bg-default/70',
-                        ]"
-                      >
-                        <UIcon
-                          :name="item.icon!"
-                          class="size-4 shrink-0"
-                          :class="isInSection(item.path) ? 'text-primary' : 'text-dimmed'"
-                          aria-hidden="true"
-                        />
-                        <span>{{ item.title }}</span>
-                      </NuxtLink>
-
-                      <div
-                        v-if="isInSection(item.path)"
-                        class="ml-4 pl-3 mt-1 mb-2 border-l border-default space-y-0.5"
-                      >
-                        <NuxtLink
-                          v-for="child in item.children"
-                          :key="child.path"
-                          :to="child.path"
-                          class="block px-2.5 py-1 text-[13px] rounded-md transition-colors"
-                          :class="[
-                            isActive(child.path)
-                              ? 'ul-sidebar-item-active'
-                              : 'text-muted hover:text-highlighted hover:bg-default/70',
-                          ]"
-                        >
-                          {{ child.title }}
-                        </NuxtLink>
-                      </div>
-                    </div>
-                  </template>
-                </nav>
               </div>
-            </UPageAside>
+            </div>
           </template>
-
-          <UBreadcrumb :items="breadcrumbs" class="mt-6 lg:mt-10" />
+        </nav>
+      </SectionSidebar>
+      <div class="min-w-0 flex-1 px-5 lg:px-0 pb-20">
+        <div>
+          <UBreadcrumb v-if="activeSection" :items="breadcrumbs" class="mt-6" />
 
           <slot />
-        </UPage>
+        </div>
       </div>
     </div>
 
@@ -355,11 +332,10 @@ const breadcrumbs = useBreadcrumbItems({
             to="/learn-lighthouse"
             class="flex items-center gap-2 min-h-11 text-sm font-semibold text-highlighted mb-3"
           >
-            <UIcon name="i-carbon-book" class="size-4 text-muted" aria-hidden="true" />
             <span>Learn Lighthouse</span>
           </NuxtLink>
 
-          <div class="grid grid-cols-1 gap-1 pb-4 mb-4 border-b border-default">
+          <div class="grid grid-cols-1 gap-1" :class="{ 'pb-4 mb-4 border-b border-default': currentSectionNav }">
             <NuxtLink
               v-for="section in allSections"
               :key="section.key"
@@ -367,17 +343,11 @@ const breadcrumbs = useBreadcrumbItems({
               class="flex items-center gap-2.5 min-h-11 px-3 rounded-lg text-sm transition-colors"
               :class="activeSection === section.key ? 'ul-sidebar-section-active' : 'text-toned hover:text-highlighted'"
             >
-              <UIcon
-                :name="section.icon"
-                class="size-4 shrink-0"
-                :class="activeSection === section.key ? 'text-primary' : 'text-dimmed'"
-                aria-hidden="true"
-              />
               <span>{{ section.label }}</span>
             </NuxtLink>
           </div>
 
-          <nav v-if="currentSectionNav" aria-label="Mobile section navigation" class="space-y-1">
+          <nav v-if="currentSectionNav" aria-label="Mobile section navigation" class="space-y-0.5">
             <template v-for="item in currentSectionNav.items" :key="item.path">
               <NuxtLink
                 v-if="!item.children?.length"
@@ -385,12 +355,6 @@ const breadcrumbs = useBreadcrumbItems({
                 class="flex items-center gap-2.5 min-h-11 px-3 rounded-lg text-sm"
                 :class="isActive(item.to || item.path) ? 'ul-sidebar-item-active' : 'text-toned hover:text-highlighted'"
               >
-                <UIcon
-                  :name="item.icon!"
-                  class="size-4 shrink-0"
-                  :class="isActive(item.to || item.path) ? 'text-primary' : 'text-dimmed'"
-                  aria-hidden="true"
-                />
                 <span>{{ item.title }}</span>
               </NuxtLink>
 
@@ -401,12 +365,6 @@ const breadcrumbs = useBreadcrumbItems({
                   class="flex items-center gap-2.5 min-h-11 px-3 rounded-lg text-sm"
                   :class="isActive(item.to) ? 'ul-sidebar-item-active' : isInSection(item.path) ? 'text-highlighted font-medium' : 'text-toned hover:text-highlighted'"
                 >
-                  <UIcon
-                    :name="item.icon!"
-                    class="size-4 shrink-0"
-                    :class="isInSection(item.path) ? 'text-primary' : 'text-dimmed'"
-                    aria-hidden="true"
-                  />
                   <span>{{ item.title }}</span>
                 </NuxtLink>
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { titleCase } from 'scule'
 import { separateRepeatedDocTitle } from '~~/utils/content'
-import { docsBranch, docsVersion, resolveDocVersionSeo } from '~~/utils/docs-version'
+import { docsBranch, docsVersion, resolveDocVersionSeo, unversionedDocPath } from '~~/utils/docs-version'
 import { buildSurroundLinks } from '~~/utils/surround-links'
 import { getLastPathSegment, getPathSegments } from '~~/utils/urls'
 import { useCurrentDocPage } from '~/composables/data'
@@ -80,7 +80,8 @@ if (nextLink) {
   })
 }
 
-const headline = computed(() => titleCase(getLastPathSegment(getPathSegments(route.path, route.path.split('/').length - 2))))
+const isInstallPage = computed(() => unversionedDocPath(route.path) === '/guide/getting-started/installation')
+const headline = computed(() => titleCase(getLastPathSegment(getPathSegments(route.path, route.path.split('/').length - 2))).replace('Api Doc', 'API'))
 
 defineOgImage('DocsSatori', {
   title: page.value?.title,
@@ -114,12 +115,12 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="flex justify-between w-full">
-    <div class="max-w-[66ch] ml-auto md:ml-0 md:mr-auto w-full">
+  <div class="flex gap-12 w-full">
+    <div class="min-w-0 flex-1">
       <UPageHeader
         :id="content?.headingId"
-        :title="page?.title" :headline="headline" class="text-balance pt-4"
-        :class="{ 'scroll-mt-[calc(45px+var(--ui-header-height))] lg:scroll-mt-(--ui-header-height)': content?.headingId }"
+        :title="page?.title" :headline="headline" class="text-balance"
+        :class="{ 'scroll-mt-6': content?.headingId }"
         :ui="{ title: 'leading-normal' }"
       >
         <DocsPageActions :edit-url="repoLinks[0]!.to" :markdown-url="repoLinks[1]!.to" />
@@ -143,6 +144,7 @@ watchEffect(() => {
       </UPageHeader>
 
       <UPageBody class="pb-0">
+        <InstallCommand v-if="isInstallPage" :package-name="docsVersion(route.path) === 'beta' ? 'unlighthouse@beta' : 'unlighthouse'" />
         <ContentRenderer v-if="content" :value="content.page" class="mb-10" />
         <FeedbackButtons v-if="repoLinks[0]" :edit-link="repoLinks[0].to" />
         <USeparator v-if="surround?.length || page?.relatedPages?.length" class="my-8" />
@@ -150,14 +152,11 @@ watchEffect(() => {
       </UPageBody>
     </div>
 
-    <div class="hidden xl:block max-w-75 w-full">
-      <div class="pt-11 pl-10 gap-5 flex flex-col">
+    <div class="hidden xl:block w-56 shrink-0">
+      <div class="pt-7 gap-6 flex flex-col">
         <div v-if="page?.body?.toc?.links?.length && page.body.toc.links.length > 1">
-          <div class="mb-5 flex items-center gap-2 text-[var(--ui-text-accented)]">
-            <UIcon name="i-carbon-list" class="size-4" />
-            <div class="text-xs font-medium">
-              On this page
-            </div>
+          <div class="mb-3 text-sm font-medium text-highlighted">
+            On this page
           </div>
           <TableOfContents :links="page.body.toc.links" />
         </div>
