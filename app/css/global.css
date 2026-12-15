@@ -147,6 +147,34 @@
 }
 
 @layer components {
+  .ul-topbar {
+    background-color: var(--ui-bg);
+  }
+
+  .ul-topbar-search {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    padding-inline: 0.75rem;
+    border-radius: 0.5rem;
+    background-color: var(--ui-bg-muted);
+    color: var(--ui-text-muted);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .ul-topbar-search:hover {
+    background-color: var(--ui-bg-accented);
+    color: var(--ui-text-highlighted);
+  }
+
+  .ul-topbar-search:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: 2px;
+  }
+
   .ul-sidebar-card {
     background-color: var(--ui-bg-elevated);
     border: 1px solid var(--ui-border);
@@ -364,18 +392,6 @@ html.dark {
 ::-webkit-scrollbar-thumb {
   background-color: var(--scrollbar-thumb);
   border-radius: .25rem;
-}
-
-.page-enter-active,
-.page-leave-active {
-  transition: all 0.2s;
-}
-
-.page-enter-from,
-.page-leave-to {
-  opacity: 0;
-  transform: translateY(1rem);
-  filter: blur(0.2rem);
 }
 
 .gradient {

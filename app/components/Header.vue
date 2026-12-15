@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useElementVisibility } from '@vueuse/core'
 import {
   NavigationMenuContent,
   NavigationMenuItem,
@@ -47,29 +46,14 @@ function showSearch() {
 }
 
 const route = useRoute()
-const isHomepage = computed(() => route.path === '/')
 
-// From 1024px the floating bar hugs its menu once the page scrolls: the
-// wordmark, Search, GitHub, and the theme toggle fold away, and the bar takes
-// the width its items need (matching gscdump.com).
-const foldMarker = useTemplateRef<HTMLElement>('foldMarker')
-const expanded = useElementVisibility(foldMarker, { initialValue: true })
-const condensed = computed(() => !expanded.value)
-
-const headerUi = computed(() => ({
-  root: [
-    isHomepage.value ? 'fixed inset-x-0 top-0' : 'sticky top-0',
-    'z-50 h-auto border-none px-3 pt-2 backdrop-blur-none sm:px-5',
-    isHomepage.value ? 'bg-transparent' : 'bg-(--ui-bg) lg:bg-transparent',
-  ].join(' '),
-  container: [
-    'max-w-[1120px] mx-auto rounded-lg px-2 py-1 max-[360px]:gap-0 lg:border lg:border-(--ui-border) lg:bg-(--ui-bg-control) lg:px-4 lg:shadow-(--ul-header-shadow)',
-    isHomepage.value ? 'border border-(--ui-border) bg-(--ui-bg-control)/95 backdrop-blur-md shadow-(--ul-header-shadow) lg:bg-(--ui-bg-control) lg:backdrop-blur-none' : '',
-    condensed.value ? 'lg:w-fit' : '',
-  ].filter(Boolean).join(' '),
-  left: condensed.value ? 'lg:flex-none' : '',
-  right: condensed.value ? 'lg:flex-none' : '',
-}))
+const headerUi = {
+  root: 'ul-topbar relative z-50 h-auto border-none backdrop-blur-none',
+  container: 'max-w-(--ui-container) h-14 gap-3 px-4 sm:px-6 lg:px-6 lg:gap-7',
+  left: 'lg:flex-none',
+  center: 'hidden lg:flex min-w-0 flex-1 items-center justify-start',
+  right: 'lg:flex-none',
+}
 
 const learnNav = computed(() => resourcesMenu.value.find(i => i.label === 'Learn'))
 const toolsNav = computed(() => resourcesMenu.value.find(i => i.label === 'Tools'))
@@ -173,22 +157,19 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
 </script>
 
 <template>
-  <div class="pointer-events-none relative h-0" aria-hidden="true">
-    <span ref="foldMarker" class="absolute top-6 size-px" />
-  </div>
   <UHeader
     :menu="{ title: 'Navigation menu', description: 'Browse Unlighthouse pages' }"
     :ui="headerUi"
   >
     <template #left>
-      <Logo :size="24" :class="{ 'is-folded': condensed }" />
+      <Logo :size="26" />
     </template>
 
     <template #default>
       <NavigationMenuRoot
         v-model="openMenu"
         aria-label="Primary"
-        class="hidden lg:flex justify-center relative"
+        class="hidden lg:flex items-center relative"
         :delay-duration="40"
         :unmount-on-hide="false"
       >
@@ -231,10 +212,25 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
 
         <Teleport to="body">
           <NavigationMenuViewport
-            class="fixed top-[72px] left-1/2 -translate-x-1/2 overflow-hidden rounded-lg bg-(--ui-bg-control) border border-(--ui-border) shadow-xl h-(--reka-navigation-menu-viewport-height) w-(--reka-navigation-menu-viewport-width) data-[state=closed]:hidden z-[100]"
+            class="absolute top-14 left-[max(0.5rem,calc((100vw-var(--ui-container))/2+0.5rem))] overflow-hidden rounded-lg bg-(--ui-bg-control) border border-(--ui-border) shadow-xl h-(--reka-navigation-menu-viewport-height) w-(--reka-navigation-menu-viewport-width) data-[state=closed]:hidden z-[100]"
           />
         </Teleport>
       </NavigationMenuRoot>
+      <button type="button" class="ul-topbar-search ml-auto max-w-56 h-9" aria-label="Search site" @click="showSearch">
+        <UIcon name="i-carbon-search" class="size-4 shrink-0" aria-hidden="true" />
+        <span class="min-w-0 flex-1 truncate text-left">Search</span>
+        <kbd class="hidden rounded border border-default px-1.5 py-0.5 font-mono text-[11px] leading-none lg:inline-block" aria-hidden="true">/</kbd>
+      </button>
+    </template>
+
+    <template #bottom>
+      <div class="px-4 pb-3 sm:px-6 lg:hidden">
+        <button type="button" class="ul-topbar-search w-full h-11" aria-label="Search site" @click="showSearch">
+          <UIcon name="i-carbon-search" class="size-4 shrink-0" aria-hidden="true" />
+          <span class="min-w-0 flex-1 truncate text-left">Search</span>
+          <kbd class="hidden rounded border border-default px-1.5 py-0.5 font-mono text-[11px] leading-none lg:inline-block" aria-hidden="true">/</kbd>
+        </button>
+      </div>
     </template>
 
     <template #body>
@@ -284,7 +280,7 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
           <ColorModeButton verbose class="text-muted hover:text-highlighted" />
           <NuxtLink
             :to="versionedDocPath('/guide/getting-started/installation', 'beta')"
-            class="inline-flex items-center justify-center rounded-md bg-inverted text-inverted px-4 py-2 text-sm font-semibold hover:opacity-90 transition-opacity"
+            class="inline-flex items-center justify-center rounded-[10px] bg-inverted text-inverted px-4 py-2 text-sm font-semibold hover:opacity-90 transition-opacity"
           >
             Try v1
           </NuxtLink>
@@ -295,21 +291,6 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
     <template #right>
       <div class="flex items-center justify-end min-[360px]:ml-2 gap-1">
         <UButton
-          icon="i-carbon-search"
-          aria-label="Search site"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          class="hidden cursor-pointer"
-          :class="condensed ? 'lg:hidden' : 'lg:inline-flex'"
-          @click="showSearch"
-        >
-          <template #trailing>
-            <kbd class="ml-0.5 rounded border border-(--ui-border) px-1 py-0.5 font-mono text-[10px] leading-none text-(--ui-text-dimmed)">/</kbd>
-          </template>
-        </UButton>
-
-        <UButton
           to="https://github.com/harlan-zw/unlighthouse"
           external
           target="_blank"
@@ -318,25 +299,18 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
           color="neutral"
           variant="ghost"
           size="sm"
-          class="hidden"
-          :class="condensed ? 'lg:hidden' : 'sm:inline-flex'"
+          class="hidden min-h-9 sm:inline-flex"
         >
           <span v-if="githubStars" class="font-mono text-xs tabular-nums">{{ githubStars }}</span>
         </UButton>
 
         <ColorModeButton
-          :class="{ 'lg:hidden': condensed }"
-        />
-
-        <span
-          class="mx-1.5 hidden h-5 w-px bg-(--ui-border)"
-          :class="{ 'lg:block': !condensed }"
-          aria-hidden="true"
+          class="max-sm:hidden min-h-9"
         />
 
         <NuxtLink
           :to="versionedDocPath('/guide/getting-started/installation', 'beta')"
-          class="inline-flex items-center justify-center rounded-md bg-inverted text-inverted px-3 py-1.5 min-h-9 text-sm font-medium whitespace-nowrap hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          class="inline-flex items-center justify-center rounded-[10px] bg-inverted text-inverted px-3.5 min-h-11 lg:min-h-9 text-sm font-semibold whitespace-nowrap hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Try v1
         </NuxtLink>
@@ -346,25 +320,19 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
 </template>
 
 <style scoped>
-/* A condensed bar keeps the chromatic mark and folds the wordmark (matching gscdump.com). */
-@media (min-width: 64rem) {
-  .is-folded :deep(.ul-wordmark) {
-    display: none;
-  }
-}
-
-/* Words-only nav bar: active section reads in ink with a short Signal Emerald bar underneath. */
+/* Words-only nav bar: the active section reads in Signal Emerald. */
 .nav-item {
   position: relative;
   display: inline-flex;
   min-height: 2.5rem;
   align-items: center;
+  white-space: nowrap;
   gap: 0.3rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.25rem 0.75rem;
   border-radius: 0.375rem;
-  color: var(--ui-text-muted);
+  color: var(--ui-text-highlighted);
   font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   transition: color 120ms ease, background-color 120ms ease;
 }
@@ -376,18 +344,8 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
 }
 
 .nav-item[data-current] {
-  color: var(--ui-text-highlighted);
-}
-
-.nav-item[data-current]::after {
-  position: absolute;
-  bottom: 0.25rem;
-  left: 0.75rem;
-  width: 1rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--ui-primary);
-  content: '';
+  color: var(--ui-primary);
+  font-weight: 600;
 }
 
 .nav-item:focus-visible {

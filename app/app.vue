@@ -151,7 +151,7 @@ const shouldMountToolBackgroundIndicator = computed(() =>
 
 <template>
   <UApp :toaster="appConfig.toaster" :tooltip="{ delayDuration: 0 }">
-    <NuxtLoadingIndicator color="#10B981" />
+    <PageSparks />
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-md focus:bg-default focus:px-4 focus:py-3 focus:text-highlighted focus:ring-2 focus:ring-primary"
