@@ -133,11 +133,3 @@ export function mapPath(data: any, node = 0) {
     }
   })
 }
-export function useIsHydrating() {
-  const nuxtApp = useNuxtApp()
-  const isHydrating = ref(true)
-  nuxtApp.hooks.hook('page:finish', () => {
-    isHydrating.value = false
-  })
-  return isHydrating
-}

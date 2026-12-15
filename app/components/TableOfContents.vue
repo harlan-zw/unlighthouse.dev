@@ -24,8 +24,8 @@ defineProps({
 const emit = defineEmits(['move'])
 
 const config = {
-  wrapper: 'space-y-1.5',
-  base: 'inline-block text-sm truncate max-w-full',
+  wrapper: 'space-y-2',
+  base: 'block text-sm leading-snug',
   active: 'text-primary font-medium',
   inactive: 'text-muted hover:text-highlighted transition-colors',
   depth: 'ml-3',
@@ -39,7 +39,7 @@ async function scrollToHeading(id: string) {
 </script>
 
 <template>
-  <ul v-if="links?.length" :class="config.wrapper">
+  <ul v-if="links?.length" :class="config.wrapper" class="border-l border-default pl-4">
     <li v-for="link in links" :key="link.text" :class="[config.wrapper, link.depth === 3 && config.depth]">
       <a
         :href="`#${link.id}`"

@@ -324,7 +324,7 @@ async function copyText(key: string, value: string) {
       color="sky"
     />
 
-    <ToolCard icon="i-carbon-network-4" title="Alt-Svc &amp; Transport Inspector" subtitle="Header + DNS HTTPS check" color="sky" max-width="max-w-4xl">
+    <ToolCard title="Alt-Svc &amp; Transport Inspector" subtitle="Header + DNS HTTPS check">
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-3" @submit.prevent="check">
           <div class="flex flex-col sm:flex-row gap-3">
@@ -459,8 +459,8 @@ async function copyText(key: string, value: string) {
               {{ copiedKey === 'curl-h3' ? 'Copied' : 'Copy cURL' }}
             </UButton>
           </div>
-          <div class="rounded-lg border border-default bg-[var(--ul-ink)] dark:bg-[var(--ul-obsidian)] px-3.5 py-2.5 overflow-x-auto">
-            <code class="font-mono text-xs sm:text-sm text-[var(--ul-chalk)] whitespace-nowrap">{{ curlVerifyCommand }}</code>
+          <div class="rounded-lg border border-default bg-muted px-3.5 py-2.5 overflow-x-auto">
+            <code class="font-mono text-xs sm:text-sm text-highlighted whitespace-nowrap">{{ curlVerifyCommand }}</code>
           </div>
         </div>
 
@@ -492,25 +492,21 @@ async function copyText(key: string, value: string) {
             </UButton>
           </div>
 
-          <div role="tablist" aria-label="CDN or server provider" class="flex flex-wrap gap-1.5">
+          <div role="tablist" aria-label="CDN or server provider" class="ul-segments">
             <button
               v-for="tab in providerTabs"
               :key="tab.id"
               type="button"
               role="tab"
               :aria-selected="activeProviderTab === tab.id"
-              class="min-h-9 sm:min-h-7 px-3 py-1 rounded-lg text-xs font-medium transition-colors border cursor-pointer"
-              :class="activeProviderTab === tab.id
-                ? 'bg-elevated text-highlighted border-accented shadow-xs'
-                : 'bg-transparent text-muted border-transparent hover:text-highlighted hover:bg-muted/60'"
               @click="activeProviderTab = tab.id"
             >
               {{ tab.label }}
             </button>
           </div>
 
-          <div class="rounded-lg border border-default bg-[var(--ul-ink)] dark:bg-[var(--ul-obsidian)] p-3.5 overflow-x-auto">
-            <pre class="font-mono text-xs sm:text-sm text-[var(--ul-chalk)] whitespace-pre">{{ providerFixGuides[activeProviderTab].snippet }}</pre>
+          <div class="rounded-lg border border-default bg-muted p-3.5 overflow-x-auto">
+            <pre class="font-mono text-xs sm:text-sm text-highlighted whitespace-pre">{{ providerFixGuides[activeProviderTab].snippet }}</pre>
           </div>
         </div>
 
@@ -721,7 +717,7 @@ async function copyText(key: string, value: string) {
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFeedback
           tool-id="http3-checker"
           :ready="!!result"
@@ -733,7 +729,7 @@ async function copyText(key: string, value: string) {
     </section>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto space-y-4">
+      <div class="max-w-7xl mx-auto space-y-4">
         <ToolCliCommand
           :site="result?.finalUrl || urlInput"
           label="Audit network transport and compression across every page"

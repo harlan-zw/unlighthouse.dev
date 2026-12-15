@@ -120,11 +120,11 @@ const humanUpdatedDate = computed(() => page.value?.updatedAt
 </script>
 
 <template>
-  <div class="flex justify-between w-full">
-    <div class="xl:mx-auto w-full max-w-[66ch]">
-      <UPageHeader v-bind="page" :ui="{ title: 'text-center text-balance xl:leading-normal min-w-full', description: 'text-center ' }">
-        <div class="flex justify-center items-center gap-3 mt-5 text-sm text-dimmed flex-wrap">
-          <NuxtLink to="https://harlanzw.com" external target="_blank" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-default hover:border-accented transition">
+  <div class="flex gap-12 w-full">
+    <div class="min-w-0 flex-1">
+      <UPageHeader v-bind="page" :ui="{ title: 'text-balance leading-tight min-w-full' }">
+        <div class="flex items-center gap-3 mt-5 text-sm text-dimmed flex-wrap">
+          <NuxtLink to="https://harlanzw.com" external target="_blank" class="inline-flex items-center gap-1.5">
             <img
               alt=""
               src="/images/harlan-avatar.jpg"
@@ -138,10 +138,10 @@ const humanUpdatedDate = computed(() => page.value?.updatedAt
           </NuxtLink>
           <span v-if="page?.readTime">{{ page.readTime }} read</span>
           <span v-if="page?.publishedAt">
-            Published <time class="font-semibold" :datetime="page.publishedAt">{{ humanPublishedDate }}</time>
+            Published <time :datetime="page.publishedAt">{{ humanPublishedDate }}</time>
           </span>
           <span v-if="page?.updatedAt && page.updatedAt !== page.publishedAt">
-            Updated <time class="font-semibold" :datetime="page.updatedAt">{{ humanUpdatedDate }}</time>
+            Updated <time :datetime="page.updatedAt">{{ humanUpdatedDate }}</time>
           </span>
         </div>
       </UPageHeader>
@@ -152,14 +152,11 @@ const humanUpdatedDate = computed(() => page.value?.updatedAt
       </UPageBody>
     </div>
 
-    <div class="hidden xl:block max-w-75 w-full">
-      <div class="pt-11 pl-10 gap-5 flex flex-col">
+    <div class="hidden xl:block w-56 shrink-0">
+      <div class="pt-7 gap-6 flex flex-col">
         <div v-if="page?.body?.toc?.links?.length && page.body.toc.links.length > 1">
-          <div class="mb-5 flex items-center gap-2 text-[var(--ui-text-accented)]">
-            <UIcon name="i-carbon-list" class="size-4" />
-            <div class="text-xs font-medium">
-              On this page
-            </div>
+          <div class="mb-3 text-sm font-medium text-highlighted">
+            On this page
           </div>
           <TableOfContents :links="page.body.toc.links" />
         </div>

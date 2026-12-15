@@ -325,7 +325,7 @@ const markdownSummary = computed(() => {
       color="emerald"
     />
 
-    <ToolCard icon="i-carbon-grid" title="Bulk CrUX Field Lookup" subtitle="Up to 10 URLs" color="emerald" max-width="max-w-5xl">
+    <ToolCard title="Bulk CrUX Field Lookup" subtitle="Up to 10 URLs">
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-4" @submit.prevent="runCheck">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -786,7 +786,7 @@ const markdownSummary = computed(() => {
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-5xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFeedback
           tool-id="bulk-core-web-vitals"
           :ready="!!result"

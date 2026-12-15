@@ -37,13 +37,12 @@ function isActiveTool(to: string): boolean {
           @click="navOpen = true"
         >
           <UIcon name="i-carbon-menu" class="size-5 shrink-0 text-muted" aria-hidden="true" />
-          <CategorySpark v-if="activeMatch" :role="activeMatch.group.spark" :size="13" />
           <span class="truncate">{{ activeMatch?.tool.label || 'Performance Tools' }}</span>
         </button>
 
         <NuxtLink
           to="/tools"
-          class="inline-flex items-center shrink-0 min-h-11 text-xs font-mono text-muted hover:text-highlighted transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded-md"
+          class="inline-flex items-center shrink-0 min-h-11 text-sm text-muted hover:text-highlighted transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded-md"
         >
           All {{ totalTools }} tools
         </NuxtLink>
@@ -51,13 +50,12 @@ function isActiveTool(to: string): boolean {
     </div>
 
     <!-- Desktop sidebar and main content shell -->
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:flex lg:gap-8">
-      <aside class="hidden lg:block w-[244px] shrink-0 border-r border-default pr-4 py-6 sticky top-[68px] self-start max-h-[calc(100vh-68px)] overflow-y-auto">
+    <div class="lg:flex lg:gap-16 lg:max-w-(--ui-container) lg:mx-auto lg:px-6">
+      <SectionSidebar>
         <NuxtLink
           to="/tools"
-          class="flex items-center gap-2 px-2.5 py-1.5 mb-3 rounded-md text-sm font-semibold text-highlighted hover:text-primary hover:bg-elevated transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary"
+          class="flex items-center gap-2 px-2.5 py-1.5 mb-3 rounded-md text-sm font-semibold text-highlighted hover:text-primary transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary"
         >
-          <UIcon name="i-carbon-grid" class="size-4 shrink-0 text-muted" aria-hidden="true" />
           <span>All {{ totalTools }} tools</span>
         </NuxtLink>
 
@@ -71,8 +69,7 @@ function isActiveTool(to: string): boolean {
 
         <nav aria-label="Performance tools" class="space-y-5">
           <div v-for="group in toolSidebarGroups" :key="group.key">
-            <div class="flex items-center gap-2 px-2.5 mb-1.5 text-xs font-semibold text-highlighted">
-              <CategorySpark :role="group.spark" :size="13" />
+            <div class="flex items-center gap-2 px-2.5 mb-1 text-sm font-semibold text-highlighted">
               <span>{{ group.label }}</span>
             </div>
 
@@ -81,24 +78,18 @@ function isActiveTool(to: string): boolean {
                 <NuxtLink
                   :to="buildToolSidebarLocation(tool, route.query)"
                   :aria-current="isActiveTool(tool.to) ? 'page' : undefined"
-                  class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] leading-snug transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary"
+                  class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-sm leading-snug transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary"
                   :class="isActiveTool(tool.to)
                     ? 'ul-sidebar-item-active'
                     : 'text-muted hover:text-highlighted hover:bg-(--ui-bg-control)/70'"
                 >
-                  <UIcon
-                    :name="tool.icon"
-                    class="size-4 shrink-0"
-                    :class="isActiveTool(tool.to) ? 'text-primary' : 'text-dimmed'"
-                    aria-hidden="true"
-                  />
                   <span class="truncate">{{ tool.label }}</span>
                 </NuxtLink>
               </li>
             </ul>
           </div>
         </nav>
-      </aside>
+      </SectionSidebar>
 
       <div class="min-w-0 flex-1 pb-12">
         <slot />
@@ -113,7 +104,6 @@ function isActiveTool(to: string): boolean {
             to="/tools"
             class="flex items-center gap-2 min-h-11 px-2 text-sm font-semibold text-highlighted hover:text-primary transition-colors mb-2 rounded-md focus-visible:outline-2 focus-visible:outline-primary"
           >
-            <UIcon name="i-carbon-grid" class="size-4 shrink-0 text-muted" aria-hidden="true" />
             <span>All {{ totalTools }} tools</span>
           </NuxtLink>
 
@@ -126,8 +116,7 @@ function isActiveTool(to: string): boolean {
 
           <nav aria-label="Mobile performance tools navigation" class="space-y-5">
             <div v-for="group in toolSidebarGroups" :key="group.key">
-              <div class="flex items-center gap-2 px-2 mb-1.5 text-xs font-semibold text-highlighted">
-                <CategorySpark :role="group.spark" :size="13" />
+              <div class="flex items-center gap-2 px-2 mb-1 text-sm font-semibold text-highlighted">
                 <span>{{ group.label }}</span>
               </div>
 
@@ -141,12 +130,6 @@ function isActiveTool(to: string): boolean {
                       ? 'ul-sidebar-item-active'
                       : 'text-muted hover:text-highlighted hover:bg-(--ui-bg-control)/70'"
                   >
-                    <UIcon
-                      :name="tool.icon"
-                      class="size-4 shrink-0"
-                      :class="isActiveTool(tool.to) ? 'text-primary' : 'text-dimmed'"
-                      aria-hidden="true"
-                    />
                     <span class="truncate">{{ tool.label }}</span>
                   </NuxtLink>
                 </li>
