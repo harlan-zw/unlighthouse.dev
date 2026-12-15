@@ -404,7 +404,7 @@ const nextLinks: ToolNextLinkItem[] = [
       color="emerald"
     />
 
-    <ToolCard icon="i-carbon-calculator" title="Lighthouse Performance Score Calculator" subtitle="Lighthouse v13" color="emerald" max-width="max-w-4xl">
+    <ToolCard title="Lighthouse Performance Score Calculator" subtitle="Lighthouse v13">
       <template #header-extra>
         <div class="ml-auto flex items-center gap-2">
           <ToolDeviceToggle v-model="device" show-labels :disabled="fetchLoading" />
@@ -672,7 +672,7 @@ const nextLinks: ToolNextLinkItem[] = [
 
     <!-- Feedback, FAQ & Related Resources -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFeedback
           tool-id="lighthouse-score-calculator"
           :ready="true"

@@ -265,7 +265,7 @@ const cwvCheckerLink = computed(() => {
       color="sky"
     />
 
-    <ToolCard icon="i-carbon-time" title="Time to First Byte" color="sky">
+    <ToolCard title="Time to First Byte">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-4" @submit.prevent="lookup">
@@ -647,7 +647,7 @@ const cwvCheckerLink = computed(() => {
 
     <!-- Feedback, FAQ & Related Resources -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFeedback
           tool-id="ttfb-checker"
           :ready="!!result"

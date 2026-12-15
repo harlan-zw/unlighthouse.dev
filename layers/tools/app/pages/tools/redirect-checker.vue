@@ -426,7 +426,7 @@ function formatHopTrail(res: RedirectTraceResult): string {
       color="sky"
     />
 
-    <ToolCard icon="i-carbon-direction-fork" title="HTTP Redirect Chain Tracer" subtitle="Max 10 hops" color="sky" max-width="max-w-5xl">
+    <ToolCard title="HTTP Redirect Chain Tracer" subtitle="Max 10 hops">
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-3" @submit.prevent="trace">
           <div class="flex flex-col sm:flex-row gap-3">
@@ -692,25 +692,21 @@ function formatHopTrail(res: RedirectTraceResult): string {
             </UButton>
           </div>
 
-          <div role="tablist" aria-label="Server config format" class="flex flex-wrap gap-1.5">
+          <div role="tablist" aria-label="Server config format" class="ul-segments">
             <button
               v-for="tab in fixTabs"
               :key="tab.id"
               type="button"
               role="tab"
               :aria-selected="activeFixTab === tab.id"
-              class="min-h-9 sm:min-h-7 px-3 py-1 rounded-lg text-xs font-medium transition-colors border cursor-pointer"
-              :class="activeFixTab === tab.id
-                ? 'bg-elevated text-highlighted border-accented shadow-xs'
-                : 'bg-transparent text-muted border-transparent hover:text-highlighted hover:bg-muted/60'"
               @click="activeFixTab = tab.id"
             >
               {{ tab.label }}
             </button>
           </div>
 
-          <div class="rounded-lg border border-default bg-[var(--ul-ink)] dark:bg-[var(--ul-obsidian)] p-3.5 overflow-x-auto">
-            <pre class="font-mono text-xs sm:text-sm text-[var(--ul-chalk)] whitespace-pre">{{ fixSnippets[activeFixTab] }}</pre>
+          <div class="rounded-lg border border-default bg-muted p-3.5 overflow-x-auto">
+            <pre class="font-mono text-xs sm:text-sm text-highlighted whitespace-pre">{{ fixSnippets[activeFixTab] }}</pre>
           </div>
         </div>
 
@@ -830,7 +826,7 @@ function formatHopTrail(res: RedirectTraceResult): string {
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-5xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFeedback
           tool-id="redirect-checker"
           :ready="Boolean(result || matrixRows)"
@@ -842,7 +838,7 @@ function formatHopTrail(res: RedirectTraceResult): string {
     </section>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-5xl mx-auto space-y-4">
+      <div class="max-w-7xl mx-auto space-y-4">
         <ToolCliCommand
           :site="result?.finalUrl || urlInput"
           label="Find redirect chains across your entire site"

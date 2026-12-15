@@ -76,7 +76,7 @@ const lcpPhases = computed(() => {
       shortLabel: 'TTFB',
       duration: isImage ? 800 : 600,
       percentage: isImage ? 25 : 30,
-      color: '#0EA5E9',
+      color: '#CFE9DF',
       icon: 'i-carbon-bare-metal-server',
       description: 'Time waiting for the server to respond with the first byte of HTML.',
       tips: [
@@ -93,7 +93,7 @@ const lcpPhases = computed(() => {
       shortLabel: 'Load Delay',
       duration: isImage ? 400 : 0,
       percentage: isImage ? 15 : 0,
-      color: '#10B981',
+      color: '#A5D8C5',
       icon: 'i-carbon-time',
       description: 'Time between TTFB and when the browser starts loading the LCP resource.',
       tips: [
@@ -110,7 +110,7 @@ const lcpPhases = computed(() => {
       shortLabel: 'Load Time',
       duration: isImage ? 600 : 0,
       percentage: isImage ? 25 : 0,
-      color: '#F59E0B',
+      color: '#79C5AB',
       icon: 'i-carbon-download',
       description: 'Time spent downloading the LCP image or video resource.',
       tips: [
@@ -127,7 +127,7 @@ const lcpPhases = computed(() => {
       shortLabel: 'Render Delay',
       duration: isImage ? 700 : 1400,
       percentage: isImage ? 35 : 70,
-      color: '#F43F5E',
+      color: '#4CB08F',
       icon: 'i-carbon-paint-brush',
       description: 'Time from resource loaded (or TTFB for text) until the element is painted.',
       tips: [
@@ -646,15 +646,17 @@ const insights = computed<LcpInsight[]>(() => {
       color="emerald"
     />
 
-    <ToolCard icon="i-carbon-image" title="LCP Analysis" color="emerald">
+    <ToolCard title="LCP Analysis">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
-        <form class="flex flex-col gap-3" @submit.prevent="analyze">
+        <form class="flex flex-col md:flex-row gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"
+            aria-label="Page URL"
             placeholder="Enter URL (e.g., example.com)"
             size="lg"
             class="flex-1"
+            :ui="{ base: 'h-full min-h-11' }"
             icon="i-carbon-globe"
             :disabled="loading"
           />
@@ -667,7 +669,7 @@ const insights = computed<LcpInsight[]>(() => {
               :loading="loading"
               :disabled="!urlInput.trim() || loading"
               color="primary"
-              class="flex-1 sm:flex-none"
+              class="flex-1 sm:flex-none justify-center"
             >
               <span class="sm:hidden">Find LCP</span>
               <span class="hidden sm:inline">Find LCP Element</span>
@@ -788,7 +790,7 @@ const insights = computed<LcpInsight[]>(() => {
             >
               <div class="flex items-center gap-2">
                 <span
-                  :class="[idx === 0 ? 'bg-sky-500' : idx === 1 ? 'bg-amber-500' : idx === 2 ? 'bg-emerald-500' : 'bg-rose-500']"
+                  :class="[idx === 0 ? 'bg-[#CFE9DF]' : idx === 1 ? 'bg-[#A5D8C5]' : idx === 2 ? 'bg-[#79C5AB]' : 'bg-[#4CB08F]']"
                   class="w-2.5 h-2.5 rounded-full"
                 />
                 <span class="text-muted">{{ phase.label }}</span>
@@ -1137,7 +1139,7 @@ const insights = computed<LcpInsight[]>(() => {
                     :key="phase.id"
                     :style="{ width: `${result.lcp.value > 0 ? (phase.duration / result.lcp.value) * 100 : 0}%` }"
                     :class="[
-                      idx === 0 ? 'bg-sky-500' : idx === 1 ? 'bg-amber-500' : idx === 2 ? 'bg-emerald-500' : 'bg-rose-500',
+                      idx === 0 ? 'bg-[#CFE9DF]' : idx === 1 ? 'bg-[#A5D8C5]' : idx === 2 ? 'bg-[#79C5AB]' : 'bg-[#4CB08F]',
                     ]"
                     class="min-w-[2px]"
                   />
@@ -1152,7 +1154,7 @@ const insights = computed<LcpInsight[]>(() => {
                     <div class="flex items-center gap-2">
                       <span
                         :class="[
-                          idx === 0 ? 'bg-sky-500' : idx === 1 ? 'bg-amber-500' : idx === 2 ? 'bg-emerald-500' : 'bg-rose-500',
+                          idx === 0 ? 'bg-[#CFE9DF]' : idx === 1 ? 'bg-[#A5D8C5]' : idx === 2 ? 'bg-[#79C5AB]' : 'bg-[#4CB08F]',
                         ]"
                         class="w-2.5 h-2.5 rounded-full"
                       />
@@ -1249,9 +1251,9 @@ const insights = computed<LcpInsight[]>(() => {
 
     <!-- Educational Content -->
     <section v-if="!result && !preview" class="px-3 sm:px-6 lg:px-8">
-      <div class="max-w-6xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <!-- LCP Phases Breakdown - Interactive Waterfall -->
-        <div class="mb-12 relative overflow-hidden rounded-2xl bg-elevated border border-default">
+        <div class="mb-12 relative overflow-hidden rounded-xl border border-default">
           <div class="p-5 sm:p-6">
             <!-- Header -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -1403,7 +1405,7 @@ const insights = computed<LcpInsight[]>(() => {
                         <!-- Phase indicator -->
                         <div
                           v-if="currentAnimationPhase && currentAnimationPhase !== 'complete'"
-                          class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#07080A]/80 text-[var(--ul-chalk)]"
+                          class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-muted text-highlighted"
                         >
                           {{ currentAnimationPhase === 'ttfb' ? 'Waiting...' : currentAnimationPhase === 'loadDelay' ? 'Discovering...' : currentAnimationPhase === 'loadDuration' ? 'Loading...' : 'Rendering...' }}
                         </div>
@@ -1442,8 +1444,8 @@ const insights = computed<LcpInsight[]>(() => {
                     </div>
 
                     <!-- Current phase label -->
-                    <div class="absolute bottom-0 inset-x-0 bg-[#07080A]/90 px-2 py-1">
-                      <p class="text-[10px] text-center font-mono font-medium text-[var(--ul-chalk)] truncate">
+                    <div class="absolute bottom-0 inset-x-0 bg-muted px-2 py-1">
+                      <p class="text-[10px] text-center font-mono font-medium text-muted truncate">
                         {{ currentAnimationPhase === null ? 'Click Play to start'
                           : currentAnimationPhase === 'ttfb' ? 'Waiting for server...'
                             : currentAnimationPhase === 'loadDelay' ? 'Discovering LCP element...'
@@ -1573,7 +1575,7 @@ const insights = computed<LcpInsight[]>(() => {
     </section>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-6xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <!-- FAQ Section -->
         <ToolFaq :faqs="faqs" color="emerald" />
 

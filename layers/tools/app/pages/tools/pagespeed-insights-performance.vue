@@ -429,15 +429,17 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
       color="sky"
     />
 
-    <ToolCard icon="i-carbon-chart-bar" title="Performance Analysis" color="sky">
+    <ToolCard title="Performance Analysis">
       <!-- Input -->
       <div class="p-4 sm:p-6 border-b border-default">
-        <form class="flex flex-col gap-3" @submit.prevent="analyze">
+        <form class="flex flex-col md:flex-row gap-3" @submit.prevent="analyze">
           <UInput
             v-model="urlInput"
+            aria-label="Page URL"
             placeholder="Enter URL (e.g., example.com)"
             size="lg"
             class="flex-1"
+            :ui="{ base: 'h-full min-h-11' }"
             icon="i-carbon-globe"
             :disabled="loading"
           />
@@ -449,7 +451,7 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
               :loading="loading"
               :disabled="!urlInput.trim() || loading"
               color="primary"
-              class="flex-1 sm:flex-none"
+              class="flex-1 sm:flex-none justify-center"
             >
               <span class="sm:hidden">Analyze</span>
               <span class="hidden sm:inline">Run Full Analysis</span>
@@ -1418,7 +1420,7 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
 
     <!-- FAQ Section -->
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFaq :faqs="faqs" color="sky" />
 
         <!-- Related Guides -->

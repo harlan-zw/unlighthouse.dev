@@ -617,7 +617,7 @@ const nextLinks: ToolNextLinkItem[] = [
       color="emerald"
     />
 
-    <ToolCard icon="i-carbon-document-view" title="Report Viewer" color="emerald" max-width="max-w-5xl">
+    <ToolCard title="Report Viewer">
       <template v-if="report" #header-extra>
         <div class="ml-auto flex flex-wrap items-center gap-1.5 sm:gap-2">
           <span class="hidden sm:inline px-2 py-0.5 text-[10px] font-mono font-medium bg-muted text-muted rounded-full">
@@ -926,17 +926,13 @@ const nextLinks: ToolNextLinkItem[] = [
         <!-- Category Filter Tabs & Audit Search -->
         <div class="rounded-xl border border-default bg-default p-3.5 sm:p-4 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter audits by category">
+            <div class="ul-segments" role="tablist" aria-label="Filter audits by category">
               <button
                 v-for="tab in filterTabs"
                 :key="tab.id"
                 type="button"
                 role="tab"
                 :aria-selected="selectedCategory === tab.id"
-                class="inline-flex items-center gap-1.5 min-h-11 sm:min-h-8 px-3 rounded-lg text-xs font-medium transition-colors cursor-pointer"
-                :class="selectedCategory === tab.id
-                  ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
-                  : 'text-muted hover:text-highlighted hover:bg-muted'"
                 @click="selectedCategory = tab.id"
               >
                 <CategorySpark v-if="tab.id !== 'all' && hasCategorySpark(tab.id)" :category="tab.id" :size="12" />
@@ -1057,7 +1053,7 @@ const nextLinks: ToolNextLinkItem[] = [
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-5xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <!-- Feedback -->
         <ToolFeedback
           tool-id="lighthouse-report-viewer"

@@ -469,7 +469,7 @@ const markdownSummary = computed(() => {
       color="amber"
     />
 
-    <ToolCard icon="i-carbon-http" title="HTTP Response &amp; Header Inspector" subtitle="Single or bulk (max 10)" color="amber" max-width="max-w-5xl">
+    <ToolCard title="HTTP Response &amp; Header Inspector" subtitle="Single or bulk (max 10)">
       <div class="p-4 sm:p-6 border-b border-default">
         <form class="space-y-4" @submit.prevent="runCheck">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -518,17 +518,13 @@ const markdownSummary = computed(() => {
             <span class="block text-xs font-medium text-muted">
               User-Agent preset
             </span>
-            <div role="group" aria-label="User-Agent preset" class="flex flex-wrap gap-1.5">
+            <div role="group" aria-label="User-Agent preset" class="ul-segments">
               <button
                 v-for="opt in userAgentOptions"
                 :key="opt.value"
                 type="button"
                 :aria-pressed="userAgent === opt.value"
                 :disabled="loading"
-                class="min-h-11 sm:min-h-8 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer"
-                :class="userAgent === opt.value
-                  ? 'border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                  : 'border-default bg-default text-muted hover:text-highlighted'"
                 @click="userAgent = opt.value"
               >
                 {{ opt.label }}
@@ -796,12 +792,10 @@ const markdownSummary = computed(() => {
 
                     <!-- Expanded Header Mode Toggle + Copy as cURL + Deep Links -->
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-default">
-                      <div role="group" aria-label="Header view mode" class="inline-flex rounded-lg border border-default p-0.5 bg-default">
+                      <div role="group" aria-label="Header view mode" class="ul-segments">
                         <button
                           type="button"
                           :aria-pressed="!showAllHeadersByUrl[row.url]"
-                          class="min-h-8 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer"
-                          :class="!showAllHeadersByUrl[row.url] ? 'bg-muted text-highlighted' : 'text-muted hover:text-highlighted'"
                           @click="showAllHeadersByUrl[row.url] = false"
                         >
                           Key headers
@@ -809,8 +803,6 @@ const markdownSummary = computed(() => {
                         <button
                           type="button"
                           :aria-pressed="Boolean(showAllHeadersByUrl[row.url])"
-                          class="min-h-8 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer"
-                          :class="showAllHeadersByUrl[row.url] ? 'bg-muted text-highlighted' : 'text-muted hover:text-highlighted'"
                           @click="showAllHeadersByUrl[row.url] = true"
                         >
                           All headers ({{ row.allHeaders.length }})
@@ -938,7 +930,7 @@ const markdownSummary = computed(() => {
     </ToolCard>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-12">
-      <div class="max-w-5xl mx-auto">
+      <div class="max-w-7xl mx-auto">
         <ToolFeedback
           tool-id="http-status-checker"
           :ready="!!result"
@@ -950,7 +942,7 @@ const markdownSummary = computed(() => {
     </section>
 
     <section class="px-3 sm:px-6 lg:px-8 pb-16">
-      <div class="max-w-5xl mx-auto space-y-4">
+      <div class="max-w-7xl mx-auto space-y-4">
         <ToolCliCommand
           :site="firstSite"
           label="Catch 4xx and 5xx pages across every route"
