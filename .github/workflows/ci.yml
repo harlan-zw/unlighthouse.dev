@@ -117,10 +117,6 @@ jobs:
           pnpm exec wrangler check startup --outfile "$RUNNER_TEMP/worker-startup.cpuprofile"
           pnpm exec wrangler deploy --dry-run
 
-      - name: Simulate a missing title in disposable PR output
-        run: |
-          sed -i 's/<title>[^<]*<\/title>/<title><\/title>/' .output/public/glossary.html
-
       - name: Unlighthouse
         id: unlighthouse
         uses: harlan-zw/unlighthouse/packages/github-action@487c146c0989ed4dd172ecb1247cbdc1281adc29
