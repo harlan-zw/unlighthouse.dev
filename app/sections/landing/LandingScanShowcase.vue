@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { hasWebGL } from './heroCapability'
+
 const props = defineProps<{
   eager?: boolean
 }>()
@@ -20,6 +22,8 @@ useHead({
 const sectionRef = ref<HTMLElement | null>(null)
 const embedActive = ref(false)
 const iframeLoaded = ref(false)
+// Without GPU compositing, the embed drops frames while it scrolls into view, so it waits for a click.
+const embedOnClick = ref(false)
 let observer: IntersectionObserver | undefined
 
 function activateEmbed() {
@@ -38,6 +42,11 @@ watch(() => props.eager, (isEager) => {
 onMounted(() => {
   if (props.eager || window.location.hash === '#demo') {
     activateEmbed()
+    return
+  }
+
+  if (!hasWebGL()) {
+    embedOnClick.value = true
     return
   }
 
@@ -144,6 +153,20 @@ onBeforeUnmount(() => {
                 </div>
               </div>
             </div>
+          </div>
+
+          <div
+            v-if="embedOnClick && !embedActive"
+            class="absolute inset-0 flex items-center justify-center"
+          >
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-[#F2EFE8] text-[#111316] text-sm font-semibold hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+              @click="activateEmbed"
+            >
+              <UIcon name="i-carbon-play" class="size-4" aria-hidden="true" />
+              <span>Load live report</span>
+            </button>
           </div>
 
           <iframe
