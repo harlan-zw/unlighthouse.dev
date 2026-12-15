@@ -2,33 +2,28 @@
 name: Unlighthouse
 description: Gallery-grade optical instrument pairing Warm Chalk, Warm Obsidian, and 1980s Chromatic Spark Strobe light optics.
 colors:
-  primary: "#10B981"
-  neutral: "#111316"
-  chalk: "#F7F6F2"
-  chalkCard: "#FCFBF9"
+  primary: "#0B7A5B"
+  neutral: "#24282E"
+  chalk: "#FFFFFF"
+  chalkCard: "#FAFAF9"
   control: "#FFFFFF"
-  obsidian: "#07080A"
-  panel: "#0E1118"
+  obsidian: "#1A1C20"
+  panel: "#202328"
   cyan: "#0EA5E9"
   amber: "#F59E0B"
   coral: "#F43F5E"
 typography:
-  poster:
-    fontFamily: Anton
-    fontSize: 7rem
-    fontWeight: 400
-    lineHeight: "0.9"
   display:
-    fontFamily: Bricolage Grotesque
-    fontSize: 3rem
-    fontWeight: 800
+    fontFamily: Funnel Display
+    fontSize: 2.375rem
+    fontWeight: 700
     lineHeight: "1.1"
   body:
-    fontFamily: Bricolage Grotesque
+    fontFamily: Funnel Sans
     fontSize: 1rem
     lineHeight: "1.5"
   mono:
-    fontFamily: Fira Code
+    fontFamily: Geist Mono
     fontSize: 0.875rem
     lineHeight: "1.5"
 rounded:
@@ -43,14 +38,14 @@ spacing:
   xl: 3rem
 components:
   button-primary:
-    backgroundColor: "{colors.neutral}"
+    backgroundColor: "{colors.primary}"
     textColor: "{colors.chalk}"
-    rounded: "{rounded.pill}"
+    rounded: 10px
     padding: 0.75rem
   button-secondary:
-    backgroundColor: "{colors.chalkCard}"
+    backgroundColor: "{colors.chalk}"
     textColor: "{colors.neutral}"
-    rounded: "{rounded.pill}"
+    rounded: 10px
     padding: 0.75rem
   card-default:
     backgroundColor: "{colors.chalkCard}"
@@ -92,31 +87,33 @@ components:
 - **Vibe**: Tactile, precise, kinetic
 - **Influences**: 1980s chromatic light strobes, Dieter Rams optical glass, and sibling `usecrab` / `pulldemon` gallery surfaces
 - **Design principle**: We prioritize immediate developer clarity and physical optical craft over decorative SaaS polish.
-- **Personality of motion**: Quick and useful. Transitions finish within 200ms for routine navigation. Reduced motion removes spatial movement and poster tilt.
+- **Personality of motion**: Quick and useful. Transitions finish within 200ms for routine navigation. Reduced motion removes spatial movement.
 
 ## Two-Layer Split
 
-- **Layer 1 (Timeless Instrument, ~80% marketing / ~95% docs and tools):** Light Warm Chalk (`#F7F6F2`) canvas, Warm Paper (`#FCFBF9`) cards, purest White (`#FFFFFF`) inputs and controls, Warm Obsidian (`#07080A`) dark surfaces, Pitch Ink (`#111316`) primary actions, `Bricolage Grotesque` prose, `Fira Code` commands, and borderless pill navigation.
-- **Layer 2 (1980s Chromatic Strobe World, ~20% marketing / ~5% app UI):** 85mm gallery studio photography of five overlapping translucent glass 4-point star prisms on pale travertine stone (`/brand/hero-stage.webp`), plus the vector `1F-A` Chromatic Spark Strobe SVG mark (`Logo.vue`).
+- **Layer 1 (Timeless Instrument, ~80% marketing / ~95% docs and tools):** Light Warm Chalk (`#FFFFFF`) canvas, Warm Paper (`#FAFAF9`) cards, purest White (`#FFFFFF`) inputs and controls, Warm Obsidian (`#1A1C20`) dark surfaces, Signal Emerald primary actions, `Funnel Sans` prose, `Geist Mono` commands, and words-only navigation.
+- **Layer 2 (five prisms, ~20% marketing / ~5% app UI):** Five equal glass prisms, one for each Lighthouse category, drawn on the page colour without a wall or bench (`LandingPrisms.vue`), plus the vector `1F-A` mark (`Logo.vue`) and the same five sparks during page changes (`PageSparks.vue`).
 
 ## Color Decisions
 
 | Role | Value | Why |
 |------|-------|-----|
-| Light surface | Warm Chalk `#F7F6F2` | Soft gallery paper canvas stepping up to `#FCFBF9` cards and `#FFFFFF` inputs/controls. |
-| Dark surface | Warm Obsidian `#07080A` | Deep tactile dark canvas avoiding sterile grey wash. |
-| Primary status | Signal Emerald `#10B981` | Passing Lighthouse 90-100 scores, active indicators, and focus accents. |
+| Light surface | White `#FFFFFF` | Clean canvas with one light grey, `#FAFAF9`, for bands, sidebars and cards, and `#FFFFFF` inputs/controls. |
+| Dark surface | Soft grey `#1A1C20` | Dark canvas that is never near-black. `#202328` is the only second surface. |
+| Primary status | Signal Emerald `#0B7A5B` light, `#5CC4A0` dark | Passing Lighthouse 90-100 scores, active indicators, and focus accents. |
 | Optical spectrum | Cyan `#0EA5E9`, Emerald `#10B981`, Amber `#F59E0B`, Coral `#F43F5E` | Reserved strictly for the `1F-A` Chromatic Strobe mark, optical glass photography, and Lighthouse score states. |
 
+- **One accent**: Signal Emerald is the only accent in navigation, controls and section marks. `CategorySpark` is neutral by default. Code and terminal panels use the theme surfaces, not a fixed dark box.
 - **Neutral surfaces dominate**: Reserve chromatic spectrum hues for the logo, score bands, and hero photography. Never bring back purple gradients or violet tinting.
 
 ## Typography
 
 | Role | Font | Why |
 |------|------|-----|
-| Poster (`--font-poster`) | Anton | Giant condensed uppercase hero statements matching `pulldemon` and `usecrab`. |
-| Display & Body (`--font-display`, `--font-sans`) | Bricolage Grotesque | Warm geometric letterforms for wordmark, headings, and documentation. |
-| Mono (`--font-mono`) | Fira Code | CLI commands, paths, metrics, and tabular telemetry. |
+| Display (`--font-display`) | Funnel Display | Headings and large numbers. |
+| Body (`--font-sans`) | Funnel Sans | Prose, navigation, buttons. |
+| Mono (`--font-mono`) | Geist Mono | CLI commands, paths, metrics, and tabular telemetry. |
+| Wordmark (`--font-brand`) | Bricolage Grotesque | The word "unlighthouse" in the logo only. |
 
 - **Type system**: Responsive Tailwind scale with a `1rem` body minimum and `tabular-nums` for download and star counters.
 
@@ -128,8 +125,15 @@ components:
 
 ## Component Rules
 
-- Header uses a floating rounded-lg card (`max-w-[1120px]`, matching `gscdump.com`) with `<Logo />`, words-only center navigation with a short Signal Emerald active underline, quiet ghost Search / GitHub / color mode controls, and a compact `Try v1` action; on desktop scroll it condenses to `lg:w-fit` by folding the wordmark and secondary icons.
-- Cards use elevated Warm Paper (`#FCFBF9`) or Panel Dark (`#0E1118`) surfaces with a single subtle border (`border-default`) and zero nested card chrome; inputs, outline buttons, popovers, and active pills lift to `--ui-bg-control` (`#FFFFFF` light / `#141923` dark).
+- Header is one `56px` row inside the `80rem` page width, and it scrolls away with the page: `<Logo />`, words-only navigation with the active section in Signal Emerald, a small search field, quiet GitHub and color mode controls, and `Try v1`. Below `1024px` the search field takes its own row and navigation moves to the menu.
+- Buttons have a `10px` radius and semibold text. `UButton` gets this from `app/app.config.ts`; plain elements use `.ul-primary-button` or `.ul-outline-button`. One choice out of a few is a `.ul-segments` group, never pills.
+- Docs, Learn and tool pages use `SectionSidebar.vue`: a plain column on the left edge with text links, no icons. The active page has a soft grey fill. On desktop the docs version and section links sit at the top of this column.
+- The footer uses the header's layout: an ink line, then the logo and words-only links in one row, then a small legal and project row.
+- Header, page content and footer share the same left and right edge (`--ui-container`). The sidebar is `260px`.
+- Desktop spacing uses a tighter `--spacing` unit. Page content changes without animation. `PageSparks.vue` lights the five sparks while the next page loads and never delays it.
+- Nothing is sticky. The header, the sidebars and the "On this page" column all scroll with the page.
+- Link lists have no rules, arrows or category marks. Space groups them, and hover adds a soft grey fill.
+- Cards use elevated Warm Paper (`#FAFAF9`) or Panel Dark (`#202328`) surfaces with a single subtle border (`border-default`) and zero nested card chrome; inputs, outline buttons, popovers, and active pills lift to `--ui-bg-control` (`#FFFFFF` light / `#262A30` dark).
 - Tool pages and OG cards (`Docs.satori.vue`, `NuxtSeo.satori.vue`) stay strictly inside the optical spectrum (`#0EA5E9`, `#10B981`, `#F59E0B`, `#F43F5E`) with no violet, indigo, or teal regressions.
 - Mobile interactive targets stay at least `44x44px` with visible focus outlines.
 
@@ -142,6 +146,7 @@ components:
 
 ## Design Decisions
 
-- The embedded report remains the homepage product proof, loading on demand (`#demo`) to protect initial LCP.
+- The homepage product proof is a real scan of this site, one tile per page (`siteScan.ts`), with a link to the full report.
+- The five categories always have equal size. Lighthouse is not only a speed test, so homepage copy never reduces it to speed.
 - Header menus open on the next frame (`40ms` hover delay, pre-mounted after idle, Escape returns focus to the open menu's trigger).
 - Hero copy uses canonical product nouns from `GLOSSARY.md` (`Unlighthouse`, `Lighthouse`, `scan`, `CLI`, `CI`, `MCP`).
