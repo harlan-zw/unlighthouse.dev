@@ -34,14 +34,14 @@ const bottom = computed(() => {
 
 <template>
   <div>
-    <UInput v-model="filter" type="search" aria-label="Filter documentation navigation" placeholder="Filter sidebar" class="w-full mb-4" :ui="{ base: 'min-h-11' }" @keydown.stop />
+    <UInput v-model="filter" type="search" aria-label="Filter documentation navigation" placeholder="Filter pages" class="w-full mb-4" :ui="{ base: 'min-h-11 lg:min-h-9' }" @keydown.stop />
     <p v-if="filter && !bottom.length" role="status" class="text-sm text-muted mb-4">
       No page title matches {{ filter }}.
     </p>
     <nav aria-label="Documentation" class="flex flex-col gap-5">
       <ContentNavigation
         as="div" default-open :collapsible="true" :navigation="bottom" highlight
-        :ui="{ listWithChildren: 'sm:ml-0 mt-2' }"
+        :ui="{ list: 'mx-0 mt-0', listWithChildren: 'ms-0 mt-1' }"
       >
         <template #link="{ link }">
           <div
@@ -53,7 +53,7 @@ const bottom = computed(() => {
                 v-if="link.icon" :name="link.icon"
                 class="w-4 h-4 transition-all hover:brightness-50 brightness-120"
               />
-              <div :class="link.children?.length ? 'text-sm font-bold' : ''">
+              <div :class="link.children?.length ? 'text-sm font-semibold' : ''">
                 {{ link.title }}
               </div>
             </div>
