@@ -387,8 +387,21 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     families: [
       { name: 'Anton', global: true },
       { name: 'Bricolage Grotesque', global: true },
-      { name: 'Hubot Sans', stretch: '75% 125%', global: true },
-      { name: 'Nunito Sans' },
+      {
+        name: 'Funnel Display',
+        weights: [600, 700],
+        global: true,
+      },
+      {
+        name: 'Funnel Sans',
+        weights: [400, 500, 600, 700],
+        global: true,
+      },
+      {
+        name: 'Geist Mono',
+        weights: [400, 500, 600],
+        global: true,
+      },
     ],
   },
 
@@ -776,10 +789,6 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
   },
 
   app: {
-    pageTransition: {
-      name: 'page',
-      mode: 'out-in',
-    },
     head: {
       templateParams: {
         separator: '·',

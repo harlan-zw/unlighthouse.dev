@@ -13,52 +13,17 @@ const {
   to?: string | false
 }>()
 
-function spark(cx: number, rx: number, ry: number): string {
-  const dx = Math.round(rx * 0.14)
-  const dy = Math.round(ry * 0.15)
-  return `M ${cx} ${128 - ry} Q ${cx + dx} ${128 - dy} ${cx + rx} 128 Q ${cx + dx} ${128 + dy} ${cx} ${128 + ry} Q ${cx - dx} ${128 + dy} ${cx - rx} 128 Q ${cx - dx} ${128 - dy} ${cx} ${128 - ry} Z`
-}
-
 // 1F-A Square-Balanced Optical Strobe:
 // Standard cut (> 20px): 5 overlapping chromatic sparks (cx 76..180, rx 54, ry 98)
 // Small cut (<= 20px): 3 bolder sparks (cx 78, 128, 178) so 16px stays crisp
-const standardSparks = [
-  {
-    d: spark(76, 54, 98),
-    role: 'anchor',
-  },
-  {
-    d: spark(102, 54, 98),
-    role: 'cyan',
-  },
-  {
-    d: spark(128, 54, 98),
-    role: 'emerald',
-  },
-  {
-    d: spark(154, 54, 98),
-    role: 'amber',
-  },
-  {
-    d: spark(180, 54, 98),
-    role: 'coral',
-  },
-] as const
-
-const smallSparks = [
-  {
-    d: spark(78, 60, 98),
-    role: 'cyan',
-  },
-  {
-    d: spark(128, 60, 98),
-    role: 'emerald',
-  },
-  {
-    d: spark(178, 60, 98),
-    role: 'coral',
-  },
-] as const
+const standardSparks = SPARK_ROLES.map((role, index) => ({
+  role,
+  d: sparkPath(76 + index * 26, 54, 98),
+}))
+const smallSparks = (['cyan', 'emerald', 'coral'] as const).map((role, index) => ({
+  role,
+  d: sparkPath(78 + index * 50, 60, 98),
+}))
 
 const activeSparks = computed(() => size <= 20
   ? smallSparks
@@ -144,7 +109,7 @@ const activeSparks = computed(() => size <= 20
 }
 
 .ul-wordmark {
-  font-family: var(--font-display, 'Bricolage Grotesque', 'Hubot Sans', sans-serif);
+  font-family: var(--font-brand);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
