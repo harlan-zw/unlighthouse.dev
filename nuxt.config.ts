@@ -494,7 +494,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
       concurrency: 4,
       autoSubfolderIndex: false,
       crawlLinks: true,
-      routes: ['/', '/404.html'],
+      routes: ['/', '/404.html', '/chrome-extension/privacy'],
       ignore: [
         '/llms.txt',
         '/auth/github',
