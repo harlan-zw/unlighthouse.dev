@@ -15,7 +15,7 @@ minimumReleaseAgeExclude:
   - '@mdream/rust-win32-arm64-msvc@2.0.3 || 2.2.1'
   - '@mdream/rust-win32-x64-msvc@2.0.3 || 2.2.1'
   - mdream@2.0.3 || 2.2.1
-  - nuxt-ai-ready@3.1.0 || 3.2.0 || 3.3.0 || 3.5.0 || 3.6.2
+  - nuxt-ai-ready@3.1.0 || 3.2.0 || 3.3.0 || 3.5.0 || 3.6.2 || 3.7.1
   - '@nuxt/cli@4.0.0'
   - '@harlan-zw/comark-content'
   - '@harlan-zw/nuxt-checkin@0.3.0 || 0.4.0 || 0.4.2 || 0.4.3'
@@ -131,7 +131,7 @@ overrides:
   fast-uri: ^3.1.6
   nanotar: ^0.2.1
   # Preserve the Markdown cache bypass on Nitro 3. See harlan-zw/nuxt-ai-ready#299.
-  nuxt-ai-ready: 3.7.0
+  nuxt-ai-ready: 3.7.1
   nuxt-og-image: 7.2.1
   nuxt-schema-org: 7.1.2
   nuxt-seo-utils: 9.1.1
@@ -144,10 +144,6 @@ overrides:
 
   vue: 3.5.46
   vue-tsc@3.3.14>@vue/language-core: 3.3.11
-
-patchedDependencies:
-  # Temporary Nuxt 5 prerelease support until harlan-nuxt ships.
-  nuxt-ai-ready@3.7.0: patches/nuxt-ai-ready@3.7.0.patch
 
 allowBuilds:
   '@mongodb-js/zstd': true
