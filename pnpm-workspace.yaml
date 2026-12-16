@@ -20,7 +20,6 @@ minimumReleaseAgeExclude:
   - '@harlan-zw/comark-content'
   - '@harlan-zw/nuxt-checkin@0.3.0 || 0.4.0 || 0.4.2'
   - '@harlan-zw/nuxt-cloudflare'
-  - '@harlan-zw/nuxt-cloudflare@0.6.1'
   - '@harlan-zw/nuxt-dx@0.1.3 || 0.3.0'
   - '@harlan-zw/nuxt-github-sponsors@0.1.4 || 0.2.0 || 0.2.1'
   - '@harlan-zw/nuxt-sentry@0.1.4 || 0.1.7 || 0.3.0 || 0.3.2 || 0.3.3'
@@ -49,15 +48,15 @@ minimumReleaseAgeExclude:
   - unhead@3.4.3 || 3.5.0
   - '@unhead/vue@3.4.3 || 3.5.0'
   - '@unhead/bundler@3.4.3 || 3.5.0'
-  - '@nuxt/kit@4.7.0'
-  - '@nuxt/nitro-server@4.7.0'
+  - '@nuxt/kit@4.7.0 || 5.0.0-alpha.0'
+  - '@nuxt/nitro-server@4.7.0 || 5.0.0-alpha.0'
   - '@nuxt/nitro-v3-server@4.7.0'
-  - '@nuxt/schema@4.7.0'
-  - '@nuxt/vite-builder@4.7.0'
-  - '@nuxt/vite-server@4.7.0'
+  - '@nuxt/schema@4.7.0 || 5.0.0-alpha.0'
+  - '@nuxt/vite-builder@4.7.0 || 5.0.0-alpha.0'
+  - '@nuxt/vite-server@4.7.0 || 5.0.0-alpha.0'
   - '@vercel/nft@1.11.12'
   - nitropack@2.14.0
-  - nuxt@4.7.0
+  - nuxt@4.7.0 || 5.0.0-alpha.0
   - '@types/node@26.6.7'
   - riplh@0.2.9
   - '@riplh/rust-darwin-x64@0.2.9'
@@ -68,6 +67,7 @@ minimumReleaseAgeExclude:
   - '@riplh/rust-linux-arm64-gnu@0.2.9'
   - '@riplh/rust-linux-arm64-musl@0.2.9'
   - '@riplh/rust-win32-arm64-msvc@0.2.9'
+  - '@nuxt/nitro-compat@5.0.0-alpha.0'
 
 trustPolicy: no-downgrade
 trustPolicyIgnoreAfter: 262800
@@ -124,12 +124,13 @@ packages:
 
 overrides:
   '@nuxtjs/robots': 7.1.0
-  '@unhead/bundler@^3.0.0': 3.5.0
-  '@unhead/vue@^3.0.0': 3.5.0
+  '@unhead/bundler@^3.0.0': 3.5.5
+  '@unhead/vue@^3.0.0': 3.5.5
   esbuild: ^0.28.1
   fast-uri: ^3.1.6
   nanotar: ^0.2.1
-  nuxt-ai-ready: 3.6.2
+  # Preserve the Markdown cache bypass on Nitro 3. See harlan-zw/nuxt-ai-ready#299.
+  nuxt-ai-ready: 3.7.0
   nuxt-og-image: 7.2.1
   nuxt-schema-org: 7.1.2
   nuxt-seo-utils: 9.1.1
@@ -137,11 +138,21 @@ overrides:
   nuxt-skew-protection: 2.0.7
   qs: ^6.16.0
   site-config-stack: 5.1.1
-  unhead@^3.0.0: 3.5.0
+  unhead@^3.0.0: 3.5.5
   vite: ^8.2.1
 
   vue: 3.5.46
   vue-tsc@3.3.14>@vue/language-core: 3.3.11
+
+patchedDependencies:
+  '@harlan-zw/comark-content@0.2.3': patches/@harlan-zw__comark-content@0.2.3.patch
+  '@harlan-zw/nuxt-checkin@0.4.2': patches/@harlan-zw__nuxt-checkin@0.4.2.patch
+  '@harlan-zw/nuxt-cloudflare@0.6.3': patches/@harlan-zw__nuxt-cloudflare@0.6.3.patch
+  '@harlan-zw/nuxt-dx@0.3.0': patches/@harlan-zw__nuxt-dx@0.3.0.patch
+  '@harlan-zw/nuxt-github-sponsors@0.2.1': patches/@harlan-zw__nuxt-github-sponsors@0.2.1.patch
+  '@harlan-zw/nuxt-sentry@0.3.3': patches/@harlan-zw__nuxt-sentry@0.3.3.patch
+  # Temporary Nuxt 5 prerelease support until harlan-nuxt ships.
+  nuxt-ai-ready@3.7.0: patches/nuxt-ai-ready@3.7.0.patch
 
 allowBuilds:
   '@mongodb-js/zstd': true
@@ -230,8 +241,8 @@ catalog:
   lru-cache: ^11.5.4
   markdownlint-cli: ^0.50.1
   motion-v: ^2.13.0
-  nitro: 3.0.261103-rc
-  nuxt: 4.7.0
+  nitro: 3.0.261211-rc
+  nuxt: 5.0.0-alpha.0
   nuxt-auth-utils: 0.6.2
   nuxt-build-cache: ^0.1.1
   nuxt-lodash: ^2.5.3
@@ -253,7 +264,9 @@ catalog:
   troisjs: ^0.3.4
   typescript: 6.0.3
   ufo: ^1.6.4
-  unhead: 3.5.0
+  unhead: 3.5.5
+  vue: 3.5.46
+  vue-router: 5.5.1
   vue-tsc: 3.4.1
   wrangler: ^4.171.1
   zod: ^4.6.7
