@@ -15,7 +15,7 @@ const UPDATED = '2026-12-16'
 
 const permissions = [
   { name: 'activeTab', use: 'Reads the tab where you select the toolbar button, so the panel can audit that page.' },
-  { name: 'scripting', use: 'Runs one read-only function in that tab. It returns the page HTML and URL to the panel, and changes nothing on the page.' },
+  { name: 'scripting', use: 'Runs a read-only function in that tab. It returns the page HTML, URL, stylesheet text, and load timings to the panel, and changes nothing on the page.' },
   { name: 'sidePanel', use: 'Shows the results in Chrome\'s side panel, beside the page.' },
   { name: 'Access to all sites (optional)', use: 'Asked for only when you select Allow every site. It lets the panel audit each page you open without selecting the toolbar button again. You can remove it in Chrome\'s extension settings.' },
 ]
@@ -47,7 +47,10 @@ const permissions = [
           What the extension reads
         </h2>
         <p>
-          When you open the side panel on a page, the extension reads that page's rendered HTML and its URL. It audits the HTML in the panel with riplh, a Lighthouse engine compiled to WebAssembly that ships inside the extension.
+          When you open the side panel on a page, the extension reads that page's rendered HTML, its URL, the text of its stylesheets, and the load timings Chrome recorded for it, such as when content first appeared. It audits them in the panel with riplh, a Lighthouse engine compiled to WebAssembly that ships inside the extension.
+        </p>
+        <p class="mt-3">
+          For ten seconds after it reads a page, the extension watches for new content, such as a list that loads after the page. If content arrives, it tells the panel to audit again. It changes nothing on the page.
         </p>
       </section>
 
