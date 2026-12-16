@@ -1,0 +1,12 @@
+- name: Check prerendered HTML
+  id: unlighthouse
+  uses: harlan-zw/unlighthouse/packages/github-action@7122f8097a11643c0c54726eb9437fddf9e71ff8
+  with:
+    build-dir: .output/public
+
+- name: Save the first baseline
+  if: steps.unlighthouse.outputs.snapshot-path != ''
+  uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+  with:
+    name: unlighthouse-baseline
+    path: ${{ steps.unlighthouse.outputs.snapshot-path }}

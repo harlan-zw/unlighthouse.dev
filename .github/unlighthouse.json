@@ -1,23 +1,50 @@
 {
   "version": 1,
-  "profile": "html-mobile-v1",
+  "profile": "html-mobile-v2",
   "repository": "harlan-zw/unlighthouse.dev",
-  "revision": "0e47af83626240c7e16a1b334775b0c17d109992",
+  "revision": "8f8d92e5039a773a1387d61593c216d2f26bb1b4",
   "pages": [
     {
       "path": "/",
       "title": true,
-      "description": true
+      "description": true,
+      "main": true,
+      "lang": true,
+      "alt": "notApplicable",
+      "button": true,
+      "link": true,
+      "label": "notApplicable",
+      "headings": true,
+      "viewport": true,
+      "doctype": true
     },
     {
-      "path": "/glossary",
+      "path": "/guide/getting-started/installation",
       "title": true,
-      "description": true
+      "description": true,
+      "main": true,
+      "lang": true,
+      "alt": "notApplicable",
+      "button": true,
+      "link": true,
+      "label": true,
+      "headings": true,
+      "viewport": true,
+      "doctype": true
     },
     {
-      "path": "/learn-lighthouse/lighthouse-ci",
+      "path": "/learn-lighthouse",
       "title": true,
-      "description": true
+      "description": true,
+      "main": true,
+      "lang": true,
+      "alt": "notApplicable",
+      "button": true,
+      "link": true,
+      "label": "notApplicable",
+      "headings": true,
+      "viewport": true,
+      "doctype": true
     }
   ]
 }

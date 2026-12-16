@@ -657,6 +657,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     '/api-doc': { prerender: true },
     '/api-doc/**': { prerender: true },
     '/glossary': { prerender: true },
+    '/github-action': { prerender: true },
     '/glossary/**': { prerender: true },
     '/learn-lighthouse': { prerender: true },
     '/learn-lighthouse/**': { prerender: true },

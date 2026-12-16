@@ -8,6 +8,7 @@ const version = computed(() => docsVersion(route.path))
 const docsLinks = computed(() => [
   { label: 'Getting Started', to: '/guide/getting-started/how-it-works' },
   { label: 'Installation', to: '/guide/getting-started/installation' },
+  { label: 'GitHub Action', to: '/github-action', unversioned: true },
   { label: 'Configuration', to: '/guide/guides/config' },
   { label: 'Glossary', to: '/glossary', unversioned: true },
   { label: 'Releases', to: '/releases', unversioned: true },
