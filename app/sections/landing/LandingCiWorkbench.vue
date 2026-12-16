@@ -281,12 +281,18 @@ async function copyCiCommand() {
             </div>
           </div>
 
-          <div class="px-5 py-2.5 border-t border-default flex flex-wrap items-center justify-end text-xs">
+          <div class="px-5 py-2.5 border-t border-default flex flex-wrap items-center justify-between gap-x-4 text-sm">
             <NuxtLink
               to="/v1/integrations/ci"
-              class="min-h-11 sm:min-h-9 inline-flex items-center font-mono font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
+              class="min-h-11 inline-flex items-center font-mono font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
             >
-              CI &amp; GitHub Action docs →
+              CI budget docs →
+            </NuxtLink>
+            <NuxtLink
+              to="/github-action"
+              class="min-h-11 inline-flex items-center font-mono font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
+            >
+              Check PRs with GitHub Actions →
             </NuxtLink>
           </div>
         </div>
