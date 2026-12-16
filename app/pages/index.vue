@@ -281,6 +281,16 @@ async function copyCurrentCommand() {
                 <UIcon name="i-carbon-arrow-down" class="size-3.5" aria-hidden="true" />
               </button>
             </div>
+            <a
+              href="https://chromewebstore.google.com/detail/neaagchekgnnkfconkkdefbbgkdefeea"
+              target="_blank"
+              rel="noopener"
+              class="ul-poster-extension"
+            >
+              <UIcon name="i-logos-chrome" class="size-3.5" aria-hidden="true" />
+              <span>Audit any page with the Chrome extension</span>
+              <UIcon name="i-carbon-arrow-up-right" class="size-3" aria-hidden="true" />
+            </a>
           </div>
         </div>
 
@@ -514,6 +524,32 @@ async function copyCurrentCommand() {
   line-height: 1.54;
   font-weight: 500;
   color: var(--ul-fg, #111316);
+}
+
+.ul-poster-extension {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ul-fg-muted, rgba(17, 19, 22, 0.74));
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.ul-poster-extension:hover {
+  color: var(--ul-fg, #111316);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ul-poster-extension:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .ul-poster-actions {
