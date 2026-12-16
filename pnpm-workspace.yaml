@@ -151,8 +151,15 @@ patchedDependencies:
   '@harlan-zw/nuxt-dx@0.3.0': patches/@harlan-zw__nuxt-dx@0.3.0.patch
   '@harlan-zw/nuxt-github-sponsors@0.2.1': patches/@harlan-zw__nuxt-github-sponsors@0.2.1.patch
   '@harlan-zw/nuxt-sentry@0.3.3': patches/@harlan-zw__nuxt-sentry@0.3.3.patch
+  # Backport nuxt-modules/robots#411 and nuxt-modules/sitemap#783 until release.
+  '@nuxtjs/robots@7.1.0': patches/@nuxtjs__robots@7.1.0.patch
+  '@nuxtjs/sitemap@9.2.0': patches/@nuxtjs__sitemap@9.2.0.patch
+  '@nuxtjs/sitemap@9.4.0': patches/@nuxtjs__sitemap@9.4.0.patch
   # Temporary Nuxt 5 prerelease support until harlan-nuxt ships.
   nuxt-ai-ready@3.7.0: patches/nuxt-ai-ready@3.7.0.patch
+
+  # Backport harlan-zw/nuxt-skew-protection#155 for the Nitro 3 Durable Object.
+  nuxt-skew-protection@2.0.7: patches/nuxt-skew-protection@2.0.7.patch
 
 allowBuilds:
   '@mongodb-js/zstd': true

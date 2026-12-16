@@ -138,3 +138,19 @@ test('stars handler degrades to 200 without caching when GitHub fails, then reco
   assert.deepEqual(recovered, { stars: 4321, updated_at: '2026-12-14T00:00:00Z' })
   assert.match(recoveredEvent.res.headers.get('cache-control') || '', /max-age=300/)
 })
+
+test('the stars request stops before the cache resolver expires', async (t) => {
+  t.mock.method(AbortSignal, 'timeout', (ms: number) => {
+    if (ms >= 30_000)
+      throw new Error('The cache would expire first')
+    return AbortSignal.abort(new DOMException('GitHub deadline', 'TimeoutError'))
+  })
+  await assert.rejects(fetchGitHubStars({
+    createOctokit: () => ({
+      request: async (_route: string, options: { request?: { signal?: AbortSignal } }) => {
+        options.request?.signal?.throwIfAborted()
+        throw new Error('GitHub request outlived its cache')
+      },
+    }),
+  }), { name: 'TimeoutError' })
+})

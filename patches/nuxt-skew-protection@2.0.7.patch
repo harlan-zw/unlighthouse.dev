@@ -1,0 +1,17 @@
+diff --git a/dist/module.mjs b/dist/module.mjs
+--- a/dist/module.mjs
++++ b/dist/module.mjs
+@@ -1232,2 +1232,3 @@
+ 		const usesCloudflareAssets = nitroPreset === "cloudflare-module" || nitroPreset === "cloudflare-durable";
++		const usesDurableObject = nitroPreset === "cloudflare-durable" || nitroPreset === "cloudflare-module" && getNitroVersion(nuxt) === 3;
+ 		const buildAssetsPath = resolveBuildAssetsPath(nuxt.options.app);
+@@ -1354,3 +1355,3 @@
+ 			});
+-			const connectionTrackingPlugin = nitroPreset === "cloudflare-durable" ? "./runtime/server/plugins/connection-tracking-cloudflare-durable" : "./runtime/server/plugins/connection-tracking";
++			const connectionTrackingPlugin = usesDurableObject ? "./runtime/server/plugins/connection-tracking-cloudflare-durable" : "./runtime/server/plugins/connection-tracking";
+ 			addNitroPlugin(resolver.resolve(connectionTrackingPlugin));
+@@ -1587,3 +1588,3 @@
+ 				if (!nuxt.options.nitro?.experimental?.websocket) logger.warn("You need to enable `experimental.websocket` in your Nitro config to use WebSockets. Falling back to polling.");
+-				else if (isCloudflareRuntime && nitroPreset !== "cloudflare-durable") logger.warn("Websockets are only supported in Cloudflare using `cloudflare-durable` preset. Falling back to polling.");
++				else if (isCloudflareRuntime && !usesDurableObject) logger.warn("Websockets are only supported in Cloudflare using `cloudflare-durable` preset. Falling back to polling.");
+ 				else {

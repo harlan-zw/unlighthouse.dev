@@ -33,7 +33,12 @@ export function initOctokitRequestHandler() {
   return { octokit, owner: 'harlan-zw', repo: 'unlighthouse' }
 }
 
+export const config = { githubAccessToken: 'fixture-installation-token' }
+export const useRuntimeConfig = () => config
+export const requested: string[] = []
+
 export async function serverFetch(_request: unknown, path: string) {
+  requested.push(path)
   if (path === '/api/github/issues-closed') {
     const { default: handler } = await import('../../server/api/github/issues-closed.get.ts')
     return Response.json(await handler({} as H3Event))

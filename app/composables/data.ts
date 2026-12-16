@@ -41,6 +41,7 @@ export async function useCurrentDocPage() {
   const route = useRoute()
 
   const collection = getCollectionForPath(route.path)
+  const skipCommit = import.meta.prerender && !useRuntimeConfig().githubAccessToken
   const { data, error } = await useAsyncData(`docs-current:${route.path}`, async () => {
     const pageData = await queryCollection(collection).path(route.path).first()
 
@@ -63,7 +64,9 @@ export async function useCurrentDocPage() {
       }
     })
 
-    const branch = commitMetadataBranch(collection)
+    const branch = skipCommit
+      ? null
+      : commitMetadataBranch(collection)
     const lastCommitData = branch
       ? await $fetch<LastCommit>(`/api/github/last-file-commit`, {
           query: {

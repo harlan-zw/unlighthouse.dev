@@ -287,6 +287,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
   },
 
   experimental: {
+    early404: false,
     // Server-render `/404.html` at build time instead of emitting an empty SPA shell.
     prerenderErrorPages: true,
   },
@@ -499,6 +500,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     },
     experimental: {
       openAPI: true,
+      websocket: true,
       asyncContext: true,
       tasks: true,
     },

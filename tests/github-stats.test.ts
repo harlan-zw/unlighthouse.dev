@@ -30,3 +30,18 @@ test('stats returns the closed issue count when the installation token cannot qu
   })
   assert.equal(payload.issuesClosed, 142)
 })
+
+test('prerender skips token-only metadata when no GitHub token is available', async () => {
+  const { requested, config } = await import('./fixtures/github-stats-boundaries.ts')
+  requested.length = 0
+  config.githubAccessToken = ''
+  const payload = await buildStatsPayload({
+    request: {
+      req: new Request('https://local.test/api/stats.json'),
+      context: {},
+    },
+    prerendering: true,
+  })
+  assert.deepEqual(requested.sort(), ['/api/github/stars', '/api/npm/downloads'])
+  assert.equal(payload.issuesClosed, undefined)
+})

@@ -34,15 +34,20 @@ function shouldRetryUnauthenticated(error: unknown): boolean {
 export async function fetchGitHubStars(options: FetchGitHubStarsOptions = {}): Promise<GitHubStarsPayload> {
   const owner = options.owner ?? DEFAULT_OWNER
   const repo = options.repo ?? DEFAULT_REPO
-  const createClient = options.createOctokit ?? ((auth?: string) => new Octokit(auth
-    ? { auth }
-    : {}))
+  // Stay inside the 30s cache deadline, including the anonymous fallback.
+  const signal = AbortSignal.timeout(10_000)
+  const createClient = options.createOctokit ?? ((auth?: string) => new Octokit({
+    auth,
+    retry: { enabled: false },
+    throttle: { enabled: false },
+  }))
 
   const requestStars = async (auth?: string): Promise<GitHubStarsPayload> => {
     const octokit = createClient(auth)
     const { data: res } = await octokit.request('GET /repos/{owner}/{repo}', {
       repo,
       owner,
+      request: { signal },
       headers: {
         'X-GitHub-Api-Version': '2022-11-28',
       },

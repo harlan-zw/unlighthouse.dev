@@ -1,6 +1,28 @@
 diff --git a/dist/module.mjs b/dist/module.mjs
 --- a/dist/module.mjs
 +++ b/dist/module.mjs
+@@ -228,9 +228,9 @@
+ 	if (nitro.cloudflare.wrangler.cache?.enabled) addNitroPlugin(nitro, workersCachePluginPath);
+ 	if (options.kvCache === false) return;
+-	const cache = nitro.storage?.cache;
++	const cache = nitro.kv?.cache ?? nitro.storage?.cache;
+ 	const configuredCache = options.kvCache;
+ 	if (!configuredCache && cache?.driver !== "cloudflare-kv-binding") return;
+-	nitro.storage ??= {};
+-	nitro.storage.cache = {
++	nitro.kv ??= {};
++	nitro.kv.cache = {
+ 		...cache ?? {},
+ 		...configuredCache ? { binding: configuredCache.binding } : {},
+@@ -459,6 +459,6 @@
+ 		if (!nitro.options.preset?.includes("cloudflare")) return;
+ 		nitro.hooks.hook("prerender:init", (prerenderer) => {
+-			const { storage, devStorage } = prerenderer.options;
+-			const mounts = devStorage?.cache ? devStorage : storage;
++			const { kv, storage, devStorage } = prerenderer.options;
++			const mounts = devStorage?.cache ? devStorage : kv ?? storage;
+ 			if (mounts?.cache?.driver === cacheDriverPath) mounts.cache = { driver: "memory" };
+ 		});
 @@ -471,3 +471,3 @@
  		configKey: "nuxtCloudflare",
 -		compatibility: { nuxt: "^4.6.0 || ^5.0.0" }
