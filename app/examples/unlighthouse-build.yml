@@ -2,7 +2,7 @@
   id: unlighthouse
   uses: harlan-zw/unlighthouse/packages/github-action@7122f8097a11643c0c54726eb9437fddf9e71ff8
   with:
-    build-dir: .output/public
+    build-dir: '.output/public'
 
 - name: Save the first baseline
   if: steps.unlighthouse.outputs.snapshot-path != ''
