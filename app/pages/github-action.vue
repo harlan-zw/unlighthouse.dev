@@ -11,8 +11,18 @@ useSeoMeta({ title, description })
 defineOgImage('DocsSatori', { title, description })
 
 const options = [
-  { label: 'Vercel preview', value: 'preview', yaml: vercel },
-  { label: 'Prerendered build', value: 'build', yaml: nuxt },
+  {
+    label: 'Vercel preview',
+    value: 'preview',
+    file: 'unlighthouse-vercel.yml',
+    yaml: vercel,
+  },
+  {
+    label: 'Prerendered build',
+    value: 'build',
+    file: 'unlighthouse-nuxt.yml',
+    yaml: nuxt,
+  },
 ]
 </script>
 
@@ -49,7 +59,7 @@ const options = [
               </li>
               <li class="ps-1">
                 Save the workflow on your default branch.
-                <code class="block text-sm text-highlighted">.github/workflows/<wbr>unlighthouse.yml</code>
+                <code class="block text-sm text-highlighted">.github/workflows/<wbr>{{ item.file }}</code>
                 <WorkflowCopy :key="item.value" :yaml="item.yaml" class="mt-4 -ms-6" />
               </li>
               <li v-if="item.value === 'build'" class="ps-1">
