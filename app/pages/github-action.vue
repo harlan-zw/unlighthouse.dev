@@ -9,7 +9,6 @@ useSeoMeta({ title, description })
 defineOgImage('DocsSatori', { title, description })
 
 const playground = 'https://github.com/harlan-zw/nuxt-og-image-playground'
-// Verify coverage against the new baseline without changing the rendered HTML.
 const findings = [
   { category: 'SEO', issue: 'Missing page title' },
   { category: 'Accessibility', issue: 'Missing main landmark' },
