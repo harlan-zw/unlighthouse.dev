@@ -63,7 +63,7 @@ const headerUi = computed(() => ({
     isHomepage.value ? 'bg-transparent' : 'bg-(--ui-bg) lg:bg-transparent',
   ].join(' '),
   container: [
-    'max-w-[1120px] mx-auto rounded-lg px-2 py-1 lg:border lg:border-(--ui-border) lg:bg-(--ui-bg-control) lg:px-4 lg:shadow-(--ul-header-shadow)',
+    'max-w-[1120px] mx-auto rounded-lg px-2 py-1 max-[360px]:gap-0 lg:border lg:border-(--ui-border) lg:bg-(--ui-bg-control) lg:px-4 lg:shadow-(--ul-header-shadow)',
     isHomepage.value ? 'border border-(--ui-border) bg-(--ui-bg-control)/95 backdrop-blur-md shadow-(--ul-header-shadow) lg:bg-(--ui-bg-control) lg:backdrop-blur-none' : '',
     condensed.value ? 'lg:w-fit' : '',
   ].filter(Boolean).join(' '),
@@ -293,7 +293,7 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
     </template>
 
     <template #right>
-      <div class="flex items-center justify-end ml-2 gap-1">
+      <div class="flex items-center justify-end min-[360px]:ml-2 gap-1">
         <UButton
           icon="i-carbon-search"
           aria-label="Search site"

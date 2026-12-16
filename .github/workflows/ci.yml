@@ -119,12 +119,11 @@ jobs:
 
       - name: Unlighthouse
         id: unlighthouse
-        uses: harlan-zw/unlighthouse/packages/github-action@487c146c0989ed4dd172ecb1247cbdc1281adc29
+        uses: harlan-zw/unlighthouse/packages/github-action@7122f8097a11643c0c54726eb9437fddf9e71ff8
         continue-on-error: true
         timeout-minutes: 2
         with:
           build-dir: .output/public
-          paths: /,/glossary,/learn-lighthouse/lighthouse-ci
           baseline: .github/unlighthouse.json
           comment-on-pr: 'false'
 
@@ -133,11 +132,13 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository && needs.build.outputs.html-report != ''
     permissions:
       pull-requests: write
+      checks: write
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     continue-on-error: true
     steps:
       - name: Update Unlighthouse comment
-        uses: harlan-zw/unlighthouse/packages/github-action/comment@487c146c0989ed4dd172ecb1247cbdc1281adc29
+        uses: harlan-zw/unlighthouse/packages/github-action/comment@7122f8097a11643c0c54726eb9437fddf9e71ff8
         with:
           report: ${{ needs.build.outputs.html-report }}
+          check: 'true'
