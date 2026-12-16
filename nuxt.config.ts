@@ -17,6 +17,7 @@ import {
   SUFFIXED_FETCH_FAILURE_MESSAGE_RE,
   VENDOR_FRAME_FETCH_FAILURE_DENY_RE,
 } from './shared/sentry.ts'
+import { docsPageRoutes, isDocsPageCollection, uncoveredDocsPaths } from './utils/docs-sections.ts'
 import { BETA_DUPLICATE_SITEMAP_EXCLUDES } from './utils/docs-version.ts'
 
 // workerd installs its Node-compatible `console` as soon as anything in the
@@ -239,6 +240,26 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
         })
       })
     },
+    // Docs render through scoped catch-all routes, one per docs section, so no
+    // page matches every URL and `experimental.early404` can reject unknown paths.
+    (_, nuxt) => {
+      const docsPaths = new Set<string>()
+      nuxt.hook('content:file:afterParse', ({ collection, content }) => {
+        if (isDocsPageCollection(collection.name))
+          docsPaths.add(content.path)
+      })
+      nuxt.hook('pages:extend', (pages) => {
+        // `nuxt prepare` skips content ingestion, so it has no paths to check.
+        if (!nuxt.options._prepare) {
+          if (!docsPaths.size)
+            throw new Error('No docs content was loaded. The docs route check needs the docs collections.')
+          const uncovered = uncoveredDocsPaths(docsPaths)
+          if (uncovered.length)
+            throw new Error(`These docs paths have no route: ${uncovered.join(', ')}. Add their sections to DOCS_PAGE_SECTIONS in utils/docs-sections.ts.`)
+        }
+        pages.push(...docsPageRoutes(resolve(nuxt.options.srcDir, 'docs/DocsPage.vue')))
+      })
+    },
   ],
 
   nuxtCloudflare: {
@@ -297,6 +318,8 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     inlineErrorRendering: false,
     // Server-render `/404.html` at build time instead of emitting an empty SPA shell.
     prerenderErrorPages: true,
+    // Return a 404 before rendering when no page route matches the path.
+    early404: true,
   },
 
   aiReady: {
