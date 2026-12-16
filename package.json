@@ -108,6 +108,8 @@
     "tailwindcss-animate": "catalog:",
     "typescript": "catalog:",
     "unhead": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:",
     "vue-tsc": "catalog:",
     "wrangler": "catalog:"
   },

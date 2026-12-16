@@ -1,6 +1,6 @@
 import type { RouteRequest } from '../utils/route-json'
 import { defineCachedHandler } from 'nitro/cache'
-import { serverFetch } from 'nuxt/server'
+import { serverFetch, useRuntimeConfig } from 'nuxt/server'
 import { readOptionalRouteJson } from '../utils/route-json'
 
 interface StatsPayloadOptions {
@@ -10,13 +10,22 @@ interface StatsPayloadOptions {
 
 export async function buildStatsPayload(options: StatsPayloadOptions) {
   const { request, prerendering } = options
+  const skipGitHub = prerendering && !useRuntimeConfig().githubAccessToken
   const [stars, commitCount, issuesClosed, releases, downloads, contributors] = await Promise.all([
     readOptionalRouteJson(serverFetch(request, '/api/github/stars'), { label: '/api/github/stars', prerendering }),
-    readOptionalRouteJson(serverFetch(request, '/api/github/commit-count'), { label: '/api/github/commit-count', prerendering }),
-    readOptionalRouteJson(serverFetch(request, '/api/github/issues-closed'), { label: '/api/github/issues-closed', prerendering }),
-    readOptionalRouteJson(serverFetch(request, '/api/github/releases?body=false&limit=100'), { label: '/api/github/releases', prerendering }),
+    skipGitHub
+      ? undefined
+      : readOptionalRouteJson(serverFetch(request, '/api/github/commit-count'), { label: '/api/github/commit-count', prerendering }),
+    skipGitHub
+      ? undefined
+      : readOptionalRouteJson(serverFetch(request, '/api/github/issues-closed'), { label: '/api/github/issues-closed', prerendering }),
+    skipGitHub
+      ? undefined
+      : readOptionalRouteJson(serverFetch(request, '/api/github/releases?body=false&limit=100'), { label: '/api/github/releases', prerendering }),
     readOptionalRouteJson(serverFetch(request, '/api/npm/downloads'), { label: '/api/npm/downloads', prerendering }),
-    readOptionalRouteJson(serverFetch(request, '/api/github/contributors'), { label: '/api/github/contributors', prerendering }),
+    skipGitHub
+      ? undefined
+      : readOptionalRouteJson(serverFetch(request, '/api/github/contributors'), { label: '/api/github/contributors', prerendering }),
   ])
   // get all major versions from releases, need to map into major version groups then get first child
   const versionGroups = (releases?.releases || []).map(r => r.name).reduce((group: Record<string, string[]>, v) => {

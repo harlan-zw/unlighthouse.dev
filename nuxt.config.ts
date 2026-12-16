@@ -265,7 +265,6 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
   nuxtCloudflare: {
     kvCache: { binding: 'CACHE' },
     requiredSecrets: CLOUDFLARE_REQUIRED_SECRETS,
-    static404Fallback: true,
   },
 
   // Every page that calls defineOgImage is prerendered, so the worker never
@@ -308,14 +307,8 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     content: true,
   },
 
-  future: {
-    compatibilityVersion: 5,
-  },
-
   experimental: {
-    // Keep `/__nuxt_error` sub-request dispatch active so `nuxtCloudflare.static404Fallback`
-    // can intercept runtime HTML 404s and serve the prerendered `/404.html` from ASSETS.
-    inlineErrorRendering: false,
+    early404: false,
     // Server-render `/404.html` at build time instead of emitting an empty SPA shell.
     prerenderErrorPages: true,
     // Return a 404 before rendering when no page route matches the path.
@@ -530,6 +523,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     },
     experimental: {
       openAPI: true,
+      websocket: true,
       asyncContext: true,
       tasks: true,
     },
