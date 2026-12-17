@@ -308,7 +308,6 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
   },
 
   experimental: {
-    early404: false,
     // Server-render `/404.html` at build time instead of emitting an empty SPA shell.
     prerenderErrorPages: true,
     // Return a 404 before rendering when no page route matches the path.
