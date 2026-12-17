@@ -427,7 +427,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     // 5 minute cron the ai-ready runtime sync uses; nuxt-ai-ready appends its
     // task to this array.
     scheduledTasks: {
-      '*/5 * * * *': ['rate-limits:cleanup', 'feedback:operator-alerts'],
+      '*/5 * * * *': ['rate-limits:cleanup', 'feedback:operator-alerts', 'ai-ready:indexes'],
     },
     preset: 'cloudflare-module',
     cloudflare: {
