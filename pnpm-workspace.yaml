@@ -176,7 +176,7 @@ catalog:
   '@cloudflare/workers-types': ^5.20261205.1
   '@comark/nuxt': 0.10.0
   '@comark/plugin-rangi': 0.10.0
-  '@harlan-zw/comark-content': 0.3.1
+  '@harlan-zw/comark-content': 0.3.2
   '@harlan-zw/nuxt-checkin': 0.4.3
   '@harlan-zw/nuxt-cloudflare': 0.6.4
   '@harlan-zw/nuxt-dx': 0.3.1
