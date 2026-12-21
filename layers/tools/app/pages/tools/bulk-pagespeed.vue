@@ -1121,7 +1121,7 @@ https://example.com/pricing"
               Try Unlighthouse v1
             </UButton>
             <UButton
-              to="/integrations/ci"
+              to="/v1/integrations/ci"
               size="lg"
               variant="outline"
               color="neutral"

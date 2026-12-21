@@ -49,7 +49,7 @@ definePageMeta({
   },
 })
 
-const seoDescription = 'Scan every page of your site with Google Lighthouse audits. Review scores, CI score budgets, and regressions in one dashboard.'
+const seoDescription = 'Scan your site with static checks by default. Run full Google Lighthouse audits with --auditor local. Track scores and enforce budgets in CI.'
 
 useSeoMeta({
   // The title already names the brand, so skip the site name suffix.
@@ -270,7 +270,7 @@ async function copyCurrentCommand() {
 
           <div class="ul-poster-aside">
             <p class="ul-poster-copy">
-              Scan every page of your site with Google Lighthouse audits.
+              Unlighthouse v1 starts with static checks and opens Chrome when needed. Add <code>--auditor local</code> for full Lighthouse audits.
             </p>
             <div class="ul-poster-actions">
               <NuxtLink to="/v1/guide/getting-started/installation" class="ul-hero-pill-ink">
