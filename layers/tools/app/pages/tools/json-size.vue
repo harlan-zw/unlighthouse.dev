@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useClipboard } from '@vueuse/core'
+import { minifyJson } from '../../utils/json-size'
 
 definePageMeta({
   breadcrumb: {
@@ -11,7 +12,7 @@ definePageMeta({
 const faqs = [
   {
     question: 'How is JSON size calculated?',
-    answer: 'Raw size is measured in UTF-8 bytes using the Blob API. Minified size is computed by parsing the JSON and re-serializing with JSON.stringify (no whitespace). The difference between raw and minified is your savings from removing formatting.',
+    answer: 'We measure the UTF-8 bytes before and after removing whitespace outside strings. Minification preserves number formats, escapes and duplicate keys.',
   },
   {
     question: 'How accurate are the gzip and brotli numbers?',
@@ -276,25 +277,29 @@ function computeObjectBreakdown(obj: Record<string, unknown>, prefix = ''): { ti
 }
 
 const parseState = computed<{ parsed: unknown, error: string | null }>(() => {
-  const trimmed = inputText.value.trim()
-  if (!trimmed)
+  const text = inputText.value
+  if (!text.trim())
     return { parsed: undefined, error: null }
 
   try {
     return {
-      parsed: JSON.parse(trimmed),
+      parsed: JSON.parse(text),
       error: null,
     }
   }
   catch (err) {
     return {
       parsed: undefined,
-      error: formatJsonParseError(trimmed, err),
+      error: formatJsonParseError(text, err),
     }
   }
 })
 
 const parseError = computed(() => parseState.value.error)
+
+watch(inputText, () => {
+  showStrippedOutput.value = false
+})
 
 watch(parseState, (state) => {
   if (state.parsed !== undefined && !state.error)
@@ -302,13 +307,13 @@ watch(parseState, (state) => {
 }, { immediate: true })
 
 const analysis = computed<Analysis | null>(() => {
-  const text = inputText.value.trim()
+  const text = inputText.value
   if (!text || parseState.value.error !== null || parseState.value.parsed === undefined)
     return null
 
   const parsed = parseState.value.parsed
   const rawSize = utf8ByteLength(text)
-  const minifiedText = JSON.stringify(parsed)
+  const minifiedText = minifyJson(text)
   const minifiedSize = utf8ByteLength(minifiedText)
   const savings = rawSize - minifiedSize
   const savingsPercent = rawSize > 0
@@ -405,11 +410,13 @@ const analysis = computed<Analysis | null>(() => {
   // Strip null/empty preview
   const stripStats = { removed: 0 }
   const strippedRoot = stripNullAndEmpty(parsed, stripStats)
-  const strippedText = strippedRoot === undefined
-    ? (Array.isArray(parsed)
-        ? '[]'
-        : '{}')
-    : JSON.stringify(strippedRoot)
+  const strippedText = stripStats.removed === 0
+    ? minifiedText
+    : strippedRoot === undefined
+      ? (Array.isArray(parsed)
+          ? '[]'
+          : '{}')
+      : JSON.stringify(strippedRoot)
   const strippedSize = utf8ByteLength(strippedText)
   const savedBytes = Math.max(0, minifiedSize - strippedSize)
   const savedPercent = minifiedSize > 0
@@ -727,7 +734,7 @@ const keyBarColors = [
               class="cursor-pointer min-h-11 sm:min-h-8"
               @click="downloadMinifiedJson"
             >
-              Download minified .json
+              {{ showStrippedOutput ? 'Download stripped .json' : 'Download minified .json' }}
             </UButton>
           </ToolActionBar>
         </div>
@@ -832,6 +839,7 @@ const keyBarColors = [
               <strong class="text-default font-mono">{{ formatBytes(analysis.minifiedSize) }}</strong> to
               <strong class="text-default font-mono">{{ formatBytes(analysis.stripPreview.strippedSize) }}</strong>
               ({{ analysis.stripPreview.removedFields }} {{ analysis.stripPreview.removedFields === 1 ? 'field' : 'fields' }} removed).
+              <span v-if="analysis.stripPreview.savedBytes > 0">Stripping rebuilds the JSON. It can round numbers and remove duplicate keys.</span>
             </p>
           </div>
 
@@ -854,6 +862,9 @@ const keyBarColors = [
         </div>
 
         <!-- Key / Root Array / Wrapper Breakdown -->
+        <p v-if="analysis.breakdownItems.length || analysis.nestedPaths.length" class="text-xs text-muted">
+          Key and path sizes use parsed values. Parsing can shorten numbers, decode escapes and merge duplicate keys.
+        </p>
         <div v-if="analysis.breakdownItems.length > 0">
           <h2 class="text-sm font-semibold text-highlighted mb-3 flex items-center gap-2">
             <UIcon name="i-carbon-chart-pie" class="w-4 h-4 text-primary" />
