@@ -110,6 +110,10 @@ async function copyCiCommand() {
         <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-highlighted">
           Fail pull requests when scores regress.
         </h2>
+        <p class="mt-3 text-muted">
+          Install Unlighthouse v1 beta with <code class="text-sm text-highlighted">pnpm add -D unlighthouse@beta</code>.
+          For <code>--compare</code>, keep the previous scan in <code>.unlighthouse/</code>.
+        </p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
