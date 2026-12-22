@@ -47,13 +47,19 @@ function showSearch() {
 
 const route = useRoute()
 
-const headerUi = {
-  root: 'ul-topbar relative z-50 h-auto border-none backdrop-blur-none',
+const isHomepage = computed(() => route.path === '/')
+
+// On the home page the row sits on top of the hero stage.
+const headerUi = computed(() => ({
+  root: [
+    'z-50 h-auto border-none backdrop-blur-none',
+    isHomepage.value ? 'ul-topbar--stage absolute inset-x-0 top-0 bg-transparent' : 'ul-topbar relative',
+  ].join(' '),
   container: 'max-w-(--ui-container) h-14 gap-3 px-4 sm:px-6 lg:px-6 lg:gap-7',
   left: 'lg:flex-none',
   center: 'hidden lg:flex min-w-0 flex-1 items-center justify-start',
   right: 'lg:flex-none',
-}
+}))
 
 const learnNav = computed(() => resourcesMenu.value.find(i => i.label === 'Learn'))
 const toolsNav = computed(() => resourcesMenu.value.find(i => i.label === 'Tools'))
@@ -223,7 +229,7 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
       </button>
     </template>
 
-    <template #bottom>
+    <template v-if="!isHomepage" #bottom>
       <div class="px-4 pb-3 sm:px-6 lg:hidden">
         <button type="button" class="ul-topbar-search w-full h-11" aria-label="Search site" @click="showSearch">
           <UIcon name="i-carbon-search" class="size-4 shrink-0" aria-hidden="true" />

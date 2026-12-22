@@ -8,13 +8,21 @@ import { createOpticalPhysics } from './heroOpticalPhysics'
 import {
   BENCH_OVERLAY_VERTEX_SHADER,
   CAUSTICS_FRAGMENT_SHADER,
+  DUST_FRAGMENT_SHADER,
+  DUST_VERTEX_SHADER,
   PRISM_FRAGMENT_SHADER,
   PRISM_VERTEX_SHADER,
   SHADOW_FRAGMENT_SHADER,
+  VOLUMETRIC_BEAM_FRAGMENT_SHADER,
+  VOLUMETRIC_BEAM_VERTEX_SHADER,
+  WALL_FRAGMENT_SHADER,
+  WALL_VERTEX_SHADER,
 } from './heroOpticalShaders'
 import {
   createBrushedRailTextures,
+  createPlasterTexture,
   createStudioEnvMap,
+  createTravertineTextures,
 } from './heroOpticalTextures'
 
 export type { HeroPulseMode } from './heroOpticalPhysics'
@@ -26,16 +34,14 @@ const {
   pointerActive = false,
   pulseSeq = 0,
   pulseMode = 'sweep',
-  selected = 4,
-  overStage = false,
+  pulseOriginX,
 } = defineProps<{
   pointerX?: number
   pointerY?: number
   pointerActive?: boolean
   pulseSeq?: number
   pulseMode?: HeroPulseMode
-  selected?: number
-  overStage?: boolean
+  pulseOriginX?: number
 }>()
 
 const emit = defineEmits<{
@@ -107,37 +113,24 @@ const liveInput: OpticalInputState = {
   px: 0,
   py: 0,
   active: false,
-  overStage: false,
-  selected: 4,
   darkTarget: 0,
   reduced: false,
 }
 
 let triggerThemeSwap: ((dark: boolean) => void) | null = null
-let triggerPulseFn: ((mode: HeroPulseMode, originIdx: number) => void) | null = null
+let triggerPulseFn: ((mode: HeroPulseMode, originPx?: number) => void) | null = null
 let requestStaticRedraw: (() => void) | null = null
 let cleanupScene: (() => void) | null = null
 
 watch(
-  () => [
-    pointerX,
-    pointerY,
-    pointerActive,
-    overStage,
-  ] as const,
-  ([x, y, active, over]) => {
+  () => [pointerX, pointerY, pointerActive] as const,
+  ([x, y, active]) => {
     liveInput.px = x
     liveInput.py = y
     liveInput.active = active
-    liveInput.overStage = over
   },
   { immediate: true },
 )
-
-watch(() => selected, (index) => {
-  liveInput.selected = index
-  requestStaticRedraw?.()
-}, { immediate: true })
 
 watch(isDark, (dark) => {
   liveInput.darkTarget = dark
@@ -154,7 +147,7 @@ watch(reducedMotion, (val) => {
 
 watch(() => pulseSeq, (seq, prev) => {
   if (seq !== prev && seq > 0)
-    triggerPulseFn?.(pulseMode, selected)
+    triggerPulseFn?.(pulseMode, pulseOriginX)
 })
 
 function createStarPrismGeometry(Three: typeof THREE): THREE.ExtrudeGeometry {
@@ -291,14 +284,15 @@ async function tryStartWebGPUStage(
   }
 
   const physics = createOpticalPhysics(liveInput.darkTarget, liveInput.reduced)
-  triggerPulseFn = (mode, originIdx) => {
-    physics.triggerPulse(performance.now() * 0.001, mode, originIdx)
+  triggerPulseFn = (mode, originPx) => {
+    physics.triggerPulse(performance.now() * 0.001, mode, originPx)
   }
 
   function updateSize() {
     const rect = container.getBoundingClientRect()
     const w = Math.max(1, Math.round(rect.width))
     const h = Math.max(1, Math.round(rect.height))
+    physics.updateViewport(w / h)
     controller!.resize(w, h, window.devicePixelRatio || 1)
   }
 
@@ -473,17 +467,22 @@ async function startWebGLStage(
   scene.background = new Three.Color(
     isDark.value
       ? '#07080A'
-      : '#FFFFFF',
+      : '#DDDAD2',
   )
 
-  const camera = new Three.PerspectiveCamera(10, 16 / 9, 0.1, 45)
+  const camera = new Three.PerspectiveCamera(22.5, 16 / 9, 0.1, 45)
+  const lightTravertine = createTravertineTextures(Three, 'light')
+  const darkTravertine = createTravertineTextures(Three, 'dark')
   const brushedRailTex = createBrushedRailTextures(Three)
+  const plasterTex = createPlasterTexture(Three)
   const lightEnv = createStudioEnvMap(Three, renderer, 'light')
   const darkEnv = createStudioEnvMap(Three, renderer, 'dark')
 
   // Progressive high-res Nano Banana material maps (instant procedural paint on frame 1, seamless swap once decoded)
   const texLoader = new Three.TextureLoader()
   const loadedMacroTextures: THREE.Texture[] = []
+  let lightMacroMap: THREE.Texture | null = null
+  let darkMacroMap: THREE.Texture | null = null
 
   const glassStriaeTex = texLoader.load('/brand/textures/glass-striae.webp', () => {
     if (stageDisposed)
@@ -497,6 +496,43 @@ async function startWebGLStage(
   glassStriaeTex.wrapT = Three.RepeatWrapping
   glassStriaeTex.anisotropy = 8
   loadedMacroTextures.push(glassStriaeTex)
+
+  const loadMacroStone = (url: string, onReady: (tex: THREE.Texture) => void) => {
+    const tex = texLoader.load(url, (decoded) => {
+      if (stageDisposed)
+        return
+      decoded.wrapS = Three.RepeatWrapping
+      decoded.wrapT = Three.RepeatWrapping
+      decoded.repeat.set(2.0, 1.15)
+      decoded.anisotropy = 8
+      decoded.colorSpace = Three.SRGBColorSpace
+      decoded.needsUpdate = true
+      onReady(decoded)
+      if (liveInput.reduced)
+        renderFrame(performance.now() * 0.001, 0, true)
+    })
+    loadedMacroTextures.push(tex)
+  }
+
+  loadMacroStone('/brand/textures/travertine-macro.webp', (tex) => {
+    lightMacroMap = tex
+    if (!isDark.value) {
+      benchMat.map = tex
+      benchMat.bumpMap = tex
+      benchMat.bumpScale = 0.032
+      benchMat.needsUpdate = true
+    }
+  })
+
+  loadMacroStone('/brand/textures/basalt-macro.webp', (tex) => {
+    darkMacroMap = tex
+    if (isDark.value) {
+      benchMat.map = tex
+      benchMat.bumpMap = tex
+      benchMat.bumpScale = 0.018
+      benchMat.needsUpdate = true
+    }
+  })
 
   scene.environment = isDark.value
     ? darkEnv
@@ -639,12 +675,178 @@ async function startWebGLStage(
     prismWorldCenters.push(worldPos)
   }
 
+  // Incoming white-gold Lighthouse Emblem beam shooting from the H1 Lighthouse logo into the active prism
+  const incomingBeamGeo = new Three.PlaneGeometry(1.1, 5.6)
+  incomingBeamGeo.translate(0, 2.8, 0)
+  const incomingBeamMat = new Three.ShaderMaterial({
+    vertexShader: VOLUMETRIC_BEAM_VERTEX_SHADER,
+    fragmentShader: VOLUMETRIC_BEAM_FRAGMENT_SHADER,
+    uniforms: {
+      uColor: {
+        value: new Three.Color('#FFF8EC'),
+      },
+      uBoost: { value: 0.4 },
+      uDarkMode: { value: liveInput.darkTarget },
+      uTime: { value: 0 },
+      uIsIncoming: { value: 1.0 },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: Three.AdditiveBlending,
+    side: Three.DoubleSide,
+  })
+  const incomingBeamMesh = new Three.Mesh(incomingBeamGeo, incomingBeamMat)
+  incomingBeamMesh.renderOrder = 14
+  scene.add(incomingBeamMesh)
+
+  // Outgoing refracted chromatic volumetric light blades projecting through the 4 colored stars
+  const beamGeo = new Three.PlaneGeometry(1.5, 3.2)
+  beamGeo.translate(0, 1.6, 0)
+  const beamMeshes: THREE.Mesh[] = []
+  const beamMats: THREE.ShaderMaterial[] = []
+
+  for (let i = 1; i < PRISM_SPECS.length; i++) {
+    const spec = PRISM_SPECS[i]!
+    const beamMat = new Three.ShaderMaterial({
+      vertexShader: VOLUMETRIC_BEAM_VERTEX_SHADER,
+      fragmentShader: VOLUMETRIC_BEAM_FRAGMENT_SHADER,
+      uniforms: {
+        uColor: {
+          value: new Three.Color(spec.colorHex),
+        },
+        uBoost: { value: 0 },
+        uDarkMode: { value: liveInput.darkTarget },
+        uTime: { value: 0 },
+        uIsIncoming: { value: 0.0 },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: Three.AdditiveBlending,
+      side: Three.DoubleSide,
+    })
+    const beamMesh = new Three.Mesh(beamGeo, beamMat)
+    const center = prismWorldCenters[i]!
+    beamMesh.position.set(center.x, center.y * 0.52, center.z + 0.08)
+    beamMesh.renderOrder = 15 + i
+    scene.add(beamMesh)
+    beamMeshes.push(beamMesh)
+    beamMats.push(beamMat)
+  }
+
+  // Velocity-responsive atmospheric optical dust motes shimmering inside the beam
+  const moteCount = 64
+  const motePositions = new Float32Array(moteCount * 3)
+  const moteSeeds = new Float32Array(moteCount)
+  const moteScales = new Float32Array(moteCount)
+  for (let i = 0; i < moteCount; i++) {
+    const f = (i + 0.5) / moteCount
+    const g1 = (i * 0.6180339887) % 1
+    const g2 = (i * 0.3819660113 + 0.27) % 1
+    motePositions[i * 3] = (f - 0.5) * 6.0
+    motePositions[i * 3 + 1] = 0.22 + g1 * 2.5
+    motePositions[i * 3 + 2] = -1.6 + g2 * 2.8
+    moteSeeds[i] = g1
+    moteScales[i] = 0.65 + g2 * 1.2
+  }
+  const dustGeo = new Three.BufferGeometry()
+  dustGeo.setAttribute('position', new Three.BufferAttribute(motePositions, 3))
+  dustGeo.setAttribute('aSeed', new Three.BufferAttribute(moteSeeds, 1))
+  dustGeo.setAttribute('aScale', new Three.BufferAttribute(moteScales, 1))
+
+  const dustMat = new Three.ShaderMaterial({
+    vertexShader: DUST_VERTEX_SHADER,
+    fragmentShader: DUST_FRAGMENT_SHADER,
+    uniforms: {
+      uTime: { value: 0 },
+      uLightPos: {
+        value: lightWorldPos.clone(),
+      },
+      uPointerVel: {
+        value: new Three.Vector2(0, 0),
+      },
+      uPixelRatio: { value: 1 },
+      uDarkMode: { value: liveInput.darkTarget },
+    },
+    transparent: true,
+    depthWrite: false,
+    blending: Three.AdditiveBlending,
+  })
+  const dustPoints = new Three.Points(dustGeo, dustMat)
+  dustPoints.renderOrder = 35
+  scene.add(dustPoints)
+
+  // Travertine stone bench slab + architectural 45-degree front chamfer
+  const activeTrav = isDark.value
+    ? darkTravertine
+    : lightTravertine
+  const benchMat = new Three.MeshStandardMaterial({
+    map: activeTrav.map,
+    bumpMap: activeTrav.bumpMap,
+    bumpScale: isDark.value
+      ? 0.015
+      : 0.036,
+    roughnessMap: activeTrav.roughnessMap,
+    roughness: isDark.value
+      ? 0.72
+      : 0.84,
+    metalness: 0.02,
+    envMapIntensity: 0.45,
+  })
+
+  const benchSlabGeo = new Three.BoxGeometry(19, 1.45, 5.8)
+  const benchSlab = new Three.Mesh(benchSlabGeo, benchMat)
+  benchSlab.position.set(0, -0.725, 0.05)
+  scene.add(benchSlab)
+
+  const chamferGeo = new Three.BoxGeometry(19, 0.042, 0.042)
+  const chamferEdge = new Three.Mesh(chamferGeo, benchMat)
+  chamferEdge.position.set(0, -0.008, 2.948)
+  chamferEdge.rotation.x = Math.PI / 4
+  scene.add(chamferEdge)
+
+  const plinthGeo = new Three.BoxGeometry(19, 2.5, 4.6)
+  const plinthMat = new Three.MeshStandardMaterial({
+    color: new Three.Color(
+      isDark.value
+        ? '#07080A'
+        : '#B9AE9A',
+    ),
+    roughness: 0.95,
+    metalness: 0,
+  })
+  const plinth = new Three.Mesh(plinthGeo, plinthMat)
+  plinth.position.set(0, -2.55, -0.15)
+  scene.add(plinth)
+
   // Shared live shader uniform arrays
   const prismColorsUniform = PRISM_SPECS.map(s => new Three.Vector3(...s.causticRgb))
   const prismBoostsUniform = [0, 0, 0, 0, 0]
   const prismYawsUniform = [0, 0, 0, 0, 0]
   const prismLiftsUniform = [0, 0, 0, 0, 0]
   const railDir2D = new Three.Vector2(Math.cos(railYaw), -Math.sin(railYaw))
+
+  const wallGeo = new Three.PlaneGeometry(28, 14)
+  const wallMat = new Three.ShaderMaterial({
+    vertexShader: WALL_VERTEX_SHADER,
+    fragmentShader: WALL_FRAGMENT_SHADER,
+    uniforms: {
+      uPlasterMap: { value: plasterTex },
+      uLightPos: {
+        value: lightWorldPos.clone(),
+      },
+      uDarkMode: { value: liveInput.darkTarget },
+      uPrismPos: {
+        value: prismWorldCenters.map(v => v.clone()),
+      },
+      uPrismColor: { value: prismColorsUniform },
+      uPrismBoost: { value: prismBoostsUniform },
+      uPrismYaw: { value: prismYawsUniform },
+    },
+    depthWrite: true,
+  })
+  const wallMesh = new Three.Mesh(wallGeo, wallMat)
+  wallMesh.position.set(0, 4.8, -2.75)
+  scene.add(wallMesh)
 
   const overlayGeo = new Three.PlaneGeometry(15, 5.6)
   overlayGeo.rotateX(-Math.PI / 2)
@@ -773,10 +975,32 @@ async function startWebGLStage(
   scene.add(frontFill)
 
   triggerThemeSwap = (dark: boolean) => {
+    const tex = dark
+      ? darkTravertine
+      : lightTravertine
+    const macro = dark
+      ? darkMacroMap
+      : lightMacroMap
+    benchMat.map = macro ?? tex.map
+    benchMat.bumpMap = macro ?? tex.bumpMap
+    benchMat.bumpScale = dark
+      ? 0.018
+      : 0.032
+    benchMat.roughnessMap = tex.roughnessMap
+    benchMat.roughness = dark
+      ? 0.68
+      : 0.82
+    benchMat.needsUpdate = true
+    plinthMat.color.set(
+      dark
+        ? '#07080A'
+        : '#B9AE9A',
+    )
+
     scene.background = new Three.Color(
       dark
         ? '#07080A'
-        : '#FFFFFF',
+        : '#DDDAD2',
     )
     scene.environment = dark
       ? darkEnv
@@ -807,8 +1031,8 @@ async function startWebGLStage(
   }
 
   const physics = createOpticalPhysics(liveInput.darkTarget, liveInput.reduced)
-  triggerPulseFn = (mode, originIdx) => {
-    physics.triggerPulse(performance.now() * 0.001, mode, originIdx)
+  triggerPulseFn = (mode, originPx) => {
+    physics.triggerPulse(performance.now() * 0.001, mode, originPx)
   }
 
   function updateSize() {
@@ -823,8 +1047,10 @@ async function startWebGLStage(
     const dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
     renderer.setPixelRatio(dpr)
     renderer.setSize(stageWidth, stageHeight, false)
+    dustMat.uniforms.uPixelRatio!.value = dpr
 
     camera.aspect = aspect
+    physics.updateViewport(aspect)
     camera.updateProjectionMatrix()
   }
 
@@ -862,6 +1088,10 @@ async function startWebGLStage(
   }
   document.addEventListener('visibilitychange', onVisibilityChange)
 
+  const beamDirVec = new Three.Vector3()
+  const beamUpVec = new Three.Vector3(0, 1, 0)
+  const incomingTargetVec = new Three.Vector3()
+
   function renderFrame(now: number, dt: number, forceSnap = false) {
     physics.step(now, dt, liveInput, forceSnap)
     const s = physics.snapshot
@@ -872,7 +1102,21 @@ async function startWebGLStage(
     camera.position.set(s.camX, s.camY, s.camZ)
     camera.lookAt(s.camX * 0.16, s.lookY, 0.0)
 
+    // Aim the incoming white-gold Lighthouse Emblem ray cleanly from the H1 emblem into the active dichroic prism
+    const focusIdx = s.hoveredIndex >= 0
+      ? s.hoveredIndex
+      : 2
+    const focusCenter = prismWorldCenters[focusIdx]!
+    incomingTargetVec.set(focusCenter.x, focusCenter.y + s.prismLifts[focusIdx]!, focusCenter.z)
+    incomingBeamMesh.position.copy(incomingTargetVec)
+    beamDirVec.set(-3.4 - incomingTargetVec.x, 4.6 - incomingTargetVec.y, -1.6 - incomingTargetVec.z).normalize()
+    incomingBeamMesh.quaternion.setFromUnitVectors(beamUpVec, beamDirVec)
+    incomingBeamMat.uniforms.uBoost!.value = 0.78 + s.hoverStrength * 0.75 + s.ringStrength * 0.65
+    incomingBeamMat.uniforms.uDarkMode!.value = s.dark
+    incomingBeamMat.uniforms.uTime!.value = now
+
     for (let i = 0; i < PRISM_SPECS.length; i++) {
+      const worldCenter = prismWorldCenters[i]!
       const boost = s.prismBoosts[i]!
       const yaw = s.prismYaws[i]!
       const lift = s.prismLifts[i]!
@@ -894,12 +1138,38 @@ async function startWebGLStage(
       const pivot = prismPivots[i]!
       pivot.rotation.y = prismBaseYaw + yaw
       pivot.position.y = 0.82 + lift
+
+      if (i > 0) {
+        const beamIdx = i - 1
+        const beamMesh = beamMeshes[beamIdx]!
+        const beamMat = beamMats[beamIdx]!
+        beamMesh.position.set(worldCenter.x, (worldCenter.y + lift) * 0.56, worldCenter.z + 0.08)
+        // Outgoing volumetric blade steers dynamically with both spotlight AND prism twist!
+        const steer = Math.sin(yaw) * 1.4
+        beamDirVec.set(
+          worldCenter.x - s.lightX + steer,
+          -Math.max(1.1, s.lightY * 0.65),
+          worldCenter.z - s.lightZ,
+        ).normalize()
+        beamMesh.quaternion.setFromUnitVectors(beamUpVec, beamDirVec)
+        beamMat.uniforms.uBoost!.value = boost
+        beamMat.uniforms.uDarkMode!.value = s.dark
+        beamMat.uniforms.uTime!.value = now
+      }
     }
 
     // Sync expanding Fresnel Lighthouse scan ring uniforms
     const ringRgb = PRISM_SPECS[Math.max(0, Math.min(4, s.ringColorIdx))]!.causticRgb
     ringOriginUniform.set(s.ringOriginX, s.ringOriginZ)
     ringColorUniform.set(ringRgb[0], ringRgb[1], ringRgb[2])
+
+    dustMat.uniforms.uTime!.value = now
+    dustMat.uniforms.uLightPos!.value.copy(lightWorldPos)
+    dustMat.uniforms.uPointerVel!.value.set(s.velX, s.velY)
+    dustMat.uniforms.uDarkMode!.value = s.dark
+
+    wallMat.uniforms.uLightPos!.value.copy(lightWorldPos)
+    wallMat.uniforms.uDarkMode!.value = s.dark
 
     shadowMat.uniforms.uLightPos!.value.copy(lightWorldPos)
     shadowMat.uniforms.uDarkMode!.value = s.dark
@@ -960,19 +1230,35 @@ async function startWebGLStage(
 
     prismGeo.dispose()
     prismShaderMats.forEach(m => m.dispose())
+    incomingBeamGeo.dispose()
+    incomingBeamMat.dispose()
+    beamGeo.dispose()
+    beamMats.forEach(m => m.dispose())
+    dustGeo.dispose()
+    dustMat.dispose()
     railBaseGeo.dispose()
     railLipGeo.dispose()
     railCenterLipGeo.dispose()
     endCapGeo.dispose()
     railBodyMat.dispose()
     railFrontMat.dispose()
+    benchSlabGeo.dispose()
+    chamferGeo.dispose()
+    plinthGeo.dispose()
+    plinthMat.dispose()
+    benchMat.dispose()
+    wallGeo.dispose()
+    wallMat.dispose()
     overlayGeo.dispose()
     shadowMat.dispose()
     causticTintMat.dispose()
     causticGlowMat.dispose()
 
+    lightTravertine.dispose()
+    darkTravertine.dispose()
     loadedMacroTextures.forEach(t => t.dispose())
     brushedRailTex.dispose()
+    plasterTex.dispose()
     lightEnv.dispose()
     darkEnv.dispose()
 
@@ -1018,18 +1304,31 @@ onBeforeUnmount(() => {
   z-index: 2;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.5s ease;
-  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(#000 84%, transparent);
-  mask-composite: intersect;
+  filter: blur(10px) brightness(1.08);
+  transform: scale(1.03);
+  transition:
+    opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ul-optical-stage--ready {
   opacity: 1;
+  filter: none;
+  transform: none;
 }
 
 .ul-optical-stage :deep(.ul-stage-canvas) {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ul-optical-stage {
+    filter: none;
+    transform: none;
+    transition: opacity 0.3s ease;
+  }
 }
 </style>

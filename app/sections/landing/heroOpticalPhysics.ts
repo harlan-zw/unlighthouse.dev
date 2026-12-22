@@ -1,11 +1,9 @@
-export type HeroPulseMode = 'sweep' | 'select'
+export type HeroPulseMode = 'sweep' | 'cli' | 'ci' | 'mcp' | 'static'
 
 export interface OpticalInputState {
   px: number
   py: number
   active: boolean
-  overStage: boolean
-  selected: number
   darkTarget: number
   reduced: boolean
 }
@@ -34,7 +32,6 @@ export interface OpticalSimSnapshot {
 }
 
 export const PRISM_WORLD_X: readonly [number, number, number, number, number] = [-1.21, -0.59, 0.02, 0.63, 1.24]
-export const STAGE_HALF_WIDTH = 2.15
 export const PRISM_WORLD_Z: readonly [number, number, number, number, number] = [-0.22, -0.37, -0.52, -0.67, -0.82]
 
 /**
@@ -44,7 +41,6 @@ export const PRISM_WORLD_Z: readonly [number, number, number, number, number] = 
  */
 export function createOpticalPhysics(initialDark: number, reduced: boolean) {
   const baseCamY = 2.48
-  const lookY = 0.64
   const prismCount = 5
 
   // Per-prism spring states (extra offset added on top of prismBaseYaw)
@@ -67,7 +63,6 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
   let lastActiveTime = -10
   let pulseStart = -10
   let pulseMode: HeroPulseMode = 'sweep'
-  let pulseOrigin = 2
   let ringStart = -10
   let ringOriginX = 0.02
   let ringOriginZ = -0.52
@@ -81,7 +76,7 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
     camX: 0,
     camY: baseCamY,
     camZ: 13.8,
-    lookY,
+    lookY: 1.44,
     dark: initialDark,
     velX: 0,
     velY: 0,
@@ -97,20 +92,43 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
     ringColorIdx: 2,
   }
 
+  function findClosestPrismIndex(pxNormalized: number): number {
+    const beamX = pxNormalized * 2.5
+    let best = 2
+    let bestDist = Infinity
+    for (let i = 0; i < prismCount; i++) {
+      const d = Math.abs(PRISM_WORLD_X[i]! - beamX)
+      if (d < bestDist) {
+        bestDist = d
+        best = i
+      }
+    }
+    return best
+  }
+
   /**
    * Fires a staggered 180-degree optical flip-wave + expanding Fresnel scan ring.
    */
-  function triggerPulse(now: number, mode: HeroPulseMode, originIdx: number) {
+  function triggerPulse(now: number, mode: HeroPulseMode, originPx?: number) {
     pulseStart = now
     pulseMode = mode
     ringStart = now
-    pulseOrigin = originIdx
+
+    const originIdx = mode === 'cli'
+      ? 2
+      : mode === 'ci'
+        ? 3
+        : mode === 'mcp'
+          ? 1
+          : originPx !== undefined
+            ? findClosestPrismIndex(originPx)
+            : 0
 
     ringOriginX = PRISM_WORLD_X[originIdx]!
     ringOriginZ = PRISM_WORLD_Z[originIdx]!
     ringColorIdx = originIdx
 
-    if (mode === 'sweep') {
+    if (mode === 'sweep' || mode === 'static') {
       // Full staggered 180-degree crystal flip ripple outward from clicked prism
       for (let i = 0; i < prismCount; i++) {
         const hopDist = Math.abs(i - originIdx)
@@ -119,7 +137,7 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
       }
     }
     else {
-      // Targeted quick optical nod + hop on the selected prism
+      // Targeted quick optical nod + hop on the focused runtime spectrum prism
       scheduledFlipAt[originIdx] = now
       scheduledFlipStrength[originIdx] = Math.PI
       for (let i = 0; i < prismCount; i++) {
@@ -130,6 +148,22 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
           liftVel[i]! += 0.45
         }
       }
+    }
+  }
+
+  function updateViewport(aspect: number) {
+    if (aspect < 1.0) {
+      snapshot.camZ = 20.6 + (1.0 - aspect) * 6.8
+      snapshot.lookY = 2.08
+    }
+    else if (aspect < 1.55) {
+      const t = (1.55 - aspect) / 0.55
+      snapshot.camZ = 13.8 + t * 6.8
+      snapshot.lookY = 1.44 + t * 0.64
+    }
+    else {
+      snapshot.camZ = 13.8
+      snapshot.lookY = 1.44
     }
   }
 
@@ -209,7 +243,7 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
       : cursorZ * (1 - idleBlend) + idleZ * idleBlend
 
     const pulseAge = now - pulseStart
-    if (!input.reduced && pulseAge >= 0 && pulseAge < 0.95 && pulseMode === 'sweep') {
+    if (!input.reduced && pulseAge >= 0 && pulseAge < 0.95 && (pulseMode === 'sweep' || pulseMode === 'static')) {
       const p = pulseAge / 0.95
       const arc = Math.sin(p * Math.PI)
       const sweepX = -5.8 + p * 11.6
@@ -231,20 +265,23 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
     snapshot.camX += (targetCamX - snapshot.camX) * camSmooth
     snapshot.camY += (targetCamY - snapshot.camY) * camSmooth
 
-    snapshot.dark = input.darkTarget
+    snapshot.dark += (input.darkTarget - snapshot.dark) * (
+      forceSnap
+        ? 1
+        : 1 - Math.exp(-clampedDt * 6.5)
+    )
 
     // Determine hovered prism directly beneath cursor ray
-    const hovering = input.active && input.overStage
-    const beamCenterX = hovering
-      ? input.px * STAGE_HALF_WIDTH
-      : PRISM_WORLD_X[input.selected]!
+    const beamCenterX = input.active
+      ? input.px * 2.45
+      : snapshot.lightX * 0.42
     let bestHover = -1
     let bestDist = 0.62
 
     for (let i = 0; i < prismCount; i++) {
       const wx = PRISM_WORLD_X[i]!
       const distX = Math.abs(wx - beamCenterX)
-      if (hovering && distX < bestDist) {
+      if (input.active && distX < bestDist) {
         bestDist = distX
         bestHover = i
       }
@@ -286,14 +323,12 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
       // Hover & cursor-beam tracking yaw: active prism twists up to ~28 deg to catch & split the beam
       const hoverYaw = input.reduced
         ? 0
-        : hovering
+        : input.active
           ? Math.max(-0.52, Math.min(0.52, (beamCenterX - wx) * 0.48)) * (0.35 + proximity * 0.85)
-          : input.active
-            ? input.px * 0.42
-            : Math.sin(now * 0.7 + i * 0.72) * 0.08 * idleBlend
+          : Math.sin(now * 0.7 + i * 0.72) * 0.08 * idleBlend
 
       // Fast cursor swipe "strums" nearby prisms with velocity torque
-      if (!input.reduced && hovering && proximity > 0.25) {
+      if (!input.reduced && input.active && proximity > 0.25) {
         yawVel[i]! += smoothVelX * proximity * clampedDt * 2.8
       }
 
@@ -311,9 +346,9 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
       // Subtle optical levitation out of the rail slot on direct hover
       const hoverLift = input.reduced
         ? 0
-        : hovering
+        : input.active
           ? proximity * 0.115 * (0.65 + Math.min(0.5, Math.abs(smoothVelX) * 0.12))
-          : proximity * 0.05 + (0.5 + 0.5 * Math.sin(now * 0.85 - i * 0.65)) * 0.018 * idleBlend
+          : (0.5 + 0.5 * Math.sin(now * 0.85 - i * 0.65)) * 0.018 * idleBlend
 
       if (forceSnap || input.reduced) {
         liftOffset[i] = 0
@@ -327,18 +362,28 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
 
       // Optical excitation boost combines cursor proximity, kinetic angular velocity flare, and pulse wave
       const cursorFocus = proximity * (
-        hovering
+        input.active
           ? 0.92
-          : 0.8
+          : 0.34
       )
       const kineticFlare = Math.min(0.75, Math.abs(yawVel[i]!) * 0.14)
 
       let pulseBoost = 0
       if (pulseAge >= 0 && pulseAge < 1.0) {
         const env = 1 - pulseAge / 1.0
-        if (pulseMode === 'select') {
-          const d = Math.abs(i - pulseOrigin)
-          pulseBoost = Math.exp(-d * d * 1.4) * Math.sin(pulseAge * Math.PI) * 1.45
+        if (pulseMode === 'cli') {
+          const d = Math.abs(i - 2)
+          pulseBoost = Math.exp(-d * d * 1.4) * Math.sin((pulseAge / 1.0) * Math.PI) * 1.45
+        }
+        else if (pulseMode === 'ci') {
+          const front = 3.2 - (pulseAge / 0.65) * 1.5
+          const d = i - front
+          pulseBoost = Math.exp(-d * d * 2.0) * env * 1.45
+        }
+        else if (pulseMode === 'mcp') {
+          const front = 0.8 + (pulseAge / 0.65) * 1.5
+          const d = i - front
+          pulseBoost = Math.exp(-d * d * 2.0) * env * 1.45
         }
         else {
           const waveFront = -2.2 + (pulseAge / 0.72) * 4.4
@@ -359,11 +404,11 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
       snapshot.prismBoosts[i] = boostSmooth[i]!
     }
 
-    // Expanding Fresnel Lighthouse scan wavefront across the floor
+    // Expanding Fresnel Lighthouse scan wavefront across the travertine bench
     const ringAge = now - ringStart
     if (!input.reduced && ringAge >= 0 && ringAge < 1.35) {
       const p = ringAge / 1.35
-      // Ease-out radial optical wave expanding up to 5.4 world units across the floor
+      // Ease-out radial optical wave expanding up to 5.4 world units across the stone bench
       const eased = 1 - (1 - p) ** 2.4
       snapshot.ringOriginX = ringOriginX
       snapshot.ringOriginZ = ringOriginZ
@@ -380,6 +425,7 @@ export function createOpticalPhysics(initialDark: number, reduced: boolean) {
   return {
     snapshot,
     triggerPulse,
+    updateViewport,
     step,
   }
 }

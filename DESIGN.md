@@ -93,7 +93,7 @@ components:
 ## Two-Layer Split
 
 - **Layer 1 (Timeless Instrument, ~80% marketing / ~95% docs and tools):** White (`#FFFFFF`) canvas, cards, and controls separated by hairlines, Warm Obsidian (`#07080A`) dark surfaces, Pitch Ink (`#111316`) primary actions, `Mona Sans` text, `Geist Mono` commands, and borderless pill navigation.
-- **Layer 2 (five prisms, ~20% marketing / ~5% app UI):** Five equal glass prisms, one for each Lighthouse category, drawn on the page colour without a wall or bench (`LandingPrisms.vue`), plus the vector `1F-A` mark (`Logo.vue`) and the same five sparks during page changes (`PageSparks.vue`).
+- **Layer 2 (1980s Chromatic Strobe World, ~20% marketing / ~5% app UI):** 85mm gallery studio photography of five overlapping translucent glass 4-point star prisms on pale travertine stone (`/brand/hero-stage.webp`), plus the vector `1F-A` mark (`Logo.vue`) and the same five sparks during page changes (`PageSparks.vue`).
 
 ## Color Decisions
 
@@ -111,6 +111,7 @@ components:
 
 | Role | Font | Why |
 |------|------|-----|
+| Poster (`--font-poster`) | Anton | Giant condensed uppercase hero statements matching `pulldemon` and `usecrab`. |
 | Display & Body (`--font-display`, `--font-sans`) | Mona Sans | One variable family for headings and text, shared with the dashboard. |
 | Wordmark (`--font-brand`) | Bricolage Grotesque | The lowercase `unlighthouse` wordmark only. |
 | Mono (`--font-mono`) | Geist Mono | CLI commands, paths, metrics, and tabular telemetry. |
@@ -127,7 +128,7 @@ components:
 
 ## Component Rules
 
-- Header is one `56px` row inside the `80rem` page width, and it scrolls away with the page: `<Logo />`, words-only navigation with the active section in ink, a small search field, quiet GitHub and color mode controls, and `Try v1`. Below `1024px` the search field takes its own row and navigation moves to the menu.
+- Header is one `56px` row inside the `80rem` page width, and it scrolls away with the page: `<Logo />`, words-only navigation with the active section in ink, a small search field, quiet GitHub and color mode controls, and `Try v1`. On the homepage the row is transparent and sits on the hero stage. Below `1024px` the search field takes its own row and navigation moves to the menu.
 - Docs, Learn and tool pages use `SectionSidebar.vue`: a plain column on the left edge with text links, no icons. The active page has a soft grey fill. On desktop the docs version and section links sit at the top of this column.
 - The footer keeps the header's left and right edge. It lists docs, Learn and tool pages in plain columns, then one small legal and project row.
 - Header, page content and footer share the same left and right edge (`--ui-container`). The sidebar is `260px`.
@@ -151,7 +152,7 @@ components:
 
 ## Design Decisions
 
-- The homepage product proof is a real scan of this site, one tile per page (`siteScan.ts`), with a link to the full report. A passing page is a grey tile. A page below 90 shows the logo spark in the colour of the selected category, so shape and colour both mark it.
+- Below the hero, the homepage shows a real scan of this site, one tile per page (`LandingScanField.vue`, `siteScan.ts`). The live report follows it. A passing page is a grey tile. A page below 90 shows the logo spark in the colour of the selected category, so shape and colour both mark it.
 - The five categories always have equal size. Lighthouse is not only a speed test, so homepage copy never reduces it to speed.
 - Header menus open on the next frame (`40ms` hover delay, pre-mounted after idle, Escape returns focus to the open menu's trigger).
 - Hero copy uses canonical product nouns from `GLOSSARY.md` (`Unlighthouse`, `Lighthouse`, `scan`, `CLI`, `CI`, `MCP`).

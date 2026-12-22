@@ -1,48 +1,113 @@
-<script setup lang="ts">
-const { selected, color } = defineProps<{
-  selected: number
-  color: string
-}>()
-
-// Outline of each prism in the photos, from left to right.
-const PRISM_SHAPES = [
-  'polygon(14.5% 15.5%,18.1% 19.0%,19.0% 25.5%,20.2% 31.2%,21.6% 36.1%,23.2% 40.3%,25.1% 43.7%,26.6% 45.6%,26.6% 57.5%,25.7% 58.3%,23.7% 63.1%,22.1% 68.4%,20.8% 74.2%,19.9% 80.7%,19.3% 87.7%,18.2% 88.7%,14.7% 85.5%,14.0% 77.7%,12.6% 71.2%,10.6% 66.0%,7.8% 62.0%,4.5% 59.3%,0.7% 54.0%,4.7% 49.0%,8.0% 42.7%,10.8% 35.0%,12.9% 25.9%,14.5% 15.5%)',
-  'polygon(32.2% 11.9%,36.0% 15.3%,36.9% 22.0%,38.1% 27.9%,39.5% 32.9%,41.3% 36.9%,43.3% 40.1%,43.3% 53.2%,41.1% 57.7%,39.4% 62.9%,38.0% 68.9%,37.0% 75.7%,36.4% 83.1%,35.1% 83.1%,31.8% 79.6%,31.5% 72.9%,30.6% 67.4%,29.3% 63.0%,27.4% 59.7%,25.1% 57.5%,19.0% 52.4%,24.6% 45.4%,24.9% 42.5%,27.1% 37.9%,28.9% 32.6%,30.4% 26.5%,31.5% 19.6%,32.2% 11.9%)',
-  'polygon(49.2% 8.5%,53.3% 12.5%,54.2% 19.1%,55.3% 24.9%,56.7% 29.9%,58.3% 34.0%,60.2% 37.3%,59.9% 48.0%,57.8% 52.8%,56.1% 58.1%,54.9% 64.1%,54.0% 70.7%,53.4% 78.0%,52.4% 78.6%,48.9% 74.8%,48.6% 68.7%,47.9% 63.5%,46.7% 59.1%,45.1% 55.6%,43.0% 53.0%,36.2% 47.6%,42.4% 40.1%,42.5% 38.1%,44.5% 33.5%,46.2% 28.2%,47.5% 22.3%,48.5% 15.7%,49.2% 8.5%)',
-  'polygon(65.7% 5.2%,70.0% 8.5%,70.8% 14.6%,71.9% 19.9%,73.3% 24.5%,74.9% 28.4%,76.8% 31.5%,76.4% 44.8%,74.4% 49.2%,72.8% 54.2%,71.5% 59.9%,70.6% 66.3%,70.1% 73.4%,69.1% 73.6%,64.9% 70.0%,64.7% 63.9%,64.1% 58.6%,63.1% 54.3%,61.6% 50.8%,59.7% 48.2%,53.2% 43.7%,59.3% 36.5%,59.1% 32.9%,61.1% 28.7%,62.8% 23.7%,64.1% 18.2%,65.1% 12.0%,65.7% 5.2%)',
-  'polygon(82.1% 1.6%,86.6% 5.0%,87.8% 13.0%,89.5% 19.9%,91.9% 25.7%,94.8% 30.3%,98.2% 33.7%,95.3% 37.7%,92.6% 41.9%,90.4% 47.0%,88.7% 53.2%,87.5% 60.4%,86.8% 68.7%,86.0% 69.4%,81.3% 65.3%,81.0% 59.3%,80.4% 54.2%,79.4% 50.1%,78.2% 46.8%,76.7% 44.4%,69.9% 39.3%,76.7% 32.1%,75.6% 30.2%,77.5% 25.7%,79.1% 20.6%,80.4% 14.9%,81.4% 8.6%,82.1% 1.6%)',
-]
-</script>
-
 <template>
-  <!-- Static prisms for browsers without GPU 3D. -->
-  <div class="ul-fb" aria-hidden="true">
-    <img src="/brand/prisms-light.webp" alt="" width="1076" height="504" decoding="async" class="block w-full h-auto dark:hidden">
-    <img src="/brand/prisms-dark.webp" alt="" width="1076" height="504" loading="lazy" decoding="async" class="hidden w-full h-auto dark:block">
-    <div class="ul-fb-glow" :style="{ filter: `brightness(1.12) drop-shadow(0 0 9px ${color})` }">
-      <div class="ul-fb-prism" :style="{ clipPath: PRISM_SHAPES[selected] }" />
+  <!-- Static hero for browsers without GPU 3D. No pointer, click, or animated effects. -->
+  <div class="ul-fallback-stage" aria-hidden="true">
+    <!-- Photoreal gallery studio base (Nano Banana dark companion in dark mode, daylight travertine in light mode) -->
+    <img
+      src="/brand/hero-stage.webp"
+      alt=""
+      width="1344"
+      height="756"
+      fetchpriority="high"
+      decoding="sync"
+      class="ul-fb-photo block dark:hidden"
+    >
+    <img
+      src="/brand/hero-stage-dark.webp"
+      alt=""
+      width="1344"
+      height="756"
+      loading="lazy"
+      decoding="async"
+      class="ul-fb-photo hidden dark:block"
+    >
+
+    <!-- Diagonal gallery spotlight shaft -->
+    <div class="ul-fb-wall-shaft" />
+
+    <!-- Chromatic caustic ribbons projected over the stone foreground -->
+    <div class="ul-fb-caustics-group">
+      <span class="ul-fb-caustic ul-fb-caustic--cyan" />
+      <span class="ul-fb-caustic ul-fb-caustic--emerald" />
+      <span class="ul-fb-caustic ul-fb-caustic--amber" />
+      <span class="ul-fb-caustic ul-fb-caustic--coral" />
     </div>
   </div>
 </template>
 
 <style scoped>
-.ul-fb {
-  position: absolute;
-  inset: auto 0 6%;
-  pointer-events: none;
-}
-
-.ul-fb-glow,
-.ul-fb-prism {
+.ul-fallback-stage {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
 }
 
-.ul-fb-prism {
-  background: url('/brand/prisms-light.webp') 0 0 / 100% 100%;
+.ul-fb-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
 }
 
-:global(.dark .ul-fb-prism) {
-  background-image: url('/brand/prisms-dark.webp');
+.ul-fb-wall-shaft {
+  position: absolute;
+  top: -26%;
+  left: 24%;
+  width: 44%;
+  height: 118%;
+  background: var(
+    --ul-fb-shaft-bg,
+    linear-gradient(
+      90deg,
+      rgba(255, 250, 240, 0) 0%,
+      rgba(255, 250, 238, 0.26) 48%,
+      rgba(255, 250, 240, 0) 100%
+    )
+  );
+  mix-blend-mode: var(--ul-fb-shaft-blend, soft-light);
+  filter: blur(30px);
+  transform: translate3d(21.1px, 0, 0) rotate(-21.6deg);
+}
+
+.ul-fb-caustics-group {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  width: min(640px, 84vw);
+  height: 128px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 44px);
+  mix-blend-mode: var(--ul-fb-caustics-blend, multiply);
+  opacity: var(--ul-fb-caustics-opacity, 0.44);
+  transform-origin: center top;
+  transform: translate3d(calc(-50% - 16.3px), 0, 0) skewX(-6.2deg) scaleY(1.035);
+}
+
+.ul-fb-caustic {
+  flex: 1;
+  height: 100%;
+  border-radius: 999px;
+  filter: blur(22px);
+}
+
+.ul-fb-caustic--cyan {
+  background: radial-gradient(60% 90% at 50% 15%, rgba(14, 165, 233, 0.88) 0%, rgba(14, 165, 233, 0) 78%);
+}
+
+.ul-fb-caustic--emerald {
+  background: radial-gradient(60% 90% at 50% 15%, rgba(16, 185, 129, 0.88) 0%, rgba(16, 185, 129, 0) 78%);
+}
+
+.ul-fb-caustic--amber {
+  background: radial-gradient(60% 90% at 50% 15%, rgba(245, 158, 11, 0.86) 0%, rgba(245, 158, 11, 0) 78%);
+}
+
+.ul-fb-caustic--coral {
+  background: radial-gradient(60% 90% at 50% 15%, rgba(244, 63, 94, 0.86) 0%, rgba(244, 63, 94, 0) 78%);
 }
 </style>

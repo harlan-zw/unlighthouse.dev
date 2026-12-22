@@ -5,6 +5,7 @@
   --font-sans: 'Mona Sans', sans-serif;
   --font-display: 'Mona Sans', sans-serif;
   --font-brand: 'Bricolage Grotesque', sans-serif;
+  --font-poster: 'Anton', 'Bricolage Grotesque', sans-serif;
   --font-mono: 'Geist Mono', monospace;
 
   /* Headings share one calm weight. */
@@ -164,6 +165,10 @@
     transition: background-color 120ms ease, color 120ms ease;
   }
 
+  .ul-topbar--stage .ul-topbar-search {
+    background-color: var(--ul-pill-bg);
+  }
+
   .ul-topbar-search:hover {
     background-color: var(--ui-bg-accented);
     color: var(--ui-text-highlighted);
@@ -186,7 +191,7 @@
   }
 
   .ul-landing-heading {
-    font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+    font-size: clamp(1.875rem, 3vw, 2.5rem);
     font-weight: var(--font-weight-bold);
     line-height: 1.05;
     letter-spacing: -0.035em;
