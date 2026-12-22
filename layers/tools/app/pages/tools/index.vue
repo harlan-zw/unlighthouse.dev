@@ -132,7 +132,7 @@ const visibleCount = computed(() => visibleGroups.value.reduce((total, group) =>
     <section class="pt-8 pb-8 px-4 sm:px-6">
       <div class="max-w-[77rem] mx-auto">
         <div class="flex flex-wrap items-baseline justify-between gap-4">
-          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-[1.08] text-highlighted">
+          <h1 class="text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.04em] text-highlighted">
             Performance Tools
           </h1>
           <span class="text-sm text-muted tabular-nums">

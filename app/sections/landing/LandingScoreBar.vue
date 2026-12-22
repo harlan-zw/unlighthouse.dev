@@ -43,17 +43,17 @@ const rest = computed(() => {
       <h2 class="ul-landing-heading">
         Set a bar. Every page has to clear it.
       </h2>
-      <p class="max-w-[44ch] text-muted">
+      <p class="mt-2 max-w-[44ch] text-base text-muted">
         Give CI a minimum score. One page below it stops the merge, and you see which page it was.
       </p>
-      <label for="score-bar" class="mt-2 font-semibold text-highlighted">
-        Minimum {{ categoryName }} score: <span class="tabular-nums">{{ bar }}</span>
+      <label for="score-bar" class="mt-4 font-semibold text-highlighted">
+        Minimum {{ categoryName }} score: <span>{{ bar }}</span>
       </label>
-      <input id="score-bar" v-model.number="bar" type="range" min="60" max="100" class="w-full max-w-[420px] h-11 -my-2 accent-(--ui-primary) cursor-pointer">
+      <input id="score-bar" v-model.number="bar" type="range" min="60" max="100" class="w-full max-w-[420px] h-11 -my-2 accent-(--ui-text-highlighted) cursor-pointer">
       <p
         role="status"
-        class="rounded-[10px] px-3.5 py-2 font-semibold tabular-nums"
-        :class="blocked ? 'bg-(--ul-low-soft) text-(--ul-low)' : 'bg-muted text-primary'"
+        class="rounded-full px-4 py-2 font-semibold"
+        :class="blocked ? 'bg-(--ul-low-soft) text-(--ul-low)' : 'bg-muted text-highlighted'"
       >
         {{ verdict }}
       </p>
@@ -64,11 +64,11 @@ const rest = computed(() => {
         <li v-for="page in listed" :key="page.index" class="border-b border-default">
           <button
             type="button"
-            class="w-full min-h-12 px-3 py-1.5 flex items-center gap-4 text-left cursor-pointer hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+            class="w-full min-h-14 px-3 py-1.5 flex items-center gap-4 text-left cursor-pointer hover:bg-muted transition-colors focus-visible:outline-2 focus-visible:outline-primary"
             :aria-label="`Show ${page.path} on the map, score ${page.score}`"
             @click="emit('select', page.index)"
           >
-            <span class="w-9 font-display text-xl font-semibold tabular-nums" :class="page.blocked ? 'text-(--ul-low)' : 'text-highlighted'">{{ page.score }}</span>
+            <span class="w-9 font-display text-xl font-semibold text-highlighted">{{ page.score }}</span>
             <span class="flex-1 min-w-0 font-mono text-[13px] text-highlighted [overflow-wrap:anywhere]">{{ page.path }}</span>
             <span class="font-semibold" :class="page.blocked ? 'text-(--ul-low)' : 'text-muted'">{{ page.blocked ? 'Blocked' : 'Clears' }}</span>
           </button>

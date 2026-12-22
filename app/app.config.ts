@@ -63,6 +63,7 @@ export default ({
     colors: {
       primary: 'emerald',
       neutral: 'zinc',
+      info: 'sky',
       pro: 'emerald',
     },
     separator: {
@@ -72,7 +73,7 @@ export default ({
     },
     input: {
       slots: {
-        base: 'rounded-[10px]',
+        base: 'rounded-full',
       },
       variants: {
         variant: {
@@ -82,7 +83,7 @@ export default ({
     },
     textarea: {
       slots: {
-        base: 'rounded-[10px]',
+        base: 'rounded-xl',
       },
       variants: {
         variant: {
@@ -92,7 +93,7 @@ export default ({
     },
     select: {
       slots: {
-        base: 'rounded-[10px]',
+        base: 'rounded-full',
         content: 'bg-(--ui-bg-control)',
       },
       variants: {
@@ -103,7 +104,7 @@ export default ({
     },
     selectMenu: {
       slots: {
-        base: 'rounded-[10px]',
+        base: 'rounded-full',
         content: 'bg-(--ui-bg-control)',
       },
       variants: {
@@ -114,6 +115,7 @@ export default ({
     },
     inputMenu: {
       slots: {
+        base: 'rounded-full',
         content: 'bg-(--ui-bg-control)',
       },
       variants: {
@@ -123,15 +125,23 @@ export default ({
       },
     },
     inputNumber: {
+      slots: {
+        base: 'rounded-full',
+      },
       variants: {
         variant: {
           outline: 'text-highlighted bg-(--ui-bg-control) ring ring-inset ring-accented',
         },
       },
     },
+    badge: {
+      slots: {
+        base: 'rounded-full',
+      },
+    },
     button: {
       slots: {
-        base: 'rounded-[10px] font-semibold',
+        base: 'rounded-full font-semibold',
       },
       variants: {
         size: {
@@ -143,6 +153,11 @@ export default ({
       },
       compoundVariants: [
         {
+          color: 'primary',
+          variant: 'solid',
+          class: 'text-inverted bg-inverted hover:bg-inverted/90 active:bg-inverted/90 disabled:bg-inverted aria-disabled:bg-inverted outline-inverted/25 focus-visible:outline-inverted',
+        },
+        {
           color: 'neutral',
           variant: 'outline',
           class: 'ring ring-inset ring-accented text-default bg-(--ui-bg-control) hover:bg-elevated active:bg-elevated disabled:bg-(--ui-bg-control) aria-disabled:bg-(--ui-bg-control) outline-inverted/25 focus-visible:outline-3 focus-visible:ring-inverted',
@@ -153,9 +168,14 @@ export default ({
       variants: {
         variant: {
           outline: {
-            root: 'bg-elevated ring ring-default divide-y divide-default',
+            root: 'rounded-xl bg-elevated ring ring-default divide-y divide-default',
           },
         },
+      },
+    },
+    breadcrumb: {
+      defaultVariants: {
+        color: 'neutral' as const,
       },
     },
     popover: {
@@ -186,8 +206,8 @@ export default ({
       variants: {
         active: {
           true: {
-            link: 'bg-muted text-primary font-semibold rounded-lg',
-            linkLeadingIcon: 'text-primary',
+            link: 'bg-muted text-highlighted font-semibold rounded-lg',
+            linkLeadingIcon: 'text-highlighted',
           },
           false: {
             link: 'text-toned hover:text-highlighted',
@@ -201,7 +221,7 @@ export default ({
           variant: 'pill',
           active: true,
           class: {
-            link: 'text-primary',
+            link: 'text-highlighted',
           },
         },
       ],

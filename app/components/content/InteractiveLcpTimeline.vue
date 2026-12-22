@@ -426,8 +426,8 @@ onUnmounted(() => {
             <div class="flex gap-2">
               <button
                 type="button"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-10 px-3 rounded-lg text-sm font-medium transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default"
-                :class="isPlaying ? 'bg-default border border-default text-muted' : 'bg-primary text-inverted hover:opacity-90'"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-10 px-3 rounded-full text-sm font-medium transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default"
+                :class="isPlaying ? 'bg-default border border-default text-muted' : 'bg-inverted text-inverted hover:opacity-90'"
                 :disabled="isPlaying"
                 @click="play"
               >
@@ -436,7 +436,7 @@ onUnmounted(() => {
               </button>
               <button
                 type="button"
-                class="inline-flex items-center justify-center min-h-10 px-3.5 rounded-lg border border-default bg-default text-sm font-medium text-muted hover:text-highlighted transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default"
+                class="inline-flex items-center justify-center min-h-10 px-3.5 rounded-full border border-default bg-default text-sm font-medium text-muted hover:text-highlighted transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default"
                 :disabled="currentPhase === -1"
                 @click="reset"
               >

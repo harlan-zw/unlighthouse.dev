@@ -25,7 +25,7 @@ const people = computed(() => {
       <h2 class="ul-landing-heading">
         Free, and funded by its users.
       </h2>
-      <a href="https://github.com/sponsors/harlan-zw" target="_blank" rel="noopener" class="mt-2 inline-flex items-center min-h-11 font-semibold text-primary hover:underline underline-offset-4">
+      <a href="https://github.com/sponsors/harlan-zw" target="_blank" rel="noopener" class="mt-5 ul-outline-button">
         Become a sponsor
       </a>
     </div>

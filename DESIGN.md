@@ -1,25 +1,26 @@
 ---
 name: Unlighthouse
-description: Gallery-grade optical instrument pairing Warm Chalk, Warm Obsidian, and 1980s Chromatic Spark Strobe light optics.
+description: White canvas, Warm Obsidian dark mode, neutral greys, and five chromatic sparks as the only colour. Matches the Unlighthouse dashboard.
 colors:
-  primary: "#0B7A5B"
-  neutral: "#24282E"
-  chalk: "#FFFFFF"
-  chalkCard: "#FAFAF9"
+  primary: "#10B981"
+  neutral: "#111316"
+  white: "#FFFFFF"
+  muted: "#F4F4F5"
   control: "#FFFFFF"
-  obsidian: "#1A1C20"
-  panel: "#202328"
+  obsidian: "#07080A"
+  panel: "#11141B"
+  onDark: "#FAFAFA"
   cyan: "#0EA5E9"
   amber: "#F59E0B"
   coral: "#F43F5E"
 typography:
   display:
-    fontFamily: Funnel Display
-    fontSize: 2.375rem
-    fontWeight: 700
+    fontFamily: Mona Sans
+    fontSize: 2.25rem
+    fontWeight: 600
     lineHeight: "1.1"
   body:
-    fontFamily: Funnel Sans
+    fontFamily: Mona Sans
     fontSize: 1rem
     lineHeight: "1.5"
   mono:
@@ -28,8 +29,8 @@ typography:
     lineHeight: "1.5"
 rounded:
   sm: 0.5rem
-  md: 0.75rem
-  lg: 1rem
+  tile: 0.75rem
+  card: 1.25rem
   pill: 999px
 spacing:
   sm: 0.5rem
@@ -38,26 +39,26 @@ spacing:
   xl: 3rem
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.chalk}"
-    rounded: 10px
+    backgroundColor: "{colors.neutral}"
+    textColor: "{colors.onDark}"
+    rounded: "{rounded.pill}"
     padding: 0.75rem
   button-secondary:
-    backgroundColor: "{colors.chalk}"
+    backgroundColor: "{colors.white}"
     textColor: "{colors.neutral}"
-    rounded: 10px
+    rounded: "{rounded.pill}"
     padding: 0.75rem
   card-default:
-    backgroundColor: "{colors.chalkCard}"
-    rounded: "{rounded.lg}"
+    backgroundColor: "{colors.white}"
+    rounded: "{rounded.card}"
     padding: 1.5rem
   band-dark:
     backgroundColor: "{colors.obsidian}"
-    textColor: "{colors.chalk}"
+    textColor: "{colors.onDark}"
   panel-dark:
     backgroundColor: "{colors.panel}"
-    textColor: "{colors.chalk}"
-    rounded: "{rounded.lg}"
+    textColor: "{colors.onDark}"
+    rounded: "{rounded.card}"
   badge-pass:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.obsidian}"
@@ -82,7 +83,7 @@ components:
 
 ## Aesthetic Direction
 
-- **Theme**: Chromatic optical instrument (Warm Chalk & Obsidian)
+- **Theme**: Chromatic optical instrument (White & Warm Obsidian)
 - **Mode**: Light and dark
 - **Vibe**: Tactile, precise, kinetic
 - **Influences**: 1980s chromatic light strobes, Dieter Rams optical glass, and sibling `usecrab` / `pulldemon` gallery surfaces
@@ -91,31 +92,32 @@ components:
 
 ## Two-Layer Split
 
-- **Layer 1 (Timeless Instrument, ~80% marketing / ~95% docs and tools):** Light Warm Chalk (`#FFFFFF`) canvas, Warm Paper (`#FAFAF9`) cards, purest White (`#FFFFFF`) inputs and controls, Warm Obsidian (`#1A1C20`) dark surfaces, Signal Emerald primary actions, `Funnel Sans` prose, `Geist Mono` commands, and words-only navigation.
+- **Layer 1 (Timeless Instrument, ~80% marketing / ~95% docs and tools):** White (`#FFFFFF`) canvas, cards, and controls separated by hairlines, Warm Obsidian (`#07080A`) dark surfaces, Pitch Ink (`#111316`) primary actions, `Mona Sans` text, `Geist Mono` commands, and borderless pill navigation.
 - **Layer 2 (five prisms, ~20% marketing / ~5% app UI):** Five equal glass prisms, one for each Lighthouse category, drawn on the page colour without a wall or bench (`LandingPrisms.vue`), plus the vector `1F-A` mark (`Logo.vue`) and the same five sparks during page changes (`PageSparks.vue`).
 
 ## Color Decisions
 
 | Role | Value | Why |
 |------|-------|-----|
-| Light surface | White `#FFFFFF` | Clean canvas with one light grey, `#FAFAF9`, for bands, sidebars and cards, and `#FFFFFF` inputs/controls. |
-| Dark surface | Soft grey `#1A1C20` | Dark canvas that is never near-black. `#202328` is the only second surface. |
-| Primary status | Signal Emerald `#0B7A5B` light, `#5CC4A0` dark | Passing Lighthouse 90-100 scores, active indicators, and focus accents. |
+| Light surface | White `#FFFFFF` | Canvas, cards, and controls share one white. Hairlines separate them, so the sparks carry the colour. |
+| Quiet fills | `#F7F7F8`, `#F4F4F5`, `#E4E4E7` | Neutral greys for code, tracks, and hover. No warm or violet cast. |
+| Dark surface | Warm Obsidian `#07080A` | Dark canvas shared with the dashboard. Cards step up to `#11141B`. |
+| Primary status | Signal Emerald `#10B981` | Passing Lighthouse 90-100 scores and focus rings. Inline links use the darker `#047857` in light mode. |
 | Optical spectrum | Cyan `#0EA5E9`, Emerald `#10B981`, Amber `#F59E0B`, Coral `#F43F5E` | Reserved strictly for the `1F-A` Chromatic Strobe mark, optical glass photography, and Lighthouse score states. |
 
-- **One accent**: Signal Emerald is the only accent in navigation, controls and section marks. `CategorySpark` is neutral by default. Code and terminal panels use the theme surfaces, not a fixed dark box.
-- **Neutral surfaces dominate**: Reserve chromatic spectrum hues for the logo, score bands, and hero photography. Never bring back purple gradients or violet tinting.
+- **Neutral surfaces dominate**: Primary buttons, active nav, and selected rows use ink or neutral fills. Reserve chromatic spectrum hues for the logo, score bands, and hero photography. Never bring back purple gradients or violet tinting.
 
 ## Typography
 
 | Role | Font | Why |
 |------|------|-----|
-| Display (`--font-display`) | Funnel Display | Headings and large numbers. |
-| Body (`--font-sans`) | Funnel Sans | Prose, navigation, buttons. |
+| Display & Body (`--font-display`, `--font-sans`) | Mona Sans | One variable family for headings and text, shared with the dashboard. |
+| Wordmark (`--font-brand`) | Bricolage Grotesque | The lowercase `unlighthouse` wordmark only. |
 | Mono (`--font-mono`) | Geist Mono | CLI commands, paths, metrics, and tabular telemetry. |
-| Wordmark (`--font-brand`) | Bricolage Grotesque | The word "unlighthouse" in the logo only. |
 
-- **Type system**: Responsive Tailwind scale with a `1rem` body minimum and `tabular-nums` for download and star counters.
+- **Headings**: `font-bold` and `font-extrabold` both resolve to weight 600.
+- **Labels**: Use sentence case. Never set uppercase on a label.
+- **Type system**: Responsive Tailwind scale with a `1rem` body minimum and `tabular-nums` for small columns of figures only. Mona Sans draws tabular zeros with a slash, so headings and large scores use the default figures.
 
 ## Brand Mark & Icons
 
@@ -125,20 +127,23 @@ components:
 
 ## Component Rules
 
-- Header is one `56px` row inside the `80rem` page width, and it scrolls away with the page: `<Logo />`, words-only navigation with the active section in Signal Emerald, a small search field, quiet GitHub and color mode controls, and `Try v1`. Below `1024px` the search field takes its own row and navigation moves to the menu.
-- Buttons have a `10px` radius and semibold text. `UButton` gets this from `app/app.config.ts`; plain elements use `.ul-primary-button` or `.ul-outline-button`. One choice out of a few is a `.ul-segments` group, never pills.
+- Header is one `56px` row inside the `80rem` page width, and it scrolls away with the page: `<Logo />`, words-only navigation with the active section in ink, a small search field, quiet GitHub and color mode controls, and `Try v1`. Below `1024px` the search field takes its own row and navigation moves to the menu.
 - Docs, Learn and tool pages use `SectionSidebar.vue`: a plain column on the left edge with text links, no icons. The active page has a soft grey fill. On desktop the docs version and section links sit at the top of this column.
-- The footer uses the header's layout: an ink line, then the logo and words-only links in one row, then a small legal and project row.
+- The footer keeps the header's left and right edge. It lists docs, Learn and tool pages in plain columns, then one small legal and project row.
 - Header, page content and footer share the same left and right edge (`--ui-container`). The sidebar is `260px`.
 - Desktop spacing uses a tighter `--spacing` unit. Page content changes without animation. `PageSparks.vue` lights the five sparks while the next page loads and never delays it.
 - Nothing is sticky. The header, the sidebars and the "On this page" column all scroll with the page.
 - Link lists have no rules, arrows or category marks. Space groups them, and hover adds a soft grey fill.
-- Cards use elevated Warm Paper (`#FAFAF9`) or Panel Dark (`#202328`) surfaces with a single subtle border (`border-default`) and zero nested card chrome; inputs, outline buttons, popovers, and active pills lift to `--ui-bg-control` (`#FFFFFF` light / `#262A30` dark).
+- Cards use `--ui-card-bg` (`#FFFFFF` light / `#11141B` dark) with one hairline and no shadow. `bg-elevated` with `border-default` or `ring-default` resolves to this fill.
+- Cards use one 20px radius (`rounded-xl` and `rounded-2xl` are equal). Tiles inside a card use 12px (`rounded-lg`).
+- Buttons, chips, badges, and single-line fields are pills. Plain elements use `.ul-primary-button` or `.ul-outline-button`. One choice out of a few is a `.ul-segments` group. Segmented controls keep a rounded rectangle and lift the active tile with `--ui-segmented-active-bg`.
+- Popovers and fields use `--ui-bg-control` (`#FFFFFF` light / `#141923` dark).
 - Tool pages and OG cards (`Docs.satori.vue`, `NuxtSeo.satori.vue`) stay strictly inside the optical spectrum (`#0EA5E9`, `#10B981`, `#F59E0B`, `#F43F5E`) with no violet, indigo, or teal regressions.
 - Mobile interactive targets stay at least `44x44px` with visible focus outlines.
 
 ## Avoid
 
+- Beige, cream, or warm grey page surfaces outside the hero photograph
 - Literal lighthouse tower clip-art or legacy violet gradients
 - Floating bordered header boxes or decorative icons beside top-level nav links
 - Low contrast muted text on tinted backgrounds or unlabelled icon controls
@@ -146,7 +151,7 @@ components:
 
 ## Design Decisions
 
-- The homepage product proof is a real scan of this site, one tile per page (`siteScan.ts`), with a link to the full report.
+- The homepage product proof is a real scan of this site, one tile per page (`siteScan.ts`), with a link to the full report. A passing page is a grey tile. A page below 90 shows the logo spark in the colour of the selected category, so shape and colour both mark it.
 - The five categories always have equal size. Lighthouse is not only a speed test, so homepage copy never reduces it to speed.
 - Header menus open on the next frame (`40ms` hover delay, pre-mounted after idle, Escape returns focus to the open menu's trigger).
 - Hero copy uses canonical product nouns from `GLOSSARY.md` (`Unlighthouse`, `Lighthouse`, `scan`, `CLI`, `CI`, `MCP`).

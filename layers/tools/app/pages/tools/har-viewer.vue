@@ -779,7 +779,7 @@ function headerEntries(record: Record<string, string>): Array<[string, string]> 
               <button
                 type="button"
                 :aria-pressed="slowOnly"
-                class="min-h-11 sm:min-h-8 px-3 py-1 rounded-[10px] border text-sm font-semibold transition-colors cursor-pointer"
+                class="min-h-11 sm:min-h-8 px-3 py-1 rounded-full border text-sm font-semibold transition-colors cursor-pointer"
                 :class="slowOnly
                   ? 'border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300'
                   : 'border-default bg-default text-muted hover:text-highlighted'"

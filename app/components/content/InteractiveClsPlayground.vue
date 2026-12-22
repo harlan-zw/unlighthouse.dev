@@ -311,7 +311,7 @@ function toggleProtectedMode() {
             <div class="flex gap-2">
               <button
                 type="button"
-                class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-10 px-3 rounded-lg border text-sm font-medium transition-colors cursor-pointer"
+                class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-10 px-3 rounded-full border text-sm font-medium transition-colors cursor-pointer"
                 :class="protectedMode
                   ? 'border-success/50 bg-success/10 text-success'
                   : 'border-default bg-default text-highlighted hover:border-primary'"
@@ -322,7 +322,7 @@ function toggleProtectedMode() {
               </button>
               <button
                 type="button"
-                class="inline-flex items-center justify-center min-h-10 px-3.5 rounded-lg border border-default bg-default text-sm font-medium text-muted hover:text-highlighted transition-colors cursor-pointer"
+                class="inline-flex items-center justify-center min-h-10 px-3.5 rounded-full border border-default bg-default text-sm font-medium text-muted hover:text-highlighted transition-colors cursor-pointer"
                 @click="reset"
               >
                 Reset

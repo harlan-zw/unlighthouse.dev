@@ -33,7 +33,7 @@ const { copy, copied } = useClipboard({ legacy: true })
       autocapitalize="off"
       spellcheck="false"
       placeholder="example.com"
-      class="w-full h-11 px-3.5 rounded-[10px] border border-default bg-default font-mono text-base text-highlighted placeholder:text-dimmed focus-visible:outline-2 focus-visible:outline-primary"
+      class="w-full h-11 px-3.5 rounded-full border border-default bg-default font-mono text-base text-highlighted placeholder:text-dimmed focus-visible:outline-2 focus-visible:outline-primary"
       @keydown.stop
     >
     <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">

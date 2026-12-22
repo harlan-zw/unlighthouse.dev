@@ -396,7 +396,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                   v-if="urls.length > 2"
                   type="button"
                   aria-label="Remove site"
-                  class="inline-flex items-center justify-center min-w-11 min-h-11 rounded-lg text-muted hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                  class="inline-flex items-center justify-center min-w-11 min-h-11 rounded-full text-muted hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
                   :disabled="loading"
                   @click="removeUrl(index)"
                 >
@@ -692,7 +692,7 @@ const supportingMetrics: MetricKey[] = ['fcp', 'ttfb']
                 v-for="m in cruxCompareMetrics"
                 :key="m"
                 type="button"
-                class="min-h-11 sm:min-h-8 px-3 rounded-lg text-xs font-mono font-semibold transition-colors whitespace-nowrap cursor-pointer"
+                class="min-h-11 sm:min-h-8 px-3 rounded-full text-xs font-mono font-semibold transition-colors whitespace-nowrap cursor-pointer"
                 :class="selectedTrendMetric === m
                   ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
                   : 'text-muted hover:text-highlighted hover:bg-muted'"

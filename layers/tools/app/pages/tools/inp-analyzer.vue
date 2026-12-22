@@ -583,7 +583,7 @@ const exportPayload = computed(() => {
               <!-- Task metrics badges -->
               <div v-if="result.taskMetrics" class="flex flex-wrap gap-2">
                 <span
-                  class="px-2 py-1 rounded-md text-xs font-mono font-medium"
+                  class="px-2 py-1 rounded-full text-xs font-mono font-medium"
                   :class="result.taskMetrics.numTasksOver50ms > 5
                     ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                     : 'bg-muted text-muted'"
@@ -592,13 +592,13 @@ const exportPayload = computed(() => {
                 </span>
                 <span
                   v-if="result.taskMetrics.numTasksOver100ms > 0"
-                  class="px-2 py-1 rounded-md text-xs font-mono font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                  class="px-2 py-1 rounded-full text-xs font-mono font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300"
                 >
                   {{ result.taskMetrics.numTasksOver100ms }} tasks &gt;100ms
                 </span>
                 <span
                   v-if="result.taskMetrics.numTasksOver500ms > 0"
-                  class="px-2 py-1 rounded-md text-xs font-mono font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                  class="px-2 py-1 rounded-full text-xs font-mono font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300"
                 >
                   {{ result.taskMetrics.numTasksOver500ms }} tasks &gt;500ms
                 </span>
@@ -607,7 +607,7 @@ const exportPayload = computed(() => {
               <!-- Framework badge -->
               <div v-if="result.framework" class="flex items-center gap-2">
                 <span
-                  class="px-2 py-1 rounded-md text-xs font-medium flex items-center gap-1.5"
+                  class="px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1.5"
                   :class="{
                     'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300': result.framework === 'nuxt',
                     'bg-muted text-default': result.framework === 'next',
@@ -676,7 +676,7 @@ const exportPayload = computed(() => {
                 <span class="text-xs font-mono text-muted tabular-nums">{{ formatMs(result.mainThread.total) }} total</span>
               </div>
             </div>
-            <div class="p-4 bg-[#0D1016] text-[#F5F2EB]">
+            <div class="p-4 bg-[#0D1016] text-[#FAFAFA]">
               <div class="relative">
                 <div class="absolute inset-0 flex">
                   <div v-for="i in 10" :key="i" class="flex-1 border-r border-white/10" />
@@ -689,7 +689,7 @@ const exportPayload = computed(() => {
                     :class="getCategoryColor(item.group)"
                     class="min-w-[2px] relative group cursor-pointer transition-all duration-300 motion-reduce:transition-none"
                   >
-                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-[#181D27] border border-white/15 text-[#F5F2EB] text-xs font-mono rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                    <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-[#181D27] border border-white/15 text-[#FAFAFA] text-xs font-mono rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
                       {{ item.label }}: {{ formatMs(item.duration) }}
                     </div>
                   </div>
@@ -703,7 +703,7 @@ const exportPayload = computed(() => {
                 >
                   <span :class="getCategoryColor(item.group)" class="w-2 h-2 rounded-sm shrink-0" />
                   <span class="text-white/70 truncate flex-1">{{ item.label }}</span>
-                  <span class="text-[#F5F2EB] font-mono font-medium tabular-nums shrink-0">{{ formatMs(item.duration) }}</span>
+                  <span class="text-[#FAFAFA] font-mono font-medium tabular-nums shrink-0">{{ formatMs(item.duration) }}</span>
                 </div>
               </div>
             </div>

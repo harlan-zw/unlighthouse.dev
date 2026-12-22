@@ -21,7 +21,7 @@ const tabs = [
 
 <template>
   <div class="my-6 not-prose">
-    <div class="rounded-xl border border-default overflow-hidden bg-[#07080A] text-[#F5F2EB]">
+    <div class="rounded-xl border border-default overflow-hidden bg-[#07080A] text-[#FAFAFA]">
       <!-- Header bar -->
       <div class="flex items-center justify-between gap-3 px-4 py-2.5 bg-[#0D1016] border-b border-white/10">
         <div class="flex items-center gap-2 min-w-0 font-mono text-xs text-white/75">
@@ -85,7 +85,7 @@ const tabs = [
               />
               <span class="text-xs text-white/65 truncate">{{ m.label }}</span>
             </div>
-            <div class="text-lg font-bold font-mono text-[#F5F2EB] tabular-nums">
+            <div class="text-lg font-bold font-mono text-[#FAFAFA] tabular-nums">
               {{ m.value }}
             </div>
           </div>

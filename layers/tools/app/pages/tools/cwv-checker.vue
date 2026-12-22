@@ -485,7 +485,7 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
               <!-- Side-by-side Field vs Lab comparison -->
               <div v-if="metric.fieldValue && metric.labValue" class="mt-4 pt-3 border-t border-default grid grid-cols-2 gap-2 text-left">
                 <div class="p-2 rounded-lg bg-default/70">
-                  <div class="text-[10px] font-mono uppercase text-muted">
+                  <div class="text-[10px] font-mono text-muted">
                     Field (p75)
                   </div>
                   <div
@@ -496,7 +496,7 @@ const exportPayload = computed(() => result.value ?? preview.value ?? undefined)
                   </div>
                 </div>
                 <div class="p-2 rounded-lg bg-default/70">
-                  <div class="text-[10px] font-mono uppercase text-muted">
+                  <div class="text-[10px] font-mono text-muted">
                     {{ metric.labLabel }}
                   </div>
                   <div

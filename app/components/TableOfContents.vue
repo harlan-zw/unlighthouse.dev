@@ -26,7 +26,7 @@ const emit = defineEmits(['move'])
 const config = {
   wrapper: 'space-y-2',
   base: 'block text-sm leading-snug',
-  active: 'text-primary font-medium',
+  active: 'text-highlighted font-medium',
   inactive: 'text-muted hover:text-highlighted transition-colors',
   depth: 'ml-3',
 }

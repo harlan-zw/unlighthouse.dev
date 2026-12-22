@@ -595,7 +595,7 @@ const nextToolLinks = [
 
         <!-- Early Third-Party Weight from riplh -->
         <div v-if="riplhPreview?.thirdParties.length" class="space-y-2">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
+          <h3 class="text-xs font-semibold text-muted">
             Third-Party Weight (riplh preview)
           </h3>
           <div class="grid sm:grid-cols-2 gap-2">

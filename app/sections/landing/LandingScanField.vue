@@ -2,6 +2,7 @@
 import type { HeroPulseMode } from './heroOpticalPhysics'
 import type { ScoreCategoryId } from './siteScan'
 import { useElementSize } from '@vueuse/core'
+import { sparkPath } from '~/utils/sparks'
 import LandingPrisms from './LandingPrisms.vue'
 import { lowestPages, pagesBelow, PASSING_SCORE, SCANNED_PAGES, SCORE_CATEGORIES, SITE_SCAN } from './siteScan'
 
@@ -11,10 +12,13 @@ const selected = defineModel<number>('selected', { required: true })
 const SWEEP_MS = 2400
 const SWEEP_LIMIT = 92
 const BEAM_DEGREES = 16
-const RACK_WIDTH = 340
+const RACK_WIDTH = 400
 const BEAM_SOURCE_DEPTH = 40
 const DESKTOP_COLUMNS = 26
 const MOBILE_COLUMNS = 14
+
+// A failing page shows the spark of the logo, so the shape and the colour both mark it.
+const sparkMask = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="${sparkPath(128, 88, 116)}"/></svg>`)}")`
 
 const fieldRef = ref<HTMLElement | null>(null)
 const { width, height } = useElementSize(fieldRef, { width: 1232, height: 336 })
@@ -62,7 +66,7 @@ const beamStyle = computed(() => ({
   '--sweep-from': `${-SWEEP_LIMIT - BEAM_DEGREES / 2}deg`,
   '--sweep-to': `${SWEEP_LIMIT - BEAM_DEGREES / 2}deg`,
   '--sweep-time': `${SWEEP_MS}ms`,
-  'background': `conic-gradient(from var(--beam-angle) at ${beamX.value.toFixed(1)}px calc(100% + ${BEAM_SOURCE_DEPTH}px), color-mix(in srgb, ${activeCategory.value.color} 20%, transparent) 0 ${BEAM_DEGREES}deg, transparent ${BEAM_DEGREES}deg)`,
+  'background': `conic-gradient(from var(--beam-angle) at ${beamX.value.toFixed(1)}px calc(100% + ${BEAM_SOURCE_DEPTH}px), color-mix(in srgb, ${activeCategory.value.color} 16%, transparent) 0 ${BEAM_DEGREES}deg, transparent ${BEAM_DEGREES}deg)`,
 }))
 
 const page = computed(() => SCANNED_PAGES[selected.value]!)
@@ -96,8 +100,10 @@ async function scan() {
 
 function selectCategory(index: number) {
   scanning.value = false
-  category.value = SCORE_CATEGORIES[index]!.id
-  selected.value = lowestPages(category.value, 1)[0]!
+  // The parent owns `category`, so the model still holds the old value here.
+  const next = SCORE_CATEGORIES[index]!.id
+  category.value = next
+  selected.value = lowestPages(next, 1)[0]!
   aimAngle.value = null
   pulseMode.value = 'select'
   pulseSeq.value += 1
@@ -125,8 +131,8 @@ onMounted(finishIfStill)
 </script>
 
 <template>
-  <div>
-    <div class="mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+  <div :style="{ '--tone': activeCategory.color, '--spark': sparkMask }">
+    <div class="mt-10 lg:mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
       <div class="ul-segments" role="group" aria-label="Score to show">
         <button
           v-for="(item, index) in SCORE_CATEGORIES"
@@ -139,8 +145,8 @@ onMounted(finishIfStill)
         </button>
       </div>
       <p class="flex items-center gap-2 text-sm text-muted">
-        <span class="ul-tile size-3.5" aria-hidden="true" />{{ PASSING_SCORE }} or above
-        <span class="ul-tile ul-tile--low size-3.5 ml-3" aria-hidden="true" />Below {{ PASSING_SCORE }}
+        <span class="ul-tile size-4" aria-hidden="true" />{{ PASSING_SCORE }} or above
+        <span class="ul-tile ul-tile--low size-4 ml-3" aria-hidden="true" />Below {{ PASSING_SCORE }}
       </p>
     </div>
 
@@ -151,15 +157,15 @@ onMounted(finishIfStill)
           v-for="(tile, index) in tiles"
           :key="index"
           class="ul-tile aspect-square min-[688px]:aspect-[4/3]"
-          :class="{ 'ul-tile--low': tile.low, 'ul-tile--lit': !scanning && tile.lit && !tile.low, 'ul-tile--selected': !scanning && index === selected }"
+          :class="{ 'ul-tile--low': tile.low, 'ul-tile--lit': !scanning && tile.lit, 'ul-tile--selected': !scanning && index === selected }"
           :style="{ '--scanned-at': tile.scannedAt }"
         />
       </div>
     </div>
 
     <div class="ul-field-base">
-      <div class="pt-4 flex flex-col items-start gap-2">
-        <p class="font-display font-semibold text-xl leading-tight tracking-tight text-highlighted tabular-nums">
+      <div class="pt-6 flex flex-col items-start gap-2">
+        <p class="font-display font-semibold text-2xl leading-tight tracking-[-0.025em] text-balance text-highlighted">
           {{ scanning ? `Scanning ${SCANNED_PAGES.length} pages` : summary }}
         </p>
         <p class="text-default">
@@ -168,11 +174,11 @@ onMounted(finishIfStill)
         <p class="text-sm text-muted">
           This is our own site on {{ SITE_SCAN.scannedOn }}. The scan took {{ SITE_SCAN.seconds }} seconds.
         </p>
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
           <button type="button" class="ul-outline-button" :disabled="scanning" @click="scan">
             {{ scanning ? 'Scanning' : 'Scan again' }}
           </button>
-          <a :href="SITE_SCAN.reportUrl" target="_blank" rel="noopener" class="inline-flex items-center min-h-11 font-semibold text-highlighted hover:text-primary transition-colors">
+          <a :href="SITE_SCAN.reportUrl" target="_blank" rel="noopener" class="inline-flex items-center min-h-11 font-semibold text-highlighted underline underline-offset-4 decoration-accented hover:decoration-current transition-colors">
             Open the full report
           </a>
         </div>
@@ -190,7 +196,7 @@ onMounted(finishIfStill)
         @positions="prismCenters = $event"
       />
 
-      <div class="pt-4 min-w-0 flex flex-col gap-1.5 min-[900px]:items-end min-[900px]:text-right">
+      <div class="pt-6 min-w-0 flex flex-col gap-1.5 min-[900px]:items-end min-[900px]:text-right">
         <template v-if="scanning">
           <p class="font-mono text-sm">
             https://unlighthouse.dev
@@ -200,10 +206,10 @@ onMounted(finishIfStill)
           </p>
         </template>
         <template v-else>
-          <NuxtLink :to="page.path" class="font-mono text-sm text-default hover:text-primary [overflow-wrap:anywhere]">
+          <NuxtLink :to="page.path" class="font-mono text-sm text-default hover:underline underline-offset-4 [overflow-wrap:anywhere]">
             {{ page.path }}
           </NuxtLink>
-          <p class="font-display font-semibold text-[34px] leading-none tracking-tight tabular-nums" :class="pageScore < PASSING_SCORE ? 'text-(--ul-low)' : 'text-primary'">
+          <p class="font-display font-semibold text-[64px] leading-none tracking-[-0.05em] text-highlighted">
             {{ pageScore }}
           </p>
           <p class="text-muted">
@@ -235,17 +241,22 @@ onMounted(finishIfStill)
 }
 
 .ul-tile {
-  border-radius: 4px;
+  position: relative;
+  border-radius: 5px;
   background: var(--ul-tile);
   transition: background-color 0.25s ease;
 }
 
 .ul-tile--lit {
-  background: var(--ui-primary);
+  background: color-mix(in srgb, var(--tone) 24%, var(--ul-tile));
 }
 
-.ul-tile--low {
-  background: var(--ul-low);
+.ul-tile--low::after {
+  position: absolute;
+  inset: 0;
+  background: var(--tone);
+  mask: var(--spark) center / contain no-repeat;
+  content: '';
 }
 
 .ul-tile--selected {
@@ -257,8 +268,8 @@ onMounted(finishIfStill)
   animation: ul-sweep var(--sweep-time) linear;
 }
 
-.ul-field-grid--scan .ul-tile {
-  animation: ul-wait var(--scanned-at) linear;
+.ul-field-grid--scan .ul-tile--low::after {
+  animation: ul-ignite 0.45s var(--scanned-at) cubic-bezier(0.2, 0.9, 0.3, 1.3) backwards;
 }
 
 @property --beam-angle {
@@ -272,19 +283,20 @@ onMounted(finishIfStill)
   to { --beam-angle: var(--sweep-to); }
 }
 
-@keyframes ul-wait {
-  from, to { background: var(--ui-bg-muted); }
+@keyframes ul-ignite {
+  from { opacity: 0; transform: scale(0); }
 }
 
 .ul-field-base {
   display: grid;
   gap: 0 24px;
-  border-top: 2px solid var(--ui-text-highlighted);
+  border-top: 1px solid var(--ui-border-accented);
 }
 
 .ul-field-rack {
   order: -1;
-  max-width: 340px;
+  width: 100%;
+  max-width: 400px;
   margin-inline: auto;
 }
 
@@ -298,7 +310,7 @@ onMounted(finishIfStill)
 
 @media (min-width: 900px) {
   .ul-field-base {
-    grid-template-columns: minmax(0, 1fr) 340px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 400px minmax(0, 1fr);
   }
 
   .ul-field-rack {
@@ -312,7 +324,7 @@ onMounted(finishIfStill)
   }
 
   .ul-beam--scan,
-  .ul-field-grid--scan .ul-tile {
+  .ul-field-grid--scan .ul-tile--low::after {
     animation: none;
   }
 }
