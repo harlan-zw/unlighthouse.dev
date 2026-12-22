@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import { hasWebGL } from './heroCapability'
+import { SCANNED_PAGES, SITE_SCAN } from './siteScan'
 
 const props = defineProps<{
   eager?: boolean
 }>()
 
 const DEMO_URL = 'https://demo.unlighthouse.dev/'
-const TOTAL_ROUTES = 182
-const DURATION_SEC = '32.6s'
-const PERFORMANCE_AVG = 97
-const CHROME_COUNT = 4
-const RIPLH_COUNT = 178
+const STATIC_PAGES = SCANNED_PAGES.length - SITE_SCAN.chromePages
 
 useHead({
   link: [
@@ -79,13 +76,13 @@ onBeforeUnmount(() => {
       <!-- Single factual header row -->
       <div class="flex flex-wrap items-baseline justify-between gap-4 mb-6">
         <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ul-band-fg)]">
-          Live scan of unlighthouse.dev
+          Open the full report.
         </h2>
 
-        <div class="flex flex-wrap items-center gap-5 font-mono text-xs text-[var(--ul-band-muted)]">
-          <span class="tabular-nums text-[var(--ul-band-fg)]">{{ TOTAL_ROUTES }} routes</span>
-          <span class="tabular-nums text-[var(--ul-band-fg)]">{{ DURATION_SEC }}</span>
-          <span class="tabular-nums text-emerald-700 dark:text-[#34D399]">Avg {{ PERFORMANCE_AVG }}</span>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-[var(--ul-band-muted)]">
+          <span class="text-[var(--ul-band-fg)]">{{ SCANNED_PAGES.length }} pages</span>
+          <span class="text-[var(--ul-band-fg)]">{{ SITE_SCAN.seconds }} seconds</span>
+          <span class="text-[var(--ul-band-fg)]">Overall score {{ SITE_SCAN.overallScore }}</span>
           <NuxtLink
             :to="DEMO_URL"
             external
@@ -165,7 +162,7 @@ onBeforeUnmount(() => {
               @click="activateEmbed"
             >
               <UIcon name="i-carbon-play" class="size-4" aria-hidden="true" />
-              <span>Load live report</span>
+              <span>Load the report</span>
             </button>
           </div>
 
@@ -174,19 +171,19 @@ onBeforeUnmount(() => {
             :src="DEMO_URL"
             class="block w-full h-full bg-[#0D1016] border-0 transition-opacity duration-300"
             :class="iframeLoaded ? 'opacity-100' : 'opacity-0'"
-            title="Unlighthouse v1 live static report for unlighthouse.dev"
+            title="Unlighthouse report for unlighthouse.dev"
             @load="iframeLoaded = true"
           />
         </div>
 
         <!-- Proportional Chrome vs riplh execution split bar -->
         <div class="px-5 py-3.5 bg-[#090B10] border-t border-white/10 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-            <span class="text-[#38BDF8] tabular-nums">{{ CHROME_COUNT }} Chrome full audits</span>
-            <span class="text-[#34D399] tabular-nums">{{ RIPLH_COUNT }} riplh static routes (median 21ms)</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span class="text-[#38BDF8] tabular-nums">{{ SITE_SCAN.chromePages }} pages opened in Chrome</span>
+            <span class="text-[#34D399] tabular-nums">{{ STATIC_PAGES }} checked without it, {{ SITE_SCAN.staticMedianMs }} ms median</span>
           </div>
           <div class="h-1.5 rounded-full bg-white/8 overflow-hidden flex gap-0.5">
-            <div class="h-full bg-[#0EA5E9] rounded-l-full" style="width: 3%" />
+            <div class="h-full bg-[#0EA5E9] rounded-l-full" :style="{ width: `${SITE_SCAN.chromePages / SCANNED_PAGES.length * 100}%` }" />
             <div class="h-full bg-[#10B981] rounded-r-full flex-1" />
           </div>
         </div>

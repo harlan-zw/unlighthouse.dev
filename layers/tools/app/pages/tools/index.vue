@@ -136,11 +136,11 @@ const visibleCount = computed(() => visibleGroups.value.reduce((total, group) =>
             Performance Tools
           </h1>
           <span class="text-sm text-muted tabular-nums">
-            {{ toolCatalog.length }} tools · no signup
+            {{ toolCatalog.length }} free tools, no signup
           </span>
         </div>
         <p class="mt-3 text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
-          Inspect Chrome UX Report (CrUX) field data, run Lighthouse lab diagnostics, and analyze HAR or JSON payloads in your browser.
+          Check Chrome UX Report (CrUX) field data, run Lighthouse lab tests, and inspect HAR or JSON files.
         </p>
         <UInput
           v-model="filter"

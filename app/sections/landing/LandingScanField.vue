@@ -66,7 +66,7 @@ const summary = computed(() => {
   const low = pagesBelow(category.value, PASSING_SCORE)
   return low
     ? `${low} of ${SCANNED_PAGES.length} pages need ${activeCategory.value.inText} work`
-    : `Every page is at ${PASSING_SCORE} or above for ${activeCategory.value.inText}`
+    : `All ${SCANNED_PAGES.length} pages score ${PASSING_SCORE} or above for ${activeCategory.value.inText}`
 })
 
 /** Covers reduced motion, where no animation runs. */
@@ -118,10 +118,13 @@ const { stop } = useIntersectionObserver(fieldRef, ([entry]) => {
   <section class="bg-default px-4 sm:px-6 lg:px-8 py-16 lg:py-24" :style="{ '--tone': activeCategory.color, '--spark': sparkMask }">
     <div class="max-w-[77rem] mx-auto">
       <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-highlighted">
-        Your home page passes. What about the other {{ SCANNED_PAGES.length - 1 }}?
+        Your home page passes. What about the rest?
       </h2>
+      <p class="mt-3 max-w-[80ch] text-muted">
+        Each tile is one page of this site, scanned on {{ SITE_SCAN.scannedOn }}. Pick a tile to see its score.
+      </p>
       <div class="mt-6 lg:mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div class="ul-segments" role="group" aria-label="Score to show">
+        <div class="ul-segments ul-categories" role="group" aria-label="Score to show">
           <button
             v-for="item in SCORE_CATEGORIES"
             :key="item.id"
@@ -159,34 +162,21 @@ const { stop } = useIntersectionObserver(fieldRef, ([entry]) => {
           <p class="text-default">
             {{ activeCategory.meaning }}
           </p>
-          <p class="text-sm text-muted">
-            This is our own site on {{ SITE_SCAN.scannedOn }}.
-          </p>
           <button type="button" class="ul-outline-button mt-2" :disabled="scanning" @click="scan">
-            {{ scanning ? 'Scanning' : 'Scan again' }}
+            Replay scan
           </button>
         </div>
 
-        <div class="pt-6 min-w-0 flex flex-col gap-1.5 min-[688px]:items-end min-[688px]:text-right">
-          <template v-if="scanning">
-            <p class="font-mono text-sm">
-              https://unlighthouse.dev
-            </p>
-            <p class="text-muted">
-              Pages report in as the light passes.
-            </p>
-          </template>
-          <template v-else>
-            <NuxtLink :to="page.path" class="font-mono text-sm text-default hover:underline underline-offset-4 [overflow-wrap:anywhere]">
-              {{ page.path }}
-            </NuxtLink>
-            <p class="font-display font-semibold text-[64px] leading-none tracking-[-0.05em] text-highlighted">
-              {{ pageScore }}
-            </p>
-            <p class="text-muted">
-              {{ activeCategory.label }} score{{ pageScore < PASSING_SCORE ? `, below ${PASSING_SCORE}` : '' }}
-            </p>
-          </template>
+        <div class="pt-6 min-w-0 flex flex-col gap-1.5 min-[688px]:items-end min-[688px]:text-right transition-opacity" :class="{ 'opacity-0': scanning }" :inert="scanning">
+          <NuxtLink :to="page.path" class="font-mono text-sm text-default hover:underline underline-offset-4 [overflow-wrap:anywhere]">
+            {{ page.path }}
+          </NuxtLink>
+          <p class="font-display font-semibold text-[64px] leading-none tracking-[-0.05em] text-highlighted">
+            {{ pageScore }}
+          </p>
+          <p class="text-muted">
+            {{ activeCategory.label }} score
+          </p>
         </div>
       </div>
     </div>
@@ -263,6 +253,24 @@ const { stop } = useIntersectionObserver(fieldRef, ([entry]) => {
   display: grid;
   gap: 0 24px;
   border-top: 1px solid var(--ui-border-accented);
+}
+
+/* Five categories fill two even rows on a phone. */
+@media (max-width: 639px) {
+  .ul-categories {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .ul-categories > button {
+    grid-column: span 2;
+    padding-inline: 4px;
+  }
+
+  .ul-categories > button:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
 }
 
 @media (min-width: 688px) {

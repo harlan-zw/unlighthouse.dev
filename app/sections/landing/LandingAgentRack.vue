@@ -14,7 +14,7 @@ const scenarios: McpScenario[] = [
   {
     id: 'crux',
     label: 'crux',
-    prompt: 'Compare Chrome UX Report (CrUX) field data against lab audits to find real-user gaps.',
+    prompt: 'Where does Chrome UX Report (CrUX) field data disagree with our lab results?',
     toolCall: 'pack_run({ scanId: "7c9e6679", pack: "crux" })',
     payload: `{
   "packName": "crux",
@@ -29,7 +29,7 @@ const scenarios: McpScenario[] = [
   {
     id: 'sql',
     label: 'query_sql',
-    prompt: 'Join scan routes with 25-week CrUX history using read-only SQLite SQL.',
+    prompt: 'List the five routes with the slowest LCP.',
     toolCall: 'query_sql({ sql: "SELECT path, lcp, score_accessibility FROM scan_routes ORDER BY lcp DESC", limit: 5 })',
     payload: `{
   "mode": "query",
@@ -43,7 +43,7 @@ const scenarios: McpScenario[] = [
   {
     id: 'cwv',
     label: 'cwv',
-    prompt: 'Which routes fail mobile LCP and what is the top Insight?',
+    prompt: 'Which routes miss the mobile LCP target, and what should I fix first?',
     toolCall: 'pack_run({ scanId: "7c9e6679", pack: "cwv", device: "mobile" })',
     payload: `{
   "packName": "cwv",
@@ -58,7 +58,7 @@ const scenarios: McpScenario[] = [
   {
     id: 'agentic',
     label: 'agentic-browsing',
-    prompt: 'Check Lighthouse 13 agentic browsing and llms.txt checks.',
+    prompt: 'Can AI agents use this site, and is llms.txt valid?',
     toolCall: 'pack_run({ scanId: "7c9e6679", pack: "agentic-browsing" })',
     payload: `{
   "packName": "agentic-browsing",
@@ -122,7 +122,7 @@ const clients: ClientSetup[] = [
   },
   {
     id: 'agent-cli',
-    label: 'CLI --agent',
+    label: 'Terminal',
     icon: 'i-carbon-terminal',
     snippet: 'npx unlighthouse@beta query sql --schema --site https://example.com',
   },
@@ -166,30 +166,31 @@ async function copySetup() {
   }, 2000)
 }
 
+// Text between backticks renders as code.
 const rackItems = [
   {
-    title: 'Two-layer auditing',
-    body: 'Rust static checks via riplh with lazy Chrome escalation, or full Lighthouse 13 with --auditor local.',
+    title: 'Fast by default',
+    body: 'Static checks run first, and Chrome opens only when a page needs it. Add `--auditor local` for full Lighthouse 13.',
   },
   {
-    title: 'Zero-config CrUX + 10 Checks',
-    body: 'Joins Chrome UX Report (CrUX) field p75 data with lab metrics to flag real-user gaps, alongside accessibility, SEO, image, JS bundle, and agentic-browsing checks.',
+    title: 'Lab and field data',
+    body: 'See Chrome UX Report (CrUX) field data beside your lab results. Checks also cover accessibility, SEO, images and JS bundles.',
   },
   {
     title: 'Mobile and desktop',
-    body: 'Audit both viewports in one run with separate scores via --device mobile,desktop.',
+    body: 'Scan both in one run with `--device mobile,desktop`. Each device gets its own scores.',
   },
   {
-    title: 'SQLite scan history + SQL',
-    body: 'Stores scans, 25-week CrUX history, and compressed LHR blobs in .unlighthouse/ for instant --compare diffs and read-only query sql across all 8 tables.',
+    title: 'Scan history',
+    body: 'Scans are saved in `.unlighthouse/`. Compare two scans, or query them with read-only SQL.',
   },
   {
-    title: 'Portable storage',
-    body: 'Runs locally on SQLite or self-hosted with Turso and Cloudflare D1 + R2.',
+    title: 'Your own storage',
+    body: 'Keep scans in local SQLite, or self-host with Turso or Cloudflare D1 and R2.',
   },
   {
-    title: 'Static HTML export',
-    body: 'Bundles a self-contained read-only dashboard with --build-static.',
+    title: 'Reports you can share',
+    body: 'Export a read-only dashboard as static files with `--build-static`.',
   },
 ] as const
 </script>
@@ -201,8 +202,11 @@ const rackItems = [
       <div>
         <div class="max-w-2xl mb-8">
           <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--ul-band-fg)]">
-            Give your coding agent 26 audit tools.
+            Let your coding agent run the audits.
           </h2>
+          <p class="mt-3 text-[var(--ul-band-muted)]">
+            The local MCP server has 26 tools. Your agent can scan pages, compare scans and query the results.
+          </p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -255,7 +259,7 @@ const rackItems = [
           <div class="lg:col-span-5 rounded-2xl bg-elevated text-highlighted border border-default p-6 flex flex-col justify-between gap-6">
             <div class="space-y-4">
               <h3 class="text-lg font-bold tracking-tight text-highlighted">
-                Connect in one command
+                Connect your agent
               </h3>
 
               <div class="grid grid-cols-2 gap-2" role="group" aria-label="Agent clients">
@@ -298,14 +302,14 @@ const rackItems = [
                 @click="copySetup"
               >
                 <UIcon :name="copyStatus === 'copied' ? 'i-carbon-checkmark' : 'i-carbon-copy'" class="size-3.5" aria-hidden="true" />
-                <span>{{ copyStatus === 'copied' ? 'Copied snippet' : copyStatus === 'failed' ? 'Copy failed' : 'Copy snippet' }}</span>
+                <span>{{ copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Copy failed' : 'Copy' }}</span>
               </button>
 
               <NuxtLink
                 to="/v1/integrations/mcp"
-                class="min-h-11 inline-flex items-center font-mono text-xs font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
+                class="min-h-11 inline-flex items-center text-sm font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
               >
-                MCP reference →
+                Read the MCP guide
               </NuxtLink>
             </div>
           </div>
@@ -316,7 +320,7 @@ const rackItems = [
       <div class="pt-12 border-t border-[var(--ul-band-border)]">
         <div class="max-w-2xl mb-8">
           <h3 class="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--ul-band-fg)]">
-            Built into one package.
+            One package does all of it.
           </h3>
         </div>
 
@@ -331,7 +335,11 @@ const rackItems = [
                 {{ item.title }}
               </h4>
               <p class="text-sm text-[var(--ul-band-muted)] leading-relaxed">
-                {{ item.body }}
+                <template v-for="(part, index) in item.body.split('`')" :key="index">
+                  <code v-if="index % 2" class="whitespace-nowrap text-[0.9em] text-[var(--ul-band-fg)]">{{ part }}</code><template v-else>
+                    {{ part }}
+                  </template>
+                </template>
               </p>
             </div>
           </div>

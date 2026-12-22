@@ -160,7 +160,7 @@ const tools = [
         Learn Google Lighthouse
       </h1>
       <p class="text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
-        Practical guides for diagnosing Core Web Vitals, Lighthouse audits, and automated performance testing.
+        Fix slow pages, understand failing audits, and test performance automatically.
       </p>
     </header>
 
@@ -198,10 +198,6 @@ const tools = [
               {{ metric.description }}
             </p>
           </div>
-          <span class="inline-flex items-center gap-1 text-sm text-muted group-hover:text-highlighted transition-colors">
-            <span>Read guide</span>
-            <UIcon name="i-carbon-arrow-right" class="size-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-          </span>
         </NuxtLink>
       </div>
     </section>
