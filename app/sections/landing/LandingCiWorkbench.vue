@@ -6,13 +6,23 @@ interface CiPreset {
   label: string
   command: string
   code: string
+  failures: string[]
+  success: string
 }
+
+const lighthouse = 'pnpm exec unlighthouse-ci --auditor local'
+const performanceBudget = 80
+const minScore = 0.9
+const maxLcp = 2500
+const maxRegression = 0.05
 
 const presets: CiPreset[] = [
   {
     id: 'budgets',
     label: 'Budgets',
-    command: 'pnpm exec unlighthouse-ci --site https://example.com --compare',
+    command: `${lighthouse} --compare`,
+    failures: [`Mobile Performance scored 74. The budget requires ${performanceBudget}.`],
+    success: 'All category budgets passed.',
     code: `import { defineUnlighthouseConfig } from 'unlighthouse/config'
 
 export default defineUnlighthouseConfig({
@@ -23,7 +33,7 @@ export default defineUnlighthouseConfig({
   },
   ci: {
     budget: {
-      performance: 80,
+      performance: ${performanceBudget},
       accessibility: 95,
       seo: 95,
     },
@@ -33,16 +43,22 @@ export default defineUnlighthouseConfig({
   {
     id: 'cwv',
     label: 'Metric ceilings',
-    command: 'pnpm exec unlighthouse-ci --site https://example.com --reporter json',
+    command: `${lighthouse} --reporter json`,
+    failures: [
+      `Performance scored 74. The minimum is ${minScore * 100}.`,
+      `LCP reached 3180 ms. The limit is ${maxLcp} ms.`,
+      `Performance dropped 20 points. The limit is ${maxRegression * 100}.`,
+    ],
+    success: 'All three assertions passed.',
     code: `import { defineUnlighthouseConfig } from 'unlighthouse/config'
 
 export default defineUnlighthouseConfig({
   site: 'https://example.com',
   ci: {
     assertions: [
-      { type: 'minScore', category: 'performance', value: 0.9 },
-      { type: 'maxNumericValue', metric: 'lcp', value: 2500 },
-      { type: 'maxRegression', metric: 'performance', value: 0.05 },
+      { type: 'minScore', category: 'performance', value: ${minScore} },
+      { type: 'maxNumericValue', metric: 'lcp', value: ${maxLcp} },
+      { type: 'maxRegression', metric: 'performance', value: ${maxRegression} },
     ],
   },
 })`,
@@ -50,14 +66,18 @@ export default defineUnlighthouseConfig({
   {
     id: 'dual',
     label: 'Mobile + desktop',
-    command: 'pnpm exec unlighthouse-ci --site https://example.com --device mobile,desktop --build-static',
+    command: `${lighthouse} --device mobile,desktop --build-static`,
+    failures: [`Mobile scored 74. The budget requires ${performanceBudget}. Desktop passed.`],
+    success: 'Mobile and desktop passed the Performance budget.',
     code: `import { defineUnlighthouseConfig } from 'unlighthouse/config'
 
 export default defineUnlighthouseConfig({
   site: 'https://example.com',
   scanner: {
-    device: 'mobile', // pass --device mobile,desktop in CLI for both
     samples: 3,
+  },
+  ci: {
+    budget: { performance: ${performanceBudget} },
   },
   retention: {
     maxScansPerSite: 30,
@@ -112,7 +132,8 @@ async function copyCiCommand() {
         </h2>
         <p class="mt-3 text-muted">
           Install Unlighthouse v1 beta with <code class="text-sm text-highlighted">pnpm add -D unlighthouse@beta</code>.
-          For <code>--compare</code>, keep the previous scan in <code>.unlighthouse/</code>.
+          These examples run full Lighthouse in Chrome with <code>--auditor local</code>.
+          Keep the previous scan in <code>.unlighthouse/</code> to compare results and check regressions.
         </p>
       </div>
 
@@ -145,7 +166,7 @@ async function copyCiCommand() {
           </div>
 
           <div class="px-4 py-2.5 bg-[#090B10] border-t border-white/10 flex items-center justify-between gap-3 [color-scheme:dark]">
-            <code class="font-mono text-xs text-[#A3A8B2] truncate">
+            <code class="font-mono text-xs text-[#A3A8B2] text-balance min-w-0">
               <!-- eslint-disable-next-line vue/no-v-html -->
               <span class="text-[#34D399] select-none">$ </span><span :class="highlightedCommand.className" v-html="highlightedCommand.html" />
             </code>
@@ -199,10 +220,12 @@ async function copyCiCommand() {
               </div>
             </div>
 
-            <!-- Real formatComparisonMarkdown table shape -->
             <div class="p-5 space-y-5">
               <div class="rounded-xl border border-default overflow-x-auto">
-                <table class="w-full text-left border-collapse font-mono text-xs">
+                <table class="w-full text-left border-collapse font-mono text-xs max-sm:[&_td]:px-1 max-sm:[&_th]:px-1">
+                  <caption class="px-3 py-2 text-left text-muted">
+                    Example Lighthouse results
+                  </caption>
                   <thead>
                     <tr class="border-b border-default bg-muted/60 text-muted">
                       <th class="py-2.5 px-3 font-medium">
@@ -240,7 +263,7 @@ async function copyCiCommand() {
                         {{ prState === 'blocked' ? '-20' : '+1' }}
                       </td>
                     </tr>
-                    <tr>
+                    <tr v-if="activePresetId === 'cwv'">
                       <td class="py-2.5 px-3 text-highlighted">
                         /pricing (mobile)
                       </td>
@@ -257,17 +280,30 @@ async function copyCiCommand() {
                         {{ prState === 'blocked' ? '+1340ms' : '-220ms' }}
                       </td>
                     </tr>
+                    <tr v-if="activePresetId === 'dual'">
+                      <td class="py-2.5 px-3 text-highlighted">
+                        /pricing (desktop)
+                      </td>
+                      <td class="py-2.5 px-3 text-muted">
+                        Performance
+                      </td>
+                      <td class="py-2.5 px-3 text-right text-muted">
+                        97
+                      </td>
+                      <td class="py-2.5 px-3 text-right font-semibold text-highlighted">
+                        98
+                      </td>
+                      <td class="py-2.5 px-3 text-right font-semibold text-success">
+                        +1
+                      </td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
 
-              <!-- Real assertion stderr / fix diff (explicit border so dark mode never collapses) -->
               <div v-if="prState === 'blocked'" class="rounded-xl bg-[#090B10] border border-white/12 text-[#F2EFE8] p-4 font-mono text-xs space-y-1.5 leading-relaxed">
-                <div class="text-[#FB7185]">
-                  ✖ /pricing scored 74 for performance. Required score: 80.
-                </div>
-                <div class="text-[#FB7185]">
-                  ✖ 1 assertion(s) failed: maxNumericValue lcp (expected 2500, got 3180)
+                <div v-for="failure in activePreset.failures" :key="failure" class="text-[#FB7185]">
+                  ✖ {{ failure }}
                 </div>
               </div>
 
@@ -279,7 +315,7 @@ async function copyCiCommand() {
                   + &lt;img src="/pricing-hero.webp" fetchpriority="high"&gt;
                 </div>
                 <div class="pt-1.5 text-[#34D399]">
-                  ✔ 42 routes passed budgets and assertions
+                  ✔ {{ activePreset.success }}
                 </div>
               </div>
             </div>
