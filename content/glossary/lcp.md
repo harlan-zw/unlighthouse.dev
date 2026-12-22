@@ -12,7 +12,7 @@ relatedPages:
     title: LCP Guide
   - path: /tools/cwv-checker
     title: Core Web Vitals Checker
-  - path: /glossary/cls
+  - path: /learn-lighthouse/cls
     title: Cumulative Layout Shift (CLS)
   - path: /glossary/inp
     title: Interaction to Next Paint (INP)

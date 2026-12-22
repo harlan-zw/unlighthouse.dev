@@ -94,7 +94,7 @@ Start with the Lighthouse diagnostics attached to the slow run. A Speed Index va
 
 Speed Index is based on pixels, not meaning. A large background color can look visually complete while useful text remains missing. Carousels and loading animations can also change many pixels without helping the user.
 
-It is a synthetic metric for the initial viewport, not a Core Web Vital and not a measure of interaction responsiveness. Use it to explain visual loading in lab tests, then check [LCP](/glossary/lcp), [CLS](/glossary/cls), and [INP](/glossary/inp) in field data.
+It is a synthetic metric for the initial viewport, not a Core Web Vital and not a measure of interaction responsiveness. Use it to explain visual loading in lab tests, then check [LCP](/glossary/lcp), [CLS](/learn-lighthouse/cls), and [INP](/glossary/inp) in field data.
 
 ## Measure Speed Index
 

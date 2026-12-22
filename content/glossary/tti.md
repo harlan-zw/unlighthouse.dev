@@ -17,7 +17,7 @@ relatedPages:
 ---
 
 ::warning
-Time to Interactive (TTI) was **removed from the Lighthouse Performance score in Lighthouse 10** (February 2023), and its 10% weight moved to [CLS](/glossary/cls). Use [TBT](/glossary/tbt) for load-time lab blocking and [INP](/glossary/inp) for field responsiveness.
+Time to Interactive (TTI) was **removed from the Lighthouse Performance score in Lighthouse 10** (February 2023), and its 10% weight moved to [CLS](/learn-lighthouse/cls). Use [TBT](/glossary/tbt) for load-time lab blocking and [INP](/glossary/inp) for field responsiveness.
 ::
 
 Time to Interactive measured when a page became fully interactive: displaying useful content, event handlers registered, and responding within 50ms. It identified a 5-second "quiet window" with no Long Tasks.
@@ -34,7 +34,7 @@ Time to Interactive measured when a page became fully interactive: displaying us
 
 ### Lab testing
 
-[Total Blocking Time (TBT)](/glossary/tbt): measures cumulative main-thread blocking during load. TBT already held 30% of the Lighthouse Performance score; when TTI was removed in Lighthouse 10, its 10% weight moved to [CLS](/glossary/cls) (raising CLS from 15% to 25%).
+[Total Blocking Time (TBT)](/glossary/tbt): measures cumulative main-thread blocking during load. TBT already held 30% of the Lighthouse Performance score; when TTI was removed in Lighthouse 10, its 10% weight moved to [CLS](/learn-lighthouse/cls) (raising CLS from 15% to 25%).
 
 ### Field measurement
 

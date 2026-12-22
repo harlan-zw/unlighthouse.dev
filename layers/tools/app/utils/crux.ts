@@ -17,7 +17,7 @@ export const metricDefinitions = {
     good: 0.1,
     poor: 0.25,
     description: 'Measures visual stability. A good CLS should be less than 0.1.',
-    learnMoreUrl: '/glossary/cls',
+    learnMoreUrl: '/learn-lighthouse/cls',
     toolUrl: '/tools/cls-debugger',
   },
   inp: {
