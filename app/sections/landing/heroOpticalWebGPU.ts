@@ -10,7 +10,7 @@ export interface WebGPUOpticalController {
 /**
  * Physically-based WebGPU WGSL raytraced / raymarched kinetic optical prism stage.
  * Drives all 5 beveled 4-point glass star prisms with live spring-physics rotation & levitation,
- * multi-prism Snell refraction, Beer-Lambert absorption,
+ * multi-prism Snell refraction, Beer-Lambert absorption, wall-bounced chromatic streaks,
  * cellular crystal caustics, and expanding Fresnel Lighthouse scan rings.
  */
 export const HERO_OPTICAL_WGSL = /* wgsl */ `
@@ -218,28 +218,100 @@ fn calcRailNormal(p: vec3<f32>) -> vec3<f32> {
   return normalize(vec3<f32>(dx, dy, dz));
 }
 
-const TAN_HALF_FOV: f32 = 0.093;
+fn shadeBackWall(wp: vec3<f32>) -> vec3<f32> {
+  let uv = vec2<f32>(wp.x * 0.22, wp.y * 0.28);
+  let hC = fbm2(uv * 3.8);
+  let hX = fbm2((uv + vec2<f32>(0.015, 0.0)) * 3.8);
+  let hY = fbm2((uv + vec2<f32>(0.0, 0.015)) * 3.8);
 
-fn pageColor() -> vec3<f32> {
-  return mix(vec3<f32>(1.0), vec3<f32>(0.102, 0.110, 0.125), u.darkMode);
+  let wn = normalize(vec3<f32>((hC - hX) * 2.4, (hC - hY) * 2.4, 1.0));
+  let ldir = normalize(u.lightPos.xyz - wp);
+  let raking = max(dot(wn, ldir), 0.0);
+
+  let lightBase = mix(vec3<f32>(0.862, 0.842, 0.808), vec3<f32>(0.816, 0.796, 0.762), smoothstep(0.0, 4.8, wp.y));
+  let darkBase = mix(vec3<f32>(0.052, 0.060, 0.078), vec3<f32>(0.025, 0.029, 0.039), smoothstep(0.0, 4.8, wp.y));
+  var col = mix(lightBase, darkBase, u.darkMode);
+
+  col += (hC - 0.5) * mix(0.044, 0.022, u.darkMode);
+  col += (raking - 0.55) * mix(0.035, 0.028, u.darkMode);
+
+  let tilt = clamp(u.lightPos.x * 0.085, -0.52, 0.52);
+  let sDir = normalize(vec2<f32>(0.54 + tilt, 0.84));
+  let rel = wp.xy - vec2<f32>(u.lightPos.x * 0.50 + 0.35, 2.8);
+  let across = dot(rel, vec2<f32>(sDir.y, -sDir.x));
+  let along = dot(rel, sDir);
+
+  let primaryShaft = exp(-across * across * 0.145) * smoothstep(-5.2, 2.0, along);
+  let softHalo = exp(-across * across * 0.04) * smoothstep(-5.6, 2.8, along);
+  let shadowBand = smoothstep(0.6, 3.8, across) * mix(0.052, 0.015, u.darkMode);
+
+  let shaftTint = mix(vec3<f32>(0.095, 0.088, 0.072), vec3<f32>(0.082, 0.094, 0.125), u.darkMode);
+  col += shaftTint * (primaryShaft * 0.96 + softHalo * 0.44);
+  col -= vec3<f32>(shadowBand);
+
+  // Refracted chromatic prism slashes bounced diagonally across the plaster wall as prisms turn
+  let headlineGuard = 1.0 - smoothstep(1.9, 3.4, wp.y) * 0.72;
+  for (var i = 1; i < 5; i = i + 1) {
+    let lx = getPrismLocalX(i);
+    let px = 0.02 + lx * cos(0.24);
+    let yaw = getPrismYaw(i);
+    let boost = getPrismBoost(i);
+    let pCol = getPrismColor(i);
+
+    let dp = wp.xy - vec2<f32>(px + (px - u.lightPos.x) * 0.18, 0.84);
+    let d2 = dot(dp * vec2<f32>(0.78, 1.08), dp * vec2<f32>(0.78, 1.08));
+    col += pCol * exp(-d2 * 0.46) * (1.0 + boost * 1.05) * mix(0.044, 0.175, u.darkMode);
+
+    let sweepX = px + sin(yaw * 1.45) * 2.65 + (px - u.lightPos.x) * 0.34;
+    let sweepY = 1.15 + cos(yaw * 0.9) * 0.48 + (f32(i) - 2.5) * 0.16;
+    let sRel = wp.xy - vec2<f32>(sweepX, sweepY);
+    let ang = 0.42 + sin(yaw) * 0.32;
+    let sd = vec2<f32>(cos(ang), sin(ang));
+    let sp = vec2<f32>(-sd.y, sd.x);
+    let sAlong = dot(sRel, sd);
+    let sAcross = dot(sRel, sp);
+
+    let core = exp(-sq(sAlong) * 0.48) * exp(-sq(sAcross) * 18.0);
+    let sR = exp(-sq(sAlong) * 0.48) * exp(-sq(sAcross - 0.10) * 14.0);
+    let sB = exp(-sq(sAlong) * 0.48) * exp(-sq(sAcross + 0.10) * 14.0);
+    let disp = mix(pCol, vec3<f32>(sR, core, sB), 0.38);
+    col += disp * (core * 0.85 + (sR + sB) * 0.25) * (0.35 + boost * 1.15) * headlineGuard * mix(0.068, 0.26, u.darkMode);
+  }
+
+  let vignette = smoothstep(3.2, 7.8, abs(wp.x));
+  col -= vignette * mix(vec3<f32>(0.055, 0.05, 0.044), vec3<f32>(0.02, 0.022, 0.028), u.darkMode);
+
+  let horizonAo = 1.0 - smoothstep(0.0, 0.52, max(wp.y, 0.0));
+  col *= 1.0 - horizonAo * mix(0.095, 0.25, u.darkMode);
+  return col;
 }
 
-fn pageLight() -> vec3<f32> {
-  return mix(vec3<f32>(0.92), vec3<f32>(0.05, 0.056, 0.068), u.darkMode);
-}
+fn shadeStoneBench(wp: vec3<f32>, isFrontFace: bool) -> vec3<f32> {
+  let strataCoord = select(vec2<f32>(wp.x * 0.45, wp.z * 2.2), vec2<f32>(wp.x * 0.45, wp.y * 5.0), isFrontFace);
+  let wave = sin(strataCoord.x * 2.1 + fbm2(strataCoord * 1.4) * 3.2) * 0.35;
+  let veins = fbm2(vec2<f32>(strataCoord.x * 0.8, strataCoord.y * 2.4 + wave));
+  let pores = smoothstep(0.69, 0.78, fbm2(vec2<f32>(strataCoord.x * 5.2, strataCoord.y * 16.0)));
 
-struct FloorLight {
-  shade: f32,
-  tint: vec3<f32>,
-  tintAlpha: f32,
-  glow: vec3<f32>,
-};
+  let lightStone = mix(vec3<f32>(0.77, 0.73, 0.65), vec3<f32>(0.87, 0.84, 0.78), veins) - pores * vec3<f32>(0.15, 0.14, 0.12);
+  let darkStone = mix(vec3<f32>(0.055, 0.064, 0.082), vec3<f32>(0.095, 0.11, 0.14), veins) - pores * vec3<f32>(0.028, 0.030, 0.036);
+  var col = mix(lightStone, darkStone, u.darkMode);
 
-fn floorLight(wp: vec3<f32>) -> FloorLight {
+  let ldir = normalize(u.lightPos.xyz - wp);
+  let nBase = select(vec3<f32>(0.0, 1.0, 0.0), vec3<f32>(0.0, 0.0, 1.0), isFrontFace);
+  let diff = max(dot(nBase, ldir), 0.0);
+  col *= mix(0.76, 1.12, diff);
+
+  if (isFrontFace) {
+    let topChamfer = smoothstep(-0.06, -0.002, wp.y);
+    col += mix(vec3<f32>(0.12, 0.11, 0.095), vec3<f32>(0.08, 0.09, 0.11), u.darkMode) * topChamfer;
+    col *= mix(0.78, 0.96, smoothstep(-1.1, 0.0, wp.y));
+    return col;
+  }
+
   let rp = toRailSpace(wp);
   let railDist = length(max(abs(rp.xz) - vec2<f32>(1.92, 0.24), vec2<f32>(0.0)));
   let railAo = exp(-railDist * railDist * 16.0) * 0.58;
-  var shade = 1.0 - railAo * mix(0.42, 0.7, u.darkMode);
+  col *= (1.0 - railAo * mix(0.85, 0.92, u.darkMode));
 
   var causticTintSum = vec3<f32>(0.0);
   var causticWeightSum = 0.0;
@@ -293,7 +365,7 @@ fn floorLight(wp: vec3<f32>) -> FloorLight {
     let boost = getPrismBoost(i);
     if (i == 0) {
       let shadow = exp(-r2 * 1.6) * 0.34 * (1.0 - lift * 1.2);
-      shade *= 1.0 - shadow * mix(0.4, 0.6, u.darkMode);
+      col *= (1.0 - shadow * mix(0.85, 0.6, u.darkMode));
       causticGlowSum += vec3<f32>(0.45, 0.52, 0.68) * (cusp * 0.24 + cellular * 0.25 + fresnelRipples * 0.12) * (0.30 + boost * 0.42);
     } else {
       let pCol = getPrismColor(i);
@@ -307,7 +379,7 @@ fn floorLight(wp: vec3<f32>) -> FloorLight {
     }
   }
 
-  // Expanding Fresnel Lighthouse scan ring wavefront across the floor
+  // Expanding Fresnel Lighthouse scan ring wavefront across the stone bench
   if (u.ring.w > 0.001) {
     let dRing = length(wp.xz - u.ring.xy);
     let mainBand = exp(-sq((dRing - u.ring.z) * 6.5));
@@ -320,26 +392,21 @@ fn floorLight(wp: vec3<f32>) -> FloorLight {
   }
 
   let edgeFade = smoothstep(2.82, 2.25, wp.z) * smoothstep(-2.4, -1.5, wp.z) * smoothstep(6.8, 4.5, abs(wp.x));
-  var out: FloorLight;
-  out.shade = mix(1.0, shade, edgeFade);
-  out.tint = causticTintSum / max(causticWeightSum, 0.0001);
-  out.tintAlpha = clamp(causticWeightSum * 0.48, 0.0, 0.60) * edgeFade * mix(0.8, 0.22, u.darkMode);
-  out.glow = causticGlowSum * edgeFade;
-  return out;
+  if (causticWeightSum > 0.0001) {
+    let avgTint = causticTintSum / causticWeightSum;
+    let tintAlpha = clamp(causticWeightSum * 0.48, 0.0, 0.60) * edgeFade * mix(1.0, 0.22, u.darkMode);
+    col = mix(col, avgTint, tintAlpha);
+  }
+  col += causticGlowSum * edgeFade * mix(0.46, 1.15, u.darkMode);
+
+  let cursorSpotDist = length(wp.xz - vec2<f32>(u.lightPos.x * 0.55, 0.6));
+  let cursorSheen = exp(-cursorSpotDist * cursorSpotDist * 0.24) * (1.0 - pores * 0.6);
+  col += mix(vec3<f32>(0.045, 0.042, 0.036), vec3<f32>(0.034, 0.040, 0.056), u.darkMode) * cursorSheen;
+
+  return col;
 }
 
-struct SceneHit {
-  kind: i32,
-  color: vec3<f32>,
-  floorPoint: vec3<f32>,
-};
-
-fn traceScene(ro: vec3<f32>, rd: vec3<f32>) -> SceneHit {
-  var out: SceneHit;
-  out.kind = 0;
-  out.color = pageLight();
-  out.floorPoint = vec3<f32>(0.0);
-
+fn traceBackground(ro: vec3<f32>, rd: vec3<f32>) -> vec3<f32> {
   var tRail = 0.0;
   var hitRail = false;
   for (var s = 0; s < 36; s = s + 1) {
@@ -353,12 +420,31 @@ fn traceScene(ro: vec3<f32>, rd: vec3<f32>) -> SceneHit {
     if (tRail > 22.0) { break; }
   }
 
-  var tFloor = 1e5;
+  var tBench = 1e5;
+  var benchFront = false;
   if (rd.y < -0.0001) {
-    tFloor = max(-ro.y / rd.y, 0.0);
+    let ty = -ro.y / rd.y;
+    if (ty > 0.0) {
+      let hp = ro + rd * ty;
+      if (hp.z > -2.75 && hp.z < 2.95) {
+        tBench = ty;
+      }
+    }
+  }
+  if (abs(rd.z) > 0.0001) {
+    let tz = (2.95 - ro.z) / rd.z;
+    if (tz > 0.0 && tz < tBench) {
+      let hp = ro + rd * tz;
+      if (hp.y <= 0.0 && hp.y >= -1.45) {
+        tBench = tz;
+        benchFront = true;
+      }
+    }
   }
 
-  if (hitRail && tRail < tFloor) {
+  let tWall = (-2.75 - ro.z) / min(rd.z, -0.0001);
+
+  if (hitRail && tRail < tBench && tRail < tWall) {
     let hp = ro + rd * tRail;
     let rn = calcRailNormal(hp);
     let ldir = normalize(u.lightPos.xyz - hp);
@@ -377,16 +463,22 @@ fn traceScene(ro: vec3<f32>, rd: vec3<f32>) -> SceneHit {
         railCol = mix(railCol, getPrismColor(i) * (1.1 + getPrismBoost(i) * 0.4), dotMask * 0.88);
       }
     }
-    out.kind = 2;
-    out.color = railCol;
-    return out;
+    return railCol;
   }
 
-  if (tFloor < 1e4) {
-    out.kind = 1;
-    out.floorPoint = ro + rd * tFloor;
+  if (tBench < tWall && tBench < 1e4) {
+    return shadeStoneBench(ro + rd * tBench, benchFront);
   }
-  return out;
+
+  if (tWall > 0.0) {
+    let wp = ro + rd * tWall;
+    if (wp.y < 0.0) {
+      return mix(vec3<f32>(0.68, 0.64, 0.57), vec3<f32>(0.025, 0.028, 0.036), u.darkMode);
+    }
+    return shadeBackWall(wp);
+  }
+
+  return mix(vec3<f32>(0.84, 0.82, 0.78), vec3<f32>(0.03, 0.035, 0.045), u.darkMode);
 }
 
 @fragment
@@ -395,19 +487,18 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
   let ndc = vec2<f32>((in.uv.x * 2.0 - 1.0) * aspect, (in.uv.y * 2.0 - 1.0));
 
   let ro = u.camPos.xyz;
-  let lookAt = u.camTarget.xyz;
-  let fwd = normalize(lookAt - ro);
+  let target = u.camTarget.xyz;
+  let fwd = normalize(target - ro);
   let right = normalize(cross(fwd, vec3<f32>(0.0, 1.0, 0.0)));
   let up = cross(right, fwd);
 
-  let focal = 1.0 / TAN_HALF_FOV;
+  let focal = 1.0 / tan(radians(11.25));
   let rd = normalize(fwd * focal + right * ndc.x + up * ndc.y);
 
   var curRo = ro;
   var curRd = rd;
   var transmittance = vec3<f32>(1.0);
   var accumLight = vec3<f32>(0.0);
-  var throughGlass = false;
 
   for (var hop = 0; hop < 3; hop = hop + 1) {
     var t = 0.0;
@@ -427,7 +518,6 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
       break;
     }
 
-    throughGlass = true;
     let hitP = curRo + curRd * t;
     let rawN = calcGlassNormal(hitP, hitId);
     // Subtle hand-cast molten glass striae normal perturbation
@@ -465,7 +555,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
       + disp
       + mix(pCol, vec3<f32>(1.0), 0.52) * fresnel * boost * mix(0.62, 1.25, u.darkMode);
 
-    accumLight += transmittance * reflEnergy * mix(0.32, 1.0, u.darkMode);
+    accumLight += transmittance * reflEnergy;
 
     let refrIn = refract(curRd, N, 1.0 / 1.54);
     var insideT = 0.02;
@@ -478,13 +568,12 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     }
 
     let absorbBase = select(vec3<f32>(1.0) - pCol * 0.88, vec3<f32>(0.92, 0.91, 0.90), hitId == 0);
-    // A white page shows through the glass, so light mode needs denser pigment.
-    let density = select(4.8, 7.2, hitId == 0) * mix(3.4, 1.0, u.darkMode);
+    let density = select(4.8, 7.2, hitId == 0);
     let beer = exp(-absorbBase * (insideT * density + 0.18));
     transmittance *= beer * (1.0 - fresnel * 0.35);
 
     let backLit = pow(max(dot(-V, ldir), 0.0), 2.1) * select(1.0, 0.22, hitId == 0);
-    accumLight += transmittance * pCol * (0.16 + backLit * 0.36 + boost * 0.42) * mix(0.9, 1.20, u.darkMode);
+    accumLight += transmittance * pCol * (0.16 + backLit * 0.36 + boost * 0.42) * mix(0.68, 1.20, u.darkMode);
 
     let exitP = hitP + refrIn * insideT;
     let exitN = -calcGlassNormal(exitP, hitId);
@@ -496,27 +585,7 @@ fn fs_main(in: VSOut) -> @location(0) vec4<f32> {
     curRd = normalize(refrOut);
   }
 
-  let hit = traceScene(curRo, curRd);
-  var floorHit: FloorLight;
-  if (hit.kind == 1) {
-    floorHit = floorLight(hit.floorPoint);
-  }
-
-  // Bare page and floor pixels skip tone mapping, so the canvas matches the page color exactly.
-  if (!throughGlass && hit.kind != 2) {
-    var page = pageColor();
-    if (hit.kind == 1) {
-      page *= floorHit.shade;
-      page = mix(page, pow(floorHit.tint, vec3<f32>(1.0 / 2.2)), floorHit.tintAlpha);
-      page += floorHit.glow * 0.5 * u.darkMode;
-    }
-    return vec4<f32>(clamp(page, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
-  }
-
-  var bgCol = hit.color;
-  if (hit.kind == 1) {
-    bgCol = mix(bgCol * floorHit.shade, floorHit.tint, floorHit.tintAlpha) + floorHit.glow * mix(0.2, 0.6, u.darkMode);
-  }
+  let bgCol = traceBackground(curRo, curRd);
   var col = accumLight + transmittance * bgCol;
 
   let a = 2.51;

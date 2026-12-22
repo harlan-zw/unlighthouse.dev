@@ -15,7 +15,7 @@ export interface ScannedPage {
 
 export const PASSING_SCORE = 90
 
-// Same order as the five prisms, from left to right.
+// Same order as the five sparks of the logo, from left to right.
 export const SCORE_CATEGORIES: readonly ScoreCategory[] = [
   {
     id: 'agentic-browsing',
@@ -57,8 +57,6 @@ export const SCORE_CATEGORIES: readonly ScoreCategory[] = [
 // Copied from the demo.unlighthouse.dev payload: page~performance~accessibility~seo. Omitted scores are 100.
 export const SITE_SCAN = {
   scannedOn: '14 December 2026',
-  seconds: 18,
-  reportUrl: 'https://demo.unlighthouse.dev/',
 } as const
 
 const SCANNED_SECTIONS: readonly (readonly [prefix: string, pages: string])[] = [
