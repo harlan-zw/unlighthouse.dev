@@ -648,6 +648,9 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
     '/learn-lighthouse/tbt': {
       redirect: { to: '/glossary/tbt', status: 301 },
     },
+    '/glossary/cls': {
+      redirect: { to: '/learn-lighthouse/cls', status: 301 },
+    },
     '/glossary/index': {
       redirect: { to: '/glossary', status: 301 },
     },

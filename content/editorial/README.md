@@ -147,7 +147,7 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/seo/6.link-text.md | /learn-lighthouse/seo/link-text | Fix Non-Descriptive Link Text for Better SEO | sources needed |
 | content/learn-lighthouse/seo/7.meta-description.md | /learn-lighthouse/seo/meta-description | Fix Missing Meta Description for Better SEO | sources needed |
 | content/learn-lighthouse/seo/8.robots-txt.md | /learn-lighthouse/seo/robots-txt | Fix Invalid robots.txt for Better SEO | sources needed |
-| content/glossary/cls.md | /glossary/cls | What is cumulative layout shift (CLS)? | sources needed |
+| content/learn-lighthouse/cls/0.index.md | /glossary/cls | What is cumulative layout shift (CLS)? | merged into /learn-lighthouse/cls (2026-12-22) |
 | content/glossary/fcp.md | /glossary/fcp | What is first contentful paint (FCP)? | sources needed |
 | content/glossary/inp.md | /glossary/inp | What is interaction to next paint (INP)? | sources needed |
 | content/glossary/lcp.md | /glossary/lcp | What is largest contentful paint (LCP)? | sources needed |

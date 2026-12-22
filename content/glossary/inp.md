@@ -14,7 +14,7 @@ relatedPages:
     title: Core Web Vitals Checker
   - path: /glossary/lcp
     title: Largest Contentful Paint (LCP)
-  - path: /glossary/cls
+  - path: /learn-lighthouse/cls
     title: Cumulative Layout Shift (CLS)
 ---
 

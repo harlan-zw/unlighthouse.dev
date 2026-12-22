@@ -30,6 +30,14 @@ const slugOrder = [
   'tti',
 ] as const
 
+// CLS is defined in its guide. The old glossary Page redirects there.
+const guideTerm = {
+  path: '/learn-lighthouse/cls',
+  title: 'What is cumulative layout shift (CLS)?',
+  description: 'CLS measures visual stability. Learn what it is, thresholds, and how to prevent layout shifts.',
+  navigation: { title: 'CLS' },
+}
+
 const metaBySlug: Record<string, { code: string, scope: string }> = {
   'lcp': { code: 'LCP', scope: 'Core Web Vital · Field + Lab' },
   'cls': { code: 'CLS', scope: 'Core Web Vital · Field + Lab' },
@@ -43,7 +51,7 @@ const metaBySlug: Record<string, { code: string, scope: string }> = {
 
 const orderedTerms = computed(() => {
   const list = terms.value || []
-  return [...list]
+  return [guideTerm, ...list]
     .sort((a, b) => {
       const sa = a.path?.split('/').pop() || ''
       const sb = b.path?.split('/').pop() || ''
