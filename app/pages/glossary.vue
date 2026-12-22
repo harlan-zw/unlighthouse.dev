@@ -118,7 +118,7 @@ async function copyCommand() {
         </span>
       </div>
       <p class="mt-3 text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
-        Definitions for Core Web Vitals, Lighthouse Performance score metrics, and server timing diagnostics.
+        What each web performance metric measures, what counts as good, and how to improve it.
       </p>
     </header>
 
@@ -159,10 +159,10 @@ async function copyCommand() {
     <section class="rounded-2xl bg-elevated text-highlighted border border-default p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
       <div class="space-y-1.5 max-w-lg">
         <h2 class="text-xl font-bold text-highlighted">
-          Measure these metrics across every route
+          Measure these on every page
         </h2>
         <p class="text-sm text-muted leading-relaxed">
-          Run Unlighthouse locally to inspect every page in one dashboard.
+          Unlighthouse finds your pages, scans them, and shows the results in one dashboard.
         </p>
       </div>
 

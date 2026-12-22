@@ -42,7 +42,7 @@ export default defineUnlighthouseConfig({
   },
   {
     id: 'cwv',
-    label: 'Metric ceilings',
+    label: 'Assertions',
     command: `${lighthouse} --reporter json`,
     failures: [
       `Performance scored 74. The minimum is ${minScore * 100}.`,
@@ -128,12 +128,15 @@ async function copyCiCommand() {
     <div class="max-w-[77rem] mx-auto">
       <div class="max-w-2xl mb-8">
         <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-highlighted">
-          Fail pull requests when scores regress.
+          Stop score drops before they merge.
         </h2>
         <p class="mt-3 text-muted">
-          Install Unlighthouse v1 beta with <code class="text-sm text-highlighted">pnpm add -D unlighthouse@beta</code>.
-          These examples run full Lighthouse in Chrome with <code>--auditor local</code>.
-          Keep the previous scan in <code>.unlighthouse/</code> to compare results and check regressions.
+          Set a minimum score, and CI fails when a page drops below it.
+          Install the beta with <code class="text-sm text-highlighted whitespace-nowrap">pnpm add -D unlighthouse@beta</code>.
+        </p>
+        <p class="mt-3 text-sm text-muted">
+          These examples use <code class="whitespace-nowrap">--auditor local</code> to run full Lighthouse in Chrome.
+          To compare scans, keep <code class="whitespace-nowrap">.unlighthouse/</code> between runs.
         </p>
       </div>
 
@@ -241,7 +244,7 @@ async function copyCiCommand() {
                         After
                       </th>
                       <th class="py-2.5 px-3 font-medium text-right">
-                        Delta
+                        Change
                       </th>
                     </tr>
                   </thead>
@@ -324,15 +327,15 @@ async function copyCiCommand() {
           <div class="px-5 py-2.5 border-t border-default flex flex-wrap items-center justify-between gap-x-4 text-sm">
             <NuxtLink
               to="/v1/integrations/ci"
-              class="min-h-11 inline-flex items-center font-mono font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
+              class="min-h-11 inline-flex items-center font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
             >
-              CI budget docs →
+              Read the CI guide
             </NuxtLink>
             <NuxtLink
               to="/github-action"
-              class="min-h-11 inline-flex items-center font-mono font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
+              class="min-h-11 inline-flex items-center font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
             >
-              Check PRs with GitHub Actions →
+              Use the GitHub Action
             </NuxtLink>
           </div>
         </div>

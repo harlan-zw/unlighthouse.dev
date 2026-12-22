@@ -42,25 +42,25 @@ const hasAnyStats = computed(() => hasDailyDownloads.value || hasMonthlyDownload
 const directoryLinks = [
   {
     title: 'Performance Tools',
-    description: 'Check Chrome UX Report (CrUX) field data, inspect Core Web Vitals, and view HAR or Lighthouse JSON files.',
+    description: 'Check field data for any site, and open HAR or Lighthouse JSON files.',
     icon: 'i-carbon-tool-box',
     to: '/tools',
   },
   {
     title: 'Learn Lighthouse',
-    description: 'Guides on LCP, CLS, INP, and diagnosing failing Lighthouse audits.',
+    description: 'Fix LCP, CLS and INP, and understand why an audit fails.',
     icon: 'i-carbon-book',
     to: '/learn-lighthouse',
   },
   {
     title: 'v1 Documentation',
-    description: 'Installation, configuration reference, CI budgets, and MCP setup.',
+    description: 'Install Unlighthouse, configure a scan, and set up CI or MCP.',
     icon: 'i-carbon-document',
     to: '/v1/guide/getting-started/installation',
   },
   {
     title: 'Web Performance Glossary',
-    description: 'Plain-language definitions for Core Web Vitals and Lighthouse metrics.',
+    description: 'What each metric means and what counts as good.',
     icon: 'i-carbon-catalog',
     to: '/glossary',
   },
@@ -143,31 +143,31 @@ async function copyFooterCommand() {
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div class="lg:col-span-4 lg:border-r border-default lg:pr-10 space-y-6">
             <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-highlighted">
-              MIT-licensed and community funded.
+              Free, open source and funded by sponsors.
             </h2>
 
             <dl v-if="hasAnyStats" class="space-y-4 pt-4 border-t border-default">
               <div v-if="hasDailyDownloads" class="flex items-baseline justify-between gap-4">
-                <dt class="text-xs font-mono text-muted">
-                  @unlighthouse/core / day
+                <dt class="text-sm text-muted">
+                  npm downloads a day
                 </dt>
-                <dd class="text-xl font-bold text-highlighted tabular-nums">
+                <dd class="text-xl font-bold text-highlighted">
                   {{ humanNumber(stats!.downloads!.averageDownloads30!) }}
                 </dd>
               </div>
               <div v-if="hasMonthlyDownloads" class="flex items-baseline justify-between gap-4">
-                <dt class="text-xs font-mono text-muted">
-                  @unlighthouse/core / 30d
+                <dt class="text-sm text-muted">
+                  npm downloads in 30 days
                 </dt>
-                <dd class="text-xl font-bold text-highlighted tabular-nums">
+                <dd class="text-xl font-bold text-highlighted">
                   {{ humanNumber(stats!.downloads!.totalDownloads30!) }}
                 </dd>
               </div>
               <div v-if="hasStars" class="flex items-baseline justify-between gap-4">
-                <dt class="text-xs font-mono text-muted">
+                <dt class="text-sm text-muted">
                   GitHub stars
                 </dt>
-                <dd class="text-xl font-bold text-highlighted tabular-nums">
+                <dd class="text-xl font-bold text-highlighted">
                   {{ humanNumber(stats!.stars!.stars!) }}
                 </dd>
               </div>
@@ -178,7 +178,7 @@ async function copyFooterCommand() {
                 href="https://github.com/sponsors/harlan-zw"
                 target="_blank"
                 rel="noopener"
-                class="min-h-11 inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
+                class="min-h-11 inline-flex items-center gap-1.5 text-sm font-semibold text-highlighted hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-primary rounded"
               >
                 <span>Become a sponsor</span>
                 <UIcon name="i-carbon-arrow-right" class="size-3.5" aria-hidden="true" />
@@ -189,7 +189,7 @@ async function copyFooterCommand() {
           <div class="lg:col-span-8 space-y-6">
             <div v-if="sponsors?._tag === 'available'" class="space-y-6">
               <div v-if="sponsors.tiers?.top?.length">
-                <h3 class="text-xs font-mono text-muted mb-3">
+                <h3 class="text-sm text-muted mb-3">
                   Top sponsors
                 </h3>
                 <div class="flex flex-wrap gap-3">
@@ -208,7 +208,7 @@ async function copyFooterCommand() {
               </div>
 
               <div v-if="sponsors.tiers?.gold?.length">
-                <h3 class="text-xs font-mono text-muted mb-3">
+                <h3 class="text-sm text-muted mb-3">
                   Gold sponsors
                 </h3>
                 <div class="flex flex-wrap gap-2">
@@ -226,7 +226,7 @@ async function copyFooterCommand() {
               </div>
 
               <div v-if="sponsors.ungrouped?.length">
-                <h3 class="text-xs font-mono text-muted mb-3">
+                <h3 class="text-sm text-muted mb-3">
                   Backers
                 </h3>
                 <div class="flex flex-wrap gap-1.5">
@@ -244,10 +244,8 @@ async function copyFooterCommand() {
               </div>
             </div>
             <div v-else-if="sponsors?._tag === 'unavailable'" class="text-sm text-muted">
-              The sponsor list is unavailable right now. View sponsors on
-              <NuxtLink to="https://github.com/sponsors/harlan-zw" external target="_blank" class="underline text-highlighted focus-visible:outline-2 focus-visible:outline-primary rounded">
-                GitHub Sponsors
-              </NuxtLink>.
+              Couldn't load the sponsor list. See it on
+              <NuxtLink to="https://github.com/sponsors/harlan-zw" external target="_blank" class="underline text-highlighted focus-visible:outline-2 focus-visible:outline-primary rounded">GitHub Sponsors</NuxtLink>.
             </div>
           </div>
         </div>
@@ -275,7 +273,7 @@ async function copyFooterCommand() {
             to="/v1/guide/guides/config"
             class="inline-flex items-center justify-center gap-2 min-h-11 px-6 py-2.5 rounded-full bg-elevated text-highlighted border border-default text-sm font-semibold hover:border-accented transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <span>Read config docs</span>
+            <span>Configure your scan</span>
           </NuxtLink>
         </div>
 

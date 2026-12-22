@@ -92,12 +92,12 @@ function formatIsoDate(iso: string) {
     </header>
 
     <div v-if="releaseError" class="p-6 rounded-xl bg-error/10 border border-error/30 text-error text-sm">
-      Could not load release notes right now. View releases directly on
+      Couldn't load the release notes. Read them on
       <a href="https://github.com/harlan-zw/unlighthouse/releases" target="_blank" rel="noopener" class="underline font-semibold">GitHub</a>.
     </div>
 
     <div v-else-if="releases.length === 0" class="p-8 rounded-xl bg-elevated border border-default text-center text-muted">
-      No releases available yet.
+      No releases yet.
     </div>
 
     <ol v-else class="divide-y divide-default">

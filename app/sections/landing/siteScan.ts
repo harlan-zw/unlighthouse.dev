@@ -21,35 +21,35 @@ export const SCORE_CATEGORIES: readonly ScoreCategory[] = [
     id: 'agentic-browsing',
     label: 'Agentic browsing',
     inText: 'agentic browsing',
-    meaning: 'Can AI agents read the page and use it?',
+    meaning: 'Can AI agents read and use the page?',
     color: 'var(--ul-spark-anchor)',
   },
   {
     id: 'accessibility',
     label: 'Accessibility',
     inText: 'accessibility',
-    meaning: 'Can everyone use the page, also with a screen reader?',
+    meaning: 'Can people use the page with a keyboard or screen reader?',
     color: 'var(--ul-spark-cyan)',
   },
   {
     id: 'performance',
     label: 'Performance',
     inText: 'performance',
-    meaning: 'How fast did the page load in this test? It varies from run to run.',
+    meaning: 'Does the page load quickly? Scores vary between runs.',
     color: 'var(--ul-spark-emerald)',
   },
   {
     id: 'best-practices',
     label: 'Best practices',
     inText: 'best practices',
-    meaning: 'Is the page safe and built on current web standards?',
+    meaning: 'Does the page follow current web and security standards?',
     color: 'var(--ul-spark-amber)',
   },
   {
     id: 'seo',
     label: 'SEO',
     inText: 'SEO',
-    meaning: 'Can search engines find and understand the page?',
+    meaning: 'Can search engines crawl and understand the page?',
     color: 'var(--ul-spark-coral)',
   },
 ]
@@ -57,6 +57,10 @@ export const SCORE_CATEGORIES: readonly ScoreCategory[] = [
 // Copied from the demo.unlighthouse.dev payload: page~performance~accessibility~seo. Omitted scores are 100.
 export const SITE_SCAN = {
   scannedOn: '14 December 2026',
+  seconds: 18,
+  overallScore: 97,
+  chromePages: 3,
+  staticMedianMs: 13,
 } as const
 
 const SCANNED_SECTIONS: readonly (readonly [prefix: string, pages: string])[] = [
