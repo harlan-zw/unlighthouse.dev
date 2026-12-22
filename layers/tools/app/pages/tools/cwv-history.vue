@@ -479,7 +479,7 @@ function getRating(rating: CruxRating | null | undefined) {
                 <button
                   type="button"
                   class="min-h-11 sm:min-h-8 px-3 rounded-md text-xs font-medium transition-colors cursor-pointer"
-                  :class="[mode === 'origin' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
+                  :class="[mode === 'origin' ? 'bg-(--ui-segmented-active-bg) text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'origin'"
                 >
@@ -488,7 +488,7 @@ function getRating(rating: CruxRating | null | undefined) {
                 <button
                   type="button"
                   class="min-h-11 sm:min-h-8 px-3 rounded-md text-xs font-medium transition-colors cursor-pointer"
-                  :class="[mode === 'url' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
+                  :class="[mode === 'url' ? 'bg-(--ui-segmented-active-bg) text-highlighted shadow-xs' : 'text-muted hover:text-highlighted']"
                   :disabled="loading"
                   @click="mode = 'url'"
                 >

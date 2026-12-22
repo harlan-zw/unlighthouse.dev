@@ -72,7 +72,7 @@ function formatIsoDate(iso: string) {
   <div class="max-w-(--ui-container) mx-auto px-4 sm:px-6 py-8">
     <header class="mb-12 flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-default">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-highlighted">
+        <h1 class="text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.04em] text-highlighted">
           Releases
         </h1>
         <p v-if="releaseData?.fetchedAt" class="mt-2 font-mono text-xs text-muted">

@@ -406,7 +406,7 @@ const nextLinks: ToolNextLinkItem[] = [
 
     <ToolCard title="Lighthouse Performance Score Calculator" subtitle="Lighthouse v13">
       <template #header-extra>
-        <div class="ml-auto flex items-center gap-2">
+        <div class="flex items-center gap-2 max-sm:w-full">
           <ToolDeviceToggle v-model="device" show-labels :disabled="fetchLoading" />
           <UButton type="button" variant="ghost" color="neutral" size="xs" class="min-h-11 sm:min-h-8 cursor-pointer" @click="handleReset">
             Reset

@@ -212,7 +212,7 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
 
         <Teleport to="body">
           <NavigationMenuViewport
-            class="absolute top-14 left-[max(0.5rem,calc((100vw-var(--ui-container))/2+0.5rem))] overflow-hidden rounded-lg bg-(--ui-bg-control) border border-(--ui-border) shadow-xl h-(--reka-navigation-menu-viewport-height) w-(--reka-navigation-menu-viewport-width) data-[state=closed]:hidden z-[100]"
+            class="absolute top-14 left-[max(0.5rem,calc((100vw-var(--ui-container))/2+0.5rem))] overflow-hidden rounded-xl bg-(--ui-bg-control) border border-(--ui-border) shadow-xl h-(--reka-navigation-menu-viewport-height) w-(--reka-navigation-menu-viewport-width) data-[state=closed]:hidden z-[100]"
           />
         </Teleport>
       </NavigationMenuRoot>
@@ -237,7 +237,7 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
       <div class="space-y-6 font-sans text-sm">
         <button
           type="button"
-          class="flex w-full items-center justify-between gap-2 rounded-lg border border-default bg-(--ui-bg-control) px-3 py-2.5 text-sm text-muted hover:text-highlighted transition-colors cursor-pointer"
+          class="flex w-full items-center justify-between gap-2 rounded-full border border-default bg-(--ui-bg-control) px-4 py-2.5 text-sm text-muted hover:text-highlighted transition-colors cursor-pointer"
           aria-label="Search site"
           @click="showSearch"
         >
@@ -280,7 +280,7 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
           <ColorModeButton verbose class="text-muted hover:text-highlighted" />
           <NuxtLink
             :to="versionedDocPath('/guide/getting-started/installation', 'beta')"
-            class="inline-flex items-center justify-center rounded-[10px] bg-inverted text-inverted px-4 py-2 text-sm font-semibold hover:opacity-90 transition-opacity"
+            class="inline-flex items-center justify-center rounded-full bg-inverted text-inverted px-4 py-2 text-sm font-semibold hover:opacity-90 transition-opacity"
           >
             Try v1
           </NuxtLink>
@@ -310,7 +310,7 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
 
         <NuxtLink
           :to="versionedDocPath('/guide/getting-started/installation', 'beta')"
-          class="inline-flex items-center justify-center rounded-[10px] bg-inverted text-inverted px-3.5 min-h-11 lg:min-h-9 text-sm font-semibold whitespace-nowrap hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          class="inline-flex items-center justify-center rounded-full bg-inverted text-inverted px-3.5 min-h-11 lg:min-h-9 text-sm font-semibold whitespace-nowrap hover:opacity-90 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Try v1
         </NuxtLink>
@@ -320,7 +320,7 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
 </template>
 
 <style scoped>
-/* Words-only nav bar: the active section reads in Signal Emerald. */
+/* Words-only nav bar: the active section keeps a quiet fill and reads in ink. */
 .nav-item {
   position: relative;
   display: inline-flex;
@@ -329,8 +329,8 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
   white-space: nowrap;
   gap: 0.3rem;
   padding: 0.25rem 0.75rem;
-  border-radius: 0.375rem;
-  color: var(--ui-text-highlighted);
+  border-radius: 999px;
+  color: var(--ui-text-muted);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
   font-weight: 500;
@@ -344,7 +344,7 @@ function withTitle<T extends { label: string, to: string }>(items: T[]) {
 }
 
 .nav-item[data-current] {
-  color: var(--ui-primary);
+  color: var(--ui-text-highlighted);
   font-weight: 600;
 }
 

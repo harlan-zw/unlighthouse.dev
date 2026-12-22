@@ -472,7 +472,7 @@ async function startWebGLStage(
   const scene = new Three.Scene()
   scene.background = new Three.Color(
     isDark.value
-      ? '#1A1C20'
+      ? '#07080A'
       : '#FFFFFF',
   )
 
@@ -775,7 +775,7 @@ async function startWebGLStage(
   triggerThemeSwap = (dark: boolean) => {
     scene.background = new Three.Color(
       dark
-        ? '#1A1C20'
+        ? '#07080A'
         : '#FFFFFF',
     )
     scene.environment = dark

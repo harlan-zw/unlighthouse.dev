@@ -287,7 +287,7 @@ const blockColors: Record<string, string> = {
 
                     <button
                       type="button"
-                      class="px-4 py-2 rounded-[10px] font-semibold text-sm transition-all relative overflow-hidden bg-primary text-inverted cursor-pointer disabled:cursor-wait"
+                      class="px-4 py-2 rounded-full font-semibold text-sm transition-all relative overflow-hidden bg-inverted text-inverted cursor-pointer disabled:cursor-wait"
                       :class="[
                         isProcessing
                           ? 'scale-95 opacity-80'
@@ -310,7 +310,7 @@ const blockColors: Record<string, string> = {
                       >
                         <span
                           v-if="showFeedback"
-                          class="absolute inset-0 flex items-center justify-center gap-1 bg-[#10B981] text-[#07080A] font-semibold rounded-lg"
+                          class="absolute inset-0 flex items-center justify-center gap-1 bg-[#10B981] text-[#07080A] font-semibold rounded-full"
                         >
                           <UIcon name="i-carbon-checkmark" class="size-4" aria-hidden="true" />
                           <span>Added</span>
@@ -445,7 +445,7 @@ const blockColors: Record<string, string> = {
 
             <button
               type="button"
-              class="w-full inline-flex items-center justify-center min-h-10 px-3 rounded-lg border border-default bg-default text-sm font-medium text-muted hover:text-highlighted transition-colors cursor-pointer"
+              class="w-full inline-flex items-center justify-center min-h-10 px-3 rounded-full border border-default bg-default text-sm font-medium text-muted hover:text-highlighted transition-colors cursor-pointer"
               @click="reset"
             >
               Reset

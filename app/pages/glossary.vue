@@ -110,7 +110,7 @@ async function copyCommand() {
   <div class="max-w-(--ui-container) mx-auto px-4 sm:px-6 py-8">
     <header class="mb-10">
       <div class="flex flex-wrap items-baseline justify-between gap-4">
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-highlighted">
+        <h1 class="text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.04em] text-highlighted">
           Web Performance Glossary
         </h1>
         <span class="text-sm text-muted tabular-nums">
@@ -169,7 +169,7 @@ async function copyCommand() {
       <div class="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          class="inline-flex items-center gap-3 min-h-11 max-w-full px-4 py-2 rounded-[10px] bg-muted text-highlighted border border-default font-mono text-xs sm:text-sm cursor-pointer hover:border-accented transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+          class="inline-flex items-center gap-3 min-h-11 max-w-full px-4 py-2 rounded-full bg-muted text-highlighted border border-default font-mono text-xs sm:text-sm cursor-pointer hover:border-accented transition-colors focus-visible:outline-2 focus-visible:outline-primary"
           @click="copyCommand"
         >
           <span class="sr-only">Copy command: </span>

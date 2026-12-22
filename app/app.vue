@@ -19,7 +19,7 @@ useHead({
     {
       name: 'theme-color',
       content: computed(() => colorMode.value === 'dark'
-        ? '#1A1C20'
+        ? '#07080A'
         : '#FFFFFF'),
     },
     { name: 'color-scheme', content: 'light dark' },

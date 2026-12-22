@@ -82,7 +82,7 @@ const mobileNavLabel = computed(() => isGlossary.value
               :to="item.to"
             >
               {{ item.label }}
-              <div :class="item.active ? 'absolute bottom-0 h-[2px] w-full bg-primary' : 'absolute bottom-0 h-[2px] w-full group-hover:bg-accented'" />
+              <div :class="item.active ? 'absolute bottom-0 h-[2px] w-full bg-inverted' : 'absolute bottom-0 h-[2px] w-full group-hover:bg-accented'" />
             </NuxtLink>
           </div>
         </div>

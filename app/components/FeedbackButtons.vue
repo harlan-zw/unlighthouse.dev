@@ -157,7 +157,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
           <button
             type="button"
             :disabled="thumbSubmissionStatus === 'loading'"
-            class="group flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-default px-3.5 text-sm font-medium text-toned transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-success/40 hover:bg-success/10 hover:text-success motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-9 sm:px-3"
+            class="group flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-default px-3.5 text-sm font-medium text-toned transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-success/40 hover:bg-success/10 hover:text-success motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-9 sm:px-3"
             @click="thumbs('up')"
           >
             <UIcon
@@ -169,7 +169,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
           <button
             type="button"
             :disabled="thumbSubmissionStatus === 'loading'"
-            class="group flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-default px-3.5 text-sm font-medium text-toned transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-error/40 hover:bg-error/10 hover:text-error motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-9 sm:px-3"
+            class="group flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-default px-3.5 text-sm font-medium text-toned transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-error/40 hover:bg-error/10 hover:text-error motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-9 sm:px-3"
             @click="thumbs('down')"
           >
             <UIcon
@@ -197,7 +197,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
         <button
           aria-label="Dismiss feedback form"
           type="button"
-          class="inline-flex items-center justify-center min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 rounded-md text-muted hover:text-highlighted hover:bg-default transition-colors motion-reduce:transition-none cursor-pointer"
+          class="inline-flex items-center justify-center min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 rounded-full text-muted hover:text-highlighted hover:bg-default transition-colors motion-reduce:transition-none cursor-pointer"
           @click="showCommentForm = false"
         >
           <UIcon name="i-carbon-close" class="size-4" aria-hidden="true" />
@@ -225,7 +225,7 @@ async function onSubmit(event: FormSubmitEvent<CommentFeedbackSchemaOutput>) {
             type="button"
             :aria-pressed="selectedReason === option.value"
             :disabled="reasonStatus === 'saving'"
-            class="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 rounded-[10px] border px-3.5 text-sm font-semibold transition-[color,background-color,border-color,scale] duration-150 ease-out motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-60"
+            class="inline-flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-[color,background-color,border-color,scale] duration-150 ease-out motion-safe:active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-60"
             :class="selectedReason === option.value
               ? 'border-transparent bg-inverted text-inverted font-medium shadow-2xs'
               : 'border-default bg-default text-toned hover:border-accented hover:bg-muted/50 hover:text-highlighted'"

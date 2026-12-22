@@ -1272,7 +1272,7 @@ const insights = computed<LcpInsight[]>(() => {
                 <button
                   type="button"
                   class="flex items-center gap-2 min-h-11 sm:min-h-9 px-3 rounded-md text-sm font-medium transition-colors duration-200 cursor-pointer"
-                  :class="lcpPhaseMode === 'image' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted'"
+                  :class="lcpPhaseMode === 'image' ? 'bg-(--ui-segmented-active-bg) text-highlighted shadow-xs' : 'text-muted hover:text-highlighted'"
                   @click="lcpPhaseMode = 'image'"
                 >
                   <UIcon name="i-carbon-image" class="w-4 h-4" />
@@ -1281,7 +1281,7 @@ const insights = computed<LcpInsight[]>(() => {
                 <button
                   type="button"
                   class="flex items-center gap-2 min-h-11 sm:min-h-9 px-3 rounded-md text-sm font-medium transition-colors duration-200 cursor-pointer"
-                  :class="lcpPhaseMode === 'text' ? 'bg-elevated text-highlighted shadow-xs' : 'text-muted hover:text-highlighted'"
+                  :class="lcpPhaseMode === 'text' ? 'bg-(--ui-segmented-active-bg) text-highlighted shadow-xs' : 'text-muted hover:text-highlighted'"
                   @click="lcpPhaseMode = 'text'"
                 >
                   <UIcon name="i-carbon-text-align-left" class="w-4 h-4" />
@@ -1297,7 +1297,7 @@ const insights = computed<LcpInsight[]>(() => {
                 <div class="flex items-center gap-3">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-2 min-h-11 sm:min-h-9 px-3.5 rounded-lg text-sm font-medium transition-colors duration-200 cursor-pointer"
+                    class="inline-flex items-center gap-2 min-h-11 sm:min-h-9 px-3.5 rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer"
                     :class="isAnimating
                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 cursor-not-allowed'
                       : 'bg-emerald-700 hover:bg-emerald-600 text-white'"

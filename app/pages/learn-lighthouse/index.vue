@@ -156,7 +156,7 @@ const tools = [
 <template>
   <div class="py-8 space-y-10">
     <header class="space-y-3">
-      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-highlighted">
+      <h1 class="text-[clamp(2.25rem,4vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.04em] text-highlighted">
         Learn Google Lighthouse
       </h1>
       <p class="text-base sm:text-lg text-muted max-w-2xl leading-relaxed">

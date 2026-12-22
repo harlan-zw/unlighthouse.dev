@@ -8,7 +8,7 @@ const model = defineModel<'mobile' | 'desktop'>({ default: 'mobile' })
 </script>
 
 <template>
-  <div role="group" aria-label="Audit device" class="ul-segments">
+  <div role="group" aria-label="Audit device" class="ul-segments !flex-nowrap">
     <button
       type="button"
       aria-label="Mobile audit"
