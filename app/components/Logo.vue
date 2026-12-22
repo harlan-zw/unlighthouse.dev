@@ -144,7 +144,7 @@ const activeSparks = computed(() => size <= 20
 }
 
 .ul-wordmark {
-  font-family: var(--font-display, 'Bricolage Grotesque', 'Hubot Sans', sans-serif);
+  font-family: var(--font-brand);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;

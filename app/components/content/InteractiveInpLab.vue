@@ -287,7 +287,7 @@ const blockColors: Record<string, string> = {
 
                     <button
                       type="button"
-                      class="px-4 py-2 rounded-lg font-medium text-sm transition-all relative overflow-hidden bg-primary text-inverted cursor-pointer disabled:cursor-wait"
+                      class="px-4 py-2 rounded-[10px] font-semibold text-sm transition-all relative overflow-hidden bg-primary text-inverted cursor-pointer disabled:cursor-wait"
                       :class="[
                         isProcessing
                           ? 'scale-95 opacity-80'

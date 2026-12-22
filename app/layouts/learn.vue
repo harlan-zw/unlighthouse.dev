@@ -265,7 +265,7 @@ const breadcrumbs = useBreadcrumbItems({
                     <UIcon
                       :name="section.icon"
                       class="size-4 shrink-0"
-                      :class="activeSection === section.key ? 'text-[#34D399] dark:text-[#047857]' : 'text-dimmed'"
+                      :class="activeSection === section.key ? 'text-primary' : 'text-dimmed'"
                       aria-hidden="true"
                     />
                     <span class="truncate">{{ section.label }}</span>
@@ -370,7 +370,7 @@ const breadcrumbs = useBreadcrumbItems({
               <UIcon
                 :name="section.icon"
                 class="size-4 shrink-0"
-                :class="activeSection === section.key ? 'text-[#34D399] dark:text-[#047857]' : 'text-dimmed'"
+                :class="activeSection === section.key ? 'text-primary' : 'text-dimmed'"
                 aria-hidden="true"
               />
               <span>{{ section.label }}</span>
