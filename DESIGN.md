@@ -155,4 +155,4 @@ components:
 - Below the hero, the homepage shows a real scan of this site, one tile per page (`LandingScanField.vue`, `siteScan.ts`). The live report follows it. A passing page is a grey tile. A page below 90 shows the logo spark in the colour of the selected category, so shape and colour both mark it.
 - The five categories always have equal size. Lighthouse is not only a speed test, so homepage copy never reduces it to speed.
 - Header menus open on the next frame (`40ms` hover delay, pre-mounted after idle, Escape returns focus to the open menu's trigger).
-- Hero copy uses canonical product nouns from `GLOSSARY.md` (`Unlighthouse`, `Lighthouse`, `scan`, `CLI`, `CI`, `MCP`).
+- `COPY.md` owns the voice and the reused strings. `GLOSSARY.md` owns product nouns.
