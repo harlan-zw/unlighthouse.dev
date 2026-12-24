@@ -244,7 +244,7 @@ async function copyFooterCommand() {
               </div>
             </div>
             <div v-else-if="sponsors?._tag === 'unavailable'" class="text-sm text-muted">
-              Couldn't load the sponsor list. See it on
+              Could not load the sponsor list. See it on
               <NuxtLink to="https://github.com/sponsors/harlan-zw" external target="_blank" class="underline text-highlighted focus-visible:outline-2 focus-visible:outline-primary rounded">GitHub Sponsors</NuxtLink>.
             </div>
           </div>
