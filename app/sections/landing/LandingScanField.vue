@@ -11,8 +11,8 @@ const SWEEP_MS = 2400
 const SWEEP_LIMIT = 92
 const BEAM_DEGREES = 16
 const BEAM_SOURCE_DEPTH = 40
-const DESKTOP_COLUMNS = 26
-const MOBILE_COLUMNS = 14
+const DESKTOP_ROWS = 7
+const MOBILE_ROWS = 13
 
 // A failing page shows the spark of the logo, so the shape and the colour both mark it.
 const sparkMask = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="${sparkPath(128, 88, 116)}"/></svg>`)}")`
@@ -20,10 +20,15 @@ const sparkMask = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="htt
 const fieldRef = ref<HTMLElement | null>(null)
 const { width, height } = useElementSize(fieldRef, { width: 1232, height: 336 })
 
-const columns = computed(() => width.value < 640
-  ? MOBILE_COLUMNS
-  : DESKTOP_COLUMNS)
-const rows = computed(() => SCANNED_PAGES.length / columns.value)
+const rows = computed(() => width.value < 640
+  ? MOBILE_ROWS
+  : DESKTOP_ROWS)
+const columns = computed(() => Math.ceil(SCANNED_PAGES.length / rows.value))
+// Fixed in CSS as well, so the grid is right before hydration measures its width.
+const gridColumns = {
+  '--columns': Math.ceil(SCANNED_PAGES.length / DESKTOP_ROWS),
+  '--columns-mobile': Math.ceil(SCANNED_PAGES.length / MOBILE_ROWS),
+}
 const activeCategory = computed(() => SCORE_CATEGORIES.find(item => item.id === category.value)!)
 
 const beamX = computed(() => width.value / 2)
@@ -97,8 +102,12 @@ function aim(event: PointerEvent) {
     return
   const x = Math.min(0.999, Math.max(0, (event.clientX - rect.left) / rect.width))
   const y = Math.min(0.999, Math.max(0, (event.clientY - rect.top) / rect.height))
+  const index = Math.floor(x * columns.value) * rows.value + Math.floor(y * rows.value)
+  // The last column can end before the last row.
+  if (index >= SCANNED_PAGES.length)
+    return
   aimAngle.value = angleTo(x * width.value, y * height.value)
-  selected.value = Math.floor(x * columns.value) * rows.value + Math.floor(y * rows.value)
+  selected.value = index
 }
 
 function releaseAim() {
@@ -143,7 +152,7 @@ const { stop } = useIntersectionObserver(fieldRef, ([entry]) => {
 
       <div class="ul-field" role="img" :aria-label="summary" @pointermove="aim" @pointerdown="aim" @pointerleave="releaseAim">
         <div :key="scanRun" ref="beamRef" class="absolute inset-0" :class="{ 'ul-beam--scan': scanning }" :style="beamStyle" @animationend="scanning = false" />
-        <div :key="scanRun" ref="fieldRef" class="ul-field-grid" :class="{ 'ul-field-grid--scan': scanning }">
+        <div :key="scanRun" ref="fieldRef" class="ul-field-grid" :class="{ 'ul-field-grid--scan': scanning }" :style="gridColumns">
           <div
             v-for="(tile, index) in tiles"
             :key="index"
@@ -198,7 +207,7 @@ const { stop } = useIntersectionObserver(fieldRef, ([entry]) => {
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(13, auto);
-  grid-template-columns: repeat(14, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns-mobile), minmax(0, 1fr));
   gap: 4px;
 }
 
@@ -276,7 +285,7 @@ const { stop } = useIntersectionObserver(fieldRef, ([entry]) => {
 @media (min-width: 688px) {
   .ul-field-grid {
     grid-template-rows: repeat(7, auto);
-    grid-template-columns: repeat(26, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     gap: 6px;
   }
 }
