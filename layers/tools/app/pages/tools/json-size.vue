@@ -41,7 +41,7 @@ const faqs = [
 ]
 
 useToolSeo({
-  title: 'JSON Size Calculator: Raw, Minified, Real Gzip, and Key Breakdown',
+  title: 'JSON Size Calculator Online: Minified and Gzip Size',
   description: 'Paste or drop JSON to measure raw, minified, real browser gzip, estimated brotli, nested path weight, and strip-null savings in your browser.',
   keywords: [
     'json size calculator',
