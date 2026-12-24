@@ -16,6 +16,7 @@ Use these exact strings. Do not paraphrase them per page.
 | --- | --- | --- |
 | Name | Unlighthouse. The logo wordmark is lowercase; text never is | everywhere |
 | Tagline | Lighthouse for your entire site. | home hero, set in capitals by the poster style |
+| Description | Scan every page of your site with Lighthouse. | `site.description` in `nuxt.config.ts`, the npm package, the GitHub repository and its README |
 | Home title | Unlighthouse: Site-Wide Google Lighthouse Audits | home title tag and link previews |
 | Main action | Try v1 beta | home hero, home closing section, glossary, LCP Element Finder |
 | Main action, short | Try v1 | header, where space is tight |
@@ -61,8 +62,4 @@ Use these exact strings. Do not paraphrase them per page.
 
 ## Open questions
 
-1. The site's shared description in `nuxt.config.ts` says "Google Lighthouse for your entire site."
-   The npm package says "Delightfully scan your entire website with Google Lighthouse. Navigate your performance, accessibility and SEO."
-   The GitHub repository says "Run Google Lighthouse on your entire site."
-   The home page description explains static checks first. Recommended: one shared sentence, "Scan every page of your site with Lighthouse."
-2. "Try v1 beta" and "Try v1" need a new string when v1 leaves beta.
+1. "Try v1 beta" and "Try v1" need a new string when v1 leaves beta.

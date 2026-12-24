@@ -556,7 +556,7 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
   site: {
     url: 'https://unlighthouse.dev',
     name: 'Unlighthouse',
-    description: 'Google Lighthouse for your entire site.',
+    description: 'Scan every page of your site with Lighthouse.',
     titleSeparator: '·',
   },
 
