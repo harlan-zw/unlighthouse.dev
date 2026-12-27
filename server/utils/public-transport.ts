@@ -11,8 +11,76 @@ export interface PublicDestination {
   family: 4 | 6
 }
 
-/** Missing records in one family are allowed. Resolver failures never permit a fetch. */
-export async function resolvePublicHostname(hostname: string): Promise<string[]> {
+export interface HostnameResolverOptions {
+  ttlMs?: number
+  maxEntries?: number
+  now?: () => number
+}
+
+const DEFAULT_DNS_CACHE_TTL_MS = 60_000
+const DEFAULT_DNS_CACHE_MAX_ENTRIES = 500
+
+function normalizeHostname(hostname: string): string {
+  return hostname.toLowerCase().replace(/\.$/, '')
+}
+
+/** Deduplicate concurrent DNS lookups and cache non-empty answers for a short TTL. */
+export function createHostnameResolver(
+  lookup: (hostname: string) => Promise<string[]>,
+  options: HostnameResolverOptions = {},
+): (hostname: string) => Promise<string[]> {
+  const ttlMs = options.ttlMs ?? DEFAULT_DNS_CACHE_TTL_MS
+  const maxEntries = options.maxEntries ?? DEFAULT_DNS_CACHE_MAX_ENTRIES
+  const now = options.now ?? Date.now
+  const cache = new Map<string, { addresses: readonly string[], expiresAt: number }>()
+  const inFlight = new Map<string, Promise<string[]>>()
+
+  return async (hostname: string): Promise<string[]> => {
+    const key = normalizeHostname(hostname)
+    const cached = cache.get(key)
+    if (cached) {
+      if (now() < cached.expiresAt) {
+        cache.delete(key)
+        cache.set(key, cached)
+        return [...cached.addresses]
+      }
+      cache.delete(key)
+    }
+
+    let pending = inFlight.get(key)
+    if (!pending) {
+      pending = lookup(key)
+        .then((addresses) => {
+          if (addresses.length > 0 && ttlMs > 0 && maxEntries > 0) {
+            const frozen = [...addresses]
+            cache.delete(key)
+            while (cache.size >= maxEntries) {
+              const oldest = cache.keys().next().value
+              if (oldest === undefined)
+                break
+              cache.delete(oldest)
+            }
+            cache.set(key, {
+              addresses: frozen,
+              expiresAt: now() + ttlMs,
+            })
+            return frozen
+          }
+          return [...addresses]
+        })
+        .finally(() => {
+          inFlight.delete(key)
+        })
+      inFlight.set(key, pending)
+    }
+
+    return [
+      ...(await pending),
+    ]
+  }
+}
+
+async function lookupPublicHostname(hostname: string): Promise<string[]> {
   const answers = await Promise.allSettled([
     resolve4(hostname),
     resolve6(hostname),
@@ -29,6 +97,9 @@ export async function resolvePublicHostname(hostname: string): Promise<string[]>
   }
   return addresses
 }
+
+/** Missing records in one family are allowed. Resolver failures never permit a fetch. */
+export const resolvePublicHostname = createHostnameResolver(lookupPublicHostname)
 
 export async function fetchPublicDestination(url: URL, init: RequestInit, destination: PublicDestination): Promise<Response> {
   // Workers fetch checks the actual connection against its public-network policy.
