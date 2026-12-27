@@ -15,7 +15,6 @@ import {
   STACKLESS_NETWORK_ERROR_MESSAGE_RE,
   STACKLESS_NON_ERROR_REJECTION_DROP_RULE,
   SUFFIXED_FETCH_FAILURE_MESSAGE_RE,
-  VENDOR_FRAME_FETCH_FAILURE_DENY_RE,
 } from './shared/sentry.ts'
 import { docsPageRoutes, isDocsPageCollection, uncoveredDocsPaths } from './utils/docs-sections.ts'
 import { BETA_DUPLICATE_SITEMAP_EXCLUDES } from './utils/docs-version.ts'
@@ -99,7 +98,7 @@ export default defineNuxtConfig({
       // The vendor origin that serves the Carbon Ads script. Message wording differs per
       // engine and V8 omits the evaluated expression, so the origin is the stable marker.
       // A report drops only when every frame matches, so site defects still report.
-      denyUrls: [CARBONADS_VENDOR_ORIGIN_RE, VENDOR_FRAME_FETCH_FAILURE_DENY_RE],
+      denyUrls: [CARBONADS_VENDOR_ORIGIN_RE],
     },
   },
 
@@ -308,6 +307,8 @@ Include User feedback and Pulse sections with lookups, sessions, error rate, fee
   },
 
   experimental: {
+    // Nuxt's hourly manifest poll re-throws offline fetch TypeErrors; nuxt-skew-protection and chunk-reload handle stale builds.
+    checkOutdatedBuildInterval: false,
     // Server-render `/404.html` at build time instead of emitting an empty SPA shell.
     prerenderErrorPages: true,
     // Return a 404 before rendering when no page route matches the path.
