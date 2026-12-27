@@ -29,3 +29,14 @@ Open each exact supporting page before recording a documented claim. Discovery p
 
 Use VERIFIED-CLAIMS.md for exact accepted scope and source-date conflicts.
 For releases, inspect the current report and pinned source instead of converting an old announcement into a latest-version claim.
+
+## Accessibility examples, 28 December 2026
+
+Use the WAI explanations for [target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html),
+[enhanced target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html),
+[text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and
+[resizing text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html).
+For audit behavior, compare [Lighthouse 13.6.0](https://www.npmjs.com/package/lighthouse/v/13.6.0)
+with [axe-core 4.14.0](https://www.npmjs.com/package/axe-core/v/4.14.0) and its
+[viewport rule](https://dequeuniversity.com/rules/axe/4.14/meta-viewport).
+Use the installed packages and a local page to resolve differences between report wording and behavior.

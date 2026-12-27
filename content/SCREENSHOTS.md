@@ -53,3 +53,6 @@ The article's file-local Markdown lint allowlist includes figure, img, figcaptio
 After changing Markdown, verify a changed sentence in the rendered page. This pilot required a task-server restart to refresh cached content.
 
 Root also verified Tab focus, Enter opening the original PNG, and browser Back for all three full-size links. This acceptance covers the pilot; verify future consumers independently.
+
+For target size, viewport and contrast examples, keep the HTML and CSS selectable.
+A screenshot cannot establish the clickable area, zoom behavior or computed contrast.
