@@ -59,3 +59,6 @@ A screenshot cannot establish the clickable area, zoom behavior or computed cont
 
 Keep browser event values and HTML declarations in text.
 A still image cannot show whether the browser restored a document or dispatched a paste event.
+
+Use selectable HTML for link and description examples.
+Keep the attribute, the visible text and the audit result together so readers can reproduce the difference.

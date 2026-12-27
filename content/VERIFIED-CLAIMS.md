@@ -139,3 +139,17 @@ Implementation paths refer to the released Lighthouse 13.6.0 package under `core
 | BR-3 | [Lighthouse diagnostic](https://developer.chrome.com/docs/lighthouse/performance/bf-cache), inspected `config/default-config.js`, `gather/gatherers/bf-cache-failures.js` and `audits/bf-cache.js`. | Performance Diagnostics gives `bf-cache` zero weight. Failure reasons can appear without frame URLs. The audit can pass with no recorded failure. It cannot guarantee a future restore. |
 | BR-4 | [Compatibility mode](https://developer.mozilla.org/en-US/docs/Web/API/Document/compatMode), [HTML modes](https://developer.mozilla.org/en-US/docs/Web/HTML/Guides/Quirks_mode_and_standards_mode), inspected `audits/dobetterweb/doctype.js`. | Both standards and limited quirks return `CSS1Compat`. The audit can pass before checking public and system identifiers. Limited quirks detection depends on additional inspector evidence. |
 | BR-5 | [Paste](https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event), [event defaults](https://developer.mozilla.org/en-US/docs/Web/API/Event/Event), [dispatch](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent). Inspected `gather/gatherers/inputs.js` and `audits/dobetterweb/paste-preventing-inputs.js`. | Lighthouse dispatches a cancelable, non-bubbling paste event on collected input, textarea and select controls unless readOnly is true. A form's bubbling listener can block actual paste despite a passing audit. |
+
+## Links and descriptions, 28 December 2026
+
+See [the examples](editorial/briefs/seo-links-and-descriptions.md) and the [sources](SOURCES.md#links-and-descriptions-28-december-2026).
+Paths below start at `core/` in Lighthouse 13.6.0.
+
+| ID | Evidence | Scope |
+| --- | --- | --- |
+| SEO-1 | `audits/seo/crawlable-anchors.js` and `gather/gatherers/anchor-elements.js` | The audit flags the click-only anchor in our example. A nonempty role skips this check. A role cannot supply a destination. A pass cannot prove a successful fetch. |
+| SEO-2 | `audits/seo/link-text.js` and the same gatherer | For HTML anchors, the audit compares trimmed, lowercased innerText against lists of phrases. The language matters. The audit skips same-page fragments and nofollow examples. An aria-label cannot change innerText. |
+| SEO-3 | `audits/seo/meta-description.js` and `gather/gatherers/meta-elements.js` | The first description collected from head must contain text after trimming. An Open Graph description alone fails. The audit sets no target length and cannot establish uniqueness. |
+| SEO-4 | Google Search Central link and snippet guidance | Use a resolvable href and descriptive text. Google primarily draws snippets from page content and may use the description. The query and display width matter. No fixed character count guarantees display. |
+| SEO-5 | [Next.js streaming metadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata#streaming-metadata) and the Lighthouse meta gatherer | Next.js can append streamed metadata to the body. A description that remains there falls outside this audit. Inspect the rendered location. |
+| SEO-6 | Lighthouse 13.6.0 `config/default-config.js`, SEO category | Ten weighted entries and one manual structured data check. The weight for `is-crawlable` is 93/23. Each other scored check has weight 1. |

@@ -53,3 +53,6 @@ Keep the sizes, colors or viewport settings beside the result they explain.
 
 For browser diagnostics, give the reader a way to reproduce the result.
 Distinguish what a script observes from what happens when someone uses Back or Paste.
+
+For SEO guides, name what Lighthouse inspected and show the reader how to check the rendered HTML.
+Avoid promises about discovery, indexing, snippet text or clicks.
