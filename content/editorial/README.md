@@ -138,14 +138,14 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/playwright/1.authentication.md | /learn-lighthouse/playwright/authentication | Lighthouse on Authenticated Pages with Playwright | sources needed |
 | content/learn-lighthouse/playwright/2.ci-cd.md | /learn-lighthouse/playwright/ci-cd | Playwright Lighthouse in GitHub Actions | sources needed |
 | content/learn-lighthouse/playwright/3.troubleshooting.md | /learn-lighthouse/playwright/troubleshooting | Troubleshooting Playwright Lighthouse Integration | sources needed |
-| content/learn-lighthouse/seo/0.index.md | /learn-lighthouse/seo | Lighthouse SEO Audits: Scored Checks and How to Fix Them | refreshed (2026-12-14) |
+| content/learn-lighthouse/seo/0.index.md | /learn-lighthouse/seo | Lighthouse SEO Audits: Scored Checks and How to Fix Them | lookup table repaired (2026-12-28) |
 | content/learn-lighthouse/seo/1.canonical.md | /learn-lighthouse/seo/canonical | Fix Invalid Canonical URL for Better SEO | sources needed |
-| content/learn-lighthouse/seo/2.crawlable-anchors.md | /learn-lighthouse/seo/crawlable-anchors | Fix Uncrawlable Links for Better SEO | sources needed |
+| content/learn-lighthouse/seo/2.crawlable-anchors.md | /learn-lighthouse/seo/crawlable-anchors | Fix “Links are not crawlable” in Lighthouse | refreshed (2026-12-28) |
 | content/learn-lighthouse/seo/3.hreflang.md | /learn-lighthouse/seo/hreflang | Fix Invalid hreflang Tags for Better International SEO | sources needed |
 | content/learn-lighthouse/seo/4.http-status-code.md | /learn-lighthouse/seo/http-status-code | Fix Unsuccessful HTTP Status Code for Better SEO | sources needed |
 | content/learn-lighthouse/seo/5.is-crawlable.md | /learn-lighthouse/seo/is-crawlable | Fix Page Blocked from Indexing for Better SEO | sources needed |
-| content/learn-lighthouse/seo/6.link-text.md | /learn-lighthouse/seo/link-text | Fix Non-Descriptive Link Text for Better SEO | sources needed |
-| content/learn-lighthouse/seo/7.meta-description.md | /learn-lighthouse/seo/meta-description | Fix Missing Meta Description for Better SEO | sources needed |
+| content/learn-lighthouse/seo/6.link-text.md | /learn-lighthouse/seo/link-text | Fix “Links do not have descriptive text” in Lighthouse | refreshed (2026-12-28) |
+| content/learn-lighthouse/seo/7.meta-description.md | /learn-lighthouse/seo/meta-description | Fix a missing meta description in Lighthouse | refreshed (2026-12-28) |
 | content/learn-lighthouse/seo/8.robots-txt.md | /learn-lighthouse/seo/robots-txt | Fix Invalid robots.txt for Better SEO | sources needed |
 | content/learn-lighthouse/cls/0.index.md | /glossary/cls | What is cumulative layout shift (CLS)? | merged into /learn-lighthouse/cls (2026-12-22) |
 | content/glossary/fcp.md | /glossary/fcp | What is first contentful paint (FCP)? | sources needed |
@@ -220,3 +220,9 @@ The site maintainer can reassess after 28 complete days following a crawl of the
 [Back/forward cache, HTML doctype and paste](briefs/browser-audits.md) records the reader tests and review on `docs/refresh-browser-audits`.
 The three guides and their overview keep their URLs, sidebar labels and publication dates.
 The local build imported the same package documentation revisions as the accessibility refresh.
+
+## SEO links and descriptions, 28 December 2026
+
+[Links and descriptions](briefs/seo-links-and-descriptions.md) records the reader tests on `docs/refresh-seo-audits`.
+The three guides and the overview keep their URLs, sidebar labels and original publication dates.
+The local build imported the same documentation revisions as the browser audit refresh.

@@ -51,3 +51,15 @@ Use MDN for [compatibility modes](https://developer.mozilla.org/en-US/docs/Web/A
 [event dispatch](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent).
 Check the [Lighthouse 13.6.0 package](https://www.npmjs.com/package/lighthouse/v/13.6.0) for the audit conditions.
 A synthetic event can test cancellation. It cannot demonstrate clipboard insertion.
+
+## Links and descriptions, 28 December 2026
+
+Use Google Search Central for [link discovery and anchor text](https://developers.google.com/search/docs/crawling-indexing/links-crawlable)
+and [snippet selection](https://developers.google.com/search/docs/appearance/snippet).
+Check audit behavior in the [Lighthouse 13.6.0 package](https://www.npmjs.com/package/lighthouse/v/13.6.0).
+Use [HTML anchor guidance](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a) to distinguish links from actions.
+For framework examples, use [NuxtLink](https://nuxt.com/docs/4.x/api/components/nuxt-link),
+[useSeoMeta](https://nuxt.com/docs/4.x/api/composables/use-seo-meta),
+[Next.js Link](https://nextjs.org/docs/app/api-reference/components/link),
+[Next.js metadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata) and
+[React meta](https://react.dev/reference/react-dom/components/meta).
