@@ -131,3 +131,128 @@ test('publicFetch still blocks private IPs when served from the hostname cache',
   }
   assert.equal(lookups, 1)
 })
+
+test('caps cache expiry at the shortest returned DNS record TTL', async () => {
+  let now = 1_000
+  let lookups = 0
+  const resolveHostname = createHostnameResolver(async () => {
+    lookups++
+    if (lookups === 1) {
+      return [
+        { address: '93.184.216.34', ttl: 5 },
+        { address: '2001:db8::1', ttl: 30 },
+      ]
+    }
+    return [
+      { address: '198.51.100.7', ttl: 300 },
+    ]
+  }, {
+    ttlMs: 60_000,
+    now: () => now,
+  })
+
+  assert.deepEqual(await resolveHostname('short-ttl.example'), ['93.184.216.34', '2001:db8::1'])
+  now += 4_999
+  assert.deepEqual(await resolveHostname('short-ttl.example'), ['93.184.216.34', '2001:db8::1'])
+  assert.equal(lookups, 1)
+
+  now += 1
+  assert.deepEqual(await resolveHostname('short-ttl.example'), ['198.51.100.7'])
+  assert.equal(lookups, 2)
+
+  // A record TTL longer than ttlMs stays capped at ttlMs.
+  now += 59_999
+  assert.deepEqual(await resolveHostname('short-ttl.example'), ['198.51.100.7'])
+  assert.equal(lookups, 2)
+
+  now += 1
+  assert.deepEqual(await resolveHostname('short-ttl.example'), ['198.51.100.7'])
+  assert.equal(lookups, 3)
+})
+
+test('does not cache records with zero, negative, or non-finite TTL while deduplicating in-flight lookups', async () => {
+  let lookups = 0
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+
+  const resolveHostname = createHostnameResolver(async () => {
+    lookups++
+    if (lookups === 1) {
+      await gate
+      return [
+        { address: '93.184.216.34', ttl: 0 },
+        { address: '2001:db8::1', ttl: 30 },
+      ]
+    }
+    if (lookups === 2) {
+      return [
+        { address: '198.51.100.7', ttl: -5 },
+      ]
+    }
+    if (lookups === 3) {
+      return [
+        { address: '198.51.100.8', ttl: Number.NaN },
+      ]
+    }
+    return [
+      { address: '198.51.100.9', ttl: 10 },
+    ]
+  }, {
+    ttlMs: 60_000,
+    now: () => 1_000,
+  })
+
+  const pending = Promise.all([
+    resolveHostname('zero-ttl.example'),
+    resolveHostname('zero-ttl.example'),
+  ])
+  release()
+  assert.deepEqual(await pending, [
+    ['93.184.216.34', '2001:db8::1'],
+    ['93.184.216.34', '2001:db8::1'],
+  ])
+  assert.equal(lookups, 1)
+
+  assert.deepEqual(await resolveHostname('zero-ttl.example'), ['198.51.100.7'])
+  assert.deepEqual(await resolveHostname('zero-ttl.example'), ['198.51.100.8'])
+  assert.deepEqual(await resolveHostname('zero-ttl.example'), ['198.51.100.9'])
+  assert.deepEqual(await resolveHostname('zero-ttl.example'), ['198.51.100.9'])
+  assert.equal(lookups, 4)
+})
+
+test('measures record TTL from lookup start so slow lookups do not extend expiry', async () => {
+  let now = 1_000
+  let lookups = 0
+  const resolveHostname = createHostnameResolver(async () => {
+    lookups++
+    if (lookups === 1) {
+      now += 3_000
+      return [
+        { address: '93.184.216.34', ttl: 5 },
+      ]
+    }
+    now += 6_000
+    return [
+      { address: '198.51.100.7', ttl: 5 },
+    ]
+  }, {
+    ttlMs: 60_000,
+    now: () => now,
+  })
+
+  assert.deepEqual(await resolveHostname('slow.example'), ['93.184.216.34'])
+  // Lookup started at 1_000 and finished at 4_000; a 5s TTL expires at 6_000.
+  now = 5_999
+  assert.deepEqual(await resolveHostname('slow.example'), ['93.184.216.34'])
+  assert.equal(lookups, 1)
+
+  now = 6_000
+  assert.deepEqual(await resolveHostname('slow.example'), ['198.51.100.7'])
+  assert.equal(lookups, 2)
+
+  // The second lookup took 6s for a 5s TTL, so it is already expired and must not be cached.
+  assert.deepEqual(await resolveHostname('slow.example'), ['198.51.100.7'])
+  assert.equal(lookups, 3)
+})
