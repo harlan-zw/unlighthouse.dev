@@ -114,3 +114,15 @@ Primary sources reopened by request_content_lead and independently accepted by s
 Observed local report, 15 September 2026, <https://unlighthouse.dev/>. Lighthouse 13.4.1, HeadlessChrome 153.0.0.0, mobile emulation, throttling method `provided` (no Lighthouse-added throttling). Displayed LCP 1.3 s, TTFB 100 ms and element render delay 1,210 ms. The selected element is a paragraph. The screenshot shows two rows only. This is one local observation, not a benchmark or proof of the delay’s cause.
 
 Final PNG SHA256 file digest: `f326e7d45607634b4d3c82cd1e7a379140a77b272ca59a7e2a920921a13d47ab`, 1600 × 710. See [LCP brief](editorial/briefs/lcp.md) for provenance and replay limits. Root accepted the capture; writer inspected the final PNG. Root accepted both article renderings on 15 September 2026; production publication remains unverified.
+
+## Accessibility examples, 28 December 2026
+
+The [brief](editorial/briefs/accessibility-visual-checks.md) gives the inputs for these local observations.
+The examples use Lighthouse 13.6.0 with axe-core 4.14.0 in headless Chrome 151.
+
+| ID | Evidence | Scope and result |
+| --- | --- | --- |
+| A11Y-1 | Observed in the [viewport audit](https://www.npmjs.com/package/lighthouse/v/13.6.0). See [axe rule](https://dequeuniversity.com/rules/axe/4.14/meta-viewport). | The title in `core/audits/accessibility/meta-viewport.js` mentions 5. The gatherer enables `meta-viewport`. That rule in `axe.js` uses 2. A cap of 1 failed. Both 2 and no cap passed. |
+| A11Y-2 | Documented [resize text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html), [Nuxt defaults](https://nuxt.com/docs/4.x/getting-started/seo-meta), [Next.js Pages Router](https://nextjs.org/docs/messages/no-document-viewport-meta) and [App Router](https://nextjs.org/docs/app/api-reference/functions/generate-viewport). | Check text at 200% without lost content or functionality. The criterion excludes captions and images of text. Nuxt 4 supplies the viewport. Keep viewport tags out of Next.js Document. |
+| A11Y-3 | Documented [AA geometry](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) and [AAA size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html). Observed `target-size`. | AA uses a 24 CSS pixel square or an exception. Check a 24px diameter circle on each undersized bounding box against other targets and circles. The isolated 20px buttons failed at 2px and passed at 4px. AAA uses 44px with its own exceptions. |
+| A11Y-4 | Documented [contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). Observed `color-contrast`. | Normal text needs 4.5:1 and large text needs 3:1. Compare before rounding. Placeholder and focus text count. On white, opaque `#777777` failed. The calculation gives about 4.478:1 and the report displays 4.47:1. Opaque `#767676` passed at about 4.54:1. |

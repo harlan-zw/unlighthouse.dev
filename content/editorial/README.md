@@ -3,14 +3,14 @@
 State: foundations reviewed. Owner: request_content_lead. Root and sources_reviewer accepted the seven files on 15 September 2026.
 Original site Git revision: `8a8b40c004f22e27e12c5ec632bd54c58fae568b`. Checked 15 September 2026.
 
-## Scope and authority
+## Scope and authority in September 2026
 
 Inventory: 90 local learning articles and 8 public glossary entries. Preserve existing URLs and publication dates.
-Current authorization covers foundations, the accepted PSI pilot, and batch 01: Core Web Vitals and the LCP overview. Stop after this two-article PR checkpoint. Other articles remain unassigned.
+September authorization covered foundations, the accepted PSI pilot, and batch 01: Core Web Vitals and the LCP overview. The checkpoint covered two articles.
 Imported package documentation, unrelated tools, and site-wide product redesign are outside this rewrite.
 Factual Vue components used by an article are part of that article's review, including their tooltips and hidden labels.
 
-## Imported source boundary
+## Imported source boundary in September 2026
 
 `content.config.ts` selects these sources in order. No selector change is proposed.
 
@@ -23,7 +23,7 @@ Factual Vue components used by an article are part of that article's review, inc
 Record the resolved source again for each build. This is not proof of the production deployment's imported revision.
 Do not mutate either package checkout or rewrite imported docs here. Verify product examples against a deliberately selected released package.
 
-## Publication boundary
+## Publication boundary in September 2026
 
 The `learnLighthouse` collection reads only `content/learn-lighthouse/**/*.md`.
 The `glossary` collection reads only `content/glossary/**/*.md`.
@@ -57,20 +57,20 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/2.bulk-lighthouse-testing.md | /learn-lighthouse/bulk-lighthouse-testing | Bulk lighthouse testing & --maxRoutes config | sources needed |
 | content/learn-lighthouse/3.pagespeed-insights-vs-lighthouse.md | /learn-lighthouse/pagespeed-insights-vs-lighthouse | PageSpeed Insights vs Lighthouse: Key Differences & Why Scores Differ | refreshed (2026-12-14) |
 | content/learn-lighthouse/4.lighthouse-cli.md | /learn-lighthouse/lighthouse-cli | Lighthouse CLI: Install, Flags, and JSON/HTML Output | refreshed (2026-12-14) |
-| content/learn-lighthouse/accessibility/0.index.md | /learn-lighthouse/accessibility | Lighthouse Accessibility Audit: Scoring and All 16 Fixes | refreshed (2026-12-14) |
+| content/learn-lighthouse/accessibility/0.index.md | /learn-lighthouse/accessibility | Lighthouse Accessibility Audit: Scoring and 16 Common Fixes | lookup table repaired (2026-12-28) |
 | content/learn-lighthouse/accessibility/1.aria-hidden-focus.md | /learn-lighthouse/accessibility/aria-hidden-focus | Fix Focusable Elements Inside aria-hidden | sources needed |
 | content/learn-lighthouse/accessibility/10.html-has-lang.md | /learn-lighthouse/accessibility/html-has-lang | Fix Missing HTML Lang Attribute for Better Accessibility | sources needed |
 | content/learn-lighthouse/accessibility/11.image-alt.md | /learn-lighthouse/accessibility/image-alt | Fix Missing Image Alt Text for Better Accessibility | sources needed |
 | content/learn-lighthouse/accessibility/12.label.md | /learn-lighthouse/accessibility/label | Fix Form Labels for Better Accessibility | sources needed |
 | content/learn-lighthouse/accessibility/13.link-name.md | /learn-lighthouse/accessibility/link-name | Fix links without discernible names for better accessibility | link repaired (2026-12-14) |
-| content/learn-lighthouse/accessibility/14.meta-viewport.md | /learn-lighthouse/accessibility/meta-viewport | Fix zooming and scaling disabled | sources needed |
+| content/learn-lighthouse/accessibility/14.meta-viewport.md | /learn-lighthouse/accessibility/meta-viewport | Fix disabled zoom in the Lighthouse meta-viewport audit | refreshed (2026-12-28) |
 | content/learn-lighthouse/accessibility/15.tabindex.md | /learn-lighthouse/accessibility/tabindex | Fix tabindex values greater than zero for better accessibility | sources needed |
-| content/learn-lighthouse/accessibility/16.target-size.md | /learn-lighthouse/accessibility/target-size | Fix touch target size for better accessibility | sources needed |
+| content/learn-lighthouse/accessibility/16.target-size.md | /learn-lighthouse/accessibility/target-size | Fix touch target size and spacing in Lighthouse | refreshed (2026-12-28) |
 | content/learn-lighthouse/accessibility/2.aria-required-attr.md | /learn-lighthouse/accessibility/aria-required-attr | Fix Missing Required ARIA Attributes | sources needed |
 | content/learn-lighthouse/accessibility/3.aria-valid-attr.md | /learn-lighthouse/accessibility/aria-valid-attr | Fix Invalid or Misspelled ARIA Attributes | sources needed |
 | content/learn-lighthouse/accessibility/4.button-name.md | /learn-lighthouse/accessibility/button-name | Fix Buttons Without Accessible Names | sources needed |
 | content/learn-lighthouse/accessibility/5.bypass.md | /learn-lighthouse/accessibility/bypass | Fix missing bypass blocks for keyboard navigation | sources needed |
-| content/learn-lighthouse/accessibility/6.color-contrast.md | /learn-lighthouse/accessibility/color-contrast | Fix Color Contrast for Better Accessibility | sources needed |
+| content/learn-lighthouse/accessibility/6.color-contrast.md | /learn-lighthouse/accessibility/color-contrast | Fix low text contrast in Lighthouse | refreshed (2026-12-28) |
 | content/learn-lighthouse/accessibility/7.document-title.md | /learn-lighthouse/accessibility/document-title | Fix Missing Document Title | sources needed |
 | content/learn-lighthouse/accessibility/8.frame-title.md | /learn-lighthouse/accessibility/frame-title | Fix Frame Title for Better Accessibility | sources needed |
 | content/learn-lighthouse/accessibility/9.heading-order.md | /learn-lighthouse/accessibility/heading-order | Fix heading order for better accessibility | sources needed |
@@ -202,3 +202,15 @@ Branch `docs/correctness-pass`.
 - Audited and repaired 99 files across `content/glossary/` (7 updated) and `content/learn-lighthouse/` (92 updated across root guides, `accessibility/`, `best-practices/`, `cls/`, `inp/`, `lcp/`, `lighthouse-ci/`, `pagespeed-insights-api/`, `playwright/`, and `seo/`) against `GLOSSARY.md`, `content/COPY.md`, `content/VERIFIED-CLAIMS.md`, installed `lighthouse@13.6.0` / `axe-core@4.14.0`, and `harlan-zw/unlighthouse` `0.x` and `v1` source.
 - Removed fabricated or unsupported claims (including "Engagement Reliability (ER)", unverified ranking weights, retired Unlighthouse Cloud references, removed Cloudflare Auto Minify and [Next.js](https://nextjs.org) `swcMinify`, and retired `web-vitals` / Lighthouse <13 audit patterns).
 - Repaired broken code, CLI, and config examples (including PSI API 100x field CLS scaling, Playwright `launchPersistentContext` auth sharing, `lighthouserc.cjs` exports and LHCI options, `web-vitals/attribution` imports, and broken `curl`/`grep`/`jq`/Nginx/Apache snippets).
+
+## Accessibility refresh, 28 December 2026
+
+[Color, zoom, and touch targets](briefs/accessibility-visual-checks.md) records the reader tests and review for the three guides and their overview.
+The refresh uses the existing URLs and publication dates.
+The Learn Lighthouse and glossary collections contain 94 and 7 local articles respectively.
+The local build also imports package documentation from `0.x` (`d8f0ce1`) and `main` (`d918074`).
+These revisions describe this checkout only. The four editorial references and briefs sit outside all four collection roots.
+
+Hold a further rewrite of [Lighthouse CI](../learn-lighthouse/lighthouse-ci/0.index.md).
+Searches include both single audits and CI setup. The guide already directs those readers to different instructions.
+The site maintainer can reassess after 28 complete days following a crawl of the 14 December revision.

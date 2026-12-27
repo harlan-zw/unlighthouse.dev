@@ -47,3 +47,6 @@ Use the following labels exactly across tool results, metadata, and related link
 
 Never describe a lab proxy as a field assessment. Never call unmeasured values good, poor, or failed.
 Keep native audit titles and fixed provider fields. Keep historical report group names when reading older reports.
+
+For accessibility guides, separate the report label, the tested rule and the manual check.
+Keep the sizes, colors or viewport settings beside the result they explain.
