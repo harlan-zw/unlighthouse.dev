@@ -50,3 +50,6 @@ Keep native audit titles and fixed provider fields. Keep historical report group
 
 For accessibility guides, separate the report label, the tested rule and the manual check.
 Keep the sizes, colors or viewport settings beside the result they explain.
+
+For browser diagnostics, give the reader a way to reproduce the result.
+Distinguish what a script observes from what happens when someone uses Back or Paste.

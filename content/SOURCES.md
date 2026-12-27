@@ -40,3 +40,14 @@ For audit behavior, compare [Lighthouse 13.6.0](https://www.npmjs.com/package/li
 with [axe-core 4.14.0](https://www.npmjs.com/package/axe-core/v/4.14.0) and its
 [viewport rule](https://dequeuniversity.com/rules/axe/4.14/meta-viewport).
 Use the installed packages and a local page to resolve differences between report wording and behavior.
+
+## Browser behavior, 28 December 2026
+
+Use [Chrome's back/forward cache test](https://developer.chrome.com/docs/devtools/application/back-forward-cache),
+[web.dev's page lifecycle guide](https://web.dev/articles/bfcache) and
+[Chrome's no-store policy](https://developer.chrome.com/docs/web-platform/bfcache-ccns) for restoration.
+Use MDN for [compatibility modes](https://developer.mozilla.org/en-US/docs/Web/API/Document/compatMode),
+[paste events](https://developer.mozilla.org/en-US/docs/Web/API/Element/paste_event) and
+[event dispatch](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/dispatchEvent).
+Check the [Lighthouse 13.6.0 package](https://www.npmjs.com/package/lighthouse/v/13.6.0) for the audit conditions.
+A synthetic event can test cancellation. It cannot demonstrate clipboard insertion.
