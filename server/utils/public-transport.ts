@@ -1,3 +1,4 @@
+import type { RecordWithTtl } from 'node:dns'
 import type { RequestOptions } from 'node:https'
 import { resolve4, resolve6 } from 'node:dns/promises'
 import { request as httpRequest } from 'node:http'
@@ -10,6 +11,8 @@ export interface PublicDestination {
   address: string
   family: 4 | 6
 }
+
+export type HostnameRecord = string | RecordWithTtl
 
 export interface HostnameResolverOptions {
   ttlMs?: number
@@ -24,9 +27,32 @@ function normalizeHostname(hostname: string): string {
   return hostname.toLowerCase().replace(/\.$/, '')
 }
 
-/** Deduplicate concurrent DNS lookups and cache non-empty answers for a short TTL. */
+function extractResolvedAnswer(
+  records: readonly HostnameRecord[],
+  maxTtlMs: number,
+): { addresses: string[], ttlMs: number } {
+  const addresses: string[] = []
+  let effectiveTtlMs = Number.isFinite(maxTtlMs) && maxTtlMs > 0
+    ? maxTtlMs
+    : 0
+  for (const record of records) {
+    if (typeof record === 'string') {
+      addresses.push(record)
+      continue
+    }
+    addresses.push(record.address)
+    if (!Number.isFinite(record.ttl) || record.ttl <= 0) {
+      effectiveTtlMs = 0
+      continue
+    }
+    effectiveTtlMs = Math.min(effectiveTtlMs, record.ttl * 1000)
+  }
+  return { addresses, ttlMs: effectiveTtlMs }
+}
+
+/** Deduplicate concurrent DNS lookups and cache non-empty answers within the shortest record TTL. */
 export function createHostnameResolver(
-  lookup: (hostname: string) => Promise<string[]>,
+  lookup: (hostname: string) => Promise<readonly HostnameRecord[]>,
   options: HostnameResolverOptions = {},
 ): (hostname: string) => Promise<string[]> {
   const ttlMs = options.ttlMs ?? DEFAULT_DNS_CACHE_TTL_MS
@@ -49,10 +75,12 @@ export function createHostnameResolver(
 
     let pending = inFlight.get(key)
     if (!pending) {
+      const startedAt = now()
       pending = lookup(key)
-        .then((addresses) => {
-          if (addresses.length > 0 && ttlMs > 0 && maxEntries > 0) {
-            const frozen = [...addresses]
+        .then((records) => {
+          const { addresses, ttlMs: effectiveTtlMs } = extractResolvedAnswer(records, ttlMs)
+          const expiresAt = startedAt + effectiveTtlMs
+          if (addresses.length > 0 && effectiveTtlMs > 0 && maxEntries > 0 && now() < expiresAt) {
             cache.delete(key)
             while (cache.size >= maxEntries) {
               const oldest = cache.keys().next().value
@@ -61,12 +89,11 @@ export function createHostnameResolver(
               cache.delete(oldest)
             }
             cache.set(key, {
-              addresses: frozen,
-              expiresAt: now() + ttlMs,
+              addresses,
+              expiresAt,
             })
-            return frozen
           }
-          return [...addresses]
+          return addresses
         })
         .finally(() => {
           inFlight.delete(key)
@@ -80,22 +107,22 @@ export function createHostnameResolver(
   }
 }
 
-async function lookupPublicHostname(hostname: string): Promise<string[]> {
+async function lookupPublicHostname(hostname: string): Promise<RecordWithTtl[]> {
   const answers = await Promise.allSettled([
-    resolve4(hostname),
-    resolve6(hostname),
+    resolve4(hostname, { ttl: true }),
+    resolve6(hostname, { ttl: true }),
   ])
-  const addresses: string[] = []
+  const records: RecordWithTtl[] = []
   for (const answer of answers) {
     if (answer.status === 'fulfilled') {
-      addresses.push(...answer.value)
+      records.push(...answer.value)
       continue
     }
     const code = (answer.reason as NodeJS.ErrnoException)?.code
     if (code !== 'ENODATA' && code !== 'ENOTFOUND')
       throw answer.reason
   }
-  return addresses
+  return records
 }
 
 /** Missing records in one family are allowed. Resolver failures never permit a fetch. */
