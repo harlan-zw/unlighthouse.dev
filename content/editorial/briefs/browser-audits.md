@@ -50,10 +50,11 @@ The first writing pass moved the Back test and the form listener example ahead o
 The second shortened the setup steps and separated the browser observations from the audit results.
 An independent reviewer checked the final guides and requested the full Lighthouse Performance score name in the overview.
 The reviewed SHA256 prefixes for cache, doctype, paste and overview are
-`faf45f36203b`, `7edc36a1c3a3`, `733e3549070e` and `10738fba8149`.
+`2e01c2086132`, `7edc36a1c3a3`, `733e3549070e` and `10738fba8149`.
 
 The local reader tests improved for all three guides.
 Back produced `persisted: true`. The Console identified a legacy doctype that passed.
 Only the bubbling probe caught the form handler that blocked keyboard paste.
+A simulated Chrome failure without a frame tree produced a reason with no frame URLs.
 The tests covered local documents, without authenticated sessions, third-party forms or a live WebSocket.
 Search impact remains inconclusive until recrawl and a full comparison period.
