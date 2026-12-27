@@ -56,3 +56,6 @@ Root also verified Tab focus, Enter opening the original PNG, and browser Back f
 
 For target size, viewport and contrast examples, keep the HTML and CSS selectable.
 A screenshot cannot establish the clickable area, zoom behavior or computed contrast.
+
+Keep browser event values and HTML declarations in text.
+A still image cannot show whether the browser restored a document or dispatched a paste event.

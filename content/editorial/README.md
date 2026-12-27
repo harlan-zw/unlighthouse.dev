@@ -74,15 +74,15 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/accessibility/7.document-title.md | /learn-lighthouse/accessibility/document-title | Fix Missing Document Title | sources needed |
 | content/learn-lighthouse/accessibility/8.frame-title.md | /learn-lighthouse/accessibility/frame-title | Fix Frame Title for Better Accessibility | sources needed |
 | content/learn-lighthouse/accessibility/9.heading-order.md | /learn-lighthouse/accessibility/heading-order | Fix heading order for better accessibility | sources needed |
-| content/learn-lighthouse/best-practices/0.index.md | /learn-lighthouse/best-practices | Lighthouse Best Practices Guide | sources needed |
-| content/learn-lighthouse/best-practices/1.bf-cache.md | /learn-lighthouse/best-practices/bf-cache | Fix back/forward cache issues | sources needed |
+| content/learn-lighthouse/best-practices/0.index.md | /learn-lighthouse/best-practices | Lighthouse Best Practices Guide | lookup table repaired (2026-12-28) |
+| content/learn-lighthouse/best-practices/1.bf-cache.md | /learn-lighthouse/best-practices/bf-cache | Fix back/forward cache restoration in Lighthouse | refreshed (2026-12-28) |
 | content/learn-lighthouse/best-practices/10.is-on-https.md | /learn-lighthouse/best-practices/is-on-https | Fix HTTPS Issues for Better Best Practices Score | sources needed |
 | content/learn-lighthouse/best-practices/11.notification-on-start.md | /learn-lighthouse/best-practices/notification-on-start | Fix Notification Request on Page Load | sources needed |
-| content/learn-lighthouse/best-practices/12.paste-preventing-inputs.md | /learn-lighthouse/best-practices/paste-preventing-inputs | Fix Inputs That Block Pasting | sources needed |
+| content/learn-lighthouse/best-practices/12.paste-preventing-inputs.md | /learn-lighthouse/best-practices/paste-preventing-inputs | Fix blocked paste in form fields with Lighthouse | refreshed (2026-12-28) |
 | content/learn-lighthouse/best-practices/13.redirects-http.md | /learn-lighthouse/best-practices/redirects-http | Fix HTTP to HTTPS Redirect for Better Best Practices Score | sources needed |
 | content/learn-lighthouse/best-practices/2.charset.md | /learn-lighthouse/best-practices/charset | Fix charset declaration | sources needed |
 | content/learn-lighthouse/best-practices/3.deprecations.md | /learn-lighthouse/best-practices/deprecations | Fix deprecated browser APIs | sources needed |
-| content/learn-lighthouse/best-practices/4.doctype.md | /learn-lighthouse/best-practices/doctype | Fix Missing HTML Doctype for Better Best Practices Score | sources needed |
+| content/learn-lighthouse/best-practices/4.doctype.md | /learn-lighthouse/best-practices/doctype | Fix a missing HTML doctype and check for quirks mode | refreshed (2026-12-28) |
 | content/learn-lighthouse/best-practices/5.errors-in-console.md | /learn-lighthouse/best-practices/errors-in-console | Fix Console Errors for Better Best Practices Score | sources needed |
 | content/learn-lighthouse/best-practices/6.geolocation-on-start.md | /learn-lighthouse/best-practices/geolocation-on-start | Fix Geolocation Request on Page Load | sources needed |
 | content/learn-lighthouse/best-practices/7.image-aspect-ratio.md | /learn-lighthouse/best-practices/image-aspect-ratio | Fix Incorrect Image Aspect Ratio for Better Best Practices Score | sources needed |
@@ -214,3 +214,9 @@ These revisions describe this checkout only. The four editorial references and b
 Hold a further rewrite of [Lighthouse CI](../learn-lighthouse/lighthouse-ci/0.index.md).
 Searches include both single audits and CI setup. The guide already directs those readers to different instructions.
 The site maintainer can reassess after 28 complete days following a crawl of the 14 December revision.
+
+## Browser audits, 28 December 2026
+
+[Back/forward cache, HTML doctype and paste](briefs/browser-audits.md) records the reader tests and review on `docs/refresh-browser-audits`.
+The three guides and their overview keep their URLs, sidebar labels and publication dates.
+The local build imported the same package documentation revisions as the accessibility refresh.
