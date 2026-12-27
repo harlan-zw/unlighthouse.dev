@@ -56,4 +56,4 @@ Search impact remains inconclusive.
 
 An independent reviewer approved the rendered copy and the source revisions for the four pages.
 The SHA256 prefixes for the overview, crawlable anchors, link text and description are
-`f5b6383fe08f`, `1fa4a8e7e87e`, `f790234bbb55` and `95f3fc66a368`, respectively.
+`f5b6383fe08f`, `8fbf05bea3f8`, `2a1521ebb90b` and `95f3fc66a368`, respectively.
