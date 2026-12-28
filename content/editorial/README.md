@@ -120,11 +120,11 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/ai-agent-lighthouse-mcp.md | /learn-lighthouse/ai-agent-lighthouse-mcp | Site-Wide Lighthouse Audits with MCP and AI Agents | added (2026-12-14) |
 | content/learn-lighthouse/gtmetrix-alternatives.md | /learn-lighthouse/gtmetrix-alternatives | GTmetrix Alternatives: Open-Source, Bulk, and Waterfall Tools | added (2026-12-14) |
 | content/learn-lighthouse/lhci-vs-unlighthouse.md | /learn-lighthouse/lhci-vs-unlighthouse | LHCI vs Unlighthouse: Which Lighthouse CI Tool Should You Use? | indexed in nav (2026-12-14) |
-| content/learn-lighthouse/lighthouse-ci/0.index.md | /learn-lighthouse/lighthouse-ci | Lighthouse CI (@lhci/cli): Setup, Config, and GitHub Actions | refreshed (2026-12-14) |
-| content/learn-lighthouse/lighthouse-ci/1.github-actions.md | /learn-lighthouse/lighthouse-ci/github-actions | Lighthouse CI GitHub Actions: Setup Guide & Documentation | sources needed |
-| content/learn-lighthouse/lighthouse-ci/2.gitlab-ci.md | /learn-lighthouse/lighthouse-ci/gitlab-ci | Lighthouse CI with GitLab CI/CD: Setup Guide | sources needed |
-| content/learn-lighthouse/lighthouse-ci/3.configuration.md | /learn-lighthouse/lighthouse-ci/configuration | Lighthouse CI Configuration Reference | sources needed |
-| content/learn-lighthouse/lighthouse-ci/4.budgets.md | /learn-lighthouse/lighthouse-ci/budgets | Performance Budgets with Lighthouse CI: Assertions & budget.json | sources needed |
+| content/learn-lighthouse/lighthouse-ci/0.index.md | /learn-lighthouse/lighthouse-ci | Lighthouse CI (@lhci/cli): Setup, Config, and GitHub Actions | assertion guidance repaired (2026-12-28) |
+| content/learn-lighthouse/lighthouse-ci/1.github-actions.md | /learn-lighthouse/lighthouse-ci/github-actions | Lighthouse CI GitHub Actions: Setup Guide & Documentation | assertion guidance repaired (2026-12-28) |
+| content/learn-lighthouse/lighthouse-ci/2.gitlab-ci.md | /learn-lighthouse/lighthouse-ci/gitlab-ci | Lighthouse CI with GitLab CI/CD: Setup Guide | assertion guidance repaired (2026-12-28) |
+| content/learn-lighthouse/lighthouse-ci/3.configuration.md | /learn-lighthouse/lighthouse-ci/configuration | Lighthouse CI Configuration Reference | assertion guidance repaired (2026-12-28) |
+| content/learn-lighthouse/lighthouse-ci/4.budgets.md | /learn-lighthouse/lighthouse-ci/budgets | Performance Budgets with Lighthouse CI: Assertions & budget.json | refreshed (2026-12-28) |
 | content/learn-lighthouse/lighthouse-ci/5.server.md | /learn-lighthouse/lighthouse-ci/server | LHCI Server: Self-Host Lighthouse CI Dashboard | sources needed |
 | content/learn-lighthouse/lighthouse-ci/6.troubleshooting.md | /learn-lighthouse/lighthouse-ci/troubleshooting | Lighthouse CI Troubleshooting Guide | sources needed |
 | content/learn-lighthouse/pagespeed-insights-alternatives.md | /learn-lighthouse/pagespeed-insights-alternatives | PageSpeed Insights Alternatives: Bulk, Site-Wide, and CI Tools | added (2026-12-14) |
@@ -226,3 +226,9 @@ The local build imported the same package documentation revisions as the accessi
 [Links and descriptions](briefs/seo-links-and-descriptions.md) records the reader tests on `docs/refresh-seo-audits`.
 The three guides and the overview keep their URLs, sidebar labels and original publication dates.
 The local build imported the same documentation revisions as the browser audit refresh.
+
+## Lighthouse CI budgets, 28 December 2026
+
+[Lighthouse CI budgets](briefs/lhci-budgets.md) records the examples and review on `docs/refresh-lhci-budgets`.
+The budget guide covers all four ways to select results. Four related pages needed corrections to their assertions.
+Keep the wider overview rewrite on hold until the next search review.

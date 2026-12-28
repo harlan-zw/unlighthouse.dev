@@ -63,3 +63,16 @@ For framework examples, use [NuxtLink](https://nuxt.com/docs/4.x/api/components/
 [Next.js Link](https://nextjs.org/docs/app/api-reference/components/link),
 [Next.js metadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata) and
 [React meta](https://react.dev/reference/react-dom/components/meta).
+
+## Lighthouse CI assertions, 28 December 2026
+
+Use the [0.18.0 release](https://github.com/GoogleChrome/lighthouse-ci/releases/tag/v0.18.0)
+and [configuration reference](https://github.com/GoogleChrome/lighthouse-ci/blob/v0.18.0/docs/configuration.md#assert) for the public options.
+Check the installed packages against the tagged [assert command](https://github.com/GoogleChrome/lighthouse-ci/blob/v0.18.0/packages/cli/src/assert/assert.js),
+[assertion logic](https://github.com/GoogleChrome/lighthouse-ci/blob/v0.18.0/packages/utils/src/assertions.js),
+[representative run selection](https://github.com/GoogleChrome/lighthouse-ci/blob/v0.18.0/packages/utils/src/representative-runs.js)
+and [budget conversion](https://github.com/GoogleChrome/lighthouse-ci/blob/v0.18.0/packages/utils/src/budgets-converter.js).
+Use [web.dev on lab and field data](https://web.dev/articles/lab-and-field-data-differences) for measurement scope.
+For configuration precedence and preset overrides, see the [file lookup order](https://github.com/GoogleChrome/lighthouse-ci/blob/v0.18.0/packages/utils/src/lighthouserc.js)
+and [preset definitions](https://github.com/GoogleChrome/lighthouse-ci/tree/v0.18.0/packages/utils/src/presets).
+Check the [upload command](https://github.com/GoogleChrome/lighthouse-ci/blob/v0.18.0/packages/cli/src/upload/upload.js) for GitHub status reporting by target.
