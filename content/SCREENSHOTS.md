@@ -62,3 +62,6 @@ A still image cannot show whether the browser restored a document or dispatched 
 
 Use selectable HTML for link and description examples.
 Keep the attribute, the visible text and the audit result together so readers can reproduce the difference.
+
+Use a text table for the three simulated Lighthouse CI reports.
+Keep units and assertion outcomes visible without a terminal screenshot.

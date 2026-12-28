@@ -56,3 +56,6 @@ Distinguish what a script observes from what happens when someone uses Back or P
 
 For SEO guides, name what Lighthouse inspected and show the reader how to check the rendered HTML.
 Avoid promises about discovery, indexing, snippet text or clicks.
+
+For CI examples, show which value the runner checked and whether the command failed.
+Distinguish a fixed limit from a comparison with an earlier commit.

@@ -153,3 +153,18 @@ Paths below start at `core/` in Lighthouse 13.6.0.
 | SEO-4 | Google Search Central link and snippet guidance | Use a resolvable href and descriptive text. Google primarily draws snippets from page content and may use the description. The query and display width matter. No fixed character count guarantees display. |
 | SEO-5 | [Next.js streaming metadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata#streaming-metadata) and the Lighthouse meta gatherer | Next.js can append streamed metadata to the body. A description that remains there falls outside this audit. Inspect the rendered location. |
 | SEO-6 | Lighthouse 13.6.0 `config/default-config.js`, SEO category | Ten weighted entries and one manual structured data check. The weight for `is-crawlable` is 93/23. Each other scored check has weight 1. |
+
+## Lighthouse CI assertions, 28 December 2026
+
+See [the evidence](SOURCES.md#lighthouse-ci-assertions-28-december-2026) and [CLI cases](editorial/briefs/lhci-budgets.md).
+The results below use numeric values for a single URL.
+
+| ID | Evidence | Scope |
+| --- | --- | --- |
+| CI-1 | CLI 0.18.0 package metadata and local collection | Requires Node.js 22.19.0 or later. The CLI depends on Lighthouse 13.9.0. A navigation report measures lab performance. |
+| CI-2 | `assertions.js` and four aggregation cases | The default picks the most favorable value per comparison. Pessimistic picks the least favorable. Median works per metric and averages the two central values for an even count. |
+| CI-3 | `representative-runs.js`, representative case | For median-run, LHCI chooses one report by proximity to the middle FCP and interactive values. It uses zero when either value is absent. Its LCP can differ from the median LCP. |
+| CI-4 | `assert.js`, `assertions.js`, invalid and corrected examples | Put the aggregation method inside each matrix entry. An unmatched URL can yield no checks and exit zero. A failed error assertion returns 1. A warning alone returns 0. |
+| CI-5 | `budgets-converter.js` and size failure | A budget file uses KiB for transfer sizes. Direct size assertions use bytes. Use a budget file separately from a preset, assertions or a matrix. Multiple matching entries can apply. |
+| CI-6 | `lighthouserc.js`, presets and local file assertions in 0.18.0 | The first matching configuration wins. Explicit rules override preset rules. Budget file conversion drops the option to show passing assertions. Direct assertions and matrices retain it. |
+| CI-7 | `upload.js` and the 0.18.0 configuration reference | Filesystem output skips LHCI GitHub statuses. Server and public uploads support statuses by URL. The reference only promises temporary storage for a few days. |
