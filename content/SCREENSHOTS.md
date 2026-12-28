@@ -65,3 +65,6 @@ Keep the attribute, the visible text and the audit result together so readers ca
 
 Use a text table for the three simulated Lighthouse CI reports.
 Keep units and assertion outcomes visible without a terminal screenshot.
+
+For the CLS examples, use a table of observed results and selectable HTML.
+Keep the existing playground as a simulation. Use mobile and desktop captures for review only.

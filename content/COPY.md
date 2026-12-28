@@ -59,3 +59,6 @@ Avoid promises about discovery, indexing, snippet text or clicks.
 
 For CI examples, show which value the runner checked and whether the command failed.
 Distinguish a fixed limit from a comparison with an earlier commit.
+
+For layout shifts, name what moved and explain how to check the suspected cause.
+Separate a sizing warning from the movement recorded during the visit.
