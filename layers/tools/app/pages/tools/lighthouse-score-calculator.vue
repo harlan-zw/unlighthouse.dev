@@ -36,7 +36,7 @@ const faqs = [
   },
   {
     question: 'Why is my PageSpeed Insights score different from Chrome DevTools?',
-    answer: 'PageSpeed Insights (PSI) runs Lighthouse on Google\'s servers with a simulated mobile device, while Chrome DevTools uses your local machine and network. PSI can also show Chrome UX Report (CrUX) field data from eligible Chrome users, which reflects field experience and can differ from lab results.',
+    answer: 'PageSpeed Insights (PSI) runs Lighthouse on Google\'s servers using the mobile or desktop settings you select. Chrome DevTools runs Lighthouse on your machine. Use the same device settings when comparing lab results. PSI can also show Chrome UX Report (CrUX) field data from eligible Chrome users.',
   },
 ]
 
