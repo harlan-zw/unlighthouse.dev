@@ -76,3 +76,14 @@ Use [web.dev on lab and field data](https://web.dev/articles/lab-and-field-data-
 For configuration precedence and preset overrides, see the [file lookup order](https://github.com/GoogleChrome/lighthouse-ci/blob/v0.18.0/packages/utils/src/lighthouserc.js)
 and [preset definitions](https://github.com/GoogleChrome/lighthouse-ci/tree/v0.18.0/packages/utils/src/presets).
 Check the [upload command](https://github.com/GoogleChrome/lighthouse-ci/blob/v0.18.0/packages/cli/src/upload/upload.js) for GitHub status reporting by target.
+
+## Cumulative Layout Shift, 28 December 2026
+
+Use [the CLS definition](https://web.dev/articles/cls), [layout fixes](https://web.dev/articles/optimize-cls) and [PSI thresholds](https://developers.google.com/speed/docs/insights/v5/about).
+Check the [Performance panel](https://developer.chrome.com/docs/devtools/performance/reference), [Layout shift culprits](https://developer.chrome.com/docs/performance/insights/cls-culprit) and [LayoutShift entries](https://developer.mozilla.org/en-US/docs/Web/API/LayoutShift).
+For Lighthouse 13.9.0 see [configuration](https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/core/config/default-config.js),
+[image sizing](https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/core/audits/unsized-images.js)
+and [shift tables](https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/core/audits/insights/cls-culprits-insight.js).
+The [reproduction](editorial/briefs/cls.md) uses local lab data.
+MDN documents [object-fit](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/object-fit),
+[buffered observation](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver/observe) and [shift attribution](https://developer.mozilla.org/en-US/docs/Web/API/LayoutShiftAttribution).

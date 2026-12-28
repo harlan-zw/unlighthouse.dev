@@ -88,9 +88,9 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/best-practices/7.image-aspect-ratio.md | /learn-lighthouse/best-practices/image-aspect-ratio | Fix Incorrect Image Aspect Ratio for Better Best Practices Score | sources needed |
 | content/learn-lighthouse/best-practices/8.image-size-responsive.md | /learn-lighthouse/best-practices/image-size-responsive | Fix Low Resolution Images for Better Best Practices Score | sources needed |
 | content/learn-lighthouse/best-practices/9.inspector-issues.md | /learn-lighthouse/best-practices/inspector-issues | Fix Chrome DevTools Issues for Better Best Practices Score | sources needed |
-| content/learn-lighthouse/cls/0.index.md | /learn-lighthouse/cls | Cumulative Layout Shift (CLS): What Is a Good Score & How to Fix | sources needed |
-| content/learn-lighthouse/cls/1.unsized-images.md | /learn-lighthouse/cls/unsized-images | Fix Images Without Dimensions for Better CLS | sources needed |
-| content/learn-lighthouse/cls/2.layout-shifts.md | /learn-lighthouse/cls/layout-shifts | Fix Layout Shifts: CSS Reflow, Font-Size & CLS Causes | sources needed |
+| content/learn-lighthouse/cls/0.index.md | /learn-lighthouse/cls | Cumulative Layout Shift (CLS): Good scores and how to fix shifts | refreshed (2026-12-28) |
+| content/learn-lighthouse/cls/1.unsized-images.md | /learn-lighthouse/cls/unsized-images | Fix images without explicit width and height in Lighthouse | refreshed (2026-12-28) |
+| content/learn-lighthouse/cls/2.layout-shifts.md | /learn-lighthouse/cls/layout-shifts | How to find and fix layout shifts in Lighthouse and Chrome DevTools | refreshed (2026-12-28) |
 | content/learn-lighthouse/cls/3.web-fonts-causing-foit.md | /learn-lighthouse/cls/web-fonts-causing-foit | Fix Web Fonts Causing Layout Shifts (FOIT/FOUT) | sources needed |
 | content/learn-lighthouse/cls/4.dynamic-content-injection.md | /learn-lighthouse/cls/dynamic-content-injection | Fix Dynamic Content Injection for Better CLS | sources needed |
 | content/learn-lighthouse/cls/5.ads-embeds-iframes.md | /learn-lighthouse/cls/ads-embeds-iframes | Fix Ads, Embeds & iframes for Better CLS | sources needed |
@@ -232,3 +232,9 @@ The local build imported the same documentation revisions as the browser audit r
 [Lighthouse CI budgets](briefs/lhci-budgets.md) records the examples and review on `docs/refresh-lhci-budgets`.
 The budget guide covers all four ways to select results. Four related pages needed corrections to their assertions.
 Keep the wider overview rewrite on hold until the next search review.
+
+## Cumulative Layout Shift, 28 December 2026
+
+[Diagnosing layout shifts](briefs/cls.md) records five lab examples and review on `docs/refresh-cls`.
+The overview links the calculation to the image diagnostic and the shift investigation.
+The guides keep the same routes, sidebar labels and publication dates.

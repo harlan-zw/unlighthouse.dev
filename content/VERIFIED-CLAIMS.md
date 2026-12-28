@@ -168,3 +168,18 @@ The results below use numeric values for a single URL.
 | CI-5 | `budgets-converter.js` and size failure | A budget file uses KiB for transfer sizes. Direct size assertions use bytes. Use a budget file separately from a preset, assertions or a matrix. Multiple matching entries can apply. |
 | CI-6 | `lighthouserc.js`, presets and local file assertions in 0.18.0 | The first matching configuration wins. Explicit rules override preset rules. Budget file conversion drops the option to show passing assertions. Direct assertions and matrices retain it. |
 | CI-7 | `upload.js` and the 0.18.0 configuration reference | Filesystem output skips LHCI GitHub statuses. Server and public uploads support statuses by URL. The reference only promises temporary storage for a few days. |
+
+## Cumulative Layout Shift, 28 December 2026
+
+See [the sources](SOURCES.md#cumulative-layout-shift-28-december-2026) and [the test cases](editorial/briefs/cls.md).
+CWV-01 through CWV-03 cover the field thresholds and scoring formula.
+
+| ID | Evidence | Scope |
+| --- | --- | --- |
+| CLS-1 | Lighthouse 13.9.0 default configuration | The CLS metric carries weight 25 in the default Performance category. The image diagnostic and culprit insight each carry zero direct weight. |
+| CLS-2 | Insight source and delayed image report | Tables show up to five shifts per cluster and a total. The affected node can differ from a suggested cause underneath. |
+| CLS-3 | Sizing source and five reports | Explicit HTML dimensions or CSS width with an explicit aspect ratio can satisfy the check. It does not verify that the ratio matches the file. |
+| CLS-4 | Performance panel and LayoutShift API | Purple diamonds mark shifts. The observer can report affected nodes and recent input. The entries alone do not provide a field percentile. |
+| CLS-5 | CLS definition and optimization guidance | Recent discrete input can exclude movement within 500 ms. Scrolling does not grant that exclusion. A page load can miss later shifts. |
+| CLS-6 | Local console and CSS checks with Chrome 151 | The paragraph moved from y = 0 to y = 309, retaining its full width and 180 pixel height. Both sizing fixes held its top at 309. The player slot stayed 320 by 180 on iframe insertion. |
+| CLS-7 | `InteractiveClsPlayground.vue` | The playground adds simulated event scores. It omits window grouping and the recent input rule. |
