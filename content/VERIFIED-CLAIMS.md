@@ -183,3 +183,16 @@ CWV-01 through CWV-03 cover the field thresholds and scoring formula.
 | CLS-5 | CLS definition and optimization guidance | Recent discrete input can exclude movement within 500 ms. Scrolling does not grant that exclusion. A page load can miss later shifts. |
 | CLS-6 | Local console and CSS checks with Chrome 151 | The paragraph moved from y = 0 to y = 309, retaining its full width and 180 pixel height. Both sizing fixes held its top at 309. The player slot stayed 320 by 180 on iframe insertion. |
 | CLS-7 | `InteractiveClsPlayground.vue` | The playground adds simulated event scores. It omits window grouping and the recent input rule. |
+
+## Interaction to Next Paint, 28 December 2026
+
+See [the sources](SOURCES.md#interaction-to-next-paint-28-december-2026) and [local observations](editorial/briefs/inp.md).
+CWV-01, CWV-02 and PSI-04 cover field thresholds and missing data.
+
+| ID | Evidence | Scope |
+| --- | --- | --- |
+| INP-1 | web.dev and PSI | For 1 to 49 qualifying interactions use the slowest. At 50 use the second slowest. The field assessment compares the 75th percentile across visits with data. |
+| INP-2 | Navigation and timespans in Lighthouse 13.9.0 | The navigation had 0 ms TBT and no INP metric. The recorded click had an INP breakdown even though the separate metric returned not applicable. |
+| INP-3 | TBT source and default weights | For observed navigation, measure blocking between FCP and interactive time. For an observed timespan, use the recorded interval. Default navigation gives TBT 30% of the Performance score. |
+| INP-4 | Chrome Performance panel and Event Timing | Input delay, processing duration and presentation delay cover distinct parts of an interaction. Event durations overlap and can share an interaction ID. Chrome rounds durations to 8 ms. |
+| INP-5 | Filter demo and InteractiveInpLab.vue | The filter uses an artificial delay. The cart uses preset times. Neither provides field data. |

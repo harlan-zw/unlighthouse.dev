@@ -62,3 +62,6 @@ Distinguish a fixed limit from a comparison with an earlier commit.
 
 For layout shifts, name what moved and explain how to check the suspected cause.
 Separate a sizing warning from the movement recorded during the visit.
+
+For interaction examples, name the action and what the recording covers.
+Keep individual event durations, the interaction and the field percentile separate.

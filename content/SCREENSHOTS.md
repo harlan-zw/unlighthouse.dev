@@ -68,3 +68,6 @@ Keep units and assertion outcomes visible without a terminal screenshot.
 
 For the CLS examples, use a table of observed results and selectable HTML.
 Keep the existing playground as a simulation. Use mobile and desktop captures for review only.
+
+Use a small table for the recorded filter interaction. Keep Console examples selectable.
+Label the existing cart simulation so readers can distinguish it from a trace.
