@@ -95,13 +95,13 @@ The state `sources needed` is inventory, not authorization to mass rewrite. Unas
 | content/learn-lighthouse/cls/4.dynamic-content-injection.md | /learn-lighthouse/cls/dynamic-content-injection | Fix Dynamic Content Injection for Better CLS | sources needed |
 | content/learn-lighthouse/cls/5.ads-embeds-iframes.md | /learn-lighthouse/cls/ads-embeds-iframes | Fix Ads, Embeds & iframes for Better CLS | sources needed |
 | content/learn-lighthouse/cls/6.animations-transitions.md | /learn-lighthouse/cls/animations-transitions | Fix Animations & Transitions for Better CLS | sources needed |
-| content/learn-lighthouse/inp/0.index.md | /learn-lighthouse/inp | Interaction to Next Paint (INP) Guide | sources needed |
+| content/learn-lighthouse/inp/0.index.md | /learn-lighthouse/inp | Interaction to Next Paint (INP): How to measure and improve it | refreshed (2026-12-28) |
 | content/learn-lighthouse/inp/1.long-running-javascript.md | /learn-lighthouse/inp/long-running-javascript | Fix Long-Running JavaScript for Better INP | sources needed |
-| content/learn-lighthouse/inp/2.total-blocking-time.md | /learn-lighthouse/inp/total-blocking-time | Fix Total Blocking Time for Better INP | sources needed |
+| content/learn-lighthouse/inp/2.total-blocking-time.md | /learn-lighthouse/inp/total-blocking-time | How to reduce Total Blocking Time (TBT) in Lighthouse | refreshed (2026-12-28) |
 | content/learn-lighthouse/inp/3.heavy-dom-operations.md | /learn-lighthouse/inp/heavy-dom-operations | Fix Heavy Main Thread Work for Better INP | sources needed |
 | content/learn-lighthouse/inp/4.dom-size.md | /learn-lighthouse/inp/dom-size | Fix Excessive DOM Size for Better INP | sources needed |
 | content/learn-lighthouse/inp/5.third-party-scripts.md | /learn-lighthouse/inp/third-party-scripts | Fix Third-Party Script Impact on INP | sources needed |
-| content/learn-lighthouse/inp/6.event-handler-delays.md | /learn-lighthouse/inp/event-handler-delays | Fix Event Handler Delays for Better INP | sources needed |
+| content/learn-lighthouse/inp/6.event-handler-delays.md | /learn-lighthouse/inp/event-handler-delays | How to find and fix slow event handlers | refreshed (2026-12-28) |
 | content/learn-lighthouse/inp/7.hydration-issues.md | /learn-lighthouse/inp/hydration-issues | Fix Hydration Issues for Better INP | sources needed |
 | content/learn-lighthouse/lcp/0.index.md | /learn-lighthouse/lcp | Largest Contentful Paint (LCP): good score and how to fix it | article reviewed; child links expanded (2026-12-14) |
 | content/learn-lighthouse/lcp/1.slow-server-response.md | /learn-lighthouse/lcp/slow-server-response | Fix Slow Server Response (TTFB) for Better LCP | sources needed |
@@ -238,3 +238,8 @@ Keep the wider overview rewrite on hold until the next search review.
 [Diagnosing layout shifts](briefs/cls.md) records five lab examples and review on `docs/refresh-cls`.
 The overview links the calculation to the image diagnostic and the shift investigation.
 The guides keep the same routes, sidebar labels and publication dates.
+
+## Interaction to Next Paint, 28 December 2026
+
+[Diagnosing a slow interaction](briefs/inp.md) records the filter example and review on `docs/refresh-inp`.
+The overview, Total Blocking Time and event handler guides keep their routes, publication dates and sidebar labels.

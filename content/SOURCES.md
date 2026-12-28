@@ -87,3 +87,20 @@ and [shift tables](https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/core/
 The [reproduction](editorial/briefs/cls.md) uses local lab data.
 MDN documents [object-fit](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/object-fit),
 [buffered observation](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver/observe) and [shift attribution](https://developer.mozilla.org/en-US/docs/Web/API/LayoutShiftAttribution).
+
+## Interaction to Next Paint, 28 December 2026
+
+Read [INP](https://web.dev/articles/inp), [the three phases](https://web.dev/articles/optimize-inp) and [field assessment rules](https://developers.google.com/speed/docs/insights/v5/about).
+Use [Total Blocking Time](https://web.dev/articles/tbt), [Lighthouse TBT ranges](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time) and [long tasks](https://web.dev/articles/optimize-long-tasks).
+Check [Chrome's Performance panel](https://developer.chrome.com/docs/devtools/performance/reference),
+[PerformanceEventTiming](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming) and [interaction IDs](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming/interactionId).
+
+For Lighthouse 13.9.0 see [default weights](https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/core/config/default-config.js),
+[TBT timing](https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/core/computed/metrics/total-blocking-time.js),
+[the INP audit](https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/core/audits/metrics/interaction-to-next-paint.js)
+and [INP breakdown](https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/core/audits/insights/inp-breakdown-insight.js).
+The [filter test](editorial/briefs/inp.md) describes local results.
+For timing limits see [the throttling default](https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/core/config/constants.js),
+[the TBT audit](https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/core/audits/metrics/total-blocking-time.js),
+[animation frame callbacks](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) and
+[Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).
