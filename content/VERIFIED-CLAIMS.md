@@ -196,3 +196,14 @@ CWV-01, CWV-02 and PSI-04 cover field thresholds and missing data.
 | INP-3 | TBT source and default weights | For observed navigation, measure blocking between FCP and interactive time. For an observed timespan, use the recorded interval. Default navigation gives TBT 30% of the Performance score. |
 | INP-4 | Chrome Performance panel and Event Timing | Input delay, processing duration and presentation delay cover distinct parts of an interaction. Event durations overlap and can share an interaction ID. Chrome rounds durations to 8 ms. |
 | INP-5 | Filter demo and InteractiveInpLab.vue | The filter uses an artificial delay. The cart uses preset times. Neither provides field data. |
+
+## Remaining guides and glossary, 29 December 2026
+
+The [collection review](editorial/briefs/collection-review.md) maps each route to its evidence and reader check.
+Use each route as the claim identifier within its group.
+
+| ID | Evidence | Scope |
+| --- | --- | --- |
+| IMG-1 | Lighthouse 13.9.0, `core/audits/image-size-responsive.js` | For eligible images above 64 CSS pixels in either dimension, the test uses 75% of the target density. The report displays the full target. |
+| BP-HTTP | Lighthouse 13.9.0, `core/audits/redirects-http.js` | A nonlocal HTTP start and HTTPS finish can pass without establishing the redirect status or hop count. An HTTPS start gives Not applicable. |
+| BP-ENC | Lighthouse 13.9.0, `core/audits/dobetterweb/charset.js` | The header, a leading byte order mark or a matching early declaration can satisfy the check. The string slice cannot prove a byte offset. |

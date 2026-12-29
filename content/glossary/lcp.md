@@ -5,6 +5,7 @@ keywords:
   - what is largest contentful paint
   - lcp meaning
   - lcp definition
+updatedAt: 2026-12-29
 navigation:
   title: "LCP"
 relatedPages:
@@ -21,7 +22,8 @@ relatedPages:
 ::interactive-lcp-timeline
 ::
 
-Largest Contentful Paint (LCP) measures how long it takes for the largest eligible visible element in the viewport to render. It is one of Google's three [Core Web Vitals](/glossary), which Google uses in its ranking systems.
+Largest Contentful Paint (LCP) measures the time from navigation until the largest eligible content in the viewport renders.
+It is one of the three [Core Web Vitals](/learn-lighthouse/core-web-vitals). The timeline above is illustrative.
 
 ## Thresholds
 
@@ -35,11 +37,13 @@ Aim for an LCP of 2.5 seconds or less at the 75th percentile of page loads to pa
 
 ## What triggers LCP
 
-LCP considers `<img>`{lang="html"} elements, `<image>`{lang="html"} elements inside an `<svg>`{lang="html"}, `<video>`{lang="html"} poster images or the first painted video frame, elements with a CSS `url()`{lang="ts"} background image, and block-level text elements. Reporting stops as soon as the user interacts with the page (such as a tap, click, or keypress). [73% of mobile pages have an image as their LCP element](https://almanac.httparchive.org/en/2024/performance).
+LCP considers `<img>`{lang="html"} elements, `<image>`{lang="html"} elements inside an `<svg>`{lang="html"}, `<video>`{lang="html"} poster images or the first painted video frame, elements with a CSS `url()`{lang="ts"} background image, and block-level text elements. Reporting stops as soon as the user interacts with the page (such as a tap, click, or keypress).
 
 ## Why it matters
 
-LCP is the [hardest Core Web Vital to pass](https://almanac.httparchive.org/en/2024/performance): only 59% of mobile pages achieve a good LCP. [Vodafone improved LCP by 31% and saw 8% more sales](https://web.dev/case-studies/vitals-business-impact).
+A heading can be the first candidate. A larger photo that appears later can replace it.
+If most of the photo falls below the viewport, the heading might remain the largest visible candidate.
+Select the LCP marker in a Performance recording to identify the element at that viewport size.
 
 ## Common issues
 
@@ -50,10 +54,10 @@ LCP is the [hardest Core Web Vital to pass](https://almanac.httparchive.org/en/2
 
 ## Measure LCP
 
-- [Core Web Vitals Checker](/tools/cwv-checker): check CrUX field data for any public URL or origin
+- [Core Web Vitals Checker](/tools/cwv-checker): check available CrUX field data for a URL or origin
 - Chrome DevTools Performance panel
 - Lighthouse audit
-- [PageSpeed Insights](https://pagespeed.web.dev/) (field data)
+- [PageSpeed Insights](https://pagespeed.web.dev/) (field data when available)
 - Search Console Core Web Vitals report
 
 → [Complete LCP guide](/learn-lighthouse/lcp)

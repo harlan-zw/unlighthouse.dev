@@ -71,3 +71,6 @@ Keep the existing playground as a simulation. Use mobile and desktop captures fo
 
 Use a small table for the recorded filter interaction. Keep Console examples selectable.
 Label the existing cart simulation so readers can distinguish it from a trace.
+
+For the December collection review, keep audit inputs and results in selectable text.
+Use private captures to review page layout. A screenshot cannot establish a response header or byte offset.
