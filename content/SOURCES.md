@@ -104,3 +104,10 @@ For timing limits see [the throttling default](https://github.com/GoogleChrome/l
 [the TBT audit](https://github.com/GoogleChrome/lighthouse/blob/v13.9.0/core/audits/metrics/total-blocking-time.js),
 [animation frame callbacks](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) and
 [Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).
+
+## Remaining guides and glossary, 29 December 2026
+
+Use the primary links and replay instructions in the [collection review](editorial/briefs/collection-review.md).
+Check audit predicates against the published [Lighthouse 13.9.0 package](https://www.npmjs.com/package/lighthouse/v/13.9.0).
+Check the matching browser rule separately. An audit can skip a case that still affects readers.
+Use the [PageSpeed Insights response schema](https://developers.google.com/speed/docs/insights/rest/v5/pagespeedapi/runpagespeed) for field scope.

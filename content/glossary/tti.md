@@ -5,6 +5,7 @@ keywords:
   - what is time to interactive
   - tti meaning
   - tti deprecated
+updatedAt: 2026-12-29
 navigation:
   title: "TTI (Deprecated)"
 relatedPages:
@@ -20,13 +21,21 @@ relatedPages:
 Time to Interactive (TTI) was **removed from the Lighthouse Performance score in Lighthouse 10** (February 2023), and its 10% weight moved to [CLS](/learn-lighthouse/cls). Use [TBT](/glossary/tbt) for load-time lab blocking and [INP](/glossary/inp) for field responsiveness.
 ::
 
-Time to Interactive measured when a page became fully interactive: displaying useful content, event handlers registered, and responding within 50ms. It identified a 5-second "quiet window" with no Long Tasks.
+[Historical TTI](https://web.dev/articles/tti) estimated when the page became responsive.
+It did not check whether a particular button had a working event handler.
+
+Starting at First Contentful Paint, look for five seconds with no long tasks and at most two outstanding GET requests.
+Then look back to the end of the last long task before that interval.
+If there was none after First Contentful Paint, use First Contentful Paint.
+
+For example, a third active GET during the interval interrupts network quiet.
+The five seconds confirm the quiet window. The reported timestamp can be earlier.
 
 ## Why TTI was deprecated
 
 [Google removed TTI](https://developer.chrome.com/blog/lighthouse-10-0) because:
 
-- **Overly sensitive to outliers:** a single late network request could inflate TTI
+- **Overly sensitive to outliers:** a late long task or a burst of requests could delay the quiet window
 - **Better alternatives exist:** [TBT](/glossary/tbt) measures blocking more robustly
 - **Poor correlation with real experience:** a slow TTI could still feel responsive
 

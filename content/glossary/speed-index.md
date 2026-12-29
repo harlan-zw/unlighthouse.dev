@@ -1,6 +1,6 @@
 ---
 title: "Lighthouse Speed Index: What It Means, Good Scores & How to Fix"
-description: "Speed Index (SI) measures how fast visible content fills the viewport. Good: ≤3.4s mobile, ≤1.3s desktop. 10% of Lighthouse Performance score. Thresholds, tools, fixes."
+description: "Read the Speed Index filmstrip in Lighthouse. Good results are about 3.4 seconds or less on mobile and 1.3 seconds or less on desktop."
 keywords:
   - lighthouse speed index
   - speed index
@@ -23,7 +23,7 @@ keywords:
   - speed index web performance metric
 navigation:
   title: "Speed Index"
-updatedAt: "2026-08-09"
+updatedAt: 2026-12-29
 relatedPages:
   - path: /glossary/fcp
     title: First Contentful Paint (FCP)
@@ -38,6 +38,10 @@ relatedPages:
 Speed Index measures how quickly visible content appears in the viewport during a Lighthouse run. Unlike FCP or LCP, which mark individual moments, Speed Index scores the visual progress across the loading sequence. It contributes 10% to the Lighthouse Performance score.
 
 ## Thresholds
+
+Use these [rounded bands](https://developer.chrome.com/docs/lighthouse/performance/speed-index) as a guide.
+Lighthouse 13.9.0 uses 3387 ms on mobile and 1311 ms on desktop as anchors for a metric score of 90.
+Read the score from the report near a boundary.
 
 ### Mobile
 
@@ -69,7 +73,7 @@ Speed Index depends on the emulated viewport and test environment. Mobile and de
 | [LCP](/glossary/lcp) | When did the main content element appear? |
 | Speed Index | How quickly did the visible viewport fill in? |
 
-Two pages can share the same LCP while having different Speed Index values. A useful header and article text painted before a late hero can improve visual progress. A blank screen that reveals everything at once may have the same LCP but a worse Speed Index.
+Compare the screenshots before the largest element appears. Two pages can share the same LCP while having different Speed Index values. A useful header and article text painted before a late hero can improve visual progress. A blank screen that reveals everything at once may have the same LCP but a worse Speed Index.
 
 ## What makes Speed Index slow
 

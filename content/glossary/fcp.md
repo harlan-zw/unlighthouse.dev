@@ -5,6 +5,7 @@ keywords:
   - what is first contentful paint
   - fcp meaning
   - fcp definition
+updatedAt: 2026-12-29
 navigation:
   title: "FCP"
 relatedPages:
@@ -14,7 +15,8 @@ relatedPages:
     title: Time to First Byte (TTFB)
 ---
 
-First Contentful Paint (FCP) measures when the browser renders the first piece of content: text, an image, an SVG, or a non-white `<canvas>`{lang="html"} element. It answers "is anything happening?" and contributes 10% to the Lighthouse Performance score.
+First Contentful Paint (FCP) measures the time from navigation until the browser draws the first content. Text, images, SVG and a non-white canvas can count.
+A plain background color alone does not count.
 
 ## Thresholds
 
@@ -26,7 +28,7 @@ First Contentful Paint (FCP) measures when the browser renders the first piece o
 | > 1.8s and ≤ 3.0s | Needs improvement |
 | > 3.0s | Poor |
 
-In desktop Lighthouse, good FCP is `≤ 0.9s`, needs improvement is `> 0.9s and ≤ 1.6s`, and poor is `> 1.6s`.
+For desktop Lighthouse, these rounded bands are approximate. Good FCP is `≤ 0.9s`, needs improvement is `> 0.9s and ≤ 1.6s`, and poor is `> 1.6s`.
 
 [Google recommends](https://web.dev/articles/fcp) aiming for an FCP of 1.8 seconds or less at the 75th percentile of field page loads. FCP is a diagnostic metric and does not decide the Core Web Vitals assessment.
 
@@ -41,7 +43,9 @@ A page can have fast FCP (spinner appears) but slow LCP (actual content takes lo
 
 ## Why it matters
 
-FCP marks when users perceive the page is loading. Before FCP, they see only a blank screen. Fast FCP reassures users something is happening, reducing early abandonment.
+In a performance recording, compare the first change in background color with the first visible heading.
+If the heading is the first content, the FCP marker belongs with the heading.
+FCP contributes 10% to the default Lighthouse Performance score.
 
 ## Common issues
 

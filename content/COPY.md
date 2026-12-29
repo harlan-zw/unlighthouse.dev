@@ -65,3 +65,6 @@ Separate a sizing warning from the movement recorded during the visit.
 
 For interaction examples, name the action and what the recording covers.
 Keep individual event durations, the interaction and the field percentile separate.
+
+For diagnostic guides, distinguish what the audit detected from what a reader can reproduce.
+For scripts, keep missing results separate from zero and check the URL before interpreting the report.

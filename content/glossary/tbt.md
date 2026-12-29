@@ -7,7 +7,7 @@ keywords:
   - tbt definition
 navigation:
   title: "TBT"
-updatedAt: "2026-08-09"
+updatedAt: 2026-12-29
 relatedPages:
   - path: /glossary/inp
     title: Interaction to Next Paint (INP)
@@ -17,7 +17,9 @@ relatedPages:
     title: INP Guide
 ---
 
-Total Blocking Time (TBT) is a Lighthouse lab metric. It adds up the blocking portions of long main-thread tasks between [First Contentful Paint](/glossary/fcp) and Time to Interactive. TBT contributes **30%** of the Lighthouse Performance score.
+Total Blocking Time (TBT) is a Lighthouse lab metric. In a navigation report, it adds up the blocking portions of long main-thread tasks between [First Contentful Paint](/glossary/fcp) and Time to Interactive. TBT contributes **30%** of the Lighthouse Performance score.
+
+In a recorded timespan, the [blocking time](/learn-lighthouse/inp/total-blocking-time) covers the selected interval. Check the recording mode before comparing results.
 
 ## Thresholds
 
@@ -45,7 +47,7 @@ Any main-thread task longer than 50 milliseconds is a long task. Only the time b
 - 250ms task → 200ms blocking time
 - 30ms task → 0ms (under threshold)
 
-For example, three tasks lasting 70ms, 250ms, and 30ms contribute 20ms + 200ms + 0ms, for a TBT of 220ms. The browser cannot promptly handle input while a long task occupies the main thread.
+For example, assume all three tasks start and finish inside the measurement interval. Tasks lasting 70ms, 250ms, and 30ms contribute 20ms + 200ms + 0ms, for a TBT of 220ms. The browser cannot promptly handle input while a long task occupies the main thread.
 
 ## TBT vs INP
 
